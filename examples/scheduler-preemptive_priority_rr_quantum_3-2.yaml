@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+schedulingPolicy: Preemptive on Priority Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 3
+concurrencyProtocol: NONE
+processes:
+- name: P0
+  activationTime: 3
+  executionTime: 1
+  basePriority: 10
+- name: P1
+  activationTime: 1
+  executionTime: 8
+  basePriority: 6
+- name: P2
+  activationTime: 0
+  executionTime: 3
+  basePriority: 0
+- name: P3
+  activationTime: 1
+  executionTime: 4
+  basePriority: 5
+- name: P4
+  activationTime: 2
+  executionTime: 7
+  basePriority: 6
+resources: []
+accesses: []

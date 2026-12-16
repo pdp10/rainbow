@@ -46,7 +46,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                  remove,accept,processParameters,resourceParameters,preemptive,ICPP,accessParameters,quantum,requestDuration,
                  addNewRowTT,removeSelectedRowTT,modifySelectedRowTT,ICPPTT,onlyForTimeSharingPoliciesTT,
                  ER000,ER001,ER002,ER003,ER004,ER005,ER006,ER007,ER008,ER009,language, maximumLayout, ER010, error, exportHTML,
-                 exportXML, themes, lafTT,zoom,attributedHeld,requestBlocked,cpuIdle,noContentConfigured,lockProtocol,scenarioTitle,scenarioDescription,schedClass,deadline,period,runtimeBudget,accessMode,cpuCores,periodicHorizon,priorityBoosted,icppViolation,comparePolicies,openExample,playSpeed)>
+                 exportYAML, themes, lafTT,zoom,attributedHeld,requestBlocked,cpuIdle,noContentConfigured,lockProtocol,scenarioTitle,scenarioDescription,schedClass,deadline,period,runtimeBudget,accessMode,cpuCores,periodicHorizon,priorityBoosted,icppViolation,comparePolicies,openExample,playSpeed)>
 <!ELEMENT assignment (#PCDATA)>
 <!ELEMENT averangeResponseTime (#PCDATA)>
 <!ELEMENT averangeTurnAround (#PCDATA)>
@@ -161,7 +161,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 <!ELEMENT ER010 (#PCDATA)>
 <!ELEMENT error (#PCDATA)>
 <!ELEMENT exportHTML (#PCDATA)>
-<!ELEMENT exportXML (#PCDATA)>
+<!ELEMENT exportYAML (#PCDATA)>
 <!ELEMENT themes (#PCDATA)>
 <!ELEMENT lafTT (#PCDATA)>
 <!ELEMENT zoom (#PCDATA)>

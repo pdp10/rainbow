@@ -16,7 +16,7 @@ This guide is intended for contributors maintaining or extending **Rainbow 4.0.0
 
 - **Git** 2.x
 - **JDK 25+** (verified on OpenJDK 25)
-- **Apache Maven 3.8+** (automatically resolves JavaFX 27.0.1.1 and JUnit 6.1.3 dependencies)
+- **Apache Maven 3.8+** (automatically resolves JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3 dependencies)
 
 ---
 
@@ -62,7 +62,7 @@ Rainbow uses **GitHub Actions**:
 | `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 19 CPU scheduling policies (including Linux CFS, EEVDF, RT FIFO/RR, EDF Deadline, Unified). |
 | `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
 | `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
-| `org.rainbow.io` | XML v1/v2 load/save, HTML export, and legacy `.fcs` import (`ConfigurationFileService`). |
+| `org.rainbow.io` | Schema-validated YAML v2.0 load/save (`schemas/rainbow-configuration.schema.json`), HTML export, and legacy `.fcs` import (`ConfigurationFileService`). |
 | `org.rainbow.language` | Multi-language XML bundle loader and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |

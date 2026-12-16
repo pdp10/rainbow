@@ -227,7 +227,7 @@ public final class Language {
 		words.put("averageTurnAround", "Average turn around");
 		words.put("averageWaitingTime", "Average waiting time");
 		words.put("blockedProcesses", "Blocked processes");
-		words.put("configurationFile", "Configuration file (*.xml)");
+		words.put("configurationFile", "Configuration file (*.yaml, *.yml)");
 		words.put("cpuUsage", "CPU Usage");
 		words.put("cpuUsagePercentage", "CPU Usage (%)");
 		words.put("deadlock", "Deadlock");
@@ -275,7 +275,7 @@ public final class Language {
 		words.put("simulation", "Simulation");
 		words.put("views", "Views");
 		words.put("exportHTML", "Export (html)");
-		words.put("exportXML", "Export (xml)");
+		words.put("exportYAML", "Export (yaml)");
 		words.put("themes", "Themes");
 
 		words.put("loadSavedConfigurationTT", "Load a saved configuration");
@@ -503,9 +503,9 @@ public final class Language {
 	/** Returns localized {@code exportHTML} label.
 	 * @return localized text */
 	public static String getExportHTML() { return word("exportHTML"); }
-	/** Returns localized {@code exportXML} label.
+	/** Returns localized {@code exportYAML} label.
 	 * @return localized text */
-	public static String getExportXML() { return word("exportXML"); }
+	public static String getExportYAML() { return word("exportYAML"); }
 	/** Returns localized {@code modifyConfiguration} label.
 	 * @return localized text */
 	public static String getModifyConfiguration() { return word("modifyConfiguration"); }

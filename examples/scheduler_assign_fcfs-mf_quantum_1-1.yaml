@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+schedulingPolicy: Multilevel Feedback
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+processes:
+- name: P0
+  activationTime: 1
+  executionTime: 17
+  basePriority: 0
+- name: P1
+  activationTime: 2
+  executionTime: 7
+  basePriority: 0
+- name: P2
+  activationTime: 1
+  executionTime: 8
+  basePriority: 5
+resources:
+- name: R0
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 0
+- name: R1
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 0
+- name: R2
+  preemptive: true
+  multiplicity: 1
+accesses:
+- processName: P0
+  resourceName: R0
+  requestTime: 1
+  requestDuration: 4
+- processName: P0
+  resourceName: R1
+  requestTime: 2
+  requestDuration: 4
+- processName: P1
+  resourceName: R1
+  requestTime: 1
+  requestDuration: 6
+- processName: P1
+  resourceName: R2
+  requestTime: 2
+  requestDuration: 4
+- processName: P2
+  resourceName: R0
+  requestTime: 0
+  requestDuration: 4
+- processName: P2
+  resourceName: R2
+  requestTime: 1
+  requestDuration: 6

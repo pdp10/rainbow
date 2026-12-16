@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Linux Real-Time Round-Robin Multi-Axis Control Loop
+  category: Linux Real-Time / Real-World
+  description: >-
+    Three equal-priority SCHED_RR real-time control loops share the CPU via timeSlice
+    2 while an urgent SafetyWatchdog preempts them, and low-priority Diagnostics waits
+    until RT clears.
+schedulingPolicy: Linux SCHED_RR (Real-Time)
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+processes:
+- name: Diagnostics
+  activationTime: 0
+  executionTime: 6
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+- name: MotorCtrlX
+  activationTime: 1
+  executionTime: 5
+  basePriority: 30
+  schedulingClass: SCHED_RR
+- name: MotorCtrlY
+  activationTime: 1
+  executionTime: 5
+  basePriority: 30
+  schedulingClass: SCHED_RR
+- name: SafetyWatchdog
+  activationTime: 4
+  executionTime: 3
+  basePriority: 45
+  schedulingClass: SCHED_FIFO
+  deadline: 8
+resources:
+- name: CanBusMutex
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 45
+accesses:
+- processName: MotorCtrlX
+  resourceName: CanBusMutex
+  requestTime: 1
+  requestDuration: 2
+- processName: SafetyWatchdog
+  resourceName: CanBusMutex
+  requestTime: 0
+  requestDuration: 2

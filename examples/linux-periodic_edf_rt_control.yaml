@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Periodic Real-Time Sensor & Control EDF Schedule (24-Tick Horizon)
+  category: Linux Real-Time / Periodic
+  description: >-
+    Periodic real-time jobs automatically expanded over a 24-tick horizon: high-rate
+    SensorPoll (period 8, deadline 5) and ControlLoop (period 12, deadline 8) scheduled
+    alongside background Telemetry under Linux SCHED_DEADLINE (EDF).
+schedulingPolicy: Linux SCHED_DEADLINE (EDF)
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+periodicHorizon: 24
+processes:
+- name: SensorPoll
+  activationTime: 0
+  executionTime: 2
+  basePriority: 30
+  schedulingClass: SCHED_DEADLINE
+  deadline: 5
+  period: 8
+  runtime: 2
+- name: ControlLoop
+  activationTime: 0
+  executionTime: 3
+  basePriority: 20
+  schedulingClass: SCHED_DEADLINE
+  deadline: 8
+  period: 12
+  runtime: 3
+- name: TelemetryFlush
+  activationTime: 1
+  executionTime: 4
+  basePriority: 0
+  schedulingClass: SCHED_DEADLINE
+  deadline: 22
+resources:
+- name: SpiSensorBus
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 35
+accesses:
+- processName: SensorPoll
+  resourceName: SpiSensorBus
+  requestTime: 0
+  requestDuration: 1
+- processName: ControlLoop
+  resourceName: SpiSensorBus
+  requestTime: 1
+  requestDuration: 1

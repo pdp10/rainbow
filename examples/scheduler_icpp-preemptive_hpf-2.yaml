@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: ICPP
+processes:
+- name: P0
+  activationTime: 1
+  executionTime: 6
+  basePriority: 0
+- name: P1
+  activationTime: 3
+  executionTime: 10
+  basePriority: 3
+- name: P2
+  activationTime: 4
+  executionTime: 3
+  basePriority: 18
+- name: P3
+  activationTime: 2
+  executionTime: 8
+  basePriority: 19
+resources:
+- name: R3
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 20
+accesses:
+- processName: P0
+  resourceName: R3
+  requestTime: 1
+  requestDuration: 5
+- processName: P2
+  resourceName: R3
+  requestTime: 0
+  requestDuration: 3
+- processName: P3
+  resourceName: R3
+  requestTime: 0
+  requestDuration: 6

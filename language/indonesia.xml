@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Rata-rata turn around"/>
     <word averageWaitingTime = "Pukul rata waktu menunggu"/>
     <word blockedProcesses = "Menghalangi diproses"/>
-    <word configurationFile = "Arsip bentuk ( *.xml )"/>
+    <word configurationFile = "Arsip bentuk ( *.yaml )"/>
     <word cpuUsage = "Pemakaian cpu"/>
     <word cpuUsagePercentage = "Pemakaian cpu (%)"/>
     <word deadlock = "Jalan buntu"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Tidak rukun mengakses . melihat meja"/>
     <word error = "Kesalahan"/>
     <word exportHTML = "Eksport (html)"/>
-    <word exportXML = "Eksport (xml)"/>
+    <word exportYAML = "Eksport (yaml)"/>
     <word themes = "Tema"/>
     <word lafTT = "Anda harus menyalakan kembali untuk mempergunakan pandangan dan rasa ini"/>
     <word zoom = "Perbesaran:"/>

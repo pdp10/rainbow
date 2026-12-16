@@ -214,7 +214,7 @@ public class ResourcesGraphPane extends BorderPane {
 							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2, edgeColor, false);
 							Tooltip.install(arrow, new Tooltip(
 									ra.getResource().getName() + " \u2192 " + p.getName()
-											+ " (" + mode.getXmlToken() + ")"));
+											+ " (" + mode.getToken() + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
 					}
@@ -239,7 +239,7 @@ public class ResourcesGraphPane extends BorderPane {
 							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2, reqColor, true);
 							Tooltip.install(arrow, new Tooltip(
 									p.getName() + " \u2192 " + ra.getResource().getName()
-											+ " (" + mode.getXmlToken() + ", " + Language.getBlockedState() + ")"));
+											+ " (" + mode.getToken() + ", " + Language.getBlockedState() + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
 					}

@@ -222,6 +222,10 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getComparePolicies().isEmpty());
 			assertNotNull(Language.getOpenExample());
 			assertFalse(Language.getOpenExample().isEmpty());
+			assertNotNull(Language.getConfigurationFile());
+			assertFalse(Language.getConfigurationFile().isEmpty());
+			assertNotNull(Language.getExportYAML());
+			assertFalse(Language.getExportYAML().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
 				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
@@ -242,25 +246,25 @@ class ConfigurationAndValidationTest {
 	}
 
 	@Test
-	void configurationFileServiceLoadsAllExamplesAndRoundTripsXml() throws Exception {
+	void configurationFileServiceLoadsAllExamplesAndRoundTripsYaml() throws Exception {
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
 		java.io.File examplesDir = new java.io.File("examples");
-		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".xml"));
+		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertTrue(files.length >= 40);
+		assertEquals(55, files.length);
 
 		for (java.io.File f : files) {
-			Configuration loaded = svc.loadXml(f);
+			Configuration loaded = svc.loadYaml(f);
 			assertNotNull(loaded, "Loaded null for " + f.getName());
 			assertFalse(loaded.getProcesses().isEmpty(), "No processes in " + f.getName());
 		}
 
-		Configuration sample = svc.loadXml(new java.io.File(examplesDir, "maxi-simulation.xml"));
-		java.nio.file.Path tmpXml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".xml");
+		Configuration sample = svc.loadYaml(new java.io.File(examplesDir, "maxi-simulation.yaml"));
+		java.nio.file.Path tmpYaml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".yaml");
 		java.nio.file.Path tmpHtml = java.nio.file.Files.createTempFile("rainbow-export", ".html");
 		try {
-			svc.saveXml(sample, tmpXml.toFile());
-			Configuration reloaded = svc.loadXml(tmpXml.toFile());
+			svc.saveYaml(sample, tmpYaml.toFile());
+			Configuration reloaded = svc.loadYaml(tmpYaml.toFile());
 			assertEquals(sample.getSchedulingPolicy(), reloaded.getSchedulingPolicy());
 			assertEquals(sample.getAssignmentPolicy(), reloaded.getAssignmentPolicy());
 			assertEquals(sample.getProcesses().size(), reloaded.getProcesses().size());
@@ -270,7 +274,7 @@ class ConfigurationAndValidationTest {
 			String html = java.nio.file.Files.readString(tmpHtml);
 			assertTrue(html.contains(sample.getSchedulingPolicy()));
 		} finally {
-			java.nio.file.Files.deleteIfExists(tmpXml);
+			java.nio.file.Files.deleteIfExists(tmpYaml);
 			java.nio.file.Files.deleteIfExists(tmpHtml);
 		}
 	}
@@ -318,10 +322,10 @@ class ConfigurationAndValidationTest {
 		cfg.setDescription("Round-trip test for Linux v2.0 schema fields");
 
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
-		java.nio.file.Path tmpXml = java.nio.file.Files.createTempFile("rainbow-v2-", ".xml");
+		java.nio.file.Path tmpYaml = java.nio.file.Files.createTempFile("rainbow-v2-", ".yaml");
 		try {
-			svc.saveXml(cfg, tmpXml.toFile());
-			Configuration reloaded = svc.loadXml(tmpXml.toFile());
+			svc.saveYaml(cfg, tmpYaml.toFile());
+			Configuration reloaded = svc.loadYaml(tmpYaml.toFile());
 			assertEquals(ConcurrencyProtocol.PRIORITY_INHERITANCE, reloaded.getConcurrencyProtocol());
 			assertEquals(4, reloaded.getCpuCores());
 			assertEquals(30, reloaded.getPeriodicHorizon());
@@ -337,7 +341,40 @@ class ConfigurationAndValidationTest {
 			assertEquals(4, rp.getRuntimeBudget());
 			assertEquals(AccessMode.SHARED, rp.getAccessesList().get(0).getMode());
 		} finally {
-			java.nio.file.Files.deleteIfExists(tmpXml);
+			java.nio.file.Files.deleteIfExists(tmpYaml);
+		}
+
+		// Verify strict YAML schema rejection for unknown keys and invalid versions
+		java.nio.file.Path badYaml = java.nio.file.Files.createTempFile("rainbow-bad-", ".yaml");
+		try {
+			java.nio.file.Files.writeString(badYaml, """
+					version: "2.0"
+					schedulingPolicy: "First In First Out"
+					assignmentPolicy: "First In First Out"
+					timeSlice: 2
+					unexpectedField: true
+					processes:
+					  - name: P1
+					    activationTime: 0
+					    executionTime: 3
+					    basePriority: 0
+					""");
+			assertThrows(java.io.IOException.class, () -> svc.loadYaml(badYaml.toFile()));
+
+			java.nio.file.Files.writeString(badYaml, """
+					version: "1.0"
+					schedulingPolicy: "First In First Out"
+					assignmentPolicy: "First In First Out"
+					timeSlice: 2
+					processes:
+					  - name: P1
+					    activationTime: 0
+					    executionTime: 3
+					    basePriority: 0
+					""");
+			assertThrows(java.io.IOException.class, () -> svc.loadYaml(badYaml.toFile()));
+		} finally {
+			java.nio.file.Files.deleteIfExists(badYaml);
 		}
 	}
 
@@ -345,12 +382,12 @@ class ConfigurationAndValidationTest {
 	void allNewLinuxRealWorldExamplesExecuteCleanlyWithoutDeadlockAndCompareVariants() throws Exception {
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
 		java.io.File examplesDir = new java.io.File("examples");
-		java.io.File[] linuxFiles = examplesDir.listFiles((d, n) -> n.startsWith("linux-") && n.endsWith(".xml"));
+		java.io.File[] linuxFiles = examplesDir.listFiles((d, n) -> n.startsWith("linux-") && n.endsWith(".yaml"));
 		assertNotNull(linuxFiles);
 		assertEquals(10, linuxFiles.length);
 
 		for (java.io.File f : linuxFiles) {
-			Configuration cfg = svc.loadXml(f);
+			Configuration cfg = svc.loadYaml(f);
 			Evolution evo = new Evolution(cfg);
 			assertTrue(evo.getDuration() > 0, "Expected non-zero duration for " + f.getName());
 			evo.start();
@@ -368,7 +405,7 @@ class ConfigurationAndValidationTest {
 					"Not all processes terminated in " + f.getName());
 		}
 
-		Configuration piExample = svc.loadXml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.xml"));
+		Configuration piExample = svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml"));
 		var smpRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING);
 		assertEquals(4, smpRows.size());

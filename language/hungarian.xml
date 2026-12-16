@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Átlag turn around"/>
     <word averageWaitingTime = "Átlagos váró idő"/>
     <word blockedProcesses = "Zárolt eljárások"/>
-    <word configurationFile = "Konfiguráció kartotékolja (*.xml)"/>
+    <word configurationFile = "Konfiguráció kartotékolja (*.yaml)"/>
     <word cpuUsage = "CPU használat"/>
     <word cpuUsagePercentage = "CPU használat (%)"/>
     <word deadlock = "Befagyás"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt"/>
     <word error = "Hiba"/>
     <word exportHTML = "Exportáld (html)"/>
-    <word exportXML = "Exportáld (xml)"/>
+    <word exportYAML = "Exportáld (yaml)"/>
     <word themes = "Téma"/>
     <word lafTT = "Önnek kell újraindít -hoz alkalmaz ez megjelenés és megtapint"/>
     <word zoom = "Nagyítás:"/>

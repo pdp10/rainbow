@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Gemiddelde turn around"/>
     <word averageWaitingTime = "Gemiddelde wachttijd"/>
     <word blockedProcesses = "Geblokkeerde processen"/>
-    <word configurationFile = "Configuratiebestand (*.xml)"/>
+    <word configurationFile = "Configuratiebestand (*.yaml)"/>
     <word cpuUsage = "CPU gebruik"/>
     <word cpuUsagePercentage = "CPU gebruik (%)"/>
     <word deadlock = "Deadlock"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Onverenigbare toegang. Zie de lijst"/>
     <word error = "Fout"/>
     <word exportHTML = "De uitvoer (html)"/>
-    <word exportXML = "De uitvoer (xml)"/>
+    <word exportYAML = "De uitvoer (yaml)"/>
     <word themes = "Thema"/>
     <word lafTT = "U most opnieuw opstarten voor toepassen zulks uiterlijk en voelen"/>
     <word zoom = "Zoom:"/>

@@ -410,10 +410,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu linuxMenu = new Menu("Linux Real-World");
 		Menu classicMenu = new Menu("Classic & ICPP");
 		File dir = new File("examples");
-		File[] xmlFiles = dir.listFiles((d, n) -> n.endsWith(".xml"));
-		if (xmlFiles != null) {
-			Arrays.sort(xmlFiles, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-			for (File f : xmlFiles) {
+		File[] yamlFiles = dir.listFiles((d, n) -> n.endsWith(".yaml") || n.endsWith(".yml"));
+		if (yamlFiles != null) {
+			Arrays.sort(yamlFiles, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+			for (File f : yamlFiles) {
 				MenuItem item = new MenuItem(f.getName());
 				item.setOnAction(e -> loadExampleFile(f));
 				if (f.getName().startsWith("linux-")) {
@@ -432,7 +432,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			return;
 		}
 		try {
-			Configuration cfg = fileService.loadXml(file);
+			Configuration cfg = fileService.loadYaml(file);
 			loadSimulation(cfg, true);
 		} catch (IOException ex) {
 			showError(Language.getER001(), ex.getMessage());
@@ -543,13 +543,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			chooser.setInitialDirectory(examplesDir);
 		}
 		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.xml"));
+				new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.yaml", "*.yml"));
 		File chosen = chooser.showOpenDialog(primaryStage);
 		if (chosen == null) {
 			return;
 		}
 		try {
-			Configuration loaded = fileService.loadXml(chosen);
+			Configuration loaded = fileService.loadYaml(chosen);
 			loadSimulation(loaded, true);
 			setStatus("Loaded: " + chosen.getName(), "status-pill-neutral", "Loaded");
 		} catch (IOException ex) {
@@ -564,16 +564,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		FileChooser chooser = new FileChooser();
 		chooser.setTitle(Language.getSave());
 		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportXML(), "*.xml"));
+				new FileChooser.ExtensionFilter(Language.getExportYAML(), "*.yaml", "*.yml"));
 		File chosen = chooser.showSaveDialog(primaryStage);
 		if (chosen == null) {
 			return false;
 		}
-		if (!chosen.getName().toLowerCase().endsWith(".xml")) {
-			chosen = new File(chosen.getAbsolutePath() + ".xml");
+		String lower = chosen.getName().toLowerCase();
+		if (!lower.endsWith(".yaml") && !lower.endsWith(".yml")) {
+			chosen = new File(chosen.getAbsolutePath() + ".yaml");
 		}
 		try {
-			fileService.saveXml(configuration, chosen);
+			fileService.saveYaml(configuration, chosen);
 			configurationSaved = true;
 			setStatus("Saved: " + chosen.getName(), "status-pill-ok", "Saved");
 			return true;

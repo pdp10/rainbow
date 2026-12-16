@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Linux EEVDF Low-Latency Service vs Batch ETL
+  category: Linux EEVDF / Real-World
+  description: >-
+    Demonstrates Linux 6.6+ EEVDF virtual deadlines: short-slice health/auth RPC requests
+    (runtime slice 1) earn earlier virtual deadlines and preempt longer-slice batch
+    ETL workers when eligible.
+schedulingPolicy: Linux EEVDF (SCHED_OTHER 6.6+)
+assignmentPolicy: First In First Out
+timeSlice: 4
+concurrencyProtocol: NONE
+processes:
+- name: BatchETL1
+  activationTime: 0
+  executionTime: 14
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+  runtime: 4
+- name: BatchETL2
+  activationTime: 0
+  executionTime: 12
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+  runtime: 4
+- name: HealthProbe
+  activationTime: 2
+  executionTime: 3
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+  runtime: 1
+- name: AuthTokenRPC
+  activationTime: 5
+  executionTime: 4
+  basePriority: 2
+  schedulingClass: SCHED_OTHER
+  runtime: 1
+resources: []
+accesses: []

@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Average turn around"/>
     <word averageWaitingTime = "زمان انتظارمیانگین به دست بیاورید"/>
     <word blockedProcesses = "فراروندبازداشته شده ها"/>
-    <word configurationFile = "فایل پیکربندی"/>
+    <word configurationFile = "فایل پیکربندی (*.yaml)"/>
     <word cpuUsage = "استفاده واحدپردازشگر"/>
     <word cpuUsagePercentage = "استفاده واحدپردازشگر (%)"/>
     <word deadlock = "بن بست"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - دستیابی ناسازگار. جدول راببینید"/>
     <word error = "خطا"/>
     <word exportHTML = "(html) صادراتی"/>
-    <word exportXML = "(xml) صادراتی"/>
+    <word exportYAML = "(yaml) صادراتی"/>
     <word themes = "موضوع"/>
     <word lafTT = "شمابایدباردیگرشروع بکنیدکه درخواست کنیداین نگاه بکندواحساس بکند"/>
     <word zoom = "بزرگنمایی:"/>

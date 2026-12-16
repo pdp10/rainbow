@@ -35,7 +35,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "平均回しなさい"/>
     <word averageWaitingTime = "平均待ち時間"/>
     <word blockedProcesses = "妨げられたプロセス"/>
-    <word configurationFile = "コンフィギュレーション・ファイル(* xml)"/>
+    <word configurationFile = "コンフィギュレーション・ファイル(*.yaml)"/>
     <word cpuUsage = "CPU の使用法"/>
     <word cpuUsagePercentage = "CPU の使用法 (%)"/>
     <word deadlock = "行き詰まり"/>
@@ -144,7 +144,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - 相容れないアクセス。テーブルを見なさい"/>
     <word error = "間違い"/>
     <word exportHTML = "輸出(html)"/>
-    <word exportXML = "輸出(xml)"/>
+    <word exportYAML = "輸出(yaml)"/>
     <word themes = "主題"/>
     <word lafTT = "この外観や質を適用するために再起動しなければならない"/>
     <word zoom = "拡大率:"/>

@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Average turn around time"/>
     <word averageWaitingTime = "Beregner gjennomsnittet av ventingstid"/>
     <word blockedProcesses = "Stengt bearbeider"/>
-    <word configurationFile = "Konfigurasjonsarkiv (*.xml)"/>
+    <word configurationFile = "Konfigurasjonsarkiv (*.yaml)"/>
     <word cpuUsage = "CPUPraksis"/>
     <word cpuUsagePercentage = "CPUPraksis (%)"/>
     <word deadlock = "Stans"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Inkompitabel adgang. Se bordet"/>
     <word error = "Feil"/>
     <word exportHTML = "Eksport (html)"/>
-    <word exportXML = "Eksport (xml)"/>
+    <word exportYAML = "Eksport (yaml)"/>
     <word themes = "Seg"/>
     <word lafTT = "Du må gjenstarte å søke denne blikk og stemning"/>
     <word zoom = "Zoom:"/>

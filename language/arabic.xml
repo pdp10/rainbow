@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Average turn around"/>
     <word averageWaitingTime = "[ويت تيم] معدّلة"/>
     <word blockedProcesses = "يسدّ عمليات"/>
-    <word configurationFile = "تشكيل مبرد ([.فكس])"/>
+    <word configurationFile = "ملف التشكيل (*.yaml)"/>
     <word cpuUsage = "[كبو] إستعمال"/>
     <word cpuUsagePercentage = "[كبو] إستعمال(%)"/>
     <word deadlock = "أزمة"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - منفذة متعارضة. رأيت الطاولة"/>
     <word error = "خطأ"/>
     <word exportHTML = "(html) تصدير"/>
-    <word exportXML = "(xml) تصدير"/>
+    <word exportYAML = "(yaml) تصدير"/>
     <word themes = "مواضيع"/>
     <word lafTT = "أنت ينبغي [ربووت] أن يطبّق هذا نظرة وشعرت"/>
     <word zoom = "التكبير:"/>

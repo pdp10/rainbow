@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "평균 주변에 돌십시요"/>
     <word averageWaitingTime = "평균 대기 시간"/>
     <word blockedProcesses = "막은 과정"/>
-    <word configurationFile = "구성 파일 (*xml)"/>
+    <word configurationFile = "구성 파일 (*.yaml)"/>
     <word cpuUsage = "중앙 처리 장치 사용법"/>
     <word cpuUsagePercentage = "중앙 처리 장치 사용법 (%)"/>
     <word deadlock = "교착상태"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - 상반되는 접근. 테이블을 보십시요"/>
     <word error = "과실"/>
     <word exportHTML = "수출 (html)"/>
-    <word exportXML = "수출 (xml)"/>
+    <word exportYAML = "수출 (yaml)"/>
     <word themes = "주제"/>
     <word lafTT = "당신은 이 품질을 적용하기 위하여 재시동해야 한다"/>
     <word zoom = "확대/축소:"/>

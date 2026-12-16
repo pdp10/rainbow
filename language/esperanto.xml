@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Mezumo turno ĉirkaŭ"/>
     <word averageWaitingTime = "Mezumo atendotempo"/>
     <word blockedProcesses = "Blokita procezoj"/>
-    <word configurationFile = "Agordo de dosiero (* .xml)"/>
+    <word configurationFile = "Agordo de dosiero (*.yaml)"/>
     <word cpuUsage = "CPU Uzado"/>
     <word cpuUsagePercentage = "CPU Uzado (%)"/>
     <word deadlock = "Blokiĝo"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Eraro010 - Nekongrua aliro. Vidu la tablon"/>
     <word error = "Eraro"/>
     <word exportHTML = "Eksportu (html)"/>
-    <word exportXML = "Eksportu (xml)"/>
+    <word exportYAML = "Eksportu (yaml)"/>
     <word themes = "Temoj"/>
     <word lafTT = "Vi devas restartigi apliki ĉi rigardo kaj sentas"/>
     <word zoom = "Zomo:"/>

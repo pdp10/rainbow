@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Average turn around"/>
     <word averageWaitingTime = "Määrätä keskiarvo odotus aika"/>
     <word blockedProcesses = "Blokki jalostaa"/>
-    <word configurationFile = "Kokoonpano arkistoida (*.xml)"/>
+    <word configurationFile = "Kokoonpano arkistoida (*.yaml)"/>
     <word cpuUsage = "CPU kielenkäyttö"/>
     <word cpuUsagePercentage = "CPU kielenkäyttö (%)"/>
     <word deadlock = "Lukkiutuma"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Ristiriitainen pääsy. Hiippakunta esittää"/>
     <word error = "Erehdys"/>
     <word exportHTML = "Viedä (html)"/>
-    <word exportXML = "Viedä (xml)"/>
+    <word exportYAML = "Viedä (yaml)"/>
     <word themes = "Aine"/>
     <word lafTT = "Te raivo uudestisyntynyt jotta anoa nyt kuluva etsiä ja koetella"/>
     <word zoom = "Zoomaus:"/>

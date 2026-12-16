@@ -17,7 +17,7 @@
 - **Modern Dockable JavaFX 27 Workspace**:
   - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
   - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** with configurable speed (`0.1s`–`5.0s`, default `0.5s`), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
-- **Import & Export**: Load/save `.xml` configurations, import legacy `.fcs` files, and export formatted `.html` summaries.
+- **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`), import legacy `.fcs` files, and export formatted `.html` summaries.
 
 ---
 

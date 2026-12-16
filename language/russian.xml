@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Среднее оборотное время"/> 
     <word averageWaitingTime = "Среднее время ожидания"/> 
     <word blockedProcesses = "Блокированные процессы"/> 
-    <word configurationFile = "Файл конфигурации(*.xml)"/> 
+    <word configurationFile = "Файл конфигурации(*.yaml)"/> 
     <word cpuUsage = "Использование центрального процессора"/> 
     <word cpuUsagePercentage = "Использование центрального процессора (%)"/> 
     <word deadlock = "Взаимная блокировка (deadlock)"/> 
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Несовместимый доступ. См. таблицу"/>
     <word error = "Ошибка"/>
     <word exportHTML = "Экспорт (html)"/>
-    <word exportXML = "Экспорт (xml)"/>
+    <word exportYAML = "Экспорт (yaml)"/>
     <word themes = "тема"/>
     <word lafTT = "Вы должны reboot для того чтобы приложить этот взгляд и почувствовать"/>
     <word zoom = "Масштаб:"/>

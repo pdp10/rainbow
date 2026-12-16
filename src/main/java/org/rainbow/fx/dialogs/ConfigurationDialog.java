@@ -475,7 +475,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		TableColumn<AccessEntry, String> cDur = new TableColumn<AccessEntry, String>(Language.getRequestDuration());
 		cDur.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().duration)));
 		TableColumn<AccessEntry, String> cMode = new TableColumn<AccessEntry, String>(Language.getAccessMode());
-		cMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().mode.getXmlToken()));
+		cMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().mode.getToken()));
 		table.getColumns().addAll(cProc, cRes, cReq, cDur, cMode);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 

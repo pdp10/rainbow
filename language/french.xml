@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "average turn around"/>
     <word averageWaitingTime = "Temps d'attente moyen"/>
     <word blockedProcesses = "Processus bloqués"/>
-    <word configurationFile = "Fichier de configuration (*.xml)"/>
+    <word configurationFile = "Fichier de configuration (*.yaml)"/>
     <word cpuUsage = "Utilisation du CPU"/>
     <word cpuUsagePercentage = "Utilisation du CPU (%)"/>
     <word deadlock = "Impasse"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Accès incompatible. Voyez la table"/>
     <word error = "Erreur"/>
     <word exportHTML = "Exportation (html)"/>
-    <word exportXML = "Exportation (xml)"/>
+    <word exportYAML = "Exportation (yaml)"/>
     <word themes = "Thème"/>
     <word lafTT = "Vous devoir né à nouveau à valoir ça sembler et toucher"/>
     <word zoom = "Zoom :"/>

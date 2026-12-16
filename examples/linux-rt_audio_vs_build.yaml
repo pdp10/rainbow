@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: 'Mixed Linux System: Real-Time Audio DSP + Interactive UI + Batch/Idle'
+  category: Linux Unified / Real-World
+  description: >-
+    Simulates a complete Linux desktop/embedded stack using Linux Unified (DEADLINE
+    > RT FIFO/RR > CFS > IDLE) with rt_mutex Priority Inheritance on the shared AudioRingBuffer.
+schedulingPolicy: Linux Unified (RT + CFS)
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+processes:
+- name: WriterDaemon
+  activationTime: 0
+  executionTime: 7
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+- name: AudioDSP_RT
+  activationTime: 2
+  executionTime: 4
+  basePriority: 35
+  schedulingClass: SCHED_FIFO
+  deadline: 12
+- name: UIEventLoop
+  activationTime: 3
+  executionTime: 5
+  basePriority: 5
+  schedulingClass: SCHED_OTHER
+- name: GccCompileJob
+  activationTime: 1
+  executionTime: 8
+  basePriority: -10
+  schedulingClass: SCHED_BATCH
+- name: TelemetrySync
+  activationTime: 0
+  executionTime: 4
+  basePriority: -40
+  schedulingClass: SCHED_IDLE
+resources:
+- name: AudioRingBuffer
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 40
+accesses:
+- processName: WriterDaemon
+  resourceName: AudioRingBuffer
+  requestTime: 1
+  requestDuration: 4
+- processName: AudioDSP_RT
+  resourceName: AudioRingBuffer
+  requestTime: 1
+  requestDuration: 2

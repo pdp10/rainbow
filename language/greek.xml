@@ -34,7 +34,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word averageTurnAround = "Μέση στροφή γύρω"/>
     <word averageWaitingTime = "Μέσος αναμονής χρόνος"/>
     <word blockedProcesses = "Παρεμποδισμένες διαδικασίες"/>
-    <word configurationFile = "Αρχείο διαμόρφωσης (* φθς)"/>
+    <word configurationFile = "Αρχείο διαμόρφωσης (*.yaml)"/>
     <word cpuUsage = "Χρήση ΚΜΕ"/>
     <word cpuUsagePercentage = "Χρήση ΚΜΕ (%)"/>
     <word deadlock = "Αδιέξοδο"/>
@@ -143,7 +143,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word ER010 = "Error010 - Ασυμβίβαστη πρόσβαση. Δείτε τον πίνακα"/>
     <word error = "Λάθος"/>
     <word exportHTML = "Εξαγωγή (html)"/>
-    <word exportXML = "Εξαγωγή (xml)"/>
+    <word exportYAML = "Εξαγωγή (yaml)"/>
     <word themes = "θέματα"/>
     <word lafTT = "Πρέπει να ξαναφύγετε για να εφαρμόσετε αυτό το βλέμμα και να αισθανθείτε"/>
     <word zoom = "Εστίαση:"/>
