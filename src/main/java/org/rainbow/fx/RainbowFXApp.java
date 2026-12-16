@@ -3,18 +3,20 @@ package org.rainbow.fx;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.Map;
 import java.util.Optional;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
@@ -23,9 +25,6 @@ import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.Separator;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.Spinner;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
@@ -44,9 +43,11 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
 import org.rainbow.fx.dialogs.SummaryDialog;
+import org.rainbow.fx.dock.DockWorkspace;
+import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
 import org.rainbow.fx.views.ResourcesGraphPane;
 import org.rainbow.fx.views.RunningGraphPane;
-import org.rainbow.fx.views.SimulationTablesPane;
+import org.rainbow.fx.views.SimulationTables;
 import org.rainbow.fx.views.StatisticsPane;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.language.Language;
@@ -61,18 +62,25 @@ import org.rainbow.simulation.Statistics;
  */
 public class RainbowFXApp extends Application implements SimulationListener {
 
+	private static final String VIEW_RUNNING = "running";
+	private static final String VIEW_RAG = "rag";
+	private static final String VIEW_PROCESSES = "processes";
+	private static final String VIEW_READY = "ready";
+	private static final String VIEW_RESOURCES = "resources";
+	private static final String VIEW_TERMINATED = "terminated";
+	private static final String VIEW_STATISTICS = "statistics";
+
 	private final ConfigurationFileService fileService = new ConfigurationFileService();
+	private final Map<String, CheckMenuItem> viewCheckItems = new LinkedHashMap<>();
 
 	private Stage primaryStage;
 	private Scene scene;
 	private BorderPane rootPane;
 
-	private SplitPane mainSplit;
-	private SplitPane bottomSplit;
-	private TabPane graphTabs;
+	private DockWorkspace dockWorkspace;
 	private RunningGraphPane runningGraphPane;
 	private ResourcesGraphPane resourcesGraphPane;
-	private SimulationTablesPane tablesPane;
+	private SimulationTables simulationTables;
 	private StatisticsPane statisticsPane;
 
 	private Label statusPill;
@@ -128,43 +136,50 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		stage.setOnCloseRequest(event -> {
 			if (!confirmSaveIfDirty()) {
 				event.consume();
+			} else if (dockWorkspace != null) {
+				dockWorkspace.closeFloatingWindows();
 			}
 		});
 		stage.show();
 	}
 
 	private void buildUI() {
+		if (dockWorkspace != null) {
+			dockWorkspace.closeFloatingWindows();
+		}
+		viewCheckItems.clear();
+
 		runningGraphPane = new RunningGraphPane();
 		resourcesGraphPane = new ResourcesGraphPane();
-		tablesPane = new SimulationTablesPane();
+		simulationTables = new SimulationTables();
 		statisticsPane = new StatisticsPane();
 
 		boolean dark = "Dark".equalsIgnoreCase(RainbowConfig.getTheme());
 		runningGraphPane.setDarkMode(dark);
 		resourcesGraphPane.setDarkMode(dark);
 
-		Tab runningTab = new Tab(Language.getGraphOfRunningProcesses(), runningGraphPane);
-		runningTab.setGraphic(FxIcons.panel("function", 16));
-		Tab ragTab = new Tab(Language.getGraphOfResourcesAssignment(), resourcesGraphPane);
-		ragTab.setGraphic(FxIcons.panel("shapegraph", 16));
-		graphTabs = new TabPane(runningTab, ragTab);
-		graphTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-
-		Tab statsTab = new Tab(Language.getStatistics(), statisticsPane);
-		statsTab.setGraphic(FxIcons.panel("statistics", 16));
-		TabPane statsTabs = new TabPane(statsTab);
-		statsTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-
-		bottomSplit = new SplitPane(tablesPane, statsTabs);
-		bottomSplit.setDividerPositions(0.5);
-
-		mainSplit = new SplitPane(graphTabs, bottomSplit);
-		mainSplit.setOrientation(Orientation.VERTICAL);
-		mainSplit.setDividerPositions(0.48);
+		dockWorkspace = new DockWorkspace();
+		dockWorkspace.registerView(VIEW_RUNNING, Language.getGraphOfRunningProcesses(),
+				FxIcons.panel("function", 16), runningGraphPane, ZoneSlot.TOP_LEFT);
+		dockWorkspace.registerView(VIEW_RAG, Language.getGraphOfResourcesAssignment(),
+				FxIcons.panel("shapegraph", 16), resourcesGraphPane, ZoneSlot.TOP_RIGHT);
+		dockWorkspace.registerView(VIEW_PROCESSES, Language.getProcesses(),
+				FxIcons.panel("table", 16), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT);
+		dockWorkspace.registerView(VIEW_READY, Language.getReadyQueue(),
+				FxIcons.panel("table", 16), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT);
+		dockWorkspace.registerView(VIEW_RESOURCES, Language.getResources(),
+				FxIcons.panel("table", 16), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT);
+		dockWorkspace.registerView(VIEW_TERMINATED, Language.getTerminated(),
+				FxIcons.panel("table", 16), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT);
+		dockWorkspace.registerView(VIEW_STATISTICS, Language.getStatistics(),
+				FxIcons.panel("statistics", 16), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
 		VBox topChrome = new VBox(buildMenuBar(), buildToolBar());
+		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
+		syncViewsMenu();
+
 		rootPane.setTop(topChrome);
-		rootPane.setCenter(mainSplit);
+		rootPane.setCenter(dockWorkspace);
 		rootPane.setBottom(buildStatusBar());
 
 		if (configuration != null) {
@@ -193,6 +208,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		MenuItem mniExit = new MenuItem(Language.getExit(), FxIcons.general("exit_16", 16));
 		mniExit.setOnAction(e -> {
 			if (confirmSaveIfDirty()) {
+				if (dockWorkspace != null) {
+					dockWorkspace.closeFloatingWindows();
+				}
 				Platform.exit();
 			}
 		});
@@ -217,25 +235,20 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				mniStart, mniBack, mniForward, mniEnd);
 
 		Menu viewsMenu = new Menu(Language.getViews());
-		MenuItem vRunning = new MenuItem(Language.getGraphOfRunningProcesses());
-		vRunning.setOnAction(e -> graphTabs.getSelectionModel().select(0));
-		MenuItem vRag = new MenuItem(Language.getGraphOfResourcesAssignment());
-		vRag.setOnAction(e -> graphTabs.getSelectionModel().select(1));
-		MenuItem vProcs = new MenuItem(Language.getProcesses());
-		vProcs.setOnAction(e -> tablesPane.selectTab(0));
-		MenuItem vReady = new MenuItem(Language.getReadyQueue());
-		vReady.setOnAction(e -> tablesPane.selectTab(1));
-		MenuItem vRes = new MenuItem(Language.getResources());
-		vRes.setOnAction(e -> tablesPane.selectTab(2));
-		MenuItem vTerm = new MenuItem(Language.getTerminated());
-		vTerm.setOnAction(e -> tablesPane.selectTab(3));
-		MenuItem vResetLayout = new MenuItem(Language.getDefaultLayout());
-		vResetLayout.setOnAction(e -> {
-			mainSplit.setDividerPositions(0.48);
-			bottomSplit.setDividerPositions(0.5);
-		});
+		CheckMenuItem vRunning = createViewCheckItem(VIEW_RUNNING, Language.getGraphOfRunningProcesses());
+		CheckMenuItem vRag = createViewCheckItem(VIEW_RAG, Language.getGraphOfResourcesAssignment());
+		CheckMenuItem vProcs = createViewCheckItem(VIEW_PROCESSES, Language.getProcesses());
+		CheckMenuItem vReady = createViewCheckItem(VIEW_READY, Language.getReadyQueue());
+		CheckMenuItem vRes = createViewCheckItem(VIEW_RESOURCES, Language.getResources());
+		CheckMenuItem vTerm = createViewCheckItem(VIEW_TERMINATED, Language.getTerminated());
+		CheckMenuItem vStats = createViewCheckItem(VIEW_STATISTICS, Language.getStatistics());
+		MenuItem vDefaultLayout = new MenuItem(Language.getDefaultLayout());
+		vDefaultLayout.setOnAction(e -> dockWorkspace.applyDefaultLayout());
+		MenuItem vMaximumLayout = new MenuItem(Language.getMaximumLayout());
+		vMaximumLayout.setOnAction(e -> dockWorkspace.applyMaximumLayout());
 		viewsMenu.getItems().addAll(vRunning, vRag, new SeparatorMenuItem(),
-				vProcs, vReady, vRes, vTerm, new SeparatorMenuItem(), vResetLayout);
+				vProcs, vReady, vRes, vTerm, vStats, new SeparatorMenuItem(),
+				vDefaultLayout, vMaximumLayout);
 
 		Menu langMenu = new Menu(Language.getLanguage());
 		ToggleGroup langGroup = new ToggleGroup();
@@ -484,7 +497,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private void initViewsForConfiguration(Configuration cfg) {
 		runningGraphPane.initialize(cfg.getProcesses());
 		resourcesGraphPane.initialize(cfg.getResources(), cfg.getProcesses());
-		tablesPane.initialize(cfg.getProcesses(), cfg.getResources());
+		simulationTables.initialize(cfg.getProcesses(), cfg.getResources());
 		statisticsPane.clear();
 	}
 
@@ -531,7 +544,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (configuration != null) {
 			runningGraphPane.initialize(configuration.getProcesses());
 			resourcesGraphPane.updateState(null);
-			tablesPane.updateState(null);
+			simulationTables.updateState(null);
 		}
 		statisticsPane.clear();
 		runningGraphPane.setStatusText(Language.getSimulationAtInitialState(), null);
@@ -543,7 +556,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onStateChanged(State state) {
 		resourcesGraphPane.updateState(state);
-		tablesPane.updateState(state);
+		simulationTables.updateState(state);
 		if (state != null && state.isDeadlock()) {
 			runningGraphPane.setStatusText(
 					Language.getDeadlockSimulationTerminated(),
@@ -635,6 +648,30 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		boolean dark = "Dark".equalsIgnoreCase(themeName);
 		runningGraphPane.setDarkMode(dark);
 		resourcesGraphPane.setDarkMode(dark);
+		if (dockWorkspace != null) {
+			dockWorkspace.syncThemeStylesheets();
+		}
+	}
+
+	private CheckMenuItem createViewCheckItem(String viewId, String title) {
+		CheckMenuItem item = new CheckMenuItem(title);
+		item.setSelected(dockWorkspace != null && dockWorkspace.isViewOpen(viewId));
+		item.setOnAction(e -> {
+			if (dockWorkspace != null) {
+				dockWorkspace.setViewOpen(viewId, item.isSelected());
+			}
+		});
+		viewCheckItems.put(viewId, item);
+		return item;
+	}
+
+	private void syncViewsMenu() {
+		if (dockWorkspace == null) {
+			return;
+		}
+		for (Map.Entry<String, CheckMenuItem> entry : viewCheckItems.entrySet()) {
+			entry.getValue().setSelected(dockWorkspace.isViewOpen(entry.getKey()));
+		}
 	}
 
 	private void applyTheme(String themeName) {

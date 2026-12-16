@@ -160,3 +160,70 @@
     -fx-text-fill: #dc2626;
     -fx-font-weight: bold;
 }
+
+.dock-tab-header {
+    -fx-padding: 0 2 0 2;
+}
+
+.dock-tool-btn {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0 4 0 4;
+    -fx-min-width: 18px;
+    -fx-min-height: 18px;
+    -fx-font-size: 11px;
+    -fx-text-fill: #475569;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.dock-tool-btn:hover {
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #0f172a;
+}
+
+.dock-max-header {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: transparent transparent #cbd5e1 transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 4 8 4 8;
+}
+
+.dock-max-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #0f172a;
+}
+
+.dock-empty-zone {
+    -fx-border-color: #94a3b8;
+    -fx-border-style: dashed;
+    -fx-border-width: 1.5;
+    -fx-background-color: rgba(148, 163, 184, 0.08);
+}
+
+.dock-drop-highlight {
+    -fx-border-color: #2563eb;
+    -fx-border-style: solid;
+    -fx-border-width: 2;
+    -fx-background-color: rgba(37, 99, 235, 0.08);
+}
+
+.dock-minimized-bar {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #cbd5e1 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.dock-min-restore-btn {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 12px;
+    -fx-cursor: hand;
+}
+
+.dock-min-restore-btn:hover {
+    -fx-background-color: #e2e8f0;
+}

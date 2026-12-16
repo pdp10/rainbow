@@ -7,8 +7,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
-import javafx.scene.control.Tab;
-import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -21,9 +19,10 @@ import org.rainbow.language.Language;
 import org.rainbow.simulation.State;
 
 /**
- * Tabbed inspector displaying live Processes, Ready Queue, Resources, and Terminated tables.
+ * Manages the four simulation table views (Processes, Ready Queue, Resources, Terminated)
+ * so each can be docked, moved, minimized, or maximized independently.
  */
-public class SimulationTablesPane extends TabPane {
+public class SimulationTables {
 
 	public static final class ProcessRow {
 		final String name;
@@ -66,33 +65,30 @@ public class SimulationTablesPane extends TabPane {
 	private final TableView<ResourceRow> resourcesTable = new TableView<ResourceRow>();
 	private final TableView<ProcessRow> terminatedTable = new TableView<ProcessRow>();
 
-	private final Tab processesTab;
-	private final Tab readyTab;
-	private final Tab resourcesTab;
-	private final Tab terminatedTab;
-
 	private List<SimulatedProcess> configuredProcesses = new ArrayList<SimulatedProcess>();
 	private List<Resource> configuredResources = new ArrayList<Resource>();
 
-	public SimulationTablesPane() {
-		setTabClosingPolicy(TabClosingPolicy.UNAVAILABLE);
+	public SimulationTables() {
 		setupProcessTable(processesTable, true);
 		setupProcessTable(readyTable, false);
 		setupProcessTable(terminatedTable, false);
 		setupResourcesTable();
-
-		processesTab = new Tab(Language.getProcesses(), processesTable);
-		readyTab = new Tab(Language.getReadyQueue(), readyTable);
-		resourcesTab = new Tab(Language.getResources(), resourcesTable);
-		terminatedTab = new Tab(Language.getTerminated(), terminatedTable);
-
-		getTabs().addAll(processesTab, readyTab, resourcesTab, terminatedTab);
 	}
 
-	public void selectTab(int index) {
-		if (index >= 0 && index < getTabs().size()) {
-			getSelectionModel().select(index);
-		}
+	public TableView<ProcessRow> getProcessesTable() {
+		return processesTable;
+	}
+
+	public TableView<ProcessRow> getReadyTable() {
+		return readyTable;
+	}
+
+	public TableView<ResourceRow> getResourcesTable() {
+		return resourcesTable;
+	}
+
+	public TableView<ProcessRow> getTerminatedTable() {
+		return terminatedTable;
 	}
 
 	public void initialize(List<SimulatedProcess> processes, List<Resource> resources) {
