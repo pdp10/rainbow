@@ -1,0 +1,621 @@
+/*
+ * Rainbow - A simulator of processes and resources in a multitasking computer.
+ * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * File: RainbowConfig.java
+ * Package: org.rainbow.config
+ * Author: Dalle Pezze Piero
+ */
+package org.rainbow.config;
+
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.concurrent.atomic.AtomicReference;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.FactoryConfigurationError;
+import javax.xml.parsers.ParserConfigurationException;
+import org.rainbow.language.Language;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+import org.xml.sax.SAXException;
+
+/**
+ * Global configuration facade backed by an atomic {@link SystemBounds} snapshot
+ * and XML persistence ({@code config/config.xml} with {@code ~/.config/rainbow/config.xml} fallback).
+ *
+ * @author Piero Dalle Pezze
+ */
+public final class RainbowConfig {
+
+	/** Semantic version of the Rainbow application. */
+	public static final String APPLICATION_VERSION = "4.0.0";
+
+	/** Default window title and configured application name. */
+	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
+
+	private static final String RELATIVE_CONFIG_PATH = "config/config.xml";
+
+	private static final AtomicReference<SystemBounds> boundsRef =
+			new AtomicReference<SystemBounds>(SystemBounds.defaults());
+
+	private static volatile String applicationName = DEFAULT_APPLICATION_NAME;
+	private static volatile String language = Language.getLanguages()[0].getName();
+	private static volatile String theme = "Light";
+	private static volatile String laf = "JavaFX";
+	private static volatile String lastErrorField = "";
+
+	private static final String[] SCHEDULING_POLICIES = new String[] {
+			"First In First Out",
+			"Shortest Job First",
+			"Shortest Remaining Time First",
+			"Round Robin",
+			"Priority Round Robin",
+			"Preemptive on Priority Round Robin",
+			"Highest Priority First",
+			"Preemptive Highest Priority First",
+			"Highest Remaining Ratio First",
+			"Multilevel Feedback",
+			"Preemptive Multilevel Feedback",
+			"Multilevel Feedback Dynamic Quantum",
+			"Preemptive Multilevel Feedback Dynamic Quantum",
+			"Linux CFS (SCHED_OTHER)",
+			"Linux EEVDF (SCHED_OTHER 6.6+)",
+			"Linux SCHED_FIFO (Real-Time)",
+			"Linux SCHED_RR (Real-Time)",
+			"Linux SCHED_DEADLINE (EDF)",
+			"Linux Unified (RT + CFS)"
+	};
+
+	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
+			"First In First Out",
+			"Shortest Job First",
+			"Priority Round Robin",
+			"Preemptive on Priority Round Robin",
+			"Highest Priority First",
+			"Preemptive Highest Priority First",
+			"Highest Remaining Ratio First",
+			"Linux SCHED_FIFO (Real-Time)",
+			"Linux SCHED_RR (Real-Time)",
+			"Linux SCHED_DEADLINE (EDF)",
+			"Linux Unified (RT + CFS)"
+	};
+
+	private static final String[] ASSIGNMENT_POLICIES = new String[] {
+			"First In First Out",
+			"Random",
+			"Highest Priority First",
+			"CFS Fair (Lowest Executed Time)",
+			"Shortest Remaining Time First",
+			"Reader-Preferring RW",
+			"Writer-Preferring RW"
+	};
+
+	private RainbowConfig() {
+	}
+
+	/**
+	 * Resolves the preferred configuration file for reading, checking workspace-relative
+	 * {@code config/config.xml} first and falling back to user config directory.
+	 *
+	 * @return readable {@link File} candidate
+	 */
+	private static File resolveReadFile() {
+		File local = new File(RELATIVE_CONFIG_PATH);
+		if (local.isFile()) {
+			return local;
+		}
+		Path userFile = userConfigPath();
+		if (Files.isRegularFile(userFile)) {
+			return userFile.toFile();
+		}
+		return local;
+	}
+
+	/**
+	 * Resolves a writable configuration file path.
+	 */
+	private static Path resolveWritePath() {
+		Path local = Paths.get(RELATIVE_CONFIG_PATH);
+		if (Files.isWritable(local) || (local.getParent() != null && Files.isWritable(local.getParent()))) {
+			return local;
+		}
+		return userConfigPath();
+	}
+
+	/**
+	 * Returns the user-scoped directory under {@code ~/.config/rainbow}.
+	 *
+	 * @return path to user configuration directory
+	 */
+	public static Path getUserConfigDirectory() {
+		String home = System.getProperty("user.home", ".");
+		return Paths.get(home, ".config", "rainbow");
+	}
+
+	private static Path userConfigPath() {
+		return getUserConfigDirectory().resolve("config.xml");
+	}
+
+	/**
+	 * Initializes Rainbow configuration from XML ({@code config/config.xml}, user config,
+	 * or classpath fallback). Loads built-in defaults if missing or invalid.
+	 *
+	 * @return {@code true} if XML configuration was parsed and validated without errors
+	 */
+	public static boolean setRainbowConfig() {
+		File xmlFile = resolveReadFile();
+		try {
+			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+			DocumentBuilder builder = factory.newDocumentBuilder();
+			Document doc;
+			if (xmlFile.isFile()) {
+				doc = builder.parse(xmlFile);
+			} else {
+				try (InputStream cpStream = RainbowConfig.class.getResourceAsStream("/config/config.xml")) {
+					if (cpStream == null) {
+						setDefaultRainbowConfig();
+						return false;
+					}
+					doc = builder.parse(cpStream);
+				}
+			}
+
+			NodeList configs = doc.getElementsByTagName("config");
+			String parsedName = readAttr(configs, 0, "application_name");
+			int maxProcs = Integer.parseInt(readAttr(configs, 1, "max_number_processes"));
+			int maxRes = Integer.parseInt(readAttr(configs, 2, "max_number_resources"));
+			int maxAcc = Integer.parseInt(readAttr(configs, 3, "max_number_accesses"));
+			int maxAt = Integer.parseInt(readAttr(configs, 4, "max_activation_time"));
+			int maxEt = Integer.parseInt(readAttr(configs, 5, "max_execution_time"));
+			int minPrio = Integer.parseInt(readAttr(configs, 6, "min_priority"));
+			int maxPrio = Integer.parseInt(readAttr(configs, 7, "max_priority"));
+			int minCeil = Integer.parseInt(readAttr(configs, 8, "min_ceiling_priority"));
+			int maxCeil = Integer.parseInt(readAttr(configs, 9, "max_ceiling_priority"));
+			int maxMult = Integer.parseInt(readAttr(configs, 10, "max_multiplicity"));
+			int maxQ = Integer.parseInt(readAttr(configs, 11, "max_quantum"));
+			int maxMf = Integer.parseInt(readAttr(configs, 12, "number_levels_MF_policies"));
+			String parsedLang = readAttr(configs, 13, "language");
+			String parsedTheme = readAttr(configs, 14, "theme");
+			String parsedLaf = readAttr(configs, 15, "look_and_feel");
+
+			SystemBounds candidate = new SystemBounds(
+					maxProcs, maxRes, maxAcc, maxAt, maxEt,
+					minPrio, maxPrio, minCeil, maxCeil,
+					maxMult, maxQ, maxMf, SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION);
+			String invalidField = candidate.findFirstInvalidField();
+			if (invalidField != null) {
+				lastErrorField = invalidField;
+				System.out.println(xmlFile.getPath() + " contains an error in " + invalidField
+						+ ". See help to configure it correctly.");
+				setDefaultRainbowConfig();
+				return false;
+			}
+
+			applicationName = parsedName;
+			boundsRef.set(candidate);
+			language = parsedLang;
+			theme = parsedTheme;
+			laf = parsedLaf;
+		} catch (NumberFormatException e) {
+			System.out.println(xmlFile.getPath()
+					+ " doesn't contains integers values (except for language).");
+			setDefaultRainbowConfig();
+			return false;
+		} catch (IOException ex) {
+			System.out.println("Some I/O errors was found in the file: " + xmlFile.getPath());
+			setDefaultRainbowConfig();
+			return false;
+		} catch (SAXException | FactoryConfigurationError | ParserConfigurationException ex) {
+			System.out.println("Parsing error in " + xmlFile.getPath());
+			setDefaultRainbowConfig();
+			return false;
+		} catch (Exception ex) {
+			System.out.println("Corrupted file: " + xmlFile.getPath());
+			setDefaultRainbowConfig();
+			return false;
+		}
+
+		if (!validateLanguage()) {
+			System.out.println(xmlFile.getPath()
+					+ " contains an error in the language configuration. See help to configure it correctly.");
+		}
+		if (!validateTheme()) {
+			System.out.println(xmlFile.getPath()
+					+ " contains an error in the theme configuration. See help to configure it correctly.");
+		}
+		if (!validateLookAndFeel()) {
+			System.out.println(xmlFile.getPath()
+					+ " contains an error in the look and feel configuration. See help to configure it correctly.");
+		}
+		return true;
+	}
+
+	private static String readAttr(NodeList configs, int index, String attrName) {
+		Node item = configs.item(index);
+		NamedNodeMap attrs = item.getAttributes();
+		return attrs.getNamedItem(attrName).getNodeValue();
+	}
+
+	private static void setDefaultRainbowConfig() {
+		applicationName = DEFAULT_APPLICATION_NAME;
+		boundsRef.set(SystemBounds.defaults());
+		language = Language.getLanguages()[0].getName();
+		theme = "Light";
+		laf = "JavaFX";
+		System.out.println("Setting the default configuration of Rainbow.");
+	}
+
+	private static boolean validateTheme() {
+		if (theme == null) {
+			theme = "Light";
+			return false;
+		}
+		if (theme.equals("Light") || theme.equals("Dark")) {
+			return true;
+		}
+		if (theme.equals("Default Theme")
+				|| theme.equals("Look and Feel Theme")
+				|| theme.equals("Blue Highlight Theme")
+				|| theme.equals("Slim Flat Theme")
+				|| theme.equals("Gradient Theme")
+				|| theme.equals("Shaped Gradient Theme")
+				|| theme.equals("Soft Blue Ice Theme")
+				|| theme.equals("Classic Theme")) {
+			theme = "Light";
+			return true;
+		}
+		theme = "Light";
+		return false;
+	}
+
+	private static boolean validateLookAndFeel() {
+		if ("JavaFX".equals(laf)
+				|| "System".equals(laf)
+				|| "InfoNode".equals(laf)
+				|| "JGoodies".equals(laf)
+				|| "NimRod".equals(laf)) {
+			return true;
+		}
+		laf = "JavaFX";
+		return false;
+	}
+
+	private static boolean validateLanguage() {
+		final Language.LanguageItem[] languages = Language.getLanguages();
+		for (Language.LanguageItem lang : languages) {
+			if (language.equals(lang.getName())) {
+				return true;
+			}
+		}
+		System.out.println("The language " + language + " doesn't exist");
+		language = Language.getLanguages()[0].getName();
+		return false;
+	}
+
+	/**
+	 * Saves the selected UI theme to the active XML configuration file.
+	 *
+	 * @param themeName theme name (for example {@code "Light"} or {@code "Dark"})
+	 * @return {@code true} if saved successfully, {@code false} otherwise
+	 */
+	public static boolean saveTheme(String themeName) {
+		theme = themeName;
+		return saveConfiguration();
+	}
+
+	/**
+	 * Saves the selected look-and-feel identifier to the active XML configuration file.
+	 *
+	 * @param lafName look-and-feel identifier
+	 * @return {@code true} if saved successfully, {@code false} otherwise
+	 */
+	public static boolean saveLookAndFeel(String lafName) {
+		laf = lafName;
+		return saveConfiguration();
+	}
+
+	/**
+	 * Saves the selected language to the active XML configuration file.
+	 *
+	 * @param newLanguage language name or native display name
+	 * @return {@code true} if saved successfully, {@code false} otherwise
+	 */
+	public static boolean saveLanguage(String newLanguage) {
+		final Language.LanguageItem[] languages = Language.getLanguages();
+		boolean found = false;
+		if (newLanguage != null) {
+			for (Language.LanguageItem lang : languages) {
+				if (newLanguage.equals(lang.getName())) {
+					language = newLanguage;
+					found = true;
+					break;
+				} else if (newLanguage.equalsIgnoreCase(lang.getDisplayName())) {
+					language = lang.getName();
+					found = true;
+					break;
+				}
+			}
+		}
+		if (!found) {
+			language = Language.getLanguages()[0].getName();
+			System.out.println("The language " + newLanguage + " doesn't exist");
+		}
+		return saveConfiguration();
+	}
+
+	private static boolean saveConfiguration() {
+		Path targetPath = resolveWritePath();
+		boolean saved = true;
+		Calendar now = Calendar.getInstance();
+		SimpleDateFormat formatter = new SimpleDateFormat("E yyyy.MM.dd 'at' hh:mm:ss a zzz");
+		SystemBounds b = boundsRef.get();
+
+		try {
+			if (targetPath.getParent() != null) {
+				Files.createDirectories(targetPath.getParent());
+			}
+			try (PrintWriter printout = new PrintWriter(new BufferedWriter(
+					new OutputStreamWriter(new FileOutputStream(targetPath.toFile()),
+							StandardCharsets.UTF_8)))) {
+				printout.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
+				printout.println("");
+				printout.println("<!--");
+				printout.println("    Document   : config.xml");
+				printout.println("    Created on : " + formatter.format(now.getTime()));
+				printout.println("    Author     : auto-generated");
+				printout.println("    Description:");
+				printout.println("        This is the configuration file of Rainbow.");
+				printout.println("        You can edit values to change the parameters of Rainbow's configuration.");
+				printout.println("-->");
+				printout.println("");
+				printout.println("<!DOCTYPE words SYSTEM \"config.dtd\">");
+				printout.println("<configuration>");
+				printout.println("    <config application_name = \"" + applicationName + "\"/>");
+				printout.println("    <config max_number_processes = \"" + b.maxProcessesNumber() + "\"/>");
+				printout.println("    <config max_number_resources = \"" + b.maxResourcesNumber() + "\"/>");
+				printout.println("    <config max_number_accesses = \"" + b.maxAccessesNumber() + "\"/>");
+				printout.println("    <config max_activation_time = \"" + b.maxActivationTime() + "\"/>");
+				printout.println("    <config max_execution_time = \"" + b.maxExecutionTime() + "\"/>");
+				printout.println("    <config min_priority = \"" + b.minPriority() + "\"/>");
+				printout.println("    <config max_priority = \"" + b.maxPriority() + "\"/>");
+				printout.println("    <config min_ceiling_priority = \"" + b.minCeilingPriority() + "\"/>");
+				printout.println("    <config max_ceiling_priority = \"" + b.maxCeilingPriority() + "\"/>");
+				printout.println("    <config max_multiplicity = \"" + b.maxMultiplicity() + "\"/>");
+				printout.println("    <config max_quantum = \"" + b.maxQuantum() + "\"/>");
+				printout.println("    <config number_levels_MF_policies = \"" + b.maxLevelInMFpolicies() + "\"/>");
+				printout.println("    <config language = \"" + language + "\"/>");
+				printout.println("    <config theme = \"" + theme + "\"/>");
+				printout.println("    <config look_and_feel = \"" + laf + "\"/>");
+				printout.println("</configuration>");
+				printout.println("");
+				printout.println("<!-- end config.xml -->");
+			}
+		} catch (IOException e) {
+			System.out.println("Cannot save the new configuration file of Rainbow.");
+			saved = false;
+		}
+		if (saved) {
+			System.out.println("A new configuration file was saved in the file  " + targetPath);
+		}
+		return saved;
+	}
+
+	/**
+	 * Validates and saves core Rainbow bounds and application name to XML.
+	 *
+	 * @param applicationNameValue      configured application name
+	 * @param maxProcessesValue         maximum number of processes
+	 * @param maxResourcesValue         maximum number of resources
+	 * @param maxAccessesValue          maximum number of resource accesses
+	 * @param maxATValue                maximum process activation time
+	 * @param maxETValue                maximum process execution time
+	 * @param minPriorityValue          minimum base process priority
+	 * @param maxPriorityValue          maximum base process priority
+	 * @param minCeilingPriorityValue   minimum resource ceiling priority
+	 * @param maxCeilingPriorityValue   maximum resource ceiling priority
+	 * @param maxMultiplicityValue      maximum resource multiplicity
+	 * @param maxQuantumValue           maximum time slice / quantum
+	 * @param maxLevelInMFpoliciesValue number of multilevel feedback queues
+	 * @return {@code true} if validation errors occurred (so defaults were restored);
+	 *         {@code false} if saved successfully
+	 */
+	public static boolean saveConfiguration(String applicationNameValue,
+			int maxProcessesValue, int maxResourcesValue, int maxAccessesValue,
+			int maxATValue, int maxETValue, int minPriorityValue,
+			int maxPriorityValue, int minCeilingPriorityValue,
+			int maxCeilingPriorityValue, int maxMultiplicityValue,
+			int maxQuantumValue, int maxLevelInMFpoliciesValue) {
+		SystemBounds candidate = new SystemBounds(
+				maxProcessesValue, maxResourcesValue, maxAccessesValue,
+				maxATValue, maxETValue, minPriorityValue, maxPriorityValue,
+				minCeilingPriorityValue, maxCeilingPriorityValue,
+				maxMultiplicityValue, maxQuantumValue, maxLevelInMFpoliciesValue,
+				boundsRef.get().maxLengthSimulation());
+		String invalid = candidate.findFirstInvalidField();
+		if (invalid != null) {
+			lastErrorField = invalid;
+			System.out.println("Cannot save the new configuration file of Rainbow.");
+			setDefaultRainbowConfig();
+			validateLanguage();
+			validateLookAndFeel();
+			return true;
+		}
+		applicationName = applicationNameValue;
+		boundsRef.set(candidate);
+		saveConfiguration();
+		return false;
+	}
+
+	/**
+	 * Returns the immutable active {@link SystemBounds} snapshot.
+	 *
+	 * @return active system bounds
+	 */
+	public static SystemBounds getBounds() {
+		return boundsRef.get();
+	}
+
+	/**
+	 * Returns the semantic version of the application.
+	 *
+	 * @return application version string
+	 */
+	public static String getApplicationVersion() {
+		return APPLICATION_VERSION;
+	}
+
+	/**
+	 * Returns the configured application name.
+	 *
+	 * @return application name
+	 */
+	public static String getApplicationName() {
+		return applicationName;
+	}
+
+	/**
+	 * Returns the supported resource assignment policy names.
+	 *
+	 * @return copy of assignment policy names
+	 */
+	public static String[] getAssignmentPolicies() {
+		return ASSIGNMENT_POLICIES.clone();
+	}
+
+	/**
+	 * Returns the supported CPU scheduling policy names.
+	 *
+	 * @return copy of scheduling policy names
+	 */
+	public static String[] getSchedulingPolicies() {
+		return SCHEDULING_POLICIES.clone();
+	}
+
+	/**
+	 * Returns scheduling policy names compatible with ICPP.
+	 *
+	 * @return copy of ICPP-compatible scheduling policy names
+	 */
+	public static String[] getSchedulingPoliciesICPP() {
+		return SCHEDULING_POLICIES_ICPP.clone();
+	}
+
+	/** Returns maximum process activation time.
+	 * @return maximum process activation time. */
+	public static int getMaxActivationTime() {
+		return boundsRef.get().maxActivationTime();
+	}
+
+	/** Returns maximum ICPP ceiling priority.
+	 * @return maximum ICPP ceiling priority. */
+	public static int getMaxCeilingPriority() {
+		return boundsRef.get().maxCeilingPriority();
+	}
+
+	/** Returns maximum process execution duration.
+	 * @return maximum process execution duration. */
+	public static int getMaxExecutionTime() {
+		return boundsRef.get().maxExecutionTime();
+	}
+
+	/** Returns maximum resource multiplicity.
+	 * @return maximum resource multiplicity. */
+	public static int getMaxMultiplicity() {
+		return boundsRef.get().maxMultiplicity();
+	}
+
+	/** Returns maximum process base priority.
+	 * @return maximum process base priority. */
+	public static int getMaxPriority() {
+		return boundsRef.get().maxPriority();
+	}
+
+	/** Returns maximum configured processes.
+	 * @return maximum configured processes. */
+	public static int getMaxProcessesNumber() {
+		return boundsRef.get().maxProcessesNumber();
+	}
+
+	/** Returns maximum quantum in ticks.
+	 * @return maximum quantum in ticks. */
+	public static int getMaxQuantum() {
+		return boundsRef.get().maxQuantum();
+	}
+
+	/** Returns maximum configured resources.
+	 * @return maximum configured resources. */
+	public static int getMaxResourcesNumber() {
+		return boundsRef.get().maxResourcesNumber();
+	}
+
+	/** Returns minimum ICPP ceiling priority.
+	 * @return minimum ICPP ceiling priority. */
+	public static int getMinCeilingPriority() {
+		return boundsRef.get().minCeilingPriority();
+	}
+
+	/** Returns minimum process base priority.
+	 * @return minimum process base priority. */
+	public static int getMinPriority() {
+		return boundsRef.get().minPriority();
+	}
+
+	/** Returns maximum configured resource accesses.
+	 * @return maximum configured resource accesses. */
+	public static int getMaxAccessesNumber() {
+		return boundsRef.get().maxAccessesNumber();
+	}
+
+	/** Returns maximum multilevel feedback queue levels.
+	 * @return maximum multilevel feedback queue levels. */
+	public static int getMaxLevelInMFpolicies() {
+		return boundsRef.get().maxLevelInMFpolicies();
+	}
+
+	/** Returns maximum simulation length in ticks.
+	 * @return maximum simulation length in ticks. */
+	public static int getMaxLengthSimulation() {
+		return boundsRef.get().maxLengthSimulation();
+	}
+
+	/** Returns configured UI language name.
+	 * @return configured UI language name. */
+	public static String getLanguage() {
+		return language;
+	}
+
+	/** Returns configured UI theme name.
+	 * @return configured UI theme name. */
+	public static String getTheme() {
+		return theme;
+	}
+
+	/** Returns configured look-and-feel identifier.
+	 * @return configured look-and-feel identifier. */
+	public static String getLookAndFeel() {
+		return laf;
+	}
+
+	static String getLastErrorField() {
+		return lastErrorField;
+	}
+}

@@ -18,7 +18,7 @@
  *
  *
  * File: HRRN.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
@@ -33,17 +33,13 @@ package org.rainbow.scheduler;
 import java.util.*;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
- * This class implements the scheduling algorithm HRRN (Highest Response Ratio
- * Next). </br>The response ratio of a process is: </br> response ratio =
- * (exptected execution time + waiting time) / expected execution time. </br>The
- * waiting time and the response ratio are computed for each extraction. It is
- * extracted the process having highest response ratio. This policy is fairness.
- * 
+ * Implements the Highest Response Ratio Next (HRRN) scheduling algorithm.
+ * The response ratio of each waiting process is computed on extraction as:
+ * {@code (remaining_execution_time + waiting_time) / remaining_execution_time}.
+ *
  * @author Piero Dalle Pezze
- * @version 1.2
  */
 public class HRRN implements Interactive {
 
@@ -96,33 +92,29 @@ public class HRRN implements Interactive {
 	}
 
 	/**
-	 * It is extracted the process having highest response ratio. The response
-	 * ratio of a process is defined so: </br> response_ratio =
-	 * (expected_execution_time + waiting_time) / expected_execution_time.
-	 * 
-	 * @return the process having the highest response ratio.
+	 * Extracts and returns the process with the highest response ratio:
+	 * {@code (remaining_execution_time + waiting_time) / remaining_execution_time}.
+	 *
+	 * @return the process with the highest response ratio, or {@code null} if empty
 	 */
 	public PCB extract() {
 		if (readyQueue.size() > 0) {
-			/* rr means response ratio */
-			float maxRR = 0.0f, rr = 0.0f;
-			int j = 0;
-			PCB pcb = null;
-			/* Search the process having the highest response ratio */
+			float maxResponseRatio = -1.0f;
+			int bestIndex = 0;
 			ListIterator<PCB> itReadyQueue = readyQueue.listIterator();
 			while (itReadyQueue.hasNext()) {
-				pcb = itReadyQueue.next();
-				/* compute the response-ratio of the process i-th. */
-				rr = (float) (pcb.getRemainingTime()
-						+ dispatcher.getCurrentTime() - pcb
-						.getSimulatedProcess().getActivationTime())
-						/ pcb.getRemainingTime();
-				if (maxRR < rr) {
-					maxRR = rr;
-					j = itReadyQueue.previousIndex();
+				PCB pcb = itReadyQueue.next();
+				int remaining = Math.max(1, pcb.getRemainingTime());
+				int waited = Math.max(0, dispatcher.getCurrentTime()
+						- pcb.getSimulatedProcess().getActivationTime()
+						- pcb.getExecutedTime());
+				float responseRatio = (float) (remaining + waited) / remaining;
+				if (maxResponseRatio < responseRatio) {
+					maxResponseRatio = responseRatio;
+					bestIndex = itReadyQueue.previousIndex();
 				}
 			}
-			return readyQueue.remove(j);
+			return readyQueue.remove(bestIndex);
 		}
 		return null;
 	}

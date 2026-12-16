@@ -18,7 +18,7 @@
  *
  *
  * File: Request.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 04/02/2007
  * Version: 1.1
@@ -54,6 +54,18 @@ public class Request implements Serializable {
 	 */
 	private int priority;
 
+	/** Lock acquisition mode requested (exclusive write or shared read). */
+	private AccessMode mode = AccessMode.EXCLUSIVE;
+
+	/** Process CPU execution time accrued at the instant of blocking. */
+	private int executedTime;
+
+	/** Remaining CPU execution time at the instant of blocking. */
+	private int remainingTime;
+
+	/** Scaled CFS/EEVDF virtual runtime at the instant of blocking. */
+	private long virtualRuntime;
+
 	/**
 	 * It creates a request of a process.
 	 * 
@@ -64,6 +76,10 @@ public class Request implements Serializable {
 		id = process.getSimulatedProcess().getId();
 		// The dynamic priority is the current priority of the process
 		priority = process.getActivePriority();
+		mode = process.getPendingAccessMode();
+		executedTime = process.getExecutedTime();
+		remainingTime = process.getRemainingTime();
+		virtualRuntime = process.getVirtualRuntime();
 	}
 
 	/**
@@ -82,5 +98,51 @@ public class Request implements Serializable {
 	 */
 	public Integer getPriority() {
 		return priority;
+	}
+
+	/**
+	 * Updates the effective priority recorded for this blocked request (e.g., under
+	 * Priority Inheritance).
+	 *
+	 * @param priority updated priority value
+	 */
+	public void setPriority(int priority) {
+		this.priority = priority;
+	}
+
+	/**
+	 * Returns the lock acquisition mode ({@link AccessMode#EXCLUSIVE} or {@link AccessMode#SHARED}).
+	 *
+	 * @return acquisition mode
+	 */
+	public AccessMode getMode() {
+		return mode != null ? mode : AccessMode.EXCLUSIVE;
+	}
+
+	/**
+	 * Returns the CPU execution ticks already consumed by the requesting process when it blocked.
+	 *
+	 * @return accumulated CPU ticks
+	 */
+	public int getExecutedTime() {
+		return executedTime;
+	}
+
+	/**
+	 * Returns the remaining CPU ticks of the requesting process when it blocked.
+	 *
+	 * @return remaining CPU ticks
+	 */
+	public int getRemainingTime() {
+		return remainingTime;
+	}
+
+	/**
+	 * Returns the Linux CFS/EEVDF virtual runtime of the requesting process when it blocked.
+	 *
+	 * @return scaled virtual runtime
+	 */
+	public long getVirtualRuntime() {
+		return virtualRuntime;
 	}
 }

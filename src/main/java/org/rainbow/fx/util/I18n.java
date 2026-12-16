@@ -1,0 +1,63 @@
+package org.rainbow.fx.util;
+
+import java.util.function.Supplier;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.StringBinding;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.Property;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.scene.control.Tooltip;
+
+/**
+ * Reactive localization helper binding JavaFX text properties to {@link org.rainbow.language.Language}
+ * lookups without tearing down or rebuilding windows or dock layouts.
+ */
+public final class I18n {
+
+	private static final IntegerProperty LOCALE_EPOCH = new SimpleIntegerProperty(0);
+
+	private I18n() {
+	}
+
+	/**
+	 * Creates a reactive {@link StringBinding} recomputed whenever {@link #refresh()} is called.
+	 *
+	 * @param supplier translation lookup supplier
+	 * @return live string binding
+	 */
+	public static StringBinding createBinding(Supplier<String> supplier) {
+		return Bindings.createStringBinding(supplier::get, LOCALE_EPOCH);
+	}
+
+	/**
+	 * Binds any JavaFX {@link Property}{@code <String>} (such as label, menu, column,
+	 * or axis title properties) to a dynamic {@code Language} lookup.
+	 *
+	 * @param property target string property
+	 * @param supplier translation lookup supplier
+	 */
+	public static void bind(Property<String> property, Supplier<String> supplier) {
+		if (property != null && supplier != null) {
+			property.bind(createBinding(supplier));
+		}
+	}
+
+	/**
+	 * Creates a {@link Tooltip} whose text updates reactively when the language changes.
+	 *
+	 * @param supplier translation lookup supplier
+	 * @return bound {@link Tooltip}
+	 */
+	public static Tooltip tooltip(Supplier<String> supplier) {
+		Tooltip tt = new Tooltip();
+		bind(tt.textProperty(), supplier);
+		return tt;
+	}
+
+	/**
+	 * Signals all reactive UI bindings to re-evaluate after a language change.
+	 */
+	public static void refresh() {
+		LOCALE_EPOCH.set(LOCALE_EPOCH.get() + 1);
+	}
+}

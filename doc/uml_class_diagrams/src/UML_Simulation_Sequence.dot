@@ -1,0 +1,85 @@
+digraph SimulationSequence {
+  rankdir=LR;
+  fontname="SansSerif";
+  node [shape=plain, fontname="SansSerif", fontsize=10];
+
+  seq [label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="6" BGCOLOR="#FFFFFF">
+      <TR>
+        <TD BGCOLOR="#E2E8F0" BORDER="1" COLOR="#475569"><B>Actor / UI</B><BR/>User</TD>
+        <TD BGCOLOR="#DBEAFE" BORDER="1" COLOR="#1D4ED8"><B>Controller</B><BR/>RainbowFXApp</TD>
+        <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Facade</B><BR/>Simulation</TD>
+        <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Timeline</B><BR/>Evolution</TD>
+        <TD BGCOLOR="#FCE7F3" BORDER="1" COLOR="#9D174D"><B>Engine</B><BR/>Scheduler / Policy</TD>
+        <TD BGCOLOR="#CCFBF1" BORDER="1" COLOR="#0F766E"><B>Views</B><BR/>DockWorkspace + 4 Panes</TD>
+      </TR>
+      <TR><TD COLSPAN="6" HEIGHT="6"></TD></TR>
+      <TR>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">1. Open / Create Config</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">loadSimulation(cfg)</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Simulation(cfg, this)</TD>
+        <TD></TD>
+      </TR>
+      <TR>
+        <TD></TD>
+        <TD></TD>
+        <TD></TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Evolution(cfg)</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#FDF2F8" BORDER="1" COLOR="#F9A8D4">scheduler.run() computes all States</TD>
+      </TR>
+      <TR>
+        <TD></TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">initViews &amp; onSimulationReset()</TD>
+        <TD ALIGN="CENTER">&#11013;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">start() resets tick to -1</TD>
+        <TD></TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">Initialize Gantt, RAG, Tables, Stats</TD>
+      </TR>
+      <TR><TD COLSPAN="6" HEIGHT="4"></TD></TR>
+      <TR>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">2. Click Step Forward / End</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">simForward() / simEnd()</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">forward() / end() &amp; statistics()</TD>
+        <TD ALIGN="CENTER">&#10132; evolution.forward()</TD>
+      </TR>
+      <TR>
+        <TD></TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">onRunningTimelineUpdated(...)</TD>
+        <TD ALIGN="CENTER">&#11013;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">Notify SimulationListener</TD>
+        <TD></TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">RunningGraphPane.updateTimeline()</TD>
+      </TR>
+      <TR>
+        <TD></TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">onStateChanged(state)</TD>
+        <TD ALIGN="CENTER">&#11013;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">onStateChanged(state)</TD>
+        <TD></TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">RAG + 4 SimulationTables update</TD>
+      </TR>
+      <TR>
+        <TD></TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">onStatisticsUpdated(stats)</TD>
+        <TD ALIGN="CENTER">&#11013;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Statistics(state, timeline)</TD>
+        <TD></TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">StatisticsPane KPIs, table &amp; bar chart</TD>
+      </TR>
+      <TR><TD COLSPAN="6" HEIGHT="4"></TD></TR>
+      <TR>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">3. Dock / Drag / Max / Float</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">Views menu sync</TD>
+        <TD></TD>
+        <TD></TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">DockWorkspace moves/minimizes/floats DockableView</TD>
+      </TR>
+    </TABLE>
+  >];
+}

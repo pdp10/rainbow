@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "Viedä (xml)"/>
     <word themes = "Aine"/>
     <word lafTT = "Te raivo uudestisyntynyt jotta anoa nyt kuluva etsiä ja koetella"/>
+    <word zoom = "Zoomaus:"/>
+    <word attributedHeld = "Varattu (Hallussa)"/>
+    <word requestBlocked = "Pyydetty (Estetty)"/>
+    <word cpuIdle = "CPU Joutilaana"/>
+    <word noContentConfigured = "Resursseja tai prosesseja ei ole määritetty."/>
+    <word lockProtocol = "Lukitusprotokolla"/>
+    <word scenarioTitle = "Skenaarion otsikko"/>
+    <word scenarioDescription = "Kuvaus"/>
+    <word schedClass = "Luokka"/>
+    <word deadline = "Määräaika"/>
+    <word period = "Jakso"/>
+    <word runtimeBudget = "Suoritusaika"/>
+    <word accessMode = "Tila"/>
+    <word cpuCores = "CPU-ytimet"/>
+    <word periodicHorizon = "Jaksollinen horisontti"/>
+    <word priorityBoosted = "Prioriteetti korotettu"/>
+    <word icppViolation = "ICPP-rikkomus"/>
+    <word comparePolicies = "Vertaa käytäntöjä..."/>
+    <word openExample = "Avaa esimerkki"/>
+    <word playSpeed = "Nopeus (s)"/>
 </words> 
 
 <!-- end file -->

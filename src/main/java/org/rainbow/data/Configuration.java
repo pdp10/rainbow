@@ -18,7 +18,7 @@
  *
  *
  * File: Configuration.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Bertolin Stefano, Dalle Pezze Piero
  * Date: 31/01/2006
  * Version: 1.2
@@ -61,12 +61,30 @@ public class Configuration implements Serializable {
 	/**
 	 * The timeslice for scheduling algorithms with time-sharing.
 	 */
-	private int timeslice = -1;
+	private int timeSlice = -1;
 
 	/**
-	 * A flag to notify if there the immediate ceiling priority protocol.
+	 * A flag indicating whether the Immediate Ceiling Priority Protocol is enabled.
 	 */
-	private boolean ICPP = false;
+	private boolean icpp = false;
+
+	/** Resource synchronization protocol (None, ICPP, or Linux Priority Inheritance). */
+	private ConcurrencyProtocol concurrencyProtocol = ConcurrencyProtocol.NONE;
+
+	/** Optional scenario title metadata. */
+	private String title = "";
+
+	/** Optional scenario category metadata. */
+	private String category = "";
+
+	/** Optional scenario description explaining the workload and expected behavior. */
+	private String description = "";
+
+	/** Number of symmetric CPU execution cores (defaults to {@code 1}). */
+	private int cpuCores = 1;
+
+	/** Optional periodic release horizon in ticks ({@code 0} = single shot activations). */
+	private int periodicHorizon = 0;
 
 	/**
 	 * A list of processes.
@@ -100,8 +118,8 @@ public class Configuration implements Serializable {
 			ArrayList<SimulatedProcess> processes, ArrayList<Resource> resources) {
 		this.assignmentPolicy = assignmentPolicy;
 		this.schedulingPolicy = schedulingPolicy;
-		this.processes = processes;
-		this.resources = resources;
+		this.processes = (processes != null) ? processes : new ArrayList<SimulatedProcess>();
+		this.resources = (resources != null) ? resources : new ArrayList<Resource>();
 	}
 
 	/**
@@ -115,14 +133,14 @@ public class Configuration implements Serializable {
 	 *            The list of processes.
 	 * @param resources
 	 *            The list of resources.
-	 * @param timeslice
+	 * @param timeSlice
 	 *            The time slice for time-sharing scheduling policy.
 	 */
 	public Configuration(String assignmentPolicy, String schedulingPolicy,
 			ArrayList<SimulatedProcess> processes,
-			ArrayList<Resource> resources, int timeslice) {
+			ArrayList<Resource> resources, int timeSlice) {
 		this(assignmentPolicy, schedulingPolicy, processes, resources);
-		this.timeslice = timeslice;
+		this.timeSlice = timeSlice;
 	}
 
 	/**
@@ -135,19 +153,166 @@ public class Configuration implements Serializable {
 	}
 
 	/**
-	 * It returns true user wants the immediate ceiling priority protocol.
+	 * It returns true if the Immediate Ceiling Priority Protocol is enabled.
 	 * 
-	 * @return true if user wants the immediate ceiling priority protocol.
+	 * @return true if ICPP is enabled.
 	 */
 	public boolean isICPP() {
-		return ICPP;
+		return concurrencyProtocol == ConcurrencyProtocol.ICPP || icpp;
 	}
 
 	/**
-	 * It setts true if user wants the immediate ceiling priority protocol.
+	 * Enables or disables the Immediate Ceiling Priority Protocol.
+	 *
+	 * @param icpp {@code true} to enable ICPP, {@code false} to disable it
 	 */
-	public void setICPP(boolean ICPP) {
-		this.ICPP = ICPP;
+	public void setICPP(boolean icpp) {
+		this.icpp = icpp;
+		if (icpp) {
+			this.concurrencyProtocol = ConcurrencyProtocol.ICPP;
+		} else if (this.concurrencyProtocol == ConcurrencyProtocol.ICPP) {
+			this.concurrencyProtocol = ConcurrencyProtocol.NONE;
+		}
+	}
+
+	/**
+	 * Returns the resource synchronization protocol configured for this simulation.
+	 *
+	 * @return concurrency protocol (never {@code null})
+	 */
+	public ConcurrencyProtocol getConcurrencyProtocol() {
+		if (concurrencyProtocol != null) {
+			return concurrencyProtocol;
+		}
+		return icpp ? ConcurrencyProtocol.ICPP : ConcurrencyProtocol.NONE;
+	}
+
+	/**
+	 * Sets the resource synchronization protocol ({@link ConcurrencyProtocol#NONE},
+	 * {@link ConcurrencyProtocol#ICPP}, or {@link ConcurrencyProtocol#PRIORITY_INHERITANCE}).
+	 *
+	 * @param protocol lock synchronization protocol
+	 */
+	public void setConcurrencyProtocol(ConcurrencyProtocol protocol) {
+		this.concurrencyProtocol = (protocol != null) ? protocol : ConcurrencyProtocol.NONE;
+		this.icpp = (this.concurrencyProtocol == ConcurrencyProtocol.ICPP);
+	}
+
+	/**
+	 * Returns the optional scenario title metadata.
+	 *
+	 * @return scenario title (empty if unset)
+	 */
+	public String getTitle() {
+		return title != null ? title : "";
+	}
+
+	/**
+	 * Sets the optional scenario title metadata.
+	 *
+	 * @param title scenario title
+	 */
+	public void setTitle(String title) {
+		this.title = (title != null) ? title.trim() : "";
+	}
+
+	/**
+	 * Returns the optional scenario category metadata.
+	 *
+	 * @return scenario category (empty if unset)
+	 */
+	public String getCategory() {
+		return category != null ? category : "";
+	}
+
+	/**
+	 * Sets the optional scenario category metadata.
+	 *
+	 * @param category scenario category
+	 */
+	public void setCategory(String category) {
+		this.category = (category != null) ? category.trim() : "";
+	}
+
+	/**
+	 * Returns the optional scenario description metadata.
+	 *
+	 * @return scenario description (empty if unset)
+	 */
+	public String getDescription() {
+		return description != null ? description : "";
+	}
+
+	/**
+	 * Sets the optional scenario description metadata.
+	 *
+	 * @param description scenario description
+	 */
+	public void setDescription(String description) {
+		this.description = (description != null) ? description.trim() : "";
+	}
+
+	/**
+	 * Returns the configured symmetric CPU core count ({@code 1}..{@code 16}).
+	 *
+	 * @return number of CPU cores
+	 */
+	public int getCpuCores() {
+		return Math.max(1, cpuCores);
+	}
+
+	/**
+	 * Sets the configured symmetric CPU core count (clamped to {@code [1, 16]}).
+	 *
+	 * @param cpuCores desired CPU core count
+	 */
+	public void setCpuCores(int cpuCores) {
+		this.cpuCores = Math.max(1, Math.min(16, cpuCores));
+	}
+
+	/**
+	 * Returns the periodic job release horizon in ticks ({@code 0} disables periodic expansion).
+	 *
+	 * @return periodic release horizon in ticks
+	 */
+	public int getPeriodicHorizon() {
+		return Math.max(0, periodicHorizon);
+	}
+
+	/**
+	 * Sets the periodic job release horizon in ticks ({@code 0} disables periodic expansion).
+	 *
+	 * @param periodicHorizon horizon in ticks
+	 */
+	public void setPeriodicHorizon(int periodicHorizon) {
+		this.periodicHorizon = Math.max(0, periodicHorizon);
+	}
+
+	/**
+	 * Creates a copy of this configuration with overridden scheduling policy, assignment policy,
+	 * lock protocol, and CPU core count for safe policy switching and side-by-side comparison.
+	 *
+	 * @param newSchedulingPolicy scheduling policy display name
+	 * @param newAssignmentPolicy assignment policy display name
+	 * @param newProtocol         lock protocol
+	 * @param newCpuCores         CPU core count
+	 * @return shallowly cloned configuration preserving processes and resources
+	 */
+	public Configuration copyWith(String newSchedulingPolicy, String newAssignmentPolicy,
+			ConcurrencyProtocol newProtocol, int newCpuCores) {
+		Configuration copy = new Configuration(
+				newAssignmentPolicy,
+				newSchedulingPolicy,
+				new ArrayList<SimulatedProcess>(processes),
+				new ArrayList<Resource>(resources),
+				timeSlice);
+		copy.setConcurrencyProtocol(newProtocol);
+		copy.setCpuCores(newCpuCores);
+		copy.setPeriodicHorizon(periodicHorizon);
+		copy.setTitle(title);
+		copy.setCategory(category);
+		copy.setDescription(description);
+		return copy;
 	}
 
 	/**
@@ -185,18 +350,17 @@ public class Configuration implements Serializable {
 	 * 
 	 * @return Timeslice.
 	 */
-	public int getTimeslice() {
-		return timeslice;
+	public int getTimeSlice() {
+		return timeSlice;
 	}
 
 	/**
-	 * It sets the timeslice value. (Only for time-sharing scheduling policy.
+	 * Sets the time slice value (only for time-sharing scheduling policies).
 	 * 
-	 * @param timeslice
-	 *            Timeslice.
+	 * @param timeSlice the time slice value.
 	 */
-	public void setTimeslice(int timeslice) {
-		this.timeslice = timeslice;
+	public void setTimeSlice(int timeSlice) {
+		this.timeSlice = timeSlice;
 	}
 
 	/**
@@ -215,7 +379,7 @@ public class Configuration implements Serializable {
 	 *            A vector of processes.
 	 */
 	public void setProcesses(ArrayList<SimulatedProcess> processes) {
-		this.processes = processes;
+		this.processes = (processes != null) ? processes : new ArrayList<SimulatedProcess>();
 	}
 
 	/**
@@ -234,7 +398,7 @@ public class Configuration implements Serializable {
 	 *            A vector of resources.
 	 */
 	public void setResources(ArrayList<Resource> resources) {
-		this.resources = resources;
+		this.resources = (resources != null) ? resources : new ArrayList<Resource>();
 	}
 
 }

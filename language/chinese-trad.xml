@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "出口(xml)"/>
     <word themes = "題材"/>
     <word lafTT = "您必須重新起動申請這品質"/>
+    <word zoom = "縮放:"/>
+    <word attributedHeld = "已指派 (持有)"/>
+    <word requestBlocked = "請求中 (封鎖)"/>
+    <word cpuIdle = "CPU 閒置"/>
+    <word noContentConfigured = "尚未設定資源或程序。"/>
+    <word lockProtocol = "鎖定協定"/>
+    <word scenarioTitle = "情境標題"/>
+    <word scenarioDescription = "說明"/>
+    <word schedClass = "排程類別"/>
+    <word deadline = "截止期限"/>
+    <word period = "週期"/>
+    <word runtimeBudget = "執行預算"/>
+    <word accessMode = "模式"/>
+    <word cpuCores = "CPU 核心數"/>
+    <word periodicHorizon = "週期範圍"/>
+    <word priorityBoosted = "優先權已提升"/>
+    <word icppViolation = "ICPP 違規"/>
+    <word comparePolicies = "比較原則..."/>
+    <word openExample = "開啟範例"/>
+    <word playSpeed = "速度 (秒)"/>
 </words> 
 
 <!-- end file -->

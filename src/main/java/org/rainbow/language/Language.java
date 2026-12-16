@@ -1,0 +1,782 @@
+/*
+ * Rainbow - A simulator of processes and resources in a multitasking computer.
+ * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+package org.rainbow.language;
+
+import java.io.File;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+/**
+ * Internationalization dictionary for Rainbow.
+ *
+ * @author Dalle Pezze Piero
+ * @version 2.0
+ */
+public final class Language {
+
+	private Language() {
+	}
+
+	private static final Map<String, String> words = new HashMap<String, String>();
+	private static final Map<String, String> nativeNames = new HashMap<String, String>();
+
+	static {
+		setEnglishDefaults();
+	}
+
+	/** Represents a supported language entry. */
+	public static final class LanguageItem {
+		private final String name;
+		private final String iconID;
+		private final String fileName;
+		private final String languageNamesKey;
+
+		private LanguageItem(String name, String iconID, String fileName, String languageNamesKey) {
+			this.name = name;
+			this.iconID = iconID;
+			this.fileName = fileName;
+			this.languageNamesKey = languageNamesKey;
+		}
+
+		/**
+		 * Returns the English identifier name of this language entry.
+		 *
+		 * @return canonical language name
+		 */
+		public String getName() {
+			return name;
+		}
+
+		/**
+		 * Returns the flag icon resource identifier associated with this language.
+		 *
+		 * @return flag icon code (for example {@code "gb"} or {@code "it"})
+		 */
+		public String getIconID() {
+			return iconID;
+		}
+
+		/**
+		 * Returns the XML translation filename under {@code language/}.
+		 *
+		 * @return translation XML filename
+		 */
+		public String getFileName() {
+			return fileName;
+		}
+
+		/**
+		 * Returns the localized native language display name if available.
+		 *
+		 * @return native language display name, falling back to {@link #getName()}
+		 */
+		public String getDisplayName() {
+			String nativeName = nativeNames.get(languageNamesKey);
+			return (nativeName != null && !nativeName.isEmpty()) ? nativeName : name;
+		}
+	}
+
+	private static final LanguageItem[] languageContainer = {
+			new LanguageItem("English", "gb", "english.xml", "english"),
+			new LanguageItem("Italian", "it", "italian.xml", "italian"),
+			new LanguageItem("German", "de", "german.xml", "german"),
+			new LanguageItem("French", "fr", "french.xml", "french"),
+			new LanguageItem("Spanish", "es", "spanish.xml", "spanish"),
+			new LanguageItem("Portuguese", "pt", "portuguese.xml", "portuguese"),
+			new LanguageItem("Dutch", "nl", "nederlands.xml", "dutch"),
+			new LanguageItem("Norwegian", "no", "norwegian.xml", "norwegian"),
+			new LanguageItem("Swedish", "se", "swedish.xml", "swedish"),
+			new LanguageItem("Finnish", "fi", "finnish.xml", "finnish"),
+			new LanguageItem("Danish", "dk", "danish.xml", "danish"),
+			new LanguageItem("Russian", "ru", "russian.xml", "russian"),
+			new LanguageItem("Ukrainian", "ua", "ukrainian.xml", "ukrainian"),
+			new LanguageItem("Polish", "pl", "polish.xml", "polish"),
+			new LanguageItem("Greek", "gr", "greek.xml", "greek"),
+			new LanguageItem("Japanese", "jp", "japanese.xml", "japanese"),
+			new LanguageItem("Korean", "kr", "korean.xml", "korean"),
+			new LanguageItem("Chinese (simp)", "cn", "chinese-simp.xml", "chinese_simp"),
+			new LanguageItem("Chinese (trad)", "cn", "chinese-trad.xml", "chinese_trad"),
+			new LanguageItem("Arabic", "sa", "arabic.xml", "arabic"),
+			new LanguageItem("Hungarian", "hu", "hungarian.xml", "hungarian"),
+			new LanguageItem("Indonesia", "id", "indonesia.xml", "indonesia"),
+			new LanguageItem("Persian", "ir", "persian.xml", "persian"),
+			new LanguageItem("Esperanto", "esp", "esperanto.xml", "esperanto")
+	};
+
+	/**
+	 * Returns all supported language descriptors configured in Rainbow.
+	 *
+	 * @return array of available {@link LanguageItem} entries
+	 */
+	public static final LanguageItem[] getLanguages() {
+		return languageContainer;
+	}
+
+	/**
+	 * Loads the translations for the chosen language. Falls back to English
+	 * defaults if the language is unknown or cannot be read.
+	 *
+	 * @param newLanguage language name (matching {@link LanguageItem#getName()})
+	 * @return true if loaded from its XML file, false otherwise
+	 */
+	public static boolean setLanguage(String newLanguage) {
+		setEnglishDefaults();
+		loadNativeLanguageNames("language/languageNames.xml");
+
+		LanguageItem matched = null;
+		if (newLanguage != null) {
+			for (LanguageItem item : languageContainer) {
+				if (newLanguage.equals(item.getName())
+						|| newLanguage.equalsIgnoreCase(item.getDisplayName())) {
+					matched = item;
+					break;
+				}
+			}
+		}
+		if (matched == null) {
+			System.out.println("language/" + (newLanguage == null ? "null" : newLanguage.toLowerCase())
+					+ ".xml doesn't exist");
+			return false;
+		}
+
+		File xmlFile = new File("language", matched.getFileName());
+		try {
+			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+			DocumentBuilder builder = factory.newDocumentBuilder();
+			Document doc;
+			if (xmlFile.isFile()) {
+				doc = builder.parse(xmlFile);
+			} else {
+				try (InputStream cpStream = Language.class.getResourceAsStream("/language/" + matched.getFileName())) {
+					if (cpStream == null) {
+						System.out.println(xmlFile.getPath() + " doesn't exist");
+						return false;
+					}
+					doc = builder.parse(cpStream);
+				}
+			}
+			NodeList wordNodes = doc.getElementsByTagName("word");
+			for (int i = 0; i < wordNodes.getLength(); i++) {
+				NamedNodeMap attrs = wordNodes.item(i).getAttributes();
+				for (int j = 0; j < attrs.getLength(); j++) {
+					Node attr = attrs.item(j);
+					words.put(attr.getNodeName(), attr.getNodeValue());
+				}
+			}
+			return true;
+		} catch (Exception ex) {
+			System.out.println("Corrupted file: " + xmlFile.getPath());
+			setEnglishDefaults();
+			return false;
+		}
+	}
+
+	private static void loadNativeLanguageNames(String xmlLanguageFile) {
+		File f = new File(xmlLanguageFile);
+		if (!f.isFile()) {
+			return;
+		}
+		try {
+			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+			DocumentBuilder builder = factory.newDocumentBuilder();
+			Document doc = builder.parse(f);
+			NodeList langNodes = doc.getElementsByTagName("language");
+			for (int i = 0; i < langNodes.getLength(); i++) {
+				NamedNodeMap attrs = langNodes.item(i).getAttributes();
+				for (int j = 0; j < attrs.getLength(); j++) {
+					Node attr = attrs.item(j);
+					nativeNames.put(attr.getNodeName(), attr.getNodeValue());
+				}
+			}
+		} catch (Exception ignored) {
+			// Fall back to English names if languageNames.xml is unavailable
+		}
+	}
+
+	private static String word(String key) {
+		return words.getOrDefault(key, "");
+	}
+
+	private static void setEnglishDefaults() {
+		words.clear();
+		words.put("assignment", "Assignment");
+		words.put("averageResponseTime", "Average response time");
+		words.put("averageTurnAround", "Average turn around");
+		words.put("averageWaitingTime", "Average waiting time");
+		words.put("blockedProcesses", "Blocked processes");
+		words.put("configurationFile", "Configuration file (*.xml)");
+		words.put("cpuUsage", "CPU Usage");
+		words.put("cpuUsagePercentage", "CPU Usage (%)");
+		words.put("deadlock", "Deadlock");
+		words.put("deadlockSimulationTerminated", "Deadlock. Simulation terminated");
+		words.put("delay", "Delay (tenth of seconds)");
+		words.put("graphOfResourcesAssignment", "Resource assignment graph");
+		words.put("graphOfRunningProcesses", "Running processes graph");
+		words.put("hideStatistics", "Hide statistics");
+		words.put("noQueue", "No queue");
+		words.put("process", "Process");
+		words.put("processes", "Processes");
+		words.put("readyQueue", "Ready queue");
+		words.put("resource", "Resource");
+		words.put("resources", "Resources");
+		words.put("responseTime", "Response time");
+		words.put("showStatistics", "Show statistics");
+		words.put("simulationAtInitialState", "Simulation at the initial state");
+		words.put("simulationCompleted", "Simulation completed");
+		words.put("state", "State");
+		words.put("statistics", "Statistics");
+		words.put("statisticsOfProcesses", "Process statistics");
+		words.put("statisticsOfTheSimulation", "Simulation statistics");
+		words.put("terminated", "Terminated");
+		words.put("throughput", "Throughput");
+		words.put("turnAround", "Turn around");
+		words.put("waitingTime", "Waiting time");
+
+		words.put("blockedState", "Blocked");
+		words.put("executingState", "Running");
+		words.put("readyState", "Ready");
+		words.put("terminatedState", "Terminated");
+		words.put("toActivateState", "About to be active");
+
+		words.put("about", "About ");
+		words.put("configurationSummary", "Configuration summary");
+		words.put("defaultLayout", "Default layout");
+		words.put("maximumLayout", "Maximum layout");
+		words.put("exit", "Exit");
+		words.put("file", "File");
+		words.put("help", "Help");
+		words.put("modifyConfiguration", "Modify");
+		words.put("newConfiguration", "New");
+		words.put("openConfiguration", "Open");
+		words.put("save", "Save");
+		words.put("simulation", "Simulation");
+		words.put("views", "Views");
+		words.put("exportHTML", "Export (html)");
+		words.put("exportXML", "Export (xml)");
+		words.put("themes", "Themes");
+
+		words.put("loadSavedConfigurationTT", "Load a saved configuration");
+		words.put("modifyConfigurationTT", "Open the configuration panel to modify the current configuration");
+		words.put("moveBackwardStepTT", "Move a step backward");
+		words.put("moveForwardStepTT", "Move a step forward");
+		words.put("moveToFinalStateTT", "Move to the final state");
+		words.put("moveToInitialStateTT", "Move to the initial state");
+		words.put("openConfigurationTT", "Open the configuration panel to start a new simulation");
+		words.put("openHelpWindowTT", "Open the help window");
+		words.put("playAutomaticAdvancementTT", "Play the automatic advancement");
+		words.put("saveConfigurationTT", "Save the configuration");
+		words.put("setDelaySimulationTT", "Set the step size for simulation advancement");
+		words.put("stopAutomaticAdvancementTT", "Stop the automatic advancement");
+		words.put("lafTT", "Theme applied immediately");
+
+		words.put("abort", "Abort");
+		words.put("no", "No");
+		words.put("saveQ", "Do you want to save the configuration?");
+		words.put("submit", "Submit");
+		words.put("yes", "Yes");
+
+		words.put("activationTime", "Activation time");
+		words.put("assignmentPolicy", "Assignment policy");
+		words.put("basePriority", "Base priority");
+		words.put("ceilingPriority", "Ceiling priority");
+		words.put("chooseTheSchedulingPolicy", "Choose the scheduling policy");
+		words.put("executionTime", "Execution time");
+		words.put("multiplicity", "Multiplicity");
+		words.put("name", "Name");
+		words.put("processName", "Process name");
+		words.put("preemption", "Preemption");
+		words.put("requestTime", "Request time");
+		words.put("schedulingPolicy", "Scheduling policy");
+		words.put("timeSlice", "Time slice");
+		words.put("dataInput", "Data input");
+		words.put("accessesToResources", "Resource usage");
+		words.put("policies", "Policies");
+		words.put("defaultName", "Default name");
+		words.put("add", "Add");
+		words.put("modify", "Modify");
+		words.put("remove", "Remove");
+		words.put("accept", "Accept");
+		words.put("processParameters", "Process parameters");
+		words.put("resourceParameters", "Resource parameters");
+		words.put("preemptive", "Preemptive");
+		words.put("ICPP", "ICPP");
+		words.put("accessParameters", "Resource usage parameters");
+		words.put("quantum", "Quantum");
+		words.put("requestDuration", "Request duration");
+
+		words.put("addNewRowTT", "Add new row");
+		words.put("removeSelectedRowTT", "Remove the selected row");
+		words.put("modifySelectedRowTT", "Modify the selected row");
+		words.put("ICPPTT", "Immediate Ceiling Priority Protocol");
+		words.put("onlyForTimeSharingPoliciesTT", "Only for time sharing scheduling policies");
+
+		words.put("ER000", "Error000 - Rainbow configuration file not found or corrupted.\nInitialize default configuration");
+		words.put("ER001", "Error001 - Opened file corrupted");
+		words.put("ER002", "Error002 - File not saved");
+		words.put("ER003", "Error003 - Simulation duration greater than 15000 ticks");
+		words.put("ER004", "Error004 - Priority out of range");
+		words.put("ER005", "Error005 - Execution time not positive");
+		words.put("ER006", "Error006 - Resource request time not valid");
+		words.put("ER007", "Error007 - Multiplicity not positive");
+		words.put("ER008", "Error008 - Ceiling priority out of range");
+		words.put("ER009", "Error009 - Access duration not valid");
+		words.put("ER010", "Error010 - Incompatible access. See the table");
+		words.put("error", "Error");
+		words.put("language", "Language");
+		words.put("zoom", "Zoom:");
+		words.put("attributedHeld", "Attributed (Held)");
+		words.put("requestBlocked", "Request (Blocked)");
+		words.put("cpuIdle", "CPU Idle");
+		words.put("noContentConfigured", "No resources or processes configured.");
+		words.put("lockProtocol", "Lock protocol");
+		words.put("scenarioTitle", "Scenario title");
+		words.put("scenarioDescription", "Description");
+		words.put("schedClass", "Class");
+		words.put("deadline", "Deadline");
+		words.put("period", "Period");
+		words.put("runtimeBudget", "Runtime");
+		words.put("accessMode", "Mode");
+		words.put("cpuCores", "CPU cores");
+		words.put("periodicHorizon", "Periodic horizon");
+		words.put("priorityBoosted", "Priority Boosted");
+		words.put("icppViolation", "ICPP Violation");
+		words.put("comparePolicies", "Compare policies...");
+		words.put("openExample", "Open example");
+		words.put("playSpeed", "Speed (s)");
+	}
+
+	/** Returns localized {@code assignment} label.
+	 * @return localized text */
+	public static String getAssignment() { return word("assignment"); }
+	/** Returns localized {@code averageResponseTime} label.
+	 * @return localized text */
+	public static String getAverageResponseTime() { return word("averageResponseTime"); }
+	/** Returns localized {@code averageTurnAround} label.
+	 * @return localized text */
+	public static String getAverageTurnAround() { return word("averageTurnAround"); }
+	/** Returns localized {@code averageWaitingTime} label.
+	 * @return localized text */
+	public static String getAverageWaitingTime() { return word("averageWaitingTime"); }
+	/** Returns localized {@code blockedProcesses} label.
+	 * @return localized text */
+	public static String getBlockedProcesses() { return word("blockedProcesses"); }
+	/** Returns localized {@code configurationFile} label.
+	 * @return localized text */
+	public static String getConfigurationFile() { return word("configurationFile"); }
+	/** Returns localized {@code cpuUsage} label.
+	 * @return localized text */
+	public static String getCpuUsage() { return word("cpuUsage"); }
+	/** Returns localized {@code cpuUsagePercentage} label.
+	 * @return localized text */
+	public static String getCpuUsagePercentage() { return word("cpuUsagePercentage"); }
+	/** Returns localized {@code deadlock} label.
+	 * @return localized text */
+	public static String getDeadlock() { return word("deadlock"); }
+	/** Returns localized {@code deadlockSimulationTerminated} message.
+	 * @return localized text */
+	public static String getDeadlockSimulationTerminated() { return word("deadlockSimulationTerminated"); }
+	/** Returns localized {@code delay} label.
+	 * @return localized text */
+	public static String getDelay() { return word("delay"); }
+	/** Returns localized {@code graphOfResourcesAssignment} title.
+	 * @return localized text */
+	public static String getGraphOfResourcesAssignment() { return word("graphOfResourcesAssignment"); }
+	/** Returns localized {@code graphOfRunningProcesses} title.
+	 * @return localized text */
+	public static String getGraphOfRunningProcesses() { return word("graphOfRunningProcesses"); }
+	/** Returns localized {@code hideStatistics} label.
+	 * @return localized text */
+	public static String getHideStatistics() { return word("hideStatistics"); }
+	/** Returns localized {@code noQueue} label.
+	 * @return localized text */
+	public static String getNoQueue() { return word("noQueue"); }
+	/** Returns localized {@code process} label.
+	 * @return localized text */
+	public static String getProcess() { return word("process"); }
+	/** Returns localized {@code processes} label.
+	 * @return localized text */
+	public static String getProcesses() { return word("processes"); }
+	/** Returns localized {@code readyQueue} label.
+	 * @return localized text */
+	public static String getReadyQueue() { return word("readyQueue"); }
+	/** Returns localized {@code resource} label.
+	 * @return localized text */
+	public static String getResource() { return word("resource"); }
+	/** Returns localized {@code resources} label.
+	 * @return localized text */
+	public static String getResources() { return word("resources"); }
+	/** Returns localized {@code responseTime} label.
+	 * @return localized text */
+	public static String getResponseTime() { return word("responseTime"); }
+	/** Returns localized {@code showStatistics} label.
+	 * @return localized text */
+	public static String getShowStatistics() { return word("showStatistics"); }
+	/** Returns localized {@code simulationAtInitialState} message.
+	 * @return localized text */
+	public static String getSimulationAtInitialState() { return word("simulationAtInitialState"); }
+	/** Returns localized {@code simulationCompleted} message.
+	 * @return localized text */
+	public static String getSimulationCompleted() { return word("simulationCompleted"); }
+	/** Returns localized {@code state} label.
+	 * @return localized text */
+	public static String getState() { return word("state"); }
+	/** Returns localized {@code statistics} label.
+	 * @return localized text */
+	public static String getStatistics() { return word("statistics"); }
+	/** Returns localized {@code statisticsOfProcesses} label.
+	 * @return localized text */
+	public static String getStatisticsOfProcesses() { return word("statisticsOfProcesses"); }
+	/** Returns localized {@code statisticsOfTheSimulation} label.
+	 * @return localized text */
+	public static String getStatisticsOfTheSimulation() { return word("statisticsOfTheSimulation"); }
+	/** Returns localized {@code terminated} label.
+	 * @return localized text */
+	public static String getTerminated() { return word("terminated"); }
+	/** Returns localized {@code throughput} label.
+	 * @return localized text */
+	public static String getThroughput() { return word("throughput"); }
+	/** Returns localized {@code turnAround} label.
+	 * @return localized text */
+	public static String getTurnAround() { return word("turnAround"); }
+	/** Returns localized {@code waitingTime} label.
+	 * @return localized text */
+	public static String getWaitingTime() { return word("waitingTime"); }
+	/** Returns localized {@code toActivateState} label.
+	 * @return localized text */
+	public static String getToActivateState() { return word("toActivateState"); }
+	/** Returns localized {@code blockedState} label.
+	 * @return localized text */
+	public static String getBlockedState() { return word("blockedState"); }
+	/** Returns localized {@code executingState} label.
+	 * @return localized text */
+	public static String getExecutingState() { return word("executingState"); }
+	/** Returns localized {@code readyState} label.
+	 * @return localized text */
+	public static String getReadyState() { return word("readyState"); }
+	/** Returns localized {@code terminatedState} label.
+	 * @return localized text */
+	public static String getTerminatedState() { return word("terminatedState"); }
+	/** Returns localized About prefix label.
+	 * @return localized text */
+	public static String getAbout() { return word("about"); }
+	/** Returns localized {@code configurationSummary} label.
+	 * @return localized text */
+	public static String getConfigurationSummary() { return word("configurationSummary"); }
+	/** Returns localized {@code defaultLayout} label.
+	 * @return localized text */
+	public static String getDefaultLayout() { return word("defaultLayout"); }
+	/** Returns localized {@code maximumLayout} label.
+	 * @return localized text */
+	public static String getMaximumLayout() { return word("maximumLayout"); }
+	/** Returns localized {@code exit} label.
+	 * @return localized text */
+	public static String getExit() { return word("exit"); }
+	/** Returns localized {@code help} label.
+	 * @return localized text */
+	public static String getHelp() { return word("help"); }
+	/** Returns localized {@code file} label.
+	 * @return localized text */
+	public static String getFile() { return word("file"); }
+	/** Returns localized {@code exportHTML} label.
+	 * @return localized text */
+	public static String getExportHTML() { return word("exportHTML"); }
+	/** Returns localized {@code exportXML} label.
+	 * @return localized text */
+	public static String getExportXML() { return word("exportXML"); }
+	/** Returns localized {@code modifyConfiguration} label.
+	 * @return localized text */
+	public static String getModifyConfiguration() { return word("modifyConfiguration"); }
+	/** Returns localized {@code newConfiguration} label.
+	 * @return localized text */
+	public static String getNewConfiguration() { return word("newConfiguration"); }
+	/** Returns localized {@code openConfiguration} label.
+	 * @return localized text */
+	public static String getOpenConfiguration() { return word("openConfiguration"); }
+	/** Returns localized {@code save} label.
+	 * @return localized text */
+	public static String getSave() { return word("save"); }
+	/** Returns localized {@code simulation} label.
+	 * @return localized text */
+	public static String getSimulation() { return word("simulation"); }
+	/** Returns localized {@code views} label.
+	 * @return localized text */
+	public static String getViews() { return word("views"); }
+	/** Returns localized {@code themes} label.
+	 * @return localized text */
+	public static String getThemes() { return word("themes"); }
+	/** Returns localized tooltip for loading a saved configuration.
+	 * @return localized text */
+	public static String getLoadSavedConfigurationTT() { return word("loadSavedConfigurationTT"); }
+	/** Returns localized tooltip for modifying configuration.
+	 * @return localized text */
+	public static String getModifyConfigurationTT() { return word("modifyConfigurationTT"); }
+	/** Returns localized tooltip for moving backward.
+	 * @return localized text */
+	public static String getMoveBackwardStepTT() { return word("moveBackwardStepTT"); }
+	/** Returns localized tooltip for moving forward.
+	 * @return localized text */
+	public static String getMoveForwardStepTT() { return word("moveForwardStepTT"); }
+	/** Returns localized tooltip for jumping to final state.
+	 * @return localized text */
+	public static String getMoveToFinalStateTT() { return word("moveToFinalStateTT"); }
+	/** Returns localized tooltip for resetting to initial state.
+	 * @return localized text */
+	public static String getMoveToInitialStateTT() { return word("moveToInitialStateTT"); }
+	/** Returns localized tooltip for opening a configuration file.
+	 * @return localized text */
+	public static String getOpenConfigurationTT() { return word("openConfigurationTT"); }
+	/** Returns localized tooltip for opening help.
+	 * @return localized text */
+	public static String getOpenHelpWindowTT() { return word("openHelpWindowTT"); }
+	/** Returns localized tooltip for starting playback.
+	 * @return localized text */
+	public static String getPlayAutomaticAdvancementTT() { return word("playAutomaticAdvancementTT"); }
+	/** Returns localized tooltip for saving configuration.
+	 * @return localized text */
+	public static String getSaveConfigurationTT() { return word("saveConfigurationTT"); }
+	/** Returns localized tooltip for step size spinner.
+	 * @return localized text */
+	public static String getSetDelaySimulationTT() { return word("setDelaySimulationTT"); }
+	/** Returns localized tooltip for stopping advancement.
+	 * @return localized text */
+	public static String getStopAutomaticAdvancementTT() { return word("stopAutomaticAdvancementTT"); }
+	/** Returns localized {@code abort} label.
+	 * @return localized text */
+	public static String getAbort() { return word("abort"); }
+	/** Returns localized {@code no} label.
+	 * @return localized text */
+	public static String getNo() { return word("no"); }
+	/** Returns localized save confirmation prompt.
+	 * @return localized text */
+	public static String getSaveQ() { return word("saveQ"); }
+	/** Returns localized {@code submit} label.
+	 * @return localized text */
+	public static String getSubmit() { return word("submit"); }
+	/** Returns localized {@code yes} label.
+	 * @return localized text */
+	public static String getYes() { return word("yes"); }
+	/** Returns localized {@code activationTime} label.
+	 * @return localized text */
+	public static String getActivationTime() { return word("activationTime"); }
+	/** Returns localized {@code assignmentPolicy} label.
+	 * @return localized text */
+	public static String getAssignmentPolicy() { return word("assignmentPolicy"); }
+	/** Returns localized {@code basePriority} label.
+	 * @return localized text */
+	public static String getBasePriority() { return word("basePriority"); }
+	/** Returns localized {@code ceilingPriority} label.
+	 * @return localized text */
+	public static String getCeilingPriority() { return word("ceilingPriority"); }
+	/** Returns localized {@code chooseTheSchedulingPolicy} label.
+	 * @return localized text */
+	public static String getChooseTheSchedulingPolicy() { return word("chooseTheSchedulingPolicy"); }
+	/** Returns localized {@code executionTime} label.
+	 * @return localized text */
+	public static String getExecutionTime() { return word("executionTime"); }
+	/** Returns localized {@code multiplicity} label.
+	 * @return localized text */
+	public static String getMultiplicity() { return word("multiplicity"); }
+	/** Returns localized {@code name} label.
+	 * @return localized text */
+	public static String getName() { return word("name"); }
+	/** Returns localized {@code processName} label.
+	 * @return localized text */
+	public static String getProcessName() { return word("processName"); }
+	/** Returns localized {@code preemption} label.
+	 * @return localized text */
+	public static String getPreemption() { return word("preemption"); }
+	/** Returns localized {@code requestTime} label.
+	 * @return localized text */
+	public static String getRequestTime() { return word("requestTime"); }
+	/** Returns localized {@code schedulingPolicy} label.
+	 * @return localized text */
+	public static String getSchedulingPolicy() { return word("schedulingPolicy"); }
+	/** Returns localized {@code timeSlice} label.
+	 * @return localized text */
+	public static String getTimeSlice() { return word("timeSlice"); }
+	/** Returns localized {@code dataInput} label.
+	 * @return localized text */
+	public static String getDataInput() { return word("dataInput"); }
+	/** Returns localized {@code accessesToResources} label.
+	 * @return localized text */
+	public static String getAccessesToResources() { return word("accessesToResources"); }
+	/** Returns localized {@code policies} label.
+	 * @return localized text */
+	public static String getPolicies() { return word("policies"); }
+	/** Returns localized {@code defaultName} label.
+	 * @return localized text */
+	public static String getDefaultName() { return word("defaultName"); }
+	/** Returns localized {@code add} label.
+	 * @return localized text */
+	public static String getAdd() { return word("add"); }
+	/** Returns localized {@code modify} label.
+	 * @return localized text */
+	public static String getModify() { return word("modify"); }
+	/** Returns localized {@code remove} label.
+	 * @return localized text */
+	public static String getRemove() { return word("remove"); }
+	/** Returns localized {@code accept} label.
+	 * @return localized text */
+	public static String getAccept() { return word("accept"); }
+	/** Returns localized {@code processParameters} label.
+	 * @return localized text */
+	public static String getProcessParameters() { return word("processParameters"); }
+	/** Returns localized {@code resourceParameters} label.
+	 * @return localized text */
+	public static String getResourceParameters() { return word("resourceParameters"); }
+	/** Returns localized {@code preemptive} label.
+	 * @return localized text */
+	public static String getPreemptive() { return word("preemptive"); }
+	/** Returns localized {@code ICPP} label.
+	 * @return localized text */
+	public static String getICPP() { return word("ICPP"); }
+	/** Returns localized {@code accessParameters} label.
+	 * @return localized text */
+	public static String getAccessParameters() { return word("accessParameters"); }
+	/** Returns localized {@code quantum} label.
+	 * @return localized text */
+	public static String getQuantum() { return word("quantum"); }
+	/** Returns localized error {@code ER000}.
+	 * @return localized text */
+	public static String getER000() { return word("ER000"); }
+	/** Returns localized error {@code ER001}.
+	 * @return localized text */
+	public static String getER001() { return word("ER001"); }
+	/** Returns localized error {@code ER002}.
+	 * @return localized text */
+	public static String getER002() { return word("ER002"); }
+	/** Returns localized error {@code ER003}.
+	 * @return localized text */
+	public static String getER003() { return word("ER003"); }
+	/** Returns localized error {@code ER004}.
+	 * @return localized text */
+	public static String getER004() { return word("ER004"); }
+	/** Returns localized error {@code ER005}.
+	 * @return localized text */
+	public static String getER005() { return word("ER005"); }
+	/** Returns localized error {@code ER006}.
+	 * @return localized text */
+	public static String getER006() { return word("ER006"); }
+	/** Returns localized error {@code ER007}.
+	 * @return localized text */
+	public static String getER007() { return word("ER007"); }
+	/** Returns localized error {@code ER008}.
+	 * @return localized text */
+	public static String getER008() { return word("ER008"); }
+	/** Returns localized error {@code ER009}.
+	 * @return localized text */
+	public static String getER009() { return word("ER009"); }
+	/** Returns localized error {@code ER010}.
+	 * @return localized text */
+	public static String getER010() { return word("ER010"); }
+	/** Returns localized {@code error} label.
+	 * @return localized text */
+	public static String getError() { return word("error"); }
+	/** Returns localized {@code language} label.
+	 * @return localized text */
+	public static String getLanguage() { return word("language"); }
+	/** Returns localized tooltip for adding a table row.
+	 * @return localized text */
+	public static String getAddNewRowTT() { return word("addNewRowTT"); }
+	/** Returns localized ICPP tooltip.
+	 * @return localized text */
+	public static String getICPPTT() { return word("ICPPTT"); }
+	/** Returns localized tooltip for modifying selected row.
+	 * @return localized text */
+	public static String getModifySelectedRowTT() { return word("modifySelectedRowTT"); }
+	/** Returns localized tooltip noting quantum applies only to time-sharing policies.
+	 * @return localized text */
+	public static String getOnlyForTimeSharingPoliciesTT() { return word("onlyForTimeSharingPoliciesTT"); }
+	/** Returns localized tooltip for removing selected row.
+	 * @return localized text */
+	public static String getRemoveSelectedRowTT() { return word("removeSelectedRowTT"); }
+	/** Returns localized {@code requestDuration} label.
+	 * @return localized text */
+	public static String getRequestDuration() { return word("requestDuration"); }
+	/** Returns localized theme/look-and-feel tooltip.
+	 * @return localized text */
+	public static String getLookAndFeelTT() { return word("lafTT"); }
+	/** Returns localized zoom control label.
+	 * @return localized text */
+	public static String getZoom() { return word("zoom"); }
+	/** Returns localized Resource Allocation Graph held-edge legend.
+	 * @return localized text */
+	public static String getAttributedHeld() { return word("attributedHeld"); }
+	/** Returns localized Resource Allocation Graph blocked-request legend.
+	 * @return localized text */
+	public static String getRequestBlocked() { return word("requestBlocked"); }
+	/** Returns localized idle CPU tooltip text.
+	 * @return localized text */
+	public static String getCpuIdle() { return word("cpuIdle"); }
+	/** Returns localized empty-graph message.
+	 * @return localized text */
+	public static String getNoContentConfigured() { return word("noContentConfigured"); }
+	/** Returns localized lock protocol label.
+	 * @return localized text */
+	public static String getLockProtocol() { return word("lockProtocol"); }
+	/** Returns localized scenario title label.
+	 * @return localized text */
+	public static String getScenarioTitle() { return word("scenarioTitle"); }
+	/** Returns localized scenario description label.
+	 * @return localized text */
+	public static String getScenarioDescription() { return word("scenarioDescription"); }
+	/** Returns localized process scheduling class label.
+	 * @return localized text */
+	public static String getSchedulingClass() { return word("schedClass"); }
+	/** Returns localized relative deadline label.
+	 * @return localized text */
+	public static String getDeadline() { return word("deadline"); }
+	/** Returns localized periodic activation interval label.
+	 * @return localized text */
+	public static String getPeriod() { return word("period"); }
+	/** Returns localized CPU runtime budget label.
+	 * @return localized text */
+	public static String getRuntimeBudget() { return word("runtimeBudget"); }
+	/** Returns localized resource lock acquisition mode label.
+	 * @return localized text */
+	public static String getAccessMode() { return word("accessMode"); }
+	/** Returns localized CPU core count label.
+	 * @return localized text */
+	public static String getCpuCores() { return word("cpuCores"); }
+	/** Returns localized periodic horizon label.
+	 * @return localized text */
+	public static String getPeriodicHorizon() { return word("periodicHorizon"); }
+	/** Returns localized priority-boost status label.
+	 * @return localized text */
+	public static String getPriorityBoosted() { return word("priorityBoosted"); }
+	/** Returns localized ICPP violation status label.
+	 * @return localized text */
+	public static String getIcppViolation() { return word("icppViolation"); }
+	/** Returns localized policy-comparison menu label.
+	 * @return localized text */
+	public static String getComparePolicies() { return word("comparePolicies"); }
+	/** Returns localized open-example menu label.
+	 * @return localized text */
+	public static String getOpenExample() { return word("openExample"); }
+	/** Returns localized auto-play interval speed label.
+	 * @return localized text */
+	public static String getPlaySpeed() { return word("playSpeed"); }
+}

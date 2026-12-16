@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration version="2.0">
+  <metadata>
+      <title>Mixed Linux System: Real-Time Audio DSP + Interactive UI + Batch/Idle</title>
+      <category>Linux Unified / Real-World</category>
+      <description>Simulates a complete Linux desktop/embedded stack using Linux Unified (DEADLINE &gt; RT FIFO/RR &gt; CFS &gt; IDLE) with rt_mutex Priority Inheritance on the shared AudioRingBuffer.</description>
+  </metadata>
+      <schedulingPolicy>Linux Unified (RT + CFS)</schedulingPolicy>
+      <assignmentPolicy>Highest Priority First</assignmentPolicy>
+      <timeSlice>2</timeSlice>
+      <concurrencyProtocol>PRIORITY_INHERITANCE</concurrencyProtocol>
+      <icpp>false</icpp>
+  <processes>
+      <process>
+          <name>WriterDaemon</name>
+          <activationTime>0</activationTime>
+          <executionTime>7</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>AudioDSP_RT</name>
+          <activationTime>2</activationTime>
+          <executionTime>4</executionTime>
+          <basePriority>35</basePriority>
+          <schedulingClass>SCHED_FIFO</schedulingClass>
+          <deadline>12</deadline>
+      </process>
+      <process>
+          <name>UIEventLoop</name>
+          <activationTime>3</activationTime>
+          <executionTime>5</executionTime>
+          <basePriority>5</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>GccCompileJob</name>
+          <activationTime>1</activationTime>
+          <executionTime>8</executionTime>
+          <basePriority>-10</basePriority>
+          <schedulingClass>SCHED_BATCH</schedulingClass>
+      </process>
+      <process>
+          <name>TelemetrySync</name>
+          <activationTime>0</activationTime>
+          <executionTime>4</executionTime>
+          <basePriority>-40</basePriority>
+          <schedulingClass>SCHED_IDLE</schedulingClass>
+      </process>
+  </processes>
+  <resources>
+      <resource>
+          <name>AudioRingBuffer</name>
+          <preemptive>false</preemptive>
+          <multiplicity>1</multiplicity>
+          <ceilingPriority>40</ceilingPriority>
+      </resource>
+  </resources>
+  <accesses>
+      <access>
+          <processName>WriterDaemon</processName>
+          <resourceName>AudioRingBuffer</resourceName>
+          <requestTime>1</requestTime>
+          <requestDuration>4</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+      <access>
+          <processName>AudioDSP_RT</processName>
+          <resourceName>AudioRingBuffer</resourceName>
+          <requestTime>1</requestTime>
+          <requestDuration>2</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+  </accesses>
+</configuration>

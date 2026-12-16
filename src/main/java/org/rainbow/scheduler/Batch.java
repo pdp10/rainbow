@@ -18,7 +18,7 @@
  *
  *
  * File: Batch.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 31/01/2007
  * Version: 1.1

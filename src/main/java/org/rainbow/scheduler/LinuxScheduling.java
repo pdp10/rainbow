@@ -7,52 +7,69 @@
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
  * File: LinuxScheduling.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
- * Date: 03/03/2007
- * Version: 1.1
- * 
- * Modifies:
- *  - v.1.0 (03/03/2007): Codify and documentation.
  */
 package org.rainbow.scheduler;
 
+import java.util.LinkedList;
+import org.rainbow.data.PCB;
+
 /**
- * This class implements the Linux scheduling policy. DA FARE
- * 
+ * Linux-inspired virtual-runtime fair scheduler layered onto priority queues.
+ * Within the highest active priority bucket, selects the ready process with the
+ * lowest accumulated CPU execution time ({@link PCB#getExecutedTime()}), breaking
+ * ties in FIFO order.
+ *
  * @author Dalle Pezze Piero
- * @version 1.0
  */
 public class LinuxScheduling extends PriorityRoundRobin {
 
-	/**
-	 * To serializable
-	 */
 	private static final long serialVersionUID = -5005L;
 
 	/**
-	 * It creates a round robin object with the selected time slice and a number
-	 * of priority. Note that minPriority must be < than maximum priority.
-	 * 
-	 * @param timeSlice
-	 *            The value of the time slice.
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * Creates a Linux-style virtual-runtime priority scheduler with the specified time
+	 * slice and priority range (requires {@code minPriority < maxPriority}).
+	 *
+	 * @param timeSlice   time slice in simulation ticks
+	 * @param minPriority minimum base priority bound
+	 * @param maxPriority maximum base priority bound
 	 */
 	public LinuxScheduling(int timeSlice, int minPriority, int maxPriority) {
 		super(timeSlice, minPriority, maxPriority);
+	}
+
+	/**
+	 * Extracts the process from the highest active priority bucket that has accrued the
+	 * least CPU time so far, favoring newly active or I/O-bound processes.
+	 *
+	 * @return next {@link PCB} to dispatch, or {@code null} if empty
+	 */
+	@Override
+	public PCB extract() {
+		for (int key = maxPriority; key >= minPriority; key--) {
+			LinkedList<PCB> queue = readyQueue.get(key);
+			if (queue == null || queue.isEmpty()) {
+				continue;
+			}
+			int bestIdx = 0;
+			int minExecuted = queue.getFirst().getExecutedTime();
+			int idx = 0;
+			for (PCB candidate : queue) {
+				if (candidate.getExecutedTime() < minExecuted) {
+					minExecuted = candidate.getExecutedTime();
+					bestIdx = idx;
+				}
+				idx++;
+			}
+			return queue.remove(bestIdx);
+		}
+		return null;
+	}
+
+	@Override
+	public String toString() {
+		return "Linux";
 	}
 }

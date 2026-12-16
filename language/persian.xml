@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "(xml) صادراتی"/>
     <word themes = "موضوع"/>
     <word lafTT = "شمابایدباردیگرشروع بکنیدکه درخواست کنیداین نگاه بکندواحساس بکند"/>
+    <word zoom = "بزرگنمایی:"/>
+    <word attributedHeld = "تخصیص‌یافته (در اختیار)"/>
+    <word requestBlocked = "درخواستی (مسدود)"/>
+    <word cpuIdle = "پردازنده بیکار"/>
+    <word noContentConfigured = "منبع یا فرآیندی پیکربندی نشده است."/>
+    <word lockProtocol = "پروتکل قفل"/>
+    <word scenarioTitle = "عنوان سناریو"/>
+    <word scenarioDescription = "توضیحات"/>
+    <word schedClass = "کلاس"/>
+    <word deadline = "ضرب‌الاجل"/>
+    <word period = "دوره"/>
+    <word runtimeBudget = "سهم زمان اجرا"/>
+    <word accessMode = "حالت"/>
+    <word cpuCores = "هسته‌های پردازنده"/>
+    <word periodicHorizon = "افق دوره‌ای"/>
+    <word priorityBoosted = "اولویت افزایش یافت"/>
+    <word icppViolation = "نقض ICPP"/>
+    <word comparePolicies = "مقایسه سیاست‌ها..."/>
+    <word openExample = "باز کردن مثال"/>
+    <word playSpeed = "سرعت (ثانیه)"/>
 </words> 
 
 <!-- end file -->

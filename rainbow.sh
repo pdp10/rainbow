@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 #
 # Rainbow - A simulator of computer processes and resources.
 # Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
@@ -17,7 +18,10 @@
 # 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-java -cp "lib/*:target/rainbow-devel-jar-with-dependencies.jar" org.rainbow.main.Rainbow
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR" || exit 1
+
+exec java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-dependencies.jar "$@"
 
 
 # java -jar target/rainbow-*-with-dependencies.jar 

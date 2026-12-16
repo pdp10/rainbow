@@ -18,7 +18,7 @@
  *
  *
  * File: SRTF.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
@@ -55,46 +55,30 @@ public class SRTF extends SJF implements Preemptive {
 	}
 
 	/**
-	 * It returns the process with the minimum remaining time of execution.
-	 * 
-	 * @param ready
-	 *            A process.
-	 * @param inExecution
-	 *            The process actually in execution.
-	 * @return the process with the minimum remaining time of execution.
+	 * Determines whether {@code candidate} has strictly less remaining execution time than {@code running}.
+	 *
+	 * @param candidate newly ready process
+	 * @param running   currently running process
+	 * @return {@code true} if {@code candidate} should preempt {@code running}
 	 */
-	public PCB minor(PCB ready, PCB inExecution) {
-		if (ready.getRemainingTime() < inExecution.getRemainingTime()) {
-			return ready;
-		}
-		return inExecution;
-
+	@Override
+	public boolean shouldPreempt(PCB candidate, PCB running) {
+		return candidate.getRemainingTime() < running.getRemainingTime();
 	}
 
 	/**
-	 * It inserts the new ready process in the ready queue. Before inserting, it
-	 * observes if the new process has a remaining time of execution less than
-	 * the process actually in execution. In these case, it applies the
-	 * preemption of the process in execution and the new process becomes the
-	 * process in execution. It inserts the yield the queue sorted by execution
-	 * time increasing.
-	 * 
-	 * @param ready
-	 *            the process to insert in the ready queue.
+	 * Inserts the ready process and preempts the running process if the new
+	 * process has strictly less remaining time.
+	 *
+	 * @param ready the process to insert in the ready queue
 	 */
+	@Override
 	public void insert(PCB ready) {
-		PCB inExecution = dispatcher.getPCBCurrent();
-		if (inExecution != null) {
-			// there is a process in execution
-			PCB min = minor(ready, inExecution);
-			if (ready.equals(min)) {
-				// Preemption
-				dispatcher.preemptionPCBCurrent();
-				readyQueue.addFirst(inExecution);
-				readyQueue.addFirst(ready);
-			} else {
-				super.insert(ready);
-			}
+		PCB inExecution = dispatcher.getCurrentPcb();
+		if (inExecution != null && shouldPreempt(ready, inExecution)) {
+			dispatcher.preemptCurrentPcb();
+			super.insert(inExecution);
+			super.insert(ready);
 		} else {
 			super.insert(ready);
 		}

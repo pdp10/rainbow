@@ -1,0 +1,186 @@
+package org.rainbow.scheduler.assignment;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.HashSet;
+import java.util.Set;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.Id;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.PCB;
+import org.rainbow.data.Request;
+import org.rainbow.data.SimulatedProcess;
+
+/**
+ * Unit tests for {@code org.rainbow.scheduler.assignpolicies}.
+ */
+class AssignmentPoliciesTest {
+
+	@BeforeEach
+	void resetIds() {
+		Id.resetCounter();
+	}
+
+	private static Request makeRequest(String name, int priority) {
+		SimulatedProcess proc = new SimulatedProcess(name, 0, 5, priority);
+		return new Request(new PCB(proc));
+	}
+
+	@Test
+	void fifoAssignPreservesInsertionOrder() {
+		FIFOAssign policy = new FIFOAssign();
+		assertEquals("First In First Out", policy.toString());
+		assertEquals(0, policy.size());
+		assertNull(policy.extract());
+
+		Request r1 = makeRequest("P1", 1);
+		Request r2 = makeRequest("P2", 10);
+		Request r3 = makeRequest("P3", 5);
+		policy.insert(r1);
+		policy.insert(r2);
+		policy.insert(r3);
+
+		assertEquals(3, policy.size());
+		assertEquals(3, policy.getRequestsQueue().size());
+		assertSame(r1, policy.extract());
+		assertSame(r2, policy.extract());
+		assertSame(r3, policy.extract());
+		assertEquals(0, policy.size());
+		assertNull(policy.extract());
+	}
+
+	@Test
+	void hpfAssignOrdersByHighestPriorityAndBreaksTiesFifo() {
+		HPFAssign policy = new HPFAssign();
+		assertEquals("Highest Priority First", policy.toString());
+		assertEquals(0, policy.size());
+		assertNull(policy.extract());
+
+		Request low = makeRequest("Low", 1);
+		Request high1 = makeRequest("High1", 10);
+		Request mid = makeRequest("Mid", 5);
+		Request high2 = makeRequest("High2", 10);
+
+		policy.insert(low);
+		policy.insert(high1);
+		policy.insert(mid);
+		policy.insert(high2);
+
+		assertEquals(4, policy.size());
+		assertEquals(4, policy.getRequestsQueue().size());
+		assertSame(high1, policy.extract());
+		assertSame(high2, policy.extract());
+		assertSame(mid, policy.extract());
+		assertSame(low, policy.extract());
+		assertNull(policy.extract());
+	}
+
+	@Test
+	void randomAssignExtractsAllInsertedRequests() {
+		RandomAssign policy = new RandomAssign();
+		assertEquals("Random", policy.toString());
+		assertEquals(0, policy.size());
+		assertNull(policy.extract());
+
+		Request r1 = makeRequest("P1", 1);
+		Request r2 = makeRequest("P2", 2);
+		Request r3 = makeRequest("P3", 3);
+		policy.insert(r1);
+		policy.insert(r2);
+		policy.insert(r3);
+
+		assertEquals(3, policy.size());
+		assertEquals(3, policy.getRequestsQueue().size());
+
+		Set<Integer> extractedIds = new HashSet<>();
+		while (policy.size() > 0) {
+			Request next = policy.extract();
+			assertNotNull(next);
+			extractedIds.add(next.getId());
+		}
+		assertEquals(3, extractedIds.size());
+		assertNull(policy.extract());
+	}
+
+	@Test
+	void assignmentPoliciesIgnoreNullInsertions() {
+		FIFOAssign fifo = new FIFOAssign();
+		HPFAssign hpf = new HPFAssign();
+		RandomAssign rnd = new RandomAssign();
+
+		fifo.insert(null);
+		hpf.insert(null);
+		rnd.insert(null);
+
+		assertEquals(0, fifo.size());
+		assertEquals(0, hpf.size());
+		assertEquals(0, rnd.size());
+	}
+
+	@Test
+	void cfsAssignWakesLowestExecutedAndVirtualRuntimeFirst() {
+		CFSAssign cfs = new CFSAssign();
+		PCB busy = new PCB(new SimulatedProcess("Busy", 0, 10, 0));
+		busy.increaseExecutedTime(6);
+		busy.setVirtualRuntime(6000L);
+
+		PCB light = new PCB(new SimulatedProcess("Light", 0, 10, 0));
+		light.increaseExecutedTime(1);
+		light.setVirtualRuntime(1000L);
+
+		cfs.insert(new Request(busy));
+		cfs.insert(new Request(light));
+		assertEquals(light.getSimulatedProcess().getId(), cfs.extract().getId());
+		assertEquals(busy.getSimulatedProcess().getId(), cfs.extract().getId());
+	}
+
+	@Test
+	void srtfAssignWakesShortestRemainingTimeFirst() {
+		SRTFAssign srtf = new SRTFAssign();
+		PCB longJob = new PCB(new SimulatedProcess("Long", 0, 10, 10));
+		PCB shortJob = new PCB(new SimulatedProcess("Short", 0, 2, 1));
+
+		srtf.insert(new Request(longJob));
+		srtf.insert(new Request(shortJob));
+		assertEquals(shortJob.getSimulatedProcess().getId(), srtf.extract().getId());
+		assertEquals(longJob.getSimulatedProcess().getId(), srtf.extract().getId());
+	}
+
+	@Test
+	void rwPoliciesDistinguishReaderAndWriterStarvationPrevention() {
+		NoPreemptiveResource res = new NoPreemptiveResource("RWLock", 1, 10);
+		SimulatedProcess r1 = new SimulatedProcess("Reader1", 0, 5, 1);
+		r1.addNewAccessRequest(res, 0, 3, AccessMode.SHARED);
+		SimulatedProcess r2 = new SimulatedProcess("Reader2", 0, 5, 1);
+		r2.addNewAccessRequest(res, 0, 3, AccessMode.SHARED);
+		SimulatedProcess w1 = new SimulatedProcess("Writer1", 0, 5, 5);
+		w1.addNewAccessRequest(res, 0, 2, AccessMode.EXCLUSIVE);
+
+		PCB pcbR1 = new PCB(r1);
+		pcbR1.getResource();
+		PCB pcbR2 = new PCB(r2);
+		pcbR2.getResource();
+		PCB pcbW1 = new PCB(w1);
+		pcbW1.getResource();
+
+		ReaderPreferringRWAssign rp = new ReaderPreferringRWAssign();
+		rp.insert(new Request(pcbW1));
+		rp.insert(new Request(pcbR1));
+		assertTrue(rp.canAcquireShared(1, 0), "Reader-preferring allows readers even when writer is queued");
+		assertEquals(2, rp.extractOnRelease(0, 0).size() + (rp.extract() != null ? 1 : 0));
+
+		WriterPreferringRWAssign wp = new WriterPreferringRWAssign();
+		wp.insert(new Request(pcbR1));
+		wp.insert(new Request(pcbW1));
+		assertFalse(wp.canAcquireShared(1, 0), "Writer-preferring blocks incoming readers while writer waits");
+		var firstWake = wp.extractOnRelease(0, 0);
+		assertEquals(1, firstWake.size());
+		assertEquals(pcbW1.getSimulatedProcess().getId(), firstWake.get(0).getId());
+		wp.insert(new Request(pcbR2));
+		var readersWake = wp.extractOnRelease(0, 0);
+		assertEquals(2, readersWake.size());
+	}
+}

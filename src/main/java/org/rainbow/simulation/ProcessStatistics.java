@@ -18,7 +18,7 @@
  *
  *
  * File: ProcessStatistics.java
- * Package: simulation
+ * Package: org.rainbow.simulation
  * Author: Stefano Bertolin, Piero Dalle Pezze
  * Date: 28/01/2006
  * Version: 1.2
@@ -72,38 +72,100 @@ public class ProcessStatistics {
 	 */
 	private int turnAround = -1;
 
+	/** Tick index at which execution completed, or {@code -1} if still running/incomplete. */
+	private int completionTick = -1;
+
+	/** Effective absolute deadline tick for deadline-constrained processes. */
+	private final int absoluteDeadline;
+
+	/** Whether the process specifies an explicit deadline constraint. */
+	private final boolean deadlineConfigured;
+
+	/** Whether a completed process finished on or before its deadline. */
+	private boolean deadlineMet = false;
+
 	/**
-	 * It creates a collection of the statistics of a process.
-	 * 
-	 * @param proc
-	 *            The refered process.
-	 * @param executed
-	 *            The list containing, for each tick, the reference to the
-	 *            running process.
+	 * Computes execution, waiting, response, and turnaround metrics for a single process
+	 * in a single {@code O(n)} linear pass over the timeline.
+	 *
+	 * @param process  the simulated process to analyze
+	 * @param executed tick-ordered list of processes scheduled on the CPU
 	 */
-	public ProcessStatistics(SimulatedProcess proc,
-			LinkedList<SimulatedProcess> executed) {
-		process = proc;
-		// count the tick that the process has executed.
-		for (int j = 0; j < executed.size(); j++) {
-			if (executed.get(j) != null && executed.get(j).equals(process))
+	public ProcessStatistics(SimulatedProcess process, List<SimulatedProcess> executed) {
+		this.process = process;
+		this.deadlineConfigured = this.process.hasExplicitDeadline();
+		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
+		List<SimulatedProcess> timeline = (executed != null)
+				? executed
+				: Collections.emptyList();
+		int firstTick = -1;
+		int lastTick = -1;
+		int tick = 0;
+		for (SimulatedProcess scheduled : timeline) {
+			if (scheduled != null && scheduled.equals(this.process)) {
 				cpuUsage++;
+				if (firstTick < 0) {
+					firstTick = tick;
+				}
+				lastTick = tick;
+			}
+			tick++;
 		}
-		cpuUsagePercent = (double) 100 * cpuUsage / executed.size();
-		// Test if the process has terminated.
-		if (cpuUsage == process.getExecutionTime()) {
-			int endExecution = executed.lastIndexOf(process) + 1;
-			waitingTime = endExecution - process.getActivationTime() - cpuUsage;
-			// set the turn around only if the process is terminated
-			turnAround = endExecution - process.getActivationTime();
-		} else
-			waitingTime = executed.size() - process.getActivationTime()
-					- cpuUsage;
-		if (cpuUsage != 0)
-			// set the response time only if the process has already executed at
-			// least for a tick.
-			responseTime = executed.indexOf(process)
-					- process.getActivationTime();
+		finalizeMetrics(timeline.size(), firstTick, lastTick);
+	}
+
+	/**
+	 * Creates metrics for a single process across a multi-core SMP timeline where each
+	 * tick holds the list of processes concurrently executing across CPU cores.
+	 *
+	 * @param process    simulated process to analyze
+	 * @param perTickRun per-tick lists of running processes across cores
+	 * @param smpMarker  marker flag distinguishing the multi-core overload
+	 */
+	public ProcessStatistics(SimulatedProcess process, List<List<SimulatedProcess>> perTickRun,
+			boolean smpMarker) {
+		this.process = process;
+		this.deadlineConfigured = this.process.hasExplicitDeadline();
+		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
+		List<List<SimulatedProcess>> ticks = (perTickRun != null)
+				? perTickRun
+				: Collections.emptyList();
+		int firstTick = -1;
+		int lastTick = -1;
+		int tick = 0;
+		for (List<SimulatedProcess> runningOnCores : ticks) {
+			if (runningOnCores != null) {
+				for (SimulatedProcess scheduled : runningOnCores) {
+					if (scheduled != null && scheduled.equals(this.process)) {
+						cpuUsage++;
+						if (firstTick < 0) {
+							firstTick = tick;
+						}
+						lastTick = tick;
+					}
+				}
+			}
+			tick++;
+		}
+		finalizeMetrics(ticks.size(), firstTick, lastTick);
+	}
+
+	private void finalizeMetrics(int totalTicks, int firstTick, int lastTick) {
+		cpuUsagePercent = totalTicks == 0
+				? 0.0
+				: (double) 100 * cpuUsage / totalTicks;
+		if (cpuUsage == this.process.getExecutionTime() && lastTick >= 0) {
+			int endExecution = lastTick + 1;
+			completionTick = endExecution;
+			waitingTime = Math.max(0, endExecution - this.process.getActivationTime() - cpuUsage);
+			turnAround = endExecution - this.process.getActivationTime();
+			deadlineMet = endExecution <= this.absoluteDeadline;
+		} else {
+			waitingTime = totalTicks - this.process.getActivationTime() - cpuUsage;
+		}
+		if (cpuUsage != 0 && firstTick >= 0) {
+			responseTime = firstTick - this.process.getActivationTime();
+		}
 	}
 
 	/**
@@ -150,6 +212,42 @@ public class ProcessStatistics {
 	 */
 	public int getResponseTime() {
 		return responseTime;
+	}
+
+	/**
+	 * Returns completion tick ({@code lastTick + 1}) or {@code -1} if not yet terminated.
+	 *
+	 * @return completion tick or {@code -1}
+	 */
+	public int getCompletionTick() {
+		return completionTick;
+	}
+
+	/**
+	 * Returns whether an explicit deadline constraint was configured on this process.
+	 *
+	 * @return {@code true} if an explicit relative deadline is set
+	 */
+	public boolean isDeadlineConfigured() {
+		return deadlineConfigured;
+	}
+
+	/**
+	 * Returns the effective absolute deadline tick ({@code activationTime + relativeDeadline}).
+	 *
+	 * @return effective absolute deadline tick
+	 */
+	public int getAbsoluteDeadline() {
+		return absoluteDeadline;
+	}
+
+	/**
+	 * Returns {@code true} when the process completed on or before {@link #getAbsoluteDeadline()}.
+	 *
+	 * @return {@code true} if completed within deadline
+	 */
+	public boolean isDeadlineMet() {
+		return deadlineMet;
 	}
 
 	/**

@@ -18,7 +18,7 @@
  *
  *
  * File: CPU.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 27/11/2014
  * Version: 1.0

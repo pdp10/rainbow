@@ -6,222 +6,236 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: Simulation.java
- * Package: simulation
- * Author: Stefano Bertolin, Piero Dalle Pezze
- * Date: 28/01/2006
- * Version: 1.2
- *
- * Modifies:
- *  v1.3 (19/11/2014): Removed automatic advancement and inserted manual incremental step.
- *  v1.2 (01/02/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  v1.1 (30/01/2006): Codify.
- *  v1.0 (28/01/2006): Documentation.
  */
 package org.rainbow.simulation;
 
-import org.rainbow.gui.*;
-import java.util.*;
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * This is the class that provides to execute a processes and resources
- * simulation. It also provides to compute the most important statistics.
+ * Executes a processes and resources simulation and notifies a
+ * {@link SimulationListener} of state transitions and statistics.
  *
  * @author Stefano Bertolin
  * @author Dalle Pezze Piero
- * @version 1.3
  */
 public class Simulation {
 
-	/**
-	 * It contains, for each tick, the running process. It is used by the GUI to
-	 * draw the schedulation graphic.
-	 */
-	private LinkedList<SimulatedProcess> executingProcesses;
+	private final ArrayList<SimulatedProcess> executingProcesses;
+	private final ArrayList<List<SimulatedProcess>> multiCoreTimeline;
+	private State currentState;
+	private final SimulationListener listener;
+	private final Evolution evolution;
+	private int stepSize = 1;
 
 	/**
-	 * The actual time.
-	 */
-	private State now;
-
-	/**
-	 * The GUI reference.
-	 */
-	private RainbowMainGUI rainbowMainGUI;
-
-	/**
-	 * The RainbowViews reference.
-	 */
-	private RainbowViews rainbowViews;
-
-	/**
-	 * The evolution reference. It contains the history of the simulation.
-	 */
-	private Evolution evolution;
-
-	/**
-	 * The incremental step of a tick (in the GUI).
-	 */
-	private int delay = 1;
-
-	/**
-	 * It creates a simulation of processes.
+	 * Creates a simulation controller for the given configuration and optional observer.
 	 *
-	 * @param conf
-	 *            The user configuration.
-	 * @param GUI
-	 *            The GUI reference.
+	 * @param configuration simulation configuration
+	 * @param listener      observer notified on state, timeline, and statistics updates,
+	 *                      or {@code null} for headless runs
 	 */
-	public Simulation(Configuration conf, RainbowMainGUI GUI) {
-		rainbowMainGUI = GUI;
-		rainbowViews = rainbowMainGUI.getViews();
-		now = null;
-		executingProcesses = new LinkedList<SimulatedProcess>();
-		evolution = new Evolution(conf);
+	public Simulation(Configuration configuration, SimulationListener listener) {
+		this.listener = listener;
+		this.currentState = null;
+		this.executingProcesses = new ArrayList<SimulatedProcess>();
+		this.multiCoreTimeline = new ArrayList<List<SimulatedProcess>>();
+		this.evolution = new Evolution(configuration);
 	}
 
 	/**
-	 * It returns the delay between a tick of simulation and its following. (The
-	 * incremental step).
+	 * Returns the effective configuration simulated (with periodic job expansion applied when configured).
 	 *
-	 * @return delay.
+	 * @return effective simulation configuration
 	 */
-	public int getDelay() {
-		return delay;
+	public Configuration getEffectiveConfiguration() {
+		return evolution.getEffectiveConfiguration();
 	}
 
 	/**
-	 * It sets the delay between a tick of simulation and its following. (The
-	 * incremental step)
+	 * Returns the number of ticks advanced or rewound per step.
 	 *
-	 * @param delay
-	 * 
+	 * @return step size in ticks (at least {@code 1})
 	 */
-	public void setDelay(int delay) {
-		this.delay = delay;
+	public int getStepSize() {
+		return stepSize;
 	}
 
 	/**
-	 * It moves the simulation forward of a tick of time.
-	 * 
-	 * @return True if the next state exists, false otherwise (the simulation
-	 *         finished).
+	 * Sets the number of ticks moved per {@link #forward()} or {@link #backward()} call.
+	 *
+	 * @param stepSize desired step size (clamped to a minimum of {@code 1})
+	 */
+	public void setStepSize(int stepSize) {
+		this.stepSize = Math.max(1, stepSize);
+	}
+
+	/**
+	 * Advances the simulation by up to {@link #getStepSize()} ticks.
+	 *
+	 * @return {@code true} if more ticks remain, or {@code false} if termination was reached
 	 */
 	public boolean forward() {
-		boolean carryon = true;
-		for (int i = 0; i < delay && carryon; i++) {
-			State next = evolution.forward();
-			// the simulation is finished.
-			if (next == null) {
-				rainbowMainGUI.setSimTerminated();
-				carryon = false;
+		boolean canContinue = true;
+		for (int i = 0; i < stepSize && canContinue; i++) {
+			State nextState = evolution.forward();
+			if (nextState == null) {
+				if (listener != null) {
+					listener.onSimulationTerminated();
+				}
+				canContinue = false;
 			} else {
-				executingProcesses.add(next.getRunning());
-				rainbowViews.viewRunningProcesses(executingProcesses);
-				if (now != next) {
-					now = next;
-					rainbowViews.updateState(next);
+				executingProcesses.add(nextState.getRunning());
+				multiCoreTimeline.add(nextState.getRunningProcesses());
+				if (listener != null) {
+					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+					listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+				}
+				if (currentState != nextState) {
+					currentState = nextState;
+					if (listener != null) {
+						listener.onStateChanged(nextState);
+					}
 				}
 				if (executingProcesses.size() == evolution.getDuration()) {
-					rainbowMainGUI.setSimTerminated();
-					carryon = false;
+					if (listener != null) {
+						listener.onSimulationTerminated();
+					}
+					canContinue = false;
 				}
 			}
 		}
-		return carryon;
+		return canContinue;
 	}
 
 	/**
-	 * It moves the simulation backward of a tick of time.
-	 * 
-	 * @return True the previous state exists, false otherwise (the simulation
-	 *         is at start).
+	 * Rewinds the simulation by up to {@link #getStepSize()} ticks.
+	 *
+	 * @return {@code true} if the simulation remains past the initial state, or
+	 *         {@code false} if it returned to the initial state
 	 */
 	public boolean backward() {
-		boolean carryon = true;
-		for (int i = 0; i < delay && carryon; i++) {
-			State previous = evolution.backward();
-			// There is not a previous
-			if (previous == null) {
+		boolean canContinue = true;
+		for (int i = 0; i < stepSize && canContinue; i++) {
+			State previousState = evolution.backward();
+			if (previousState == null) {
 				executingProcesses.clear();
-				now = null;
-				carryon = false;
+				multiCoreTimeline.clear();
+				currentState = null;
+				canContinue = false;
 			} else {
-				executingProcesses.removeLast();
-				rainbowViews.viewRunningProcesses(executingProcesses);
-				if (now != previous) {
-					now = previous;
-					rainbowViews.updateState(previous);
+				executingProcesses.remove(executingProcesses.size() - 1);
+				if (!multiCoreTimeline.isEmpty()) {
+					multiCoreTimeline.remove(multiCoreTimeline.size() - 1);
+				}
+				if (listener != null) {
+					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+					listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+				}
+				if (currentState != previousState) {
+					currentState = previousState;
+					if (listener != null) {
+						listener.onStateChanged(previousState);
+					}
 				}
 			}
 		}
-		return carryon;
+		return canContinue;
 	}
 
 	/**
-	 * It moves the simulation at start.
+	 * Resets the simulation to its initial state at tick 0 and notifies the listener.
 	 */
 	public void start() {
 		evolution.start();
 		executingProcesses.clear();
-		now = null;
-		// Reset the rainbowMainGUI
-		rainbowMainGUI.setStartUp();
+		multiCoreTimeline.clear();
+		currentState = null;
+		if (listener != null) {
+			listener.onSimulationReset();
+		}
 	}
 
 	/**
-	 * It moves the simulation at the end.
+	 * Fast-forwards directly to the final state of the simulation.
 	 */
 	public void end() {
-		State j = null, i = evolution.forward();
-		while (i != null) {
-			executingProcesses.add(i.getRunning());
-			j = i;
-			i = evolution.forward();
+		State lastState = null;
+		State nextState = evolution.forward();
+		while (nextState != null) {
+			executingProcesses.add(nextState.getRunning());
+			multiCoreTimeline.add(nextState.getRunningProcesses());
+			lastState = nextState;
+			nextState = evolution.forward();
 		}
-		if (j != null) {
-			now = j;
-			rainbowViews.updateState(j);
-			rainbowViews.viewRunningProcesses(executingProcesses);
+		if (lastState != null) {
+			currentState = lastState;
+			if (listener != null) {
+				listener.onStateChanged(lastState);
+				listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+				listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+			}
 		}
-		// Signal the rainbowMainGUI that the simulation is finished
-		rainbowMainGUI.setSimTerminated();
+		if (listener != null) {
+			listener.onSimulationTerminated();
+		}
 	}
 
 	/**
-	 * It computes the statistics until this point of the simulation.
+	 * Computes statistics up to the current tick and notifies the registered listener.
 	 */
 	public void statistics() {
-		if (executingProcesses.size() == evolution.getDuration()) {
-			LinkedList<SimulatedProcess> last = new LinkedList<SimulatedProcess>(
-					executingProcesses);
-			last.removeLast();
-			rainbowViews.viewStatistics(new Statistics(now, last));
-		} else if (executingProcesses.size() > 0) {
-			rainbowViews
-					.viewStatistics(new Statistics(now, executingProcesses));
+		if (listener == null || executingProcesses.isEmpty()) {
+			return;
 		}
+		listener.onStatisticsUpdated(computeStatistics());
 	}
 
 	/**
-	 * It returns the duration of the simulation.
+	 * Computes and returns statistics up to the current execution point without requiring a UI listener.
 	 *
-	 * @return the duration of the simulation expressed in tick of time.
+	 * @return computed {@link Statistics}, or an empty statistics snapshot before tick 0
+	 */
+	public Statistics computeStatistics() {
+		boolean atEnd = executingProcesses.size() == evolution.getDuration() && !executingProcesses.isEmpty();
+		int activeEnd = atEnd ? executingProcesses.size() - 1 : executingProcesses.size();
+		if (activeEnd == 0) {
+			return new Statistics(currentState, Collections.emptyList());
+		}
+		if (evolution.getEffectiveConfiguration().getCpuCores() > 1) {
+			return Statistics.fromMultiCoreTimeline(currentState, multiCoreTimeline.subList(0, activeEnd));
+		}
+		return new Statistics(currentState, executingProcesses.subList(0, activeEnd));
+	}
+
+	/**
+	 * Returns the total simulation duration in ticks.
+	 *
+	 * @return total ticks in the simulation
 	 */
 	public int getDuration() {
 		return evolution.getDuration();
 	}
 
+	/**
+	 * Returns the number of ticks executed so far.
+	 *
+	 * @return current simulation tick ({@code 0..getDuration()})
+	 */
+	public int getCurrentTick() {
+		return executingProcesses.size();
+	}
+
+	/**
+	 * Returns the most recently entered simulation state snapshot.
+	 *
+	 * @return current {@link State}, or {@code null} when at the initial state
+	 */
+	public State getCurrentState() {
+		return currentState;
+	}
 }
