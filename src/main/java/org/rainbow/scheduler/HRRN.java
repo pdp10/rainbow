@@ -18,7 +18,7 @@
  *
  *
  * File: HRRN.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
@@ -36,14 +36,11 @@ import org.rainbow.data.*;
 import org.rainbow.simulation.*;
 
 /**
- * This class implements the scheduling algorithm HRRN (Highest Response Ratio
- * Next). </br>The response ratio of a process is: </br> response ratio =
- * (exptected execution time + waiting time) / expected execution time. </br>The
- * waiting time and the response ratio are computed for each extraction. It is
- * extracted the process having highest response ratio. This policy is fairness.
- * 
+ * Implements the Highest Response Ratio Next (HRRN) scheduling algorithm.
+ * The response ratio of each waiting process is computed on extraction as:
+ * {@code (remaining_execution_time + waiting_time) / remaining_execution_time}.
+ *
  * @author Piero Dalle Pezze
- * @version 1.2
  */
 public class HRRN implements Interactive {
 
@@ -96,11 +93,10 @@ public class HRRN implements Interactive {
 	}
 
 	/**
-	 * It is extracted the process having highest response ratio. The response
-	 * ratio of a process is defined so: </br> response_ratio =
-	 * (expected_execution_time + waiting_time) / expected_execution_time.
-	 * 
-	 * @return the process having the highest response ratio.
+	 * Extracts and returns the process with the highest response ratio:
+	 * {@code (remaining_execution_time + waiting_time) / remaining_execution_time}.
+	 *
+	 * @return the process with the highest response ratio, or {@code null} if empty
 	 */
 	public PCB extract() {
 		if (readyQueue.size() > 0) {

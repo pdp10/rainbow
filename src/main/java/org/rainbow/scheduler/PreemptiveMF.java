@@ -32,8 +32,15 @@ public class PreemptiveMF extends MF implements Preemptive {
 
 	private static final long serialVersionUID = -5010L;
 
+	/** Tracks whether a preemption happened during the current dispatch cycle. */
 	protected boolean preemption = false;
 
+	/**
+	 * Creates a preemptive multilevel feedback scheduling policy.
+	 *
+	 * @param timeSlice base time slice in ticks
+	 * @param level     maximum number of priority queue levels
+	 */
 	public PreemptiveMF(int timeSlice, int level) {
 		super(timeSlice, level);
 	}

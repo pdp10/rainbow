@@ -18,7 +18,7 @@
  *
  *
  * File: Configuration.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Bertolin Stefano, Dalle Pezze Piero
  * Date: 31/01/2006
  * Version: 1.2
@@ -115,7 +115,7 @@ public class Configuration implements Serializable {
 	 *            The list of processes.
 	 * @param resources
 	 *            The list of resources.
-	 * @param timeslice
+	 * @param timeSlice
 	 *            The time slice for time-sharing scheduling policy.
 	 */
 	public Configuration(String assignmentPolicy, String schedulingPolicy,
@@ -145,6 +145,8 @@ public class Configuration implements Serializable {
 
 	/**
 	 * Enables or disables the Immediate Ceiling Priority Protocol.
+	 *
+	 * @param icpp {@code true} to enable ICPP, {@code false} to disable it
 	 */
 	public void setICPP(boolean icpp) {
 		this.icpp = icpp;

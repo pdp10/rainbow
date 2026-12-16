@@ -43,7 +43,7 @@ jobs:
 
       - name: Verify packaged JAR and launcher
         run: |
-          test -f target/rainbow-devel-jar-with-dependencies.jar
+          test -f target/rainbow-4.0.0-jar-with-dependencies.jar
           if command -v xvfb-run >/dev/null 2>&1; then
             set +e
             xvfb-run -a timeout 4s ./rainbow.sh

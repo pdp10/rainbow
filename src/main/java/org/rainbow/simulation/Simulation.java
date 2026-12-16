@@ -36,6 +36,13 @@ public class Simulation {
 	private final Evolution evolution;
 	private int stepSize = 1;
 
+	/**
+	 * Creates a simulation controller for the given configuration and optional observer.
+	 *
+	 * @param configuration simulation configuration
+	 * @param listener      observer notified on state, timeline, and statistics updates,
+	 *                      or {@code null} for headless runs
+	 */
 	public Simulation(Configuration configuration, SimulationListener listener) {
 		this.listener = listener;
 		this.currentState = null;
@@ -43,14 +50,29 @@ public class Simulation {
 		this.evolution = new Evolution(configuration);
 	}
 
+	/**
+	 * Returns the number of ticks advanced or rewound per step.
+	 *
+	 * @return step size in ticks (at least {@code 1})
+	 */
 	public int getStepSize() {
 		return stepSize;
 	}
 
+	/**
+	 * Sets the number of ticks moved per {@link #forward()} or {@link #backward()} call.
+	 *
+	 * @param stepSize desired step size (clamped to a minimum of {@code 1})
+	 */
 	public void setStepSize(int stepSize) {
 		this.stepSize = Math.max(1, stepSize);
 	}
 
+	/**
+	 * Advances the simulation by up to {@link #getStepSize()} ticks.
+	 *
+	 * @return {@code true} if more ticks remain, or {@code false} if termination was reached
+	 */
 	public boolean forward() {
 		boolean canContinue = true;
 		for (int i = 0; i < stepSize && canContinue; i++) {
@@ -82,6 +104,12 @@ public class Simulation {
 		return canContinue;
 	}
 
+	/**
+	 * Rewinds the simulation by up to {@link #getStepSize()} ticks.
+	 *
+	 * @return {@code true} if the simulation remains past the initial state, or
+	 *         {@code false} if it returned to the initial state
+	 */
 	public boolean backward() {
 		boolean canContinue = true;
 		for (int i = 0; i < stepSize && canContinue; i++) {
@@ -106,6 +134,9 @@ public class Simulation {
 		return canContinue;
 	}
 
+	/**
+	 * Resets the simulation to its initial state at tick 0 and notifies the listener.
+	 */
 	public void start() {
 		evolution.start();
 		executingProcesses.clear();
@@ -115,6 +146,9 @@ public class Simulation {
 		}
 	}
 
+	/**
+	 * Fast-forwards directly to the final state of the simulation.
+	 */
 	public void end() {
 		State lastState = null;
 		State nextState = evolution.forward();
@@ -135,6 +169,9 @@ public class Simulation {
 		}
 	}
 
+	/**
+	 * Computes statistics up to the current tick and notifies the registered listener.
+	 */
 	public void statistics() {
 		if (listener == null) {
 			return;
@@ -150,14 +187,29 @@ public class Simulation {
 		}
 	}
 
+	/**
+	 * Returns the total simulation duration in ticks.
+	 *
+	 * @return total ticks in the simulation
+	 */
 	public int getDuration() {
 		return evolution.getDuration();
 	}
 
+	/**
+	 * Returns the number of ticks executed so far.
+	 *
+	 * @return current simulation tick ({@code 0..getDuration()})
+	 */
 	public int getCurrentTick() {
 		return executingProcesses.size();
 	}
 
+	/**
+	 * Returns the most recently entered simulation state snapshot.
+	 *
+	 * @return current {@link State}, or {@code null} when at the initial state
+	 */
 	public State getCurrentState() {
 		return currentState;
 	}

@@ -18,7 +18,7 @@
  *
  *
  * File: TimeSharing.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
@@ -83,15 +83,12 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	}
 
 	/**
-	 * It creates a round robin object with the selected time slice and a number
-	 * of priority. Note that minPriority must be < than maximum priority.
-	 * 
-	 * @param timeSlice
-	 *            The value of the time slice.
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * Creates a priority round-robin policy with the given time slice and priority range
+	 * (requires {@code minPriority < maxPriority}).
+	 *
+	 * @param timeSlice   time slice in ticks
+	 * @param minPriority minimum configured priority
+	 * @param maxPriority maximum configured priority
 	 */
 	public PriorityRoundRobin(int timeSlice, int minPriority, int maxPriority) {
 		super(timeSlice);
@@ -104,6 +101,13 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		}
 	}
 
+	/**
+	 * Returns the FIFO ready queue associated with {@code prio}, dynamically creating
+	 * one if {@code prio} falls outside the initial range (for instance under ICPP ceiling elevation).
+	 *
+	 * @param prio active priority bucket key
+	 * @return the FIFO queue for that priority
+	 */
 	protected LinkedList<PCB> queueForPriority(int prio) {
 		LinkedList<PCB> queue = readyQueue.get(prio);
 		if (queue == null) {

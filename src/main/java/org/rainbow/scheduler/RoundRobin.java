@@ -18,7 +18,7 @@
  *
  *
  * File: RoundRobin.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2

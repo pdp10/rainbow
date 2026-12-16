@@ -12,10 +12,21 @@ public final class RandomConfigurationGenerator {
 	private RandomConfigurationGenerator() {
 	}
 
+	/**
+	 * Generates a valid random simulation configuration using a default {@link Random} instance.
+	 *
+	 * @return a newly generated {@link Configuration}
+	 */
 	public static Configuration generate() {
 		return generate(new Random());
 	}
 
+	/**
+	 * Generates a valid random simulation configuration bounded by {@link RainbowConfig}.
+	 *
+	 * @param random the pseudorandom generator to use
+	 * @return a newly generated {@link Configuration}
+	 */
 	public static Configuration generate(Random random) {
 		Id.resetCounter();
 

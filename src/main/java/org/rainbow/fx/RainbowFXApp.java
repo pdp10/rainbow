@@ -109,6 +109,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Simulation simulation;
 	private boolean configurationSaved = false;
 
+	/**
+	 * Creates the JavaFX {@link Application} instance.
+	 */
+	public RainbowFXApp() {
+	}
+
+	/**
+	 * Launches the Rainbow JavaFX window.
+	 *
+	 * @param args command-line arguments forwarded to {@link Application#launch(String...)}
+	 */
 	public static void launchApp(String[] args) {
 		launch(args);
 	}
@@ -714,7 +725,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void openHelp() {
-		File pdfManual = new File("doc/user_manual/rainbow_manual_3_2_2.pdf");
+		File pdfManual = new File("doc/user_manual/rainbow_manual_4_0_0.pdf");
 		if (pdfManual.isFile()) {
 			getHostServices().showDocument(pdfManual.toURI().toString());
 			return;

@@ -18,7 +18,7 @@
  *
  *
  * File: TimeSharing.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/04/01/2006
  * Version: 1.2
@@ -55,15 +55,12 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	protected boolean preemption = false;
 
 	/**
-	 * It creates a round robin object with the selected time slice and a number
-	 * of priority. Note that minPriority must be < than maximum priority.
-	 * 
-	 * @param timeSlice
-	 *            The value of the time slice.
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * Creates a preemptive priority round-robin policy with the specified time
+	 * slice and priority range (requires {@code minPriority < maxPriority}).
+	 *
+	 * @param timeSlice   time slice in ticks
+	 * @param minPriority minimum configured priority
+	 * @param maxPriority maximum configured priority
 	 */
 	public PreemptiveOnPriorityRoundRobin(int timeSlice, int minPriority,
 			int maxPriority) {
@@ -71,13 +68,11 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	}
 
 	/**
-	 * It returns the process with the minimum priority.
-	 * 
-	 * @param ready
-	 *            The ready process with the greatest priority.
-	 * @param running
-	 *            The running process.
-	 * @return The process with the minimum priority.
+	 * Determines whether {@code candidate} has strictly higher active priority than {@code running}.
+	 *
+	 * @param candidate newly ready process
+	 * @param running   currently running process
+	 * @return {@code true} if {@code candidate} should preempt {@code running}
 	 */
 	@Override
 	public boolean shouldPreempt(PCB candidate, PCB running) {

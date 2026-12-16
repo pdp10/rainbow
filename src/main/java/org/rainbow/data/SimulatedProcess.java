@@ -18,7 +18,7 @@
  *
  *
  * File: SimulatedSimulatedProcess.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.2
@@ -290,7 +290,7 @@ public class SimulatedProcess implements Serializable {
 	 *            The process execution time
 	 * @param initialPriority
 	 *            The process initial priority.
-	 * @see Id#returnNewId()
+	 * @see Id#nextId()
 	 */
 	public SimulatedProcess(String name, int activationTime, int executionTime,
 			int initialPriority) {

@@ -35,6 +35,12 @@ public class Statistics {
 	private double averageResponseTime = 0;
 	private final ArrayList<ProcessStatistics> processStatistics;
 
+	/**
+	 * Computes aggregate and per-process metrics from the given state and execution timeline.
+	 *
+	 * @param currentState current simulation state snapshot, or {@code null}
+	 * @param executed     tick-by-tick list of processes scheduled on the CPU
+	 */
 	public Statistics(State currentState, LinkedList<SimulatedProcess> executed) {
 		processStatistics = new ArrayList<ProcessStatistics>();
 		LinkedList<SimulatedProcess> timeline = (executed != null)
@@ -103,22 +109,47 @@ public class Statistics {
 				: (double) 100 * completed / timeline.size();
 	}
 
+	/**
+	 * Returns the mean waiting time across all active/completed processes.
+	 *
+	 * @return average waiting time in ticks
+	 */
 	public double getAverageWaitingTime() {
 		return averageWaitingTime;
 	}
 
+	/**
+	 * Returns the mean response time across processes that have begun execution.
+	 *
+	 * @return average response time in ticks
+	 */
 	public double getAverageResponseTime() {
 		return averageResponseTime;
 	}
 
+	/**
+	 * Returns the mean turnaround time across completed processes.
+	 *
+	 * @return average turnaround time in ticks
+	 */
 	public double getAverageTurnAround() {
 		return averageTurnAround;
 	}
 
+	/**
+	 * Returns system throughput as completed processes per 100 CPU ticks.
+	 *
+	 * @return throughput percentage
+	 */
 	public double getThroughput() {
 		return throughput;
 	}
 
+	/**
+	 * Returns individual statistics records for every process in the state.
+	 *
+	 * @return list of {@link ProcessStatistics} entries
+	 */
 	public ArrayList<ProcessStatistics> getProcessesStatistics() {
 		return processStatistics;
 	}

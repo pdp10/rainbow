@@ -18,7 +18,7 @@
  *
  *
  * File: RainbowConfig.java
- * Package: gui.input
+ * Package: org.rainbow.config
  * Author: Dalle Pezze Piero
  * Date: 01/03/2007
  * Version: 1.2
@@ -57,11 +57,16 @@ import java.text.*;
  */
 public final class RainbowConfig {
 
-	/**
-	 * The name of the application: Rainbow - A simulator of processes
-	 * management in a multitasking computer.
-	 */
-	private static String applicationName = "Rainbow";
+	private RainbowConfig() {
+	}
+
+	/** Semantic version of the Rainbow application. */
+	public static final String APPLICATION_VERSION = "4.0.0";
+
+	/** Default window title and configured application name. */
+	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
+
+	private static String applicationName = DEFAULT_APPLICATION_NAME;
 
 	private static int maxProcessesNumber = 100;
 
@@ -91,7 +96,7 @@ public final class RainbowConfig {
 
 	private static String theme = "Light";
 
-	private static String laf = "InfoNode";
+	private static String laf = "JavaFX";
 
 	// This value can change only here. It is the maximum length of the
 	// simulation
@@ -123,8 +128,12 @@ public final class RainbowConfig {
 	private static String msg = "";
 
 	/**
-	 * It initializes the configuration of Rainbow by config.xml file. If this
-	 * file contains not ammissible values, it loads the default configuration.
+	 * Initializes the configuration of Rainbow from {@code config/config.xml}.
+	 * If that file cannot be parsed or contains out-of-range values, the default
+	 * configuration is loaded instead.
+	 *
+	 * @return {@code true} if {@code config/config.xml} was loaded without errors;
+	 *         {@code false} if defaults were applied
 	 */
 	public static boolean setRainbowConfig() {
 		String xmlFile = "config/config.xml";
@@ -247,7 +256,7 @@ public final class RainbowConfig {
 	 * It sets the default configuration of Rainbow.
 	 */
 	private static void setDefaultRainbowConfig() {
-		applicationName = "Rainbow";
+		applicationName = DEFAULT_APPLICATION_NAME;
 		maxProcessesNumber = 100;
 		maxResourcesNumber = 100;
 		maxAccessesNumber = 500;
@@ -261,7 +270,7 @@ public final class RainbowConfig {
 		maxQuantum = 99;
 		maxLevelInMFpolicies = 10;
 		language = Language.getLanguages()[0].getName();
-		laf = "InfoNode";
+		laf = "JavaFX";
 		System.out.println("Setting the default configuration of Rainbow.");
 	}
 
@@ -361,15 +370,14 @@ public final class RainbowConfig {
 	 *         "JGoodies".
 	 */
 	private static boolean setLookAndFeel() {
-		if (laf.equals("System"))
+		if (laf.equals("JavaFX")
+				|| laf.equals("System")
+				|| laf.equals("InfoNode")
+				|| laf.equals("JGoodies")
+				|| laf.equals("NimRod")) {
 			return true;
-		if (laf.equals("InfoNode"))
-			return true;
-		if (laf.equals("JGoodies"))
-			return true;
-		if (laf.equals("NimRod"))
-			return true;
-		laf = "InfoNode";
+		}
+		laf = "JavaFX";
 		return false;
 	}
 
@@ -396,9 +404,10 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * It saves in the config.xml file the theme setted.
-	 * 
-	 * @return true if the theme was saved, false otherwise.
+	 * Saves the selected UI theme to {@code config/config.xml}.
+	 *
+	 * @param themeName theme name (for example {@code "Light"} or {@code "Dark"})
+	 * @return {@code true} if the configuration was saved, {@code false} otherwise
 	 */
 	public static boolean saveTheme(String themeName) {
 		theme = themeName;
@@ -406,9 +415,10 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * It saves in the config.xml file the look and feel setted.
-	 * 
-	 * @return true if the look and feel was saved, false otherwise.
+	 * Saves the selected look-and-feel identifier to {@code config/config.xml}.
+	 *
+	 * @param lafName look-and-feel identifier (for example {@code "JavaFX"})
+	 * @return {@code true} if the configuration was saved, {@code false} otherwise
 	 */
 	public static boolean saveLookAndFeel(String lafName) {
 		laf = lafName;
@@ -416,9 +426,10 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * It saves in the config.xml file the language setted.
-	 * 
-	 * @return true if the language was saved, false otherwise.
+	 * Saves the selected language to {@code config/config.xml}.
+	 *
+	 * @param newLanguage language name or localized display name
+	 * @return {@code true} if the configuration was saved, {@code false} otherwise
 	 */
 	public static boolean saveLanguage(String newLanguage) {
 		final Language.LanguageItem[] languages = Language.getLanguages();
@@ -521,9 +532,24 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * It saves on file the configuration of Rainbow.
-	 * 
-	 * @return true if the configuration was saved, false otherwise.
+	 * Validates and saves the core Rainbow bounds and application name to
+	 * {@code config/config.xml}.
+	 *
+	 * @param applicationNameValue      configured application name
+	 * @param maxProcessesValue         maximum number of processes
+	 * @param maxResourcesValue         maximum number of resources
+	 * @param maxAccessesValue          maximum number of resource accesses
+	 * @param maxATValue                maximum process activation time
+	 * @param maxETValue                maximum process execution time
+	 * @param minPriorityValue          minimum base process priority
+	 * @param maxPriorityValue          maximum base process priority
+	 * @param minCeilingPriorityValue   minimum resource ceiling priority
+	 * @param maxCeilingPriorityValue   maximum resource ceiling priority
+	 * @param maxMultiplicityValue      maximum resource multiplicity
+	 * @param maxQuantumValue           maximum time slice / quantum
+	 * @param maxLevelInMFpoliciesValue number of multilevel feedback queues
+	 * @return {@code true} if validation errors occurred (so defaults were
+	 *         restored); {@code false} if saved successfully
 	 */
 	public static boolean saveConfiguration(String applicationNameValue,
 			int maxProcessesValue, int maxResourcesValue, int maxAccessesValue,
@@ -560,9 +586,18 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * It returns the application name.
+	 * Returns the semantic version of the application.
 	 *
-	 * @return the application name.
+	 * @return the application version string
+	 */
+	public static String getApplicationVersion() {
+		return APPLICATION_VERSION;
+	}
+
+	/**
+	 * Returns the configured application name.
+	 *
+	 * @return the application name
 	 */
 	public static String getApplicationName() {
 		return applicationName;

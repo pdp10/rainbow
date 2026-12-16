@@ -18,7 +18,7 @@
  *
  *
  * File: Request.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 04/02/2007
  * Version: 1.1

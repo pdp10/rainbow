@@ -18,7 +18,7 @@
  *
  *
  * File: HPFAssign.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler.assignment
  * Author: Dalle Pezze Piero
  * Date: 31/01/2007
  * Version: 1.1

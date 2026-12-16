@@ -43,6 +43,10 @@ import org.rainbow.language.Language;
  */
 public class ConfigurationDialog extends Dialog<Configuration> {
 
+	/**
+	 * Mutable row model pairing a {@link SimulatedProcess} with one {@link Resource}
+	 * access request inside {@link ConfigurationDialog}.
+	 */
 	public static final class AccessEntry {
 		SimulatedProcess process;
 		Resource resource;
@@ -70,6 +74,12 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private int processCounter = 0;
 	private int resourceCounter = 0;
 
+	/**
+	 * Creates a configuration editor dialog pre-populated with {@code existing}, if non-null.
+	 *
+	 * @param owner    owner window for modality, or {@code null}
+	 * @param existing configuration to edit, or {@code null} to create a new one
+	 */
 	public ConfigurationDialog(Window owner, Configuration existing) {
 		initOwner(owner);
 		setTitle(Language.getDataInput());
@@ -491,6 +501,13 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		return cfg;
 	}
 
+	/**
+	 * Shows the modal configuration dialog and returns the resulting configuration if accepted.
+	 *
+	 * @param owner    owner window for modality
+	 * @param existing existing configuration to edit, or {@code null} for a new configuration
+	 * @return an {@link Optional} containing the accepted {@link Configuration}, or empty if canceled
+	 */
 	public static Optional<Configuration> edit(Window owner, Configuration existing) {
 		ConfigurationDialog dialog = new ConfigurationDialog(owner, existing);
 		return dialog.showAndWait();

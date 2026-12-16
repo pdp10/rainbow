@@ -30,13 +30,22 @@ import org.rainbow.simulation.*;
  */
 public class RainbowScheduler extends Scheduler {
 
+	/** Remaining ticks until each discrete event category ({@code -1} when inactive). */
 	protected int[] eventTable = new int[4];
 
+	/** Event slot index for next process activation. */
 	protected static final int EVENT_ACTIVATE_PROCESS = 0;
+
+	/** Event slot index for next resource acquisition request. */
 	protected static final int EVENT_REQUEST_RESOURCE = 1;
+
+	/** Event slot index for next resource release. */
 	protected static final int EVENT_RELEASE_RESOURCE = 2;
+
+	/** Event slot index for completion of the running process. */
 	protected static final int EVENT_TERMINATE_PROCESS = 3;
 
+	/** Relative ticks to the earliest upcoming event for the active process. */
 	protected int nextEventTime = 0;
 
 	class ProcessDispatcher implements ProcessDispatcherInterface {
@@ -91,6 +100,11 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/**
+	 * Creates a discrete-event scheduler for the specified simulation configuration.
+	 *
+	 * @param configuration validated simulation configuration
+	 */
 	public RainbowScheduler(Configuration configuration) {
 		super(configuration);
 		resetProcessEvents();
@@ -102,18 +116,25 @@ public class RainbowScheduler extends Scheduler {
 		setProcessDispatcherInterface(new ProcessDispatcher());
 	}
 
+	/** Resets process-scoped event countdowns to inactive ({@code -1}). */
 	protected void resetProcessEvents() {
 		eventTable[EVENT_REQUEST_RESOURCE] = -1;
 		eventTable[EVENT_RELEASE_RESOURCE] = -1;
 		eventTable[EVENT_TERMINATE_PROCESS] = -1;
 	}
 
+	/** Populates process-scoped event countdowns from {@link #currentPcb}. */
 	protected void setProcessEvents() {
 		eventTable[EVENT_REQUEST_RESOURCE] = currentPcb.nextRequestTime();
 		eventTable[EVENT_RELEASE_RESOURCE] = currentPcb.firstReleaseTime();
 		eventTable[EVENT_TERMINATE_PROCESS] = currentPcb.getRemainingTime();
 	}
 
+	/**
+	 * Computes the number of ticks until the next process-scoped event fires.
+	 *
+	 * @return minimum positive countdown to the next event (at least termination time)
+	 */
 	protected int nextEventTime() {
 		eventTable[EVENT_REQUEST_RESOURCE] = currentPcb.nextRequestTime();
 		eventTable[EVENT_RELEASE_RESOURCE] = currentPcb.firstReleaseTime();
@@ -127,6 +148,7 @@ public class RainbowScheduler extends Scheduler {
 		return min;
 	}
 
+	/** Activates all processes whose activation time matches {@link #currentTime}. */
 	protected void activate() {
 		while (eventTable[EVENT_ACTIVATE_PROCESS] == 0) {
 			SimulatedProcess process = createdProcesses.removeFirst();
@@ -143,6 +165,7 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/** Advances simulation clock by one tick and updates activation countdown. */
 	protected void increaseCurrentTime() {
 		currentTime++;
 		if (eventTable[EVENT_ACTIVATE_PROCESS] > 0) {
@@ -150,6 +173,11 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/**
+	 * Advances simulation clock by {@code time} ticks and updates activation countdown.
+	 *
+	 * @param time elapsed simulation ticks
+	 */
 	protected void increaseCurrentTime(int time) {
 		currentTime += time;
 		if (eventTable[EVENT_ACTIVATE_PROCESS] > 0) {
@@ -157,6 +185,11 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/**
+	 * Fast-forwards idle intervals if needed and activates any processes ready at {@link #currentTime}.
+	 *
+	 * @param history accumulated simulation state list
+	 */
 	protected void handleProcessActivationEvent(LinkedList<State> history) {
 		if (schedulingPolicy.size() == 0 && currentPcb == null
 				&& eventTable[EVENT_ACTIVATE_PROCESS] > 0) {
@@ -169,6 +202,7 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/** Dispatches the next ready process when CPU is idle and handles immediate resource requests. */
 	protected void handleProcessExtractionEvent() {
 		if (currentPcb == null) {
 			currentPcb = schedulingPolicy.extract();
@@ -197,6 +231,11 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/**
+	 * Advances the active scheduling policy (or idle clock) and appends the resulting {@link State}.
+	 *
+	 * @param history accumulated simulation state list
+	 */
 	protected void handleSchedulerAdvancementEvent(LinkedList<State> history) {
 		if (currentPcb != null) {
 			nextEventTime = nextEventTime();
@@ -207,6 +246,7 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/** Completes execution of {@link #currentPcb}, releases its resources, and records termination. */
 	protected void handleProcessTerminationEvent() {
 		if (eventTable[EVENT_TERMINATE_PROCESS] == 0) {
 			PCB terminated = currentPcb;
@@ -218,6 +258,7 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
+	/** Releases the resource whose hold duration expires at the current tick. */
 	protected void handleResourceReleaseEvent() {
 		if (eventTable[EVENT_RELEASE_RESOURCE] == 0) {
 			eventTable[EVENT_RELEASE_RESOURCE] = currentPcb.firstReleaseTime();

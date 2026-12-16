@@ -18,7 +18,7 @@
  *
  *
  * File: Access.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Michele Perin, Dalle Pezze Piero
  * Date: 31/01/2006
  * Version: 1.5

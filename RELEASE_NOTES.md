@@ -1,69 +1,59 @@
+# Release Notes
 
-# Release Notes for Rainbow
-The aim of Rainbow is to be an useful, powerful and stable software 
-for all people that want to learn, understand and study how a 
-conceptual operating systems works, in particular from the point of 
-view of the scheduler of processes. The main changes are reported below.
+The aim of Rainbow is to support students, educators, and practitioners studying operating-system process scheduling and resource allocation through interactive visual simulation.
 
- 
-Iced-features:
+---
 
-- Add junit tests
-- Simulation of a multi-core system
-- Simulation of Linux / Unix system
-- Adding a view for comparing the different Scheduling policies
-- Generalise this software for simulating business processes and resources (and not just computer processes and resources)
-- other ideas? :)
+## [4.0.0] - 2026-12-16
 
-3.2.16
+### Added
+- **Pure-JavaFX 21 Desktop UI (`org.rainbow.fx.*`)**: Complete replacement of the legacy Swing / InfoNode / Matisse interface with a hardware-accelerated JavaFX 21 UI, **Light** and **Dark** themes (`rainbow-light.css`, `rainbow-dark.css`), interactive Gantt chart with zoom and hover tooltips, vector Resource Allocation Graph, KPI cards, and bar charts.
+- **Pure-JavaFX Dockable Workspace (`org.rainbow.fx.dock`)**: Seven independent views (*Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, *Statistics*) supporting drag-and-drop between quadrants, maximize/restore, minimize bar, floating undocked windows, *Default layout*, and *Maximum layout*.
+- **Comprehensive JUnit 5 Test Suite**: 53 automated tests spanning scheduling policies, assignment policies, ICPP scheduling, data model invariants, simulation evolution/statistics, XML configuration persistence, and all 24 language bundles.
+- **GitHub Actions CI/CD**: Automated Maven build & test matrix across Java 17, 21, and 25 (`.github/workflows/ci.yml`) plus tagged release packaging (`.github/workflows/release.yml`).
+- **Package-level & Javadoc Coverage**: Standardized Javadoc comments and `package-info.java` files across all 12 packages (`-Xdoclint:all` clean).
+- **Updated Documentation**: Rainbow 4.0.0 User Manual (`doc/user_manual/rainbow_manual_4_0_0.pdf`), built-in HTML help, `README.md`, and `developer_manual.md`.
 
- - removed import function for old binary CFC configuration files
- - Re-packaging of classes using org.rainbow
- - Use of Maven instead of Ant.
+### Changed
+- **Modern Java Compatibility**: Targeted Java 17+ (`<source>17</source>`) and verified on OpenJDK 17, 21, and 25, replacing deprecated APIs and removing unmaintained InfoNode/JGoodies/Swing-layout/JavaHelp JAR dependencies.
+- **Refactored Architecture**: Standardized packages and naming (`org.rainbow.config`, `org.rainbow.language`, `org.rainbow.scheduler.assignment`, camelCase methods across domain and scheduler classes) and decoupled `Simulation` from UI via `SimulationListener`.
+- **Language Support Fixes**: Audited and corrected all 24 XML translations (`nederlands.xml`, `chinese-simp.xml`, `chinese-trad.xml`, `id.png`, multi-word DOM attribute parsing, thread-safe fallback to English).
 
-3.2.14
+### Fixed
+- **Scheduling & Resource Assignment Correctness**: Fixed ICPP blocking/waking on ceiling violations, elevated ceiling priority buckets in `HPF`/`PriorityRoundRobin`, `SRTF` sorted preemption ordering, `MF`/`PreemptiveMF` level promotion/demotion tracking, `HRRN` waiting-time calculation, and null/edge-case guards throughout `Scheduler`, `Evolution`, `Statistics`, and file I/O.
 
- - Moved the source code to github 
+---
 
-3.2.12
+## [3.2.16]
 
- - Bug correction. Added minimal support for future implementation of multi-core process simulation.
+- Removed import function for old binary CFC configuration files.
+- Re-packaged classes under `org.rainbow`.
+- Adopted Apache Maven instead of Ant.
 
-3.2.10
+## [3.2.14]
 
- - Modularisation of the GUI. Separated Toolbar, Menubar, and Views from RainbowMainGUI. This improves 
- readability and code extension.
+- Migrated source repository to GitHub.
 
-3.2.8
+## [3.2.12]
 
- - Simplified the multi-language management by integrating the language configuration in 1 place. 
+- Bug fixes and minimal foundational support for future multi-core simulation.
 
-3.2.6
+## [3.2.10]
 
- - Removed automated advancement and replaced with a multi-step mechanism of advancement
+- Modularised Swing GUI components (`Toolbar`, `Menubar`, and views separated from `RainbowMainGUI`).
 
-3.2.4 
+## [3.2.8]
 
- - Re-design of the Scheduler package in order to enable the development of alternative Schedulers. This aims to broaden the uses of this Simulator.
+- Consolidated multi-language XML loading and lookup.
 
+## [3.2.6]
 
-Before v3.2: 
+- Replaced timer-based advancement with deterministic multi-step advancement.
 
- - Support of internationalisation;
- - New design and implementation of the modules:
-   Scheduler, SimulatedProcess, AssignmentPolicy, Resource, DataInput;
- - Support of the mechanism ICPP (Immediate Ceiling Priority Protocol);
- - Modular and easy configuration of the Rainbow system;
- - New scheduling policies: Multilevel Feedback, Preemptive Multilevel Feedback, Multilevel Feedback with Dynamic Quantum, Preemptive Multilevel Feedback with Dynamic quantum.
- - New assignment policy : Highest Priority First
- - Export the configuration in html files;
- - Maximum layout;
- - English translation of all the source code, Help and About menu;
- - GNU license v.2;
- - Java 1.6 compatible;
- - New icons Nuvola;
- - Improvement of the Look 'n' Feel;
- - Added themes menu and status bar;
- - Makefile generated by mmake;
- - XML configuration files.
- 
+## [3.2.4]
+
+- Redesigned `scheduler` package contracts to support alternative scheduler implementations.
+
+## Earlier (Pre-3.2)
+
+- Multi-language support, ICPP protocol support, MLFQ/MFDQ policies, Highest Priority First assignment, HTML summary export, XML configuration files, and GPLv2 licensing.

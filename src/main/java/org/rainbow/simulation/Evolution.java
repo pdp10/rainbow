@@ -35,6 +35,11 @@ public class Evolution {
 	private final int totalDuration;
 	private final ArrayList<State> history;
 
+	/**
+	 * Precomputes the complete tick-by-tick simulation timeline for the supplied configuration.
+	 *
+	 * @param configuration validated simulation configuration
+	 */
 	public Evolution(Configuration configuration) {
 		history = new ArrayList<State>();
 		Scheduler scheduler = configuration.isICPP()
@@ -50,10 +55,18 @@ public class Evolution {
 		totalDuration = history.size();
 	}
 
+	/**
+	 * Resets the cursor back to the initial state before tick 0.
+	 */
 	public synchronized void start() {
 		currentTick = -1;
 	}
 
+	/**
+	 * Advances the simulation cursor by one tick.
+	 *
+	 * @return the {@link State} at the new tick, or {@code null} if the simulation has ended
+	 */
 	public synchronized State forward() {
 		if (currentTick < totalDuration - 1) {
 			currentTick++;
@@ -62,6 +75,11 @@ public class Evolution {
 		return null;
 	}
 
+	/**
+	 * Steps the simulation cursor backward by one tick.
+	 *
+	 * @return the {@link State} at the preceding tick, or {@code null} if at the initial state
+	 */
 	public synchronized State backward() {
 		if (currentTick <= 0) {
 			currentTick = -1;
@@ -71,6 +89,11 @@ public class Evolution {
 		return history.get(currentTick);
 	}
 
+	/**
+	 * Returns the total number of ticks in the precomputed simulation.
+	 *
+	 * @return simulation duration in ticks
+	 */
 	public synchronized int getDuration() {
 		return totalDuration;
 	}

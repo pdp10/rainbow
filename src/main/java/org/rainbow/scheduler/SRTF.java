@@ -18,7 +18,7 @@
  *
  *
  * File: SRTF.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
@@ -55,13 +55,11 @@ public class SRTF extends SJF implements Preemptive {
 	}
 
 	/**
-	 * It returns the process with the minimum remaining time of execution.
-	 * 
-	 * @param ready
-	 *            A process.
-	 * @param inExecution
-	 *            The process actually in execution.
-	 * @return the process with the minimum remaining time of execution.
+	 * Determines whether {@code candidate} has strictly less remaining execution time than {@code running}.
+	 *
+	 * @param candidate newly ready process
+	 * @param running   currently running process
+	 * @return {@code true} if {@code candidate} should preempt {@code running}
 	 */
 	@Override
 	public boolean shouldPreempt(PCB candidate, PCB running) {

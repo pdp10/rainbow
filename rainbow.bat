@@ -18,5 +18,5 @@ rem 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 @echo off
 pushd "%~dp0"
-java -jar target\rainbow-devel-jar-with-dependencies.jar %*
+java --enable-native-access=ALL-UNNAMED -jar target\rainbow-4.0.0-jar-with-dependencies.jar %*
 popd

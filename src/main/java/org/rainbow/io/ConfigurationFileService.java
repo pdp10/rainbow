@@ -33,6 +33,19 @@ import org.w3c.dom.NodeList;
  */
 public class ConfigurationFileService {
 
+	/**
+	 * Creates a new configuration persistence service.
+	 */
+	public ConfigurationFileService() {
+	}
+
+	/**
+	 * Loads and validates a simulation configuration from an XML file.
+	 *
+	 * @param file source XML configuration file
+	 * @return the parsed {@link Configuration}
+	 * @throws IOException if the file does not exist, cannot be read, or contains invalid data
+	 */
 	public Configuration loadXml(File file) throws IOException {
 		if (file == null || !file.isFile()) {
 			throw new IOException("Configuration file does not exist.");
@@ -174,6 +187,14 @@ public class ConfigurationFileService {
 		}
 	}
 
+	/**
+	 * Writes a simulation configuration to an XML file.
+	 *
+	 * @param configuration configuration to serialize
+	 * @param file          destination XML file
+	 * @throws IOException              if an I/O error occurs while writing
+	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
+	 */
 	public void saveXml(Configuration configuration, File file) throws IOException {
 		if (configuration == null || file == null) {
 			throw new IllegalArgumentException("configuration and file must not be null");
@@ -240,6 +261,14 @@ public class ConfigurationFileService {
 		}
 	}
 
+	/**
+	 * Exports a formatted HTML summary of the simulation configuration.
+	 *
+	 * @param configuration configuration to export
+	 * @param file          destination HTML file
+	 * @throws IOException              if an I/O error occurs while writing
+	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
+	 */
 	public void exportHtml(Configuration configuration, File file) throws IOException {
 		if (configuration == null || file == null) {
 			throw new IllegalArgumentException("configuration and file must not be null");
@@ -311,6 +340,13 @@ public class ConfigurationFileService {
 		}
 	}
 
+	/**
+	 * Imports a legacy serialized binary {@code .fcs} configuration file.
+	 *
+	 * @param file source {@code .fcs} file
+	 * @return the deserialized {@link Configuration}
+	 * @throws IOException if the file does not exist or cannot be deserialized
+	 */
 	public Configuration importFcs(File file) throws IOException {
 		if (file == null || !file.isFile()) {
 			throw new IOException("FCS file does not exist.");

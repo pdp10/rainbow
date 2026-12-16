@@ -18,7 +18,7 @@
  *
  *
  * File: HPF.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1

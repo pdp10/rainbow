@@ -18,7 +18,7 @@
  *
  *
  * File: PreemptiveHPF.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
@@ -60,13 +60,11 @@ public class PreemptiveHPF extends HPF implements Preemptive {
 	}
 
 	/**
-	 * It returns the process with the minimum priority.
-	 * 
-	 * @param ready
-	 *            A process.
-	 * @param inExecution
-	 *            The process actually in execution.
-	 * @return the process with the minimum remaining time of execution.
+	 * Determines whether {@code candidate} has strictly higher active priority than {@code running}.
+	 *
+	 * @param candidate newly arriving ready process
+	 * @param running   currently executing process
+	 * @return {@code true} if {@code candidate} should preempt {@code running}
 	 */
 	@Override
 	public boolean shouldPreempt(PCB candidate, PCB running) {

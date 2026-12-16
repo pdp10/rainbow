@@ -18,7 +18,7 @@
  *
  *
  * File: ProcessDispatcher.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Piero Dalle Pezze
  * Date: 10/11/2014
  * Version: 1.2

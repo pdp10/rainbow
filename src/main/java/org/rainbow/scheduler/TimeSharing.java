@@ -18,7 +18,7 @@
  *
  *
  * File: TimeSharing.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
@@ -55,7 +55,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 	}
 
 	/**
-	 * This is a counter of the time executed. It must be <= timeslice.
+	 * Executed tick counter within the current quantum (bounded by {@code <= timeSlice}).
 	 */
 	private int tick;
 
@@ -100,11 +100,9 @@ public abstract class TimeSharing implements SchedulingPolicy {
 	}
 
 	/**
-	 * It sets the number of tick that the process has executed. This value must
-	 * be <= the value of the time slice.
-	 * 
-	 * @param tick
-	 *            The number of tick that the process has executed.
+	 * Sets the number of ticks the running process has executed ({@code <= timeSlice}).
+	 *
+	 * @param tick executed tick count within the current quantum
 	 */
 	public void setTick(int tick) {
 		this.tick = tick;

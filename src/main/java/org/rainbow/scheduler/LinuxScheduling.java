@@ -18,7 +18,7 @@
  *
  *
  * File: LinuxScheduling.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
  * Date: 03/03/2007
  * Version: 1.1
@@ -29,7 +29,7 @@
 package org.rainbow.scheduler;
 
 /**
- * This class implements the Linux scheduling policy. DA FARE
+ * Placeholder priority round-robin base for Linux-style scheduling.
  * 
  * @author Dalle Pezze Piero
  * @version 1.0
@@ -42,15 +42,12 @@ public class LinuxScheduling extends PriorityRoundRobin {
 	private static final long serialVersionUID = -5005L;
 
 	/**
-	 * It creates a round robin object with the selected time slice and a number
-	 * of priority. Note that minPriority must be < than maximum priority.
-	 * 
-	 * @param timeSlice
-	 *            The value of the time slice.
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * Creates a Linux-style priority round-robin policy with the specified time
+	 * slice and priority range (requires {@code minPriority < maxPriority}).
+	 *
+	 * @param timeSlice   time slice in simulation ticks
+	 * @param minPriority minimum base priority bound
+	 * @param maxPriority maximum base priority bound
 	 */
 	public LinuxScheduling(int timeSlice, int minPriority, int maxPriority) {
 		super(timeSlice, minPriority, maxPriority);

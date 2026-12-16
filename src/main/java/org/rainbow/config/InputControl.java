@@ -18,7 +18,7 @@
  *
  *
  * File: InputControl.java
- * Package: gui.input
+ * Package: org.rainbow.config
  * Author: Dalle Pezze Piero
  * Date: 28/02/2007
  * Version: 1.0
@@ -29,17 +29,23 @@
 package org.rainbow.config;
 
 /**
- * This class is used to find errors in the configuration created by the user.
+ * Utility class for validating user-supplied simulation configuration values
+ * against the active bounds defined in {@link RainbowConfig}.
  *
  * @author Piero Dalle Pezze
- * @version 1.0
  */
-public class InputControl {
+public final class InputControl {
+
+	private InputControl() {
+	}
 
 	/**
-	 * It returns true if an error is found in process' data.
-	 * 
-	 * @return true if an error is found in process' data, false otherwise.
+	 * Validates process parameters against the configured bounds.
+	 *
+	 * @param activationTime process activation time string
+	 * @param executionTime  process execution time string
+	 * @param priority       process base priority string
+	 * @return {@code true} if any value is non-numeric or out of range
 	 */
 	public static boolean isProcessWrong(String activationTime,
 			String executionTime, String priority) {
@@ -67,10 +73,10 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if an error is found in preemptive resource's data.
-	 * 
-	 * @return true if an error is found in preemptive resource's data, false
-	 *         otherwise.
+	 * Validates preemptive resource parameters.
+	 *
+	 * @param multiplicity resource multiplicity string
+	 * @return {@code true} if the multiplicity is non-numeric or out of range
 	 */
 	public static boolean isPreemptiveResourceWrong(String multiplicity) {
 		boolean wrong = false;
@@ -87,10 +93,11 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if an error is found in non-preemptive resource's data.
-	 * 
-	 * @return true if an error is found in non-preemptive resource's data,
-	 *         false otherwise.
+	 * Validates non-preemptive resource parameters.
+	 *
+	 * @param multiplicity    resource multiplicity string
+	 * @param ceilingPriority ICPP ceiling priority string
+	 * @return {@code true} if any value is non-numeric or out of range
 	 */
 	public static boolean isNoPreemptiveResourceWrong(String multiplicity,
 			String ceilingPriority) {
@@ -112,9 +119,13 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if an error is found in accesses' data.
-	 * 
-	 * @return true if an error is found in accesses' data, false otherwise.
+	 * Validates a resource access specification relative to its owning process.
+	 *
+	 * @param activationTime  owning process activation time string
+	 * @param executionTime   owning process execution time string
+	 * @param requestTime     relative request tick within execution
+	 * @param requestDuration access duration in ticks
+	 * @return {@code true} if any value is non-numeric or out of bounds
 	 */
 	public static boolean isAccessWrong(String activationTime,
 			String executionTime, String requestTime, String requestDuration) {
@@ -146,9 +157,11 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if an error is found in the request time.
-	 * 
-	 * @return true if an error is found in the request time, false otherwise.
+	 * Validates a resource request time against the process execution duration.
+	 *
+	 * @param executionTime process execution time string
+	 * @param requestTime   relative request tick string
+	 * @return {@code true} if either value is non-numeric or out of bounds
 	 */
 	public static boolean isRequestTimeWrong(String executionTime,
 			String requestTime) {
@@ -170,10 +183,12 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if an error is found in the duration of request.
-	 * 
-	 * @return true if an error is found in the duration of request, false
-	 *         otherwise.
+	 * Validates a resource access duration against execution and request times.
+	 *
+	 * @param executionTime   process execution time string
+	 * @param requestTime     relative request tick string
+	 * @param requestDuration requested hold duration string
+	 * @return {@code true} if any value is non-numeric or exceeds remaining execution
 	 */
 	public static boolean isRequestDurationWrong(String executionTime,
 			String requestTime, String requestDuration) {
@@ -200,9 +215,10 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if the scheduling policy doesn't exist.
-	 * 
-	 * @return true if the scheduling policy doesn't exist, false otherwise.
+	 * Checks whether the given scheduling policy name is recognized.
+	 *
+	 * @param schedulingPolicy scheduling policy display name
+	 * @return {@code true} if {@code null} or unrecognized
 	 */
 	public static boolean isSchedulingPolicyWrong(String schedulingPolicy) {
 		if (schedulingPolicy == null) {
@@ -219,9 +235,10 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if the assignment policy doesn't exist.
-	 * 
-	 * @return true if the assignment policy doesn't exist, false otherwise.
+	 * Checks whether the given resource assignment policy name is recognized.
+	 *
+	 * @param assignmentPolicy assignment policy display name
+	 * @return {@code true} if {@code null} or unrecognized
 	 */
 	public static boolean isAssignmentPolicyWrong(String assignmentPolicy) {
 		if (assignmentPolicy == null) {
@@ -238,9 +255,10 @@ public class InputControl {
 	}
 
 	/**
-	 * It returns true if the specified quantum is out of range.
-	 * 
-	 * @return true if the specified quantum is out of range, false otherwise.
+	 * Validates the time-slice quantum value.
+	 *
+	 * @param quantum time slice string
+	 * @return {@code true} if non-numeric or outside {@code [1, maxQuantum]}
 	 */
 	public static boolean isQuantumWrong(String quantum) {
 		boolean wrong = false;

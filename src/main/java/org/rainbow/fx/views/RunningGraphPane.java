@@ -48,6 +48,9 @@ public class RunningGraphPane extends BorderPane {
 	private final double topMargin = 20;
 	private final double bottomMargin = 34;
 
+	/**
+	 * Creates the Gantt timeline pane with zoom slider and hover inspection tooltips.
+	 */
 	public RunningGraphPane() {
 		getStyleClass().add("card-pane");
 		statusBanner.setStyle("-fx-font-weight: bold;");
@@ -76,16 +79,32 @@ public class RunningGraphPane extends BorderPane {
 		canvas.setOnMouseExited(e -> hoverTooltip.hide());
 	}
 
+	/**
+	 * Switches canvas styling between light and dark theme palettes.
+	 *
+	 * @param darkMode {@code true} for dark mode, {@code false} for light mode
+	 */
 	public void setDarkMode(boolean darkMode) {
 		this.darkMode = darkMode;
 		redraw();
 	}
 
+	/**
+	 * Updates the banner label and inline CSS style displayed above the Gantt chart.
+	 *
+	 * @param text  status message, or {@code null} to clear
+	 * @param style optional inline CSS string, or {@code null} for default bold style
+	 */
 	public void setStatusText(String text, String style) {
 		statusBanner.setText(text == null ? "" : text);
 		statusBanner.setStyle(style == null ? "-fx-font-weight: bold;" : style);
 	}
 
+	/**
+	 * Initializes row labels and color mapping for the configured processes.
+	 *
+	 * @param processes configured simulation processes
+	 */
 	public void initialize(List<SimulatedProcess> processes) {
 		processNames = new ArrayList<String>();
 		idToRow = new HashMap<Integer, Integer>();
@@ -100,6 +119,11 @@ public class RunningGraphPane extends BorderPane {
 		redraw();
 	}
 
+	/**
+	 * Redraws the Gantt chart from the tick-by-tick list of executed processes.
+	 *
+	 * @param executed ordered execution timeline (entries may be {@code null} for idle CPU ticks)
+	 */
 	public void updateTimeline(LinkedList<SimulatedProcess> executed) {
 		if (executed == null) {
 			timeline = new int[0];

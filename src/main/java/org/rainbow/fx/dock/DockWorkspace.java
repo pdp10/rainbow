@@ -34,10 +34,15 @@ import javafx.stage.Window;
  */
 public final class DockWorkspace extends BorderPane {
 
+	/** Default quadrant slot where a {@link DockableView} is initially docked. */
 	public enum ZoneSlot {
+		/** Top-left dock quadrant. */
 		TOP_LEFT,
+		/** Top-right dock quadrant. */
 		TOP_RIGHT,
+		/** Bottom-left dock quadrant. */
 		BOTTOM_LEFT,
+		/** Bottom-right dock quadrant. */
 		BOTTOM_RIGHT
 	}
 
@@ -57,6 +62,10 @@ public final class DockWorkspace extends BorderPane {
 	private boolean dragging;
 	private Runnable onStateChanged;
 
+	/**
+	 * Creates a new 4-quadrant dockable workspace with auto-collapsing split panes
+	 * and a bottom restore bar for minimized views.
+	 */
 	public DockWorkspace() {
 		topLeft = new DockZone("topLeft", this);
 		topRight = new DockZone("topRight", this);
@@ -84,6 +93,16 @@ public final class DockWorkspace extends BorderPane {
 		setBottom(minimizedBar);
 	}
 
+	/**
+	 * Registers a view in the workspace and places it in its default quadrant.
+	 *
+	 * @param id          unique stable view identifier
+	 * @param title       localized title shown on the tab, bar, and floating stage
+	 * @param icon        optional icon graphic (replicated per container)
+	 * @param content     JavaFX content node for the view
+	 * @param defaultSlot default quadrant for initial and reset layouts
+	 * @return the registered {@link DockableView}
+	 */
 	public DockableView registerView(String id, String title, ImageView icon,
 			Node content, ZoneSlot defaultSlot) {
 		DockZone zone = zoneFor(defaultSlot);
@@ -103,6 +122,11 @@ public final class DockWorkspace extends BorderPane {
 		};
 	}
 
+	/**
+	 * Registers a callback invoked whenever view visibility or dock state changes.
+	 *
+	 * @param onStateChanged listener callback, or {@code null} to clear
+	 */
 	public void setOnStateChanged(Runnable onStateChanged) {
 		this.onStateChanged = onStateChanged;
 	}
@@ -113,15 +137,33 @@ public final class DockWorkspace extends BorderPane {
 		}
 	}
 
+	/**
+	 * Looks up a registered view by identifier.
+	 *
+	 * @param id view identifier
+	 * @return matching {@link DockableView}, or {@code null} if not registered
+	 */
 	public DockableView getView(String id) {
 		return views.get(id);
 	}
 
+	/**
+	 * Checks whether the identified view is currently open.
+	 *
+	 * @param id view identifier
+	 * @return {@code true} if the view exists and is open
+	 */
 	public boolean isViewOpen(String id) {
 		DockableView view = views.get(id);
 		return view != null && view.isOpen();
 	}
 
+	/**
+	 * Opens (focusing) or closes the identified view.
+	 *
+	 * @param id   view identifier
+	 * @param open {@code true} to open/focus the view, {@code false} to close it
+	 */
 	public void setViewOpen(String id, boolean open) {
 		if (open) {
 			openOrFocusView(id);
@@ -133,6 +175,11 @@ public final class DockWorkspace extends BorderPane {
 		}
 	}
 
+	/**
+	 * Opens, un-minimizes, or brings to front the identified view.
+	 *
+	 * @param id view identifier
+	 */
 	public void openOrFocusView(String id) {
 		DockableView view = views.get(id);
 		if (view == null) {
@@ -376,6 +423,9 @@ public final class DockWorkspace extends BorderPane {
 		fireStateChanged();
 	}
 
+	/**
+	 * Closes all detached floating view windows without altering open flags in tabs.
+	 */
 	public void closeFloatingWindows() {
 		for (DockableView view : views.values()) {
 			if (view.isFloating()) {
@@ -384,6 +434,9 @@ public final class DockWorkspace extends BorderPane {
 		}
 	}
 
+	/**
+	 * Propagates the main scene's active theme stylesheets to any open floating view windows.
+	 */
 	public void syncThemeStylesheets() {
 		List<String> sheets = getSceneStylesheets();
 		for (DockableView view : views.values()) {

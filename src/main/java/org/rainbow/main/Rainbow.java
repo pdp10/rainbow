@@ -26,6 +26,18 @@ import org.rainbow.fx.RainbowFXApp;
  * @author Dalle Pezze Piero
  */
 public class Rainbow {
+
+	/**
+	 * Utility entry-point class; use {@link #main(String[])} to launch Rainbow.
+	 */
+	private Rainbow() {
+	}
+
+	/**
+	 * Launches the Rainbow JavaFX desktop application.
+	 *
+	 * @param args optional command-line arguments passed to the JavaFX runtime
+	 */
 	public static void main(String[] args) {
 		RainbowFXApp.launchApp(args);
 	}

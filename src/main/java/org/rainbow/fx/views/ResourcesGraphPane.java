@@ -39,6 +39,9 @@ public class ResourcesGraphPane extends BorderPane {
 	private State currentState;
 	private boolean darkMode = false;
 
+	/**
+	 * Creates the Resource Allocation Graph pane with legend and scrollable canvas.
+	 */
 	public ResourcesGraphPane() {
 		getStyleClass().add("card-pane");
 		Label legendRequest = new Label("● Request (Blocked)");
@@ -55,11 +58,22 @@ public class ResourcesGraphPane extends BorderPane {
 		setCenter(scrollPane);
 	}
 
+	/**
+	 * Switches diagram colors between light and dark theme palettes.
+	 *
+	 * @param darkMode {@code true} for dark mode, {@code false} for light mode
+	 */
 	public void setDarkMode(boolean darkMode) {
 		this.darkMode = darkMode;
 		rebuild();
 	}
 
+	/**
+	 * Binds configured resources and processes and resets the diagram to the initial state.
+	 *
+	 * @param resources configured system resources
+	 * @param processes configured simulation processes
+	 */
 	public void initialize(List<Resource> resources, List<SimulatedProcess> processes) {
 		this.resources = (resources == null) ? new ArrayList<Resource>() : new ArrayList<Resource>(resources);
 		this.processes = (processes == null) ? new ArrayList<SimulatedProcess>() : new ArrayList<SimulatedProcess>(processes);
@@ -67,6 +81,11 @@ public class ResourcesGraphPane extends BorderPane {
 		rebuild();
 	}
 
+	/**
+	 * Redraws allocation and request edges for the supplied simulation state.
+	 *
+	 * @param state current simulation state snapshot, or {@code null} for initial state
+	 */
 	public void updateState(State state) {
 		this.currentState = state;
 		rebuild();

@@ -161,6 +161,11 @@ public final class DockableView {
 		return btn;
 	}
 
+	/**
+	 * Creates a fresh scaled {@link ImageView} of this view's icon.
+	 *
+	 * @return newly constructed 16px {@link ImageView}, or {@code null} if no icon is configured
+	 */
 	public ImageView createIconView() {
 		if (iconImage == null) {
 			return null;
@@ -233,14 +238,29 @@ public final class DockableView {
 		}
 	}
 
+	/**
+	 * Returns the unique identifier of this dockable view.
+	 *
+	 * @return view identifier string
+	 */
 	public String getId() {
 		return id;
 	}
 
+	/**
+	 * Returns the localized display title of this view.
+	 *
+	 * @return view title
+	 */
 	public String getTitle() {
 		return title;
 	}
 
+	/**
+	 * Returns the JavaFX content node hosted inside this view.
+	 *
+	 * @return root content node
+	 */
 	public Node getContent() {
 		return content;
 	}
@@ -261,6 +281,11 @@ public final class DockableView {
 		return defaultZone;
 	}
 
+	/**
+	 * Indicates whether this view is currently open in the workspace.
+	 *
+	 * @return {@code true} if open (docked, minimized, maximized, or floating)
+	 */
 	public boolean isOpen() {
 		return open;
 	}
@@ -269,6 +294,11 @@ public final class DockableView {
 		this.open = open;
 	}
 
+	/**
+	 * Indicates whether this view is currently collapsed onto the minimized bar.
+	 *
+	 * @return {@code true} if minimized
+	 */
 	public boolean isMinimized() {
 		return minimized;
 	}
@@ -277,6 +307,11 @@ public final class DockableView {
 		this.minimized = minimized;
 	}
 
+	/**
+	 * Indicates whether this view is currently expanded to fill the workspace.
+	 *
+	 * @return {@code true} if maximized
+	 */
 	public boolean isMaximized() {
 		return maximized;
 	}
@@ -285,6 +320,11 @@ public final class DockableView {
 		this.maximized = maximized;
 	}
 
+	/**
+	 * Indicates whether this view is currently detached into a floating window.
+	 *
+	 * @return {@code true} if undocked in a separate {@link Stage}
+	 */
 	public boolean isFloating() {
 		return floatingStage != null;
 	}

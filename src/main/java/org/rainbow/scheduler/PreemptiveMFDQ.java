@@ -18,7 +18,7 @@
  *
  *
  * File: PreemptiveMFDQ.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2

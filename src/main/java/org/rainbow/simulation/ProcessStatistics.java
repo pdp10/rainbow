@@ -18,7 +18,7 @@
  *
  *
  * File: ProcessStatistics.java
- * Package: simulation
+ * Package: org.rainbow.simulation
  * Author: Stefano Bertolin, Piero Dalle Pezze
  * Date: 28/01/2006
  * Version: 1.2
@@ -73,13 +73,10 @@ public class ProcessStatistics {
 	private int turnAround = -1;
 
 	/**
-	 * It creates a collection of the statistics of a process.
-	 * 
-	 * @param proc
-	 *            The refered process.
-	 * @param executed
-	 *            The list containing, for each tick, the reference to the
-	 *            running process.
+	 * Computes execution, waiting, response, and turnaround metrics for a single process.
+	 *
+	 * @param process  the simulated process to analyze
+	 * @param executed tick-ordered list of processes scheduled on the CPU
 	 */
 	public ProcessStatistics(SimulatedProcess process,
 			LinkedList<SimulatedProcess> executed) {

@@ -24,6 +24,9 @@ import org.rainbow.simulation.State;
  */
 public class SimulationTables {
 
+	/**
+	 * Immutable table row model displaying a process and its runtime status.
+	 */
 	public static final class ProcessRow {
 		final String name;
 		final String activationTime;
@@ -41,6 +44,9 @@ public class SimulationTables {
 		}
 	}
 
+	/**
+	 * Immutable table row model displaying a resource and its allocations/blocked waiters.
+	 */
 	public static final class ResourceRow {
 		final String name;
 		final String preemptive;
@@ -68,6 +74,9 @@ public class SimulationTables {
 	private List<SimulatedProcess> configuredProcesses = new ArrayList<SimulatedProcess>();
 	private List<Resource> configuredResources = new ArrayList<Resource>();
 
+	/**
+	 * Initializes all four independent {@link TableView} components and their columns.
+	 */
 	public SimulationTables() {
 		setupProcessTable(processesTable, true);
 		setupProcessTable(readyTable, false);
@@ -75,22 +84,48 @@ public class SimulationTables {
 		setupResourcesTable();
 	}
 
+	/**
+	 * Returns the Processes overview table.
+	 *
+	 * @return processes {@link TableView}
+	 */
 	public TableView<ProcessRow> getProcessesTable() {
 		return processesTable;
 	}
 
+	/**
+	 * Returns the Ready Queue table.
+	 *
+	 * @return ready-queue {@link TableView}
+	 */
 	public TableView<ProcessRow> getReadyTable() {
 		return readyTable;
 	}
 
+	/**
+	 * Returns the Resources attribution and blocked-queue table.
+	 *
+	 * @return resources {@link TableView}
+	 */
 	public TableView<ResourceRow> getResourcesTable() {
 		return resourcesTable;
 	}
 
+	/**
+	 * Returns the Terminated processes table.
+	 *
+	 * @return terminated-processes {@link TableView}
+	 */
 	public TableView<ProcessRow> getTerminatedTable() {
 		return terminatedTable;
 	}
 
+	/**
+	 * Populates initial rows from the loaded simulation configuration.
+	 *
+	 * @param processes configured simulation processes
+	 * @param resources configured system resources
+	 */
 	public void initialize(List<SimulatedProcess> processes, List<Resource> resources) {
 		this.configuredProcesses = (processes == null)
 				? new ArrayList<SimulatedProcess>()
@@ -101,6 +136,11 @@ public class SimulationTables {
 		updateState(null);
 	}
 
+	/**
+	 * Refreshes all four tables to reflect the supplied simulation state.
+	 *
+	 * @param state current simulation state snapshot, or {@code null} for initial state
+	 */
 	public void updateState(State state) {
 		Map<Integer, String> stateMap = new HashMap<Integer, String>();
 		List<ProcessRow> readyRows = new ArrayList<ProcessRow>();

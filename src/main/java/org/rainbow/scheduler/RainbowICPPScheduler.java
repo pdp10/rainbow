@@ -29,9 +29,17 @@ import org.rainbow.simulation.*;
  */
 public class RainbowICPPScheduler extends RainbowScheduler {
 
+	/** Indicates whether a process accessed a resource with priority above ceiling. */
 	protected boolean icppViolated = false;
+
+	/** Indicates whether ceiling elevation (priority inversion prevention) was applied. */
 	protected boolean priorityInversion = false;
 
+	/**
+	 * Creates an ICPP scheduler configured for the given simulation setup.
+	 *
+	 * @param configuration validated simulation configuration
+	 */
 	public RainbowICPPScheduler(Configuration configuration) {
 		super(configuration);
 	}

@@ -39,6 +39,9 @@ public class StatisticsPane extends BorderPane {
 
 	private final TableView<ProcessStatistics> table = new TableView<ProcessStatistics>();
 
+	/**
+	 * Creates the Statistics panel combining KPI cards, per-process table, and bar chart.
+	 */
 	@SuppressWarnings("unchecked")
 	public StatisticsPane() {
 		setPadding(new Insets(8));
@@ -105,6 +108,9 @@ public class StatisticsPane extends BorderPane {
 		return card;
 	}
 
+	/**
+	 * Clears all KPI values, table rows, and chart series.
+	 */
 	public void clear() {
 		throughputVal.setText("0.00%");
 		avgWaitVal.setText("0.00");
@@ -114,6 +120,11 @@ public class StatisticsPane extends BorderPane {
 		barChart.getData().clear();
 	}
 
+	/**
+	 * Updates KPI cards, per-process metrics table, and bar chart from {@code stats}.
+	 *
+	 * @param stats computed {@link Statistics}, or {@code null} to clear the view
+	 */
 	@SuppressWarnings("unchecked")
 	public void updateStatistics(Statistics stats) {
 		if (stats == null) {

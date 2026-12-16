@@ -23,17 +23,25 @@ import org.rainbow.language.Language;
  */
 public class AboutDialog extends Dialog<Void> {
 
+	/**
+	 * Creates the About dialog showing version, license, and contributor details.
+	 *
+	 * @param owner the parent window for modality, or {@code null} if standalone
+	 */
 	public AboutDialog(Window owner) {
 		initOwner(owner);
 		setTitle(Language.getAbout());
 		setResizable(true);
-		getDialogPane().setPrefSize(520, 380);
+		getDialogPane().setPrefSize(540, 400);
 		getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
 		ImageView logo = FxIcons.general("logo2", 64);
 		Label title = new Label(RainbowConfig.getApplicationName());
 		title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
-		Label subtitle = new Label("An open-source operating system scheduling & resource simulator\nLicense: GNU General Public License v2");
+		Label subtitle = new Label(
+				"Version " + RainbowConfig.getApplicationVersion()
+				+ " \u2022 Open-source OS scheduling & resource allocation simulator\n"
+				+ "License: GNU General Public License v2 \u2022 JavaFX 21 UI");
 		VBox titleBox = new VBox(4, title, subtitle);
 		titleBox.setAlignment(Pos.CENTER_LEFT);
 

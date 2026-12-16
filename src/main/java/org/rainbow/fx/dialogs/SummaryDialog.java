@@ -29,6 +29,12 @@ import org.rainbow.language.Language;
  */
 public class SummaryDialog extends Dialog<Void> {
 
+	/**
+	 * Creates a read-only summary dialog presenting policies, processes, resources, and accesses.
+	 *
+	 * @param owner owner window for modality
+	 * @param conf  configuration to summarize
+	 */
 	@SuppressWarnings("unchecked")
 	public SummaryDialog(Window owner, Configuration conf) {
 		initOwner(owner);

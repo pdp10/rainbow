@@ -18,7 +18,7 @@
  *
  *
  * File: State.java
- * Package: simulation
+ * Package: org.rainbow.simulation
  * Author: Stefano Bertolin, Piero Dalle Pezze
  * Date: 28/01/2006
  * Version: 1.2
@@ -110,20 +110,37 @@ public class State {
 		return deadlock;
 	}
 
+	/**
+	 * Indicates whether a ceiling priority violation occurred under ICPP.
+	 *
+	 * @return {@code true} if a ceiling priority violation was detected
+	 */
 	public boolean isCeilingPriorityViolation() {
 		return ceilingPriority;
 	}
 
+	/**
+	 * Sets whether a ceiling priority violation occurred in this state.
+	 *
+	 * @param ceilingPriorityViolation {@code true} if a violation was detected
+	 */
 	public void setCeilingPriorityViolation(boolean ceilingPriorityViolation) {
 		this.ceilingPriority = ceilingPriorityViolation;
 	}
 
+	/**
+	 * Indicates whether priority inversion occurred in this state.
+	 *
+	 * @return {@code true} if priority inversion occurred
+	 */
 	public boolean isPriorityInversion() {
 		return priorityInversion;
 	}
 
 	/**
-	 * It setts true if there is a priority inversion.
+	 * Sets whether priority inversion occurred in this state.
+	 *
+	 * @param priorityInversion {@code true} if priority inversion occurred
 	 */
 	public void setPriorityInversion(boolean priorityInversion) {
 		this.priorityInversion = priorityInversion;

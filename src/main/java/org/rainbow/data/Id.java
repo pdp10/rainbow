@@ -18,7 +18,7 @@
  *
  *
  * File: Id.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Michele Perin, Dalle Pezze Piero
  * Date: 16/02/2006
  * Version: 1.1
@@ -38,6 +38,10 @@ package org.rainbow.data;
  * @version 1.1
  */
 public class Id {
+
+	private Id() {
+	}
+
 	/**
 	 * Id type instance counter.
 	 */

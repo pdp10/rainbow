@@ -23,6 +23,13 @@ public final class ProcessColorPalette {
 	private ProcessColorPalette() {
 	}
 
+	/**
+	 * Returns a deterministic high-contrast color for the specified process index.
+	 *
+	 * @param zeroBasedIndex process index in the configuration ({@code < 0} yields gray)
+	 * @param totalCount     total number of configured processes (used for HSB spread beyond base palette)
+	 * @return resolved JavaFX {@link Color}
+	 */
 	public static Color colorForIndex(int zeroBasedIndex, int totalCount) {
 		if (zeroBasedIndex < 0) {
 			return Color.GRAY;

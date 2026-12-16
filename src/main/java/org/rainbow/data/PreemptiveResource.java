@@ -18,7 +18,7 @@
  *
  *
  * File: PreemeptiveResource.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
  * Version: 1.2
@@ -44,12 +44,10 @@ public class PreemptiveResource extends Resource {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * It creates a preemptive resource instance.
-	 * 
-	 * @param name
-	 *            The resource name.
-	 * @param molteplicity
-	 *            The resource molteplicity. It must be grater than 0.
+	 * Creates a preemptive resource instance.
+	 *
+	 * @param name         the resource name
+	 * @param multiplicity the resource multiplicity (must be greater than {@code 0})
 	 */
 	public PreemptiveResource(String name, int multiplicity) {
 		super(name, multiplicity);

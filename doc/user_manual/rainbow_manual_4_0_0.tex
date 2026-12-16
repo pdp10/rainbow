@@ -1,0 +1,398 @@
+\documentclass[11pt,a4paper,titlepage]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[
+  plainpages=false,
+  pdfauthor={Piero Dalle Pezze},
+  pdftitle={Rainbow 4.0.0 User Manual},
+  pdfsubject={Operating System Scheduling and Resource Allocation Simulator},
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  urlcolor=blue!70!black
+]{hyperref}
+
+\graphicspath{{images/}}
+\DeclareGraphicsExtensions{.png,.pdf,.jpg}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true
+}
+
+\begin{document}
+
+% ------------------------------------------------------------------
+% Title Page
+% ------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  \includegraphics[width=3.8cm]{rainbow_logo}\\[1.2cm]
+  {\Huge \textbf{Rainbow 4.0.0}}\\[0.4cm]
+  {\LARGE \textbf{User Manual}}\\[0.6cm]
+  {\large An Open-Source Simulator for Operating System Process Scheduling\\
+  and Shared Resource Allocation}\\[2.2cm]
+
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Document Version} & 4.0.0 \\
+    \textbf{Software Release} & Rainbow 4.0.0 (JavaFX 21 Edition) \\
+    \textbf{Release Date}     & December 16, 2026 \\
+    \textbf{Primary Author}   & Piero Dalle Pezze (\url{piero.dallepezze@gmail.com}) \\
+    \textbf{Repository}       & \url{https://github.com/pdp10/rainbow} \\
+    \textbf{Software License} & GNU General Public License v2 (GPLv2) \\
+    \bottomrule
+  \end{tabular}
+
+  \vfill
+  {\small
+  \textcopyright~2006--2026 The Rainbow Documentation Team.\\
+  Permission is granted to copy, distribute, and/or modify this document under the terms
+  of the GNU Free Documentation License, Version 1.3 or any later version published by the
+  Free Software Foundation.}
+\end{titlepage}
+
+% ------------------------------------------------------------------
+% Revision History & Contents
+% ------------------------------------------------------------------
+\section*{Document Revision History}
+\begin{table}[H]
+  \centering
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Version} & \textbf{Date} & \textbf{Author} & \textbf{Summary of Changes} \\
+    \midrule
+    4.0.0 & 2026-12-16 & Rainbow Team & Updated for Java 17+, JavaFX 21 UI, dockable workspace, themes, ICPP fixes, and v4.0.0 release. \\
+    3.2.2 & 2016-05-01 & Piero Dalle Pezze & Legacy Swing / InfoNode manual edition. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% ------------------------------------------------------------------
+\section{Introduction}
+\label{sec:introduction}
+% ------------------------------------------------------------------
+
+\textbf{Rainbow 4.0.0} is an interactive, open-source educational simulator designed for undergraduate and graduate operating-systems students, instructors, and practitioners. It models how a uniprocessor multitasking kernel dispatches competing processes onto the CPU, resolves contention over preemptive and non-preemptive shared resources, detects deadlock conditions, and mitigates priority inversion using the \emph{Immediate Ceiling Priority Protocol (ICPP)}.
+
+Unlike batch-only simulation scripts, Rainbow allows you to create deterministic scenarios, step both \emph{forward} and \emph{backward} tick-by-tick through execution history, inspect resource acquisition graphs at every state transition, and export configurations or comparative statistics.
+
+\subsection*{What Is New in Rainbow 4.0.0}
+\begin{itemize}
+  \item \textbf{Modern Java Compatibility:} Targets Java 17+ and verified across OpenJDK 17, 21, and 25.
+  \item \textbf{Pure-JavaFX 21 User Interface:} Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, process bar charts, and instant \textbf{Light} and \textbf{Dark} themes.
+  \item \textbf{Flexible Dockable Workspace:} Seven independent views can be dragged across four quadrants, minimized to the taskbar, maximized, detached into floating windows, or switched between \emph{Default layout} and \emph{Maximum layout}.
+  \item \textbf{Scheduling \& ICPP Improvements:} Verified behavior across all 13 CPU scheduling policies, 3 resource assignment policies, and ICPP ceiling blocking/wakeups backed by automated JUnit 5 tests.
+  \item \textbf{24 Languages:} Full XML-based localization with persistent user preference.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{System Requirements and Installation}
+\label{sec:requirements}
+% ------------------------------------------------------------------
+
+Rainbow is written in Java and runs on Linux, macOS, and Windows desktops.
+
+\begin{table}[H]
+  \centering
+  \caption{Minimum and recommended system requirements for Rainbow 4.0.0.}
+  \label{tab:requirements}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Component} & \textbf{Requirement} \\
+    \midrule
+    Java Runtime       & OpenJDK / JDK 17 or newer (tested on Java 17, 21, and 25) \\
+    UI Libraries       & JavaFX 21.0.6 (shaded in the runnable distribution JAR) \\
+    Build Tools (source) & Apache Maven 3.8+ \\
+    Processor          & Dual-core 1.0 GHz or faster \\
+    Memory (RAM)       & 512 MB minimum \\
+    Display            & $1024 \times 768$ resolution or higher \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Building and Running}
+From a packaged release archive or a Maven build:
+\begin{lstlisting}[language=bash]
+# Build, run unit tests, and create runnable JAR
+mvn package
+
+# Launch on Linux / macOS
+./rainbow.sh
+
+# Launch on Windows
+rainbow.bat
+\end{lstlisting}
+To invoke the runnable JAR directly:
+\begin{lstlisting}[language=bash]
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-dependencies.jar
+\end{lstlisting}
+
+% ------------------------------------------------------------------
+\section{User Interface and Dockable Workspace}
+\label{sec:ui}
+% ------------------------------------------------------------------
+
+Figure~\ref{fig:main_window} shows the Rainbow 4.0.0 main application window prior to loading a scenario.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{main_window}
+  \caption{Main Rainbow 4.0.0 JavaFX window featuring the menu bar, simulation toolbar, four-quadrant dockable workspace, and status bar.}
+  \label{fig:main_window}
+\end{figure}
+
+\subsection{Dockable View Management}
+Rainbow organizes analysis into seven independent views:
+\begin{enumerate}
+  \item \textbf{Running processes graph} (top-left by default)
+  \item \textbf{Resource assignment graph} (top-right by default)
+  \item \textbf{Processes}, \textbf{Ready queue}, \textbf{Resources}, and \textbf{Terminated} tables (tabbed bottom-left by default)
+  \item \textbf{Statistics} (bottom-right by default)
+\end{enumerate}
+
+Every tab header includes compact workspace controls and drag-and-drop behavior:
+\begin{itemize}
+  \item \textbf{Move / Reorder:} Drag any view's tab header into any of the four quadrants. Empty quadrants reveal drop zones during a drag operation and collapse automatically once unused.
+  \item \textbf{Minimize (\texttt{\_}):} Collapses the view into a restore button on the bottom dock bar.
+  \item \textbf{Maximize / Restore (\texttt{$\square$}):} Expands the view to fill the workspace (also triggered by double-clicking any tab header).
+  \item \textbf{Undock (\texttt{$\nearrow$}):} Detaches the view into a separate floating window that follows the active Light/Dark theme; click \texttt{$\swarrow$} to dock back.
+  \item \textbf{Close / Reopen (\texttt{$\times$}):} Hides the view and updates its checkbox under the \textbf{Views} menu.
+  \item \textbf{Presets:} Use \textbf{Views $\rightarrow$ Default layout} to restore the standard four-quadrant arrangement or \textbf{Views $\rightarrow$ Maximum layout} to combine all open views into a single tabbed space.
+\end{itemize}
+
+\subsection{Themes}
+Switch between \textbf{Light} and \textbf{Dark} modes at any time via \textbf{Themes} or the top-right toolbar toggle. The active theme persists automatically to \texttt{config/config.xml} and updates all charts, tables, graphs, and floating windows immediately.
+
+% ------------------------------------------------------------------
+\section{System Configuration (\texttt{config/config.xml})}
+\label{sec:rainbow_config}
+% ------------------------------------------------------------------
+
+Application defaults and validation bounds are loaded on startup from \texttt{config/config.xml}. If the file is missing or malformed, Rainbow initializes built-in defaults. Table~\ref{tab:default_config} summarizes the default values in Rainbow 4.0.0.
+
+\begin{table}[H]
+  \centering
+  \caption{Default configuration parameters in \texttt{config/config.xml}.}
+  \label{tab:default_config}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{XML Attribute} & \textbf{Default Value} & \textbf{Valid / Enforced Range} \\
+    \midrule
+    \texttt{application\_name}          & Rainbow 4.0.0 & Non-empty string \\
+    \texttt{max\_number\_processes}     & 100           & $1 \le v \le 10000$ \\
+    \texttt{max\_number\_resources}     & 100           & $1 \le v \le 10000$ \\
+    \texttt{max\_number\_accesses}      & 500           & $1 \le v \le 20000$ \\
+    \texttt{max\_activation\_time}      & 100           & $1 \le v \le 14997$ \\
+    \texttt{max\_execution\_time}       & 100           & $1 \le v \le 14998$ \\
+    \texttt{min\_priority}              & $-50$         & $\ge -200$ \\
+    \texttt{max\_priority}              & $50$          & $\le 200$ ($>$ min\_priority) \\
+    \texttt{min\_ceiling\_priority}     & $0$           & $\ge -200$ \\
+    \texttt{max\_ceiling\_priority}     & $99$          & $\le 200$ ($>$ min\_ceiling\_priority) \\
+    \texttt{max\_multiplicity}          & 99            & $1 \le v \le 99$ \\
+    \texttt{max\_quantum}               & 99            & $1 \le v \le 200$ \\
+    \texttt{number\_levels\_MF\_policies}& 10           & $1 \le v \le 100$ \\
+    \texttt{language}                   & English       & Any of the 24 supported languages \\
+    \texttt{theme}                      & Light         & \texttt{Light} or \texttt{Dark} \\
+    \texttt{look\_and\_feel}            & JavaFX        & \texttt{JavaFX} (legacy names accepted) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------
+\section{Creating and Managing Simulation Scenarios}
+\label{sec:scenario}
+% ------------------------------------------------------------------
+
+You can load an existing scenario from \texttt{examples/} (\textbf{File $\rightarrow$ Open configuration}), generate a randomized scenario (\textbf{Simulation $\rightarrow$ Random}), or author one manually (\textbf{File $\rightarrow$ New configuration} or \textbf{Simulation $\rightarrow$ Modify configuration}). The configuration editor contains four tabs.
+
+\subsection{Policies Tab}
+Choose the CPU scheduling policy, blocked-queue resource assignment policy, time slice (enabled for time-sharing policies), and whether to enable \textbf{ICPP} (Figure~\ref{fig:config_policies}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{config_policies}
+  \caption{Configuration dialog --- Policies tab.}
+  \label{fig:config_policies}
+\end{figure}
+
+\subsection{Processes Tab}
+Define each process with a unique name, activation time ($\ge 0$), execution duration ($\ge 1$), and base priority within configured bounds (Figure~\ref{fig:config_processes}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{config_processes}
+  \caption{Configuration dialog --- Processes tab.}
+  \label{fig:config_processes}
+\end{figure}
+
+\subsection{Resources Tab}
+Define shared resources by name, unit multiplicity ($\ge 1$), preemptive or non-preemptive behavior, and ceiling priority for ICPP analysis (Figure~\ref{fig:config_resources}).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{config_resources}
+  \caption{Configuration dialog --- Resources tab.}
+  \label{fig:config_resources}
+\end{figure}
+
+\subsection{Resource Usage (Accesses) Tab}
+Associate process execution intervals with resource acquisitions by specifying the process, resource, relative request offset within process execution, and hold duration (Figure~\ref{fig:config_accesses}). Rainbow validates that non-overlapping resource intervals stay within the process execution time.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{config_accesses}
+  \caption{Configuration dialog --- Resource usage (accesses) tab.}
+  \label{fig:config_accesses}
+\end{figure}
+
+\subsection{Import, Export, and Configuration Summary}
+\begin{itemize}
+  \item \textbf{XML Configurations:} Load and save portable \texttt{.xml} scenarios via \textbf{File $\rightarrow$ Open} and \textbf{File $\rightarrow$ Save}.
+  \item \textbf{HTML Report:} Export a clean styled HTML table summary via \textbf{File $\rightarrow$ Export HTML}.
+  \item \textbf{Legacy Import:} Import older serialized \texttt{.fcs} scenarios via \textbf{File $\rightarrow$ Import (*.fcs)}.
+  \item \textbf{Summary Window:} View a read-only overview of active policies, processes, resources, and accesses via \textbf{File $\rightarrow$ Configuration Summary}.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Running and Analyzing Simulations}
+\label{sec:simulation}
+% ------------------------------------------------------------------
+
+Once a configuration is loaded, the simulation timeline is precomputed deterministically up to the configured cap (\texttt{15000} ticks). Use the toolbar buttons or \textbf{Simulation} menu to jump to the initial state (Tick 0), step backward, step forward by the spinner's \textbf{Step} size, or jump to completion. Figures~\ref{fig:rainbow_simulation} and~\ref{fig:rainbow_statistics} illustrate active execution and completed statistics.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{rainbow_simulation}
+  \caption{Active simulation showing Multilevel Feedback scheduling with FIFO resource assignment: Gantt timeline (top-left), Resource Allocation Graph (top-right), process states (bottom-left), and live statistics (bottom-right).}
+  \label{fig:rainbow_simulation}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{rainbow_statistics}
+  \caption{Maximized Statistics view presenting throughput, average waiting/response/turnaround times, per-process metrics, and comparative bar chart.}
+  \label{fig:rainbow_statistics}
+\end{figure}
+
+\subsection{Simulation Views}
+\begin{description}
+  \item[Running processes graph:] Displays a tick-by-tick Gantt bar chart for all processes. Context switches are modeled as instantaneous (zero overhead). Idle CPU intervals appear blank, while deadlock or completion status banners appear at the top. Use the zoom slider and hover tooltips to inspect exact ticks.
+  \item[Resource assignment graph:] Visualizes the Resource Allocation Graph (RAG). Rounded rectangles denote resources (showing multiplicity $M$ and ceiling priority $C$ or preemptive marker $P$); yellow capsules denote processes. Solid blue arrows ($\text{Resource} \rightarrow \text{Process}$) represent active attributions; dashed amber arrows ($\text{Process} \rightarrow \text{Resource}$) represent blocked wait requests.
+  \item[Processes:] Lists every process alongside its arrival time, execution time, initial priority, and current state (\emph{To Activate}, \emph{Ready}, \emph{Executing}, \emph{Blocked}, or \emph{Terminated}).
+  \item[Ready queue:] Displays runnable processes ordered by the active scheduling policy (or grouped by queue priority/level for priority and feedback policies).
+  \item[Resources:] Shows each resource's type, multiplicity, ceiling priority, currently attributed holders, and blocked waiting queue.
+  \item[Terminated:] Lists processes that have finished execution in order of completion.
+  \item[Statistics:] Summarizes system \emph{Throughput} (completed processes per 100 CPU ticks), \emph{Average waiting time}, \emph{Average response time}, and \emph{Average turnaround time}, plus a per-process table and grouped bar chart.
+\end{description}
+
+% ------------------------------------------------------------------
+\section{Scheduling Policies, Resource Assignment, and ICPP}
+\label{sec:policies}
+% ------------------------------------------------------------------
+
+\subsection{CPU Scheduling Policies}
+Rainbow 4.0.0 supports 13 CPU scheduling algorithms across batch and interactive categories:
+\begin{description}
+  \item[First In First Out (FIFO):] Non-preemptive batch policy dispatching processes in activation order.
+  \item[Shortest Job First (SJF):] Non-preemptive batch policy selecting the ready process with minimum total execution time.
+  \item[Shortest Remaining Time First (SRTF):] Preemptive SJF variant; a newly ready process preempts the running process if its remaining execution time is strictly smaller.
+  \item[Round Robin:] Time-sliced FIFO rotation using the configured quantum.
+  \item[Priority Round Robin:] Priority-indexed queues with FIFO round-robin rotation within each active priority level.
+  \item[Preemptive on Priority Round Robin:] Priority Round Robin with immediate preemption whenever a strictly higher-priority process becomes ready.
+  \item[Highest Priority First (HPF):] Non-preemptive priority scheduling selecting the highest active priority first (FIFO tie-breaking).
+  \item[Preemptive Highest Priority First:] Preemptive HPF; strictly higher-priority arrivals preempt immediately.
+  \item[Highest Remaining Ratio First (HRRN):] Non-preemptive scheduling maximizing response ratio:
+    \[
+      \text{Response Ratio} = \frac{\text{remaining execution time} + \text{waiting time}}{\text{remaining execution time}}
+    \]
+  \item[Multilevel Feedback (MF):] Queue hierarchy $Q_0, Q_1, \dots, Q_{L-1}$. New processes enter $Q_0$; a process preempted upon quantum expiry is demoted by one level. Lower index queues have higher dispatch priority.
+  \item[Preemptive Multilevel Feedback:] MF variant where an arrival in $Q_i$ preempts a running process originating from $Q_j$ when $i < j$.
+  \item[Multilevel Feedback Dynamic Quantum (MFDQ):] MF variant where queue level $i$ uses quantum $\text{timeSlice} \times 2^i$.
+  \item[Preemptive MFDQ:] Preemptive variant of Multilevel Feedback with Dynamic Quantum.
+\end{description}
+
+\subsection{Resource Assignment Policies}
+When a non-preemptive resource is released and multiple processes wait in its blocked queue, Rainbow wakes one according to the configured assignment policy:
+\begin{description}
+  \item[First In First Out:] Wakes the longest-waiting process first.
+  \item[Highest Priority First:] Wakes the waiting process with the highest active dynamic priority (FIFO on ties).
+  \item[Random:] Selects a waiting process uniformly at random.
+\end{description}
+
+\subsection{Immediate Ceiling Priority Protocol (ICPP)}
+When \textbf{ICPP} is enabled (supported on \emph{FIFO}, \emph{SJF}, \emph{Priority Round Robin}, \emph{Preemptive on Priority Round Robin}, \emph{HPF}, \emph{Preemptive HPF}, and \emph{HRRN}), each non-preemptive resource $R$ carries a static \emph{ceiling priority} $C(R)$:
+\begin{itemize}
+  \item When a running process $P$ acquires a non-preemptive resource $R$ and its active priority $p(P) \le C(R)$, $P$'s active priority is temporarily elevated to $C(R)$ (\emph{ceiling elevation}), bounding priority inversion.
+  \item If $p(P) > C(R)$, Rainbow flags a \emph{ceiling priority violation}.
+  \item Upon releasing $R$, $P$'s active priority is recalculated as the maximum of its base priority and the ceiling priorities of any non-preemptive resources it still holds.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Multi-Language Localization}
+\label{sec:languages}
+% ------------------------------------------------------------------
+
+Rainbow 4.0.0 includes 24 localized XML dictionaries under \texttt{language/}: English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Arabic, Hungarian, Indonesian, Persian, and Esperanto. Selecting a language in the \textbf{Language} menu translates the entire interface immediately and stores the choice in \texttt{config/config.xml}.
+
+% ------------------------------------------------------------------
+\section{Menu Reference and Troubleshooting}
+\label{sec:menus}
+% ------------------------------------------------------------------
+
+\subsection{Menu Bar Summary}
+\begin{itemize}
+  \item \textbf{File:} New configuration, Open configuration, Save, Export HTML, Import (\texttt{*.fcs}), Configuration Summary, Exit.
+  \item \textbf{Simulation:} Random, Modify configuration, Initial state, Backward step, Forward step, Final state.
+  \item \textbf{Views:} Individual checkboxes for all 7 views, plus \emph{Default layout} and \emph{Maximum layout}.
+  \item \textbf{Language:} Choose from 24 UI languages.
+  \item \textbf{Themes:} Switch between \emph{Light} and \emph{Dark} themes.
+  \item \textbf{Help:} Open this User Manual or inspect version, license, and contributor information via \emph{About}.
+\end{itemize}
+
+\subsection{Reporting Issues}
+Bug reports and feature requests are tracked on GitHub at \url{https://github.com/pdp10/rainbow/issues}. Please include your Rainbow version (4.0.0), JDK version, policy settings, and the \texttt{.xml} scenario reproducing the issue.
+
+% ------------------------------------------------------------------
+\appendix
+\section{Glossary}
+% ------------------------------------------------------------------
+\begin{description}
+  \item[Attribution] Granting available resource units to a requesting process.
+  \item[Deadlock] Circular wait across non-preemptive resources where Mutual Exclusion, Hold and Wait, No Preemption, and Circular Wait hold simultaneously and no blocked process can progress.
+  \item[Multiplicity] Maximum number of processes to which a resource can be allocated concurrently (non-preemptive multiplicity~1 implements mutual exclusion).
+  \item[Process States] \emph{To Activate} (not yet arrived), \emph{Ready} (waiting for CPU), \emph{Executing} (running on CPU), \emph{Blocked} (waiting on an unavailable non-preemptive resource), and \emph{Terminated} (completed).
+  \item[Response Time] Elapsed ticks from process activation until its first CPU dispatch.
+  \item[Throughput] Completed processes divided by elapsed simulation ticks (expressed per 100 ticks).
+  \item[Time Slice (Quantum)] Maximum contiguous CPU ticks allocated before a time-sharing preemption check.
+  \item[Turnaround Time] Elapsed ticks from process activation until completion.
+  \item[Waiting Time] Total ticks a process spends ready or blocked while not yet terminated.
+\end{description}
+
+\section{References}
+\begin{itemize}
+  \item Andrew S. Tanenbaum, \emph{Modern Operating Systems}, Pearson.
+  \item Abraham Silberschatz, Peter B. Galvin, and Greg Gagne, \emph{Operating System Concepts}, Wiley.
+  \item Alan Burns and Andy Wellings, \emph{Concurrency in Ada}, Cambridge University Press.
+  \item IEEE Computer Society, \emph{Guide to the Software Engineering Body of Knowledge (SWEBOK)}.
+\end{itemize}
+
+\end{document}

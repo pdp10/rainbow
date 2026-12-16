@@ -18,7 +18,7 @@
  *
  *
  * File: Scheduler.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.4
@@ -44,10 +44,9 @@ import org.rainbow.scheduler.assignment.AssignmentPolicy;
 import org.rainbow.simulation.*;
 
 /**
- * This class implements the mechanisms to realize a discrete simulation of
- * processes in a multitasking computer. So it must manages and orders all
- * events that can rise during scheduling and computes time intervals which
- * don't the scheduler inner state. The events space is the follow: </br>
+ * Abstract discrete-event scheduler coordinating process activation, resource
+ * requests, resource releases, and process termination across simulation ticks.
+ * The core event categories are:
  * <ol>
  * <li>Process activation.</li>
  * <li>Request of a new resource.</li>
@@ -56,7 +55,6 @@ import org.rainbow.simulation.*;
  * </ol>
  *
  * @author Piero Dalle Pezze
- * @version 1.6
  */
 public abstract class Scheduler {
 
@@ -267,8 +265,10 @@ public abstract class Scheduler {
 
 	/* RESOURCE ALLOCATION */
 	/**
-	 * It returns true if the resource is allocated to the process, false
-	 * otherwise.
+	 * Attempts to allocate {@code resource} (and any ready preemptive resources) to {@link #currentPcb}.
+	 *
+	 * @param resource requested resource
+	 * @return {@code true} if the resource was granted, {@code false} if unavailable
 	 */
 	protected boolean allocate(Resource resource) {
 		boolean allocated = false;
@@ -295,7 +295,9 @@ public abstract class Scheduler {
 	}
 
 	/**
-	 * It allocates all the requested preemptive resources to the process in execution.
+	 * Attributes an available or preemptible {@link Resource} to {@link #currentPcb}.
+	 *
+	 * @param resource preemptive resource to attribute
 	 */
 	protected void attributePreemptiveResource(Resource resource) {
 		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
@@ -311,7 +313,9 @@ public abstract class Scheduler {
 	}
 
 	/**
-	 * Wakes the next process waiting for a non-preemptive resource, if any.
+	 * Wakes the next process waiting on a non-preemptive resource, if any.
+	 *
+	 * @param resource released non-preemptive resource
 	 */
 	protected void signalNextWaitingProcess(Resource resource) {
 		if (!(resource instanceof NoPreemptiveResource)) {
@@ -328,7 +332,9 @@ public abstract class Scheduler {
 	}
 
 	/**
-	 * Releases one completed resource held by {@code pcb} and signals any waiter.
+	 * Releases the next scheduled completed resource held by {@code pcb} and signals any waiter.
+	 *
+	 * @param pcb process releasing a resource
 	 */
 	protected void releaseResource(PCB pcb) {
 		if (pcb == null) {
@@ -346,7 +352,9 @@ public abstract class Scheduler {
 	}
 
 	/**
-	 * Releases all resources held by a terminated process.
+	 * Releases all resources currently held by a terminated process.
+	 *
+	 * @param terminated process control block that just completed execution
 	 */
 	protected void releaseAllResources(PCB terminated) {
 		if (terminated == null) {
