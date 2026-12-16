@@ -10,10 +10,17 @@
 
 package org.rainbow.fx.dock;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
+import java.util.function.Supplier;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -26,6 +33,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Window;
+import org.rainbow.fx.util.I18n;
 
 /**
  * Pure-JavaFX 4-quadrant docking workspace supporting drag-and-drop between
@@ -94,10 +102,10 @@ public final class DockWorkspace extends BorderPane {
 	}
 
 	/**
-	 * Registers a view in the workspace and places it in its default quadrant.
+	 * Registers a view in the workspace with a static title and places it in its default quadrant.
 	 *
 	 * @param id          unique stable view identifier
-	 * @param title       localized title shown on the tab, bar, and floating stage
+	 * @param title       display title shown on the tab, bar, and floating stage
 	 * @param icon        optional icon graphic (replicated per container)
 	 * @param content     JavaFX content node for the view
 	 * @param defaultSlot default quadrant for initial and reset layouts
@@ -105,12 +113,40 @@ public final class DockWorkspace extends BorderPane {
 	 */
 	public DockableView registerView(String id, String title, ImageView icon,
 			Node content, ZoneSlot defaultSlot) {
+		return registerView(id, () -> title, icon, content, defaultSlot);
+	}
+
+	/**
+	 * Registers a view with a reactive localized title supplier and places it in its default quadrant.
+	 *
+	 * @param id            unique stable view identifier
+	 * @param titleSupplier reactive supplier for tab, bar, and floating stage titles
+	 * @param icon          optional icon graphic (replicated per container)
+	 * @param content       JavaFX content node for the view
+	 * @param defaultSlot   default quadrant for initial and reset layouts
+	 * @return the registered {@link DockableView}
+	 */
+	public DockableView registerView(String id, Supplier<String> titleSupplier, ImageView icon,
+			Node content, ZoneSlot defaultSlot) {
 		DockZone zone = zoneFor(defaultSlot);
-		DockableView view = new DockableView(id, title, icon, content, this, zone);
+		DockableView view = new DockableView(id, titleSupplier, icon, content, this, zone);
 		views.put(id, view);
 		zone.addView(view);
 		refreshLayout();
 		return view;
+	}
+
+	private ZoneSlot slotFor(DockZone zone) {
+		if (zone == topLeft) {
+			return ZoneSlot.TOP_LEFT;
+		}
+		if (zone == topRight) {
+			return ZoneSlot.TOP_RIGHT;
+		}
+		if (zone == bottomLeft) {
+			return ZoneSlot.BOTTOM_LEFT;
+		}
+		return ZoneSlot.BOTTOM_RIGHT;
 	}
 
 	private DockZone zoneFor(ZoneSlot slot) {
@@ -444,6 +480,115 @@ public final class DockWorkspace extends BorderPane {
 		}
 	}
 
+	/**
+	 * Persists view quadrant assignments, open/minimized flags, and split divider
+	 * positions to a properties file.
+	 *
+	 * @param layoutFile target layout properties file
+	 * @throws IOException if writing fails
+	 */
+	public void saveLayout(Path layoutFile) throws IOException {
+		if (layoutFile == null) {
+			return;
+		}
+		Properties props = new Properties();
+		for (DockableView view : views.values()) {
+			String p = "view." + view.getId();
+			DockZone z = view.getHomeZone() != null ? view.getHomeZone() : view.getDefaultZone();
+			props.setProperty(p + ".slot", slotFor(z).name());
+			props.setProperty(p + ".open", String.valueOf(view.isOpen()));
+			props.setProperty(p + ".minimized", String.valueOf(view.isMinimized()));
+		}
+		double[] mainPos = mainSplit.getDividerPositions();
+		double[] topPos = topSplit.getDividerPositions();
+		double[] bottomPos = bottomSplit.getDividerPositions();
+		if (mainPos.length == 1) {
+			props.setProperty("split.main", String.valueOf(mainPos[0]));
+		}
+		if (topPos.length == 1) {
+			props.setProperty("split.top", String.valueOf(topPos[0]));
+		}
+		if (bottomPos.length == 1) {
+			props.setProperty("split.bottom", String.valueOf(bottomPos[0]));
+		}
+		if (layoutFile.getParent() != null) {
+			Files.createDirectories(layoutFile.getParent());
+		}
+		try (OutputStream out = Files.newOutputStream(layoutFile)) {
+			props.store(out, "Rainbow 4.0.0 Workspace Layout");
+		}
+	}
+
+	/**
+	 * Restores previously persisted view quadrants, open/minimized flags, and divider
+	 * ratios if {@code layoutFile} exists and is readable.
+	 *
+	 * @param layoutFile saved layout properties file
+	 * @return {@code true} if layout was loaded cleanly, {@code false} otherwise
+	 */
+	public boolean loadLayout(Path layoutFile) {
+		if (layoutFile == null || !Files.isRegularFile(layoutFile)) {
+			return false;
+		}
+		Properties props = new Properties();
+		try (InputStream in = Files.newInputStream(layoutFile)) {
+			props.load(in);
+		} catch (IOException ex) {
+			return false;
+		}
+		if (maximizedView != null) {
+			restoreFromMaximize();
+		}
+		for (DockZone zone : List.of(topLeft, topRight, bottomLeft, bottomRight)) {
+			zone.getTabs().clear();
+		}
+		for (DockableView view : views.values()) {
+			if (view.isFloating()) {
+				view.closeFloatingWindowOnly();
+			}
+			String p = "view." + view.getId();
+			DockZone targetZone = view.getDefaultZone();
+			String slotName = props.getProperty(p + ".slot");
+			if (slotName != null) {
+				try {
+					targetZone = zoneFor(ZoneSlot.valueOf(slotName));
+				} catch (IllegalArgumentException ignored) {
+				}
+			}
+			boolean open = Boolean.parseBoolean(props.getProperty(p + ".open", "true"));
+			boolean min = Boolean.parseBoolean(props.getProperty(p + ".minimized", "false"));
+			view.setHomeZone(targetZone);
+			view.setOpen(open);
+			view.setMinimized(open && min);
+			view.setMaximized(false);
+			if (open && !min) {
+				targetZone.addView(view);
+			} else {
+				view.detachTabContent();
+			}
+		}
+		applySavedDivider(topSplit, props.getProperty("split.top"), 0.5);
+		applySavedDivider(bottomSplit, props.getProperty("split.bottom"), 0.5);
+		applySavedDivider(mainSplit, props.getProperty("split.main"), 0.48);
+		refreshLayout();
+		fireStateChanged();
+		return true;
+	}
+
+	private static void applySavedDivider(SplitPane split, String raw, double fallback) {
+		if (split.getItems().size() != 2) {
+			return;
+		}
+		try {
+			double pos = raw != null ? Double.parseDouble(raw) : fallback;
+			if (pos > 0.05 && pos < 0.95) {
+				split.setDividerPositions(pos);
+			}
+		} catch (NumberFormatException ignored) {
+			split.setDividerPositions(fallback);
+		}
+	}
+
 	private void refreshLayout() {
 		rebuildSplit(topSplit, topLeft, topRight);
 		rebuildSplit(bottomSplit, bottomLeft, bottomRight);
@@ -500,7 +645,8 @@ public final class DockWorkspace extends BorderPane {
 		minimizedBar.getChildren().clear();
 		for (DockableView view : views.values()) {
 			if (view.isOpen() && view.isMinimized()) {
-				Button restoreBtn = new Button(view.getTitle(), view.createIconView());
+				Button restoreBtn = new Button("", view.createIconView());
+				I18n.bind(restoreBtn.textProperty(), view.getTitleSupplier());
 				restoreBtn.getStyleClass().add("dock-min-restore-btn");
 				restoreBtn.setOnAction(e -> restoreMinimizedView(view));
 				minimizedBar.getChildren().add(restoreBtn);

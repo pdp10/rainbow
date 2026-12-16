@@ -32,7 +32,6 @@ package org.rainbow.scheduler;
 
 import java.util.*;
 
-import org.rainbow.simulation.*;
 import org.rainbow.data.*;
 
 /**

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
  * Unit tests for {@code org.rainbow.simulation} ({@link State}, {@link Evolution},
@@ -245,7 +247,7 @@ class SimulationAndStatisticsTest {
 			@Override
 			public void onStateChanged(State state) { counts[1]++; }
 			@Override
-			public void onRunningTimelineUpdated(LinkedList<SimulatedProcess> executed) { counts[2]++; }
+			public void onRunningTimelineUpdated(List<SimulatedProcess> executed) { counts[2]++; }
 			@Override
 			public void onStatisticsUpdated(Statistics statistics) { counts[3]++; }
 			@Override

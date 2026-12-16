@@ -22,8 +22,9 @@ import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
-import org.rainbow.simulation.State;
+import org.rainbow.data.State;
 
 /**
  * Interactive Resource Allocation Graph showing resources, processes,
@@ -44,9 +45,11 @@ public class ResourcesGraphPane extends BorderPane {
 	 */
 	public ResourcesGraphPane() {
 		getStyleClass().add("card-pane");
-		Label legendRequest = new Label("● Request (Blocked)");
+		Label legendRequest = new Label();
+		I18n.bind(legendRequest.textProperty(), () -> "● " + Language.getRequestBlocked());
 		legendRequest.setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold;");
-		Label legendAlloc = new Label("● Attributed (Held)");
+		Label legendAlloc = new Label();
+		I18n.bind(legendAlloc.textProperty(), () -> "● " + Language.getAttributedHeld());
 		legendAlloc.setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold;");
 		HBox legend = new HBox(18, legendAlloc, legendRequest);
 		legend.setAlignment(Pos.CENTER_LEFT);
@@ -95,7 +98,8 @@ public class ResourcesGraphPane extends BorderPane {
 		graphCanvas.getChildren().clear();
 
 		if (resources.isEmpty() && processes.isEmpty()) {
-			Label empty = new Label("No resources or processes configured.");
+			Label empty = new Label();
+			I18n.bind(empty.textProperty(), Language::getNoContentConfigured);
 			empty.setLayoutX(20);
 			empty.setLayoutY(20);
 			graphCanvas.getChildren().add(empty);

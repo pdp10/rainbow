@@ -73,34 +73,43 @@ public class ProcessStatistics {
 	private int turnAround = -1;
 
 	/**
-	 * Computes execution, waiting, response, and turnaround metrics for a single process.
+	 * Computes execution, waiting, response, and turnaround metrics for a single process
+	 * in a single {@code O(n)} linear pass over the timeline.
 	 *
 	 * @param process  the simulated process to analyze
 	 * @param executed tick-ordered list of processes scheduled on the CPU
 	 */
-	public ProcessStatistics(SimulatedProcess process,
-			LinkedList<SimulatedProcess> executed) {
+	public ProcessStatistics(SimulatedProcess process, List<SimulatedProcess> executed) {
 		this.process = process;
-		LinkedList<SimulatedProcess> timeline = (executed != null)
+		List<SimulatedProcess> timeline = (executed != null)
 				? executed
-				: new LinkedList<SimulatedProcess>();
-		for (int tick = 0; tick < timeline.size(); tick++) {
-			if (timeline.get(tick) != null && timeline.get(tick).equals(this.process)) {
+				: Collections.emptyList();
+		int firstTick = -1;
+		int lastTick = -1;
+		int tick = 0;
+		for (SimulatedProcess scheduled : timeline) {
+			if (scheduled != null && scheduled.equals(this.process)) {
 				cpuUsage++;
+				if (firstTick < 0) {
+					firstTick = tick;
+				}
+				lastTick = tick;
 			}
+			tick++;
 		}
-		cpuUsagePercent = timeline.isEmpty()
+		int totalTicks = timeline.size();
+		cpuUsagePercent = totalTicks == 0
 				? 0.0
-				: (double) 100 * cpuUsage / timeline.size();
-		if (cpuUsage == this.process.getExecutionTime()) {
-			int endExecution = timeline.lastIndexOf(this.process) + 1;
+				: (double) 100 * cpuUsage / totalTicks;
+		if (cpuUsage == this.process.getExecutionTime() && lastTick >= 0) {
+			int endExecution = lastTick + 1;
 			waitingTime = endExecution - this.process.getActivationTime() - cpuUsage;
 			turnAround = endExecution - this.process.getActivationTime();
 		} else {
-			waitingTime = timeline.size() - this.process.getActivationTime() - cpuUsage;
+			waitingTime = totalTicks - this.process.getActivationTime() - cpuUsage;
 		}
-		if (cpuUsage != 0) {
-			responseTime = timeline.indexOf(this.process) - this.process.getActivationTime();
+		if (cpuUsage != 0 && firstTick >= 0) {
+			responseTime = firstTick - this.process.getActivationTime();
 		}
 	}
 

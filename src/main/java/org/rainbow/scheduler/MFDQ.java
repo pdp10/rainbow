@@ -31,7 +31,6 @@
 package org.rainbow.scheduler;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This is an implementation of the Multilevel Feedback with dynamic quantum

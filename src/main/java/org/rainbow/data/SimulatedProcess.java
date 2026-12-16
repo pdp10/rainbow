@@ -280,21 +280,32 @@ public class SimulatedProcess implements Serializable {
 	}
 
 	/**
-	 * It creates a process.
+	 * Creates a process allocating a sequential identifier from {@link Id#nextId()}.
 	 *
-	 * @param name
-	 *            The process name
-	 * @param activationTime
-	 *            The process activation time
-	 * @param executionTime
-	 *            The process execution time
-	 * @param initialPriority
-	 *            The process initial priority.
+	 * @param name            the process name
+	 * @param activationTime  the process activation time
+	 * @param executionTime   the process execution time
+	 * @param initialPriority the process initial priority
 	 * @see Id#nextId()
 	 */
 	public SimulatedProcess(String name, int activationTime, int executionTime,
 			int initialPriority) {
-		id = Integer.valueOf(Id.nextId()); // get the new id (unique)
+		this(Id.nextId(), name, activationTime, executionTime, initialPriority);
+	}
+
+	/**
+	 * Creates a process with an explicit caller-scoped identifier, avoiding global
+	 * mutable counter contention across concurrent configurations.
+	 *
+	 * @param id              explicit unique process identifier within the configuration
+	 * @param name            the process name
+	 * @param activationTime  the process activation time
+	 * @param executionTime   the process execution time
+	 * @param initialPriority the process initial priority
+	 */
+	public SimulatedProcess(int id, String name, int activationTime, int executionTime,
+			int initialPriority) {
+		this.id = Integer.valueOf(id);
 		this.name = name;
 		this.activationTime = activationTime;
 		this.executionTime = executionTime;

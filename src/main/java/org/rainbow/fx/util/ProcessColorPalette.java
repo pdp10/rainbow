@@ -1,4 +1,4 @@
-package org.rainbow.fx;
+package org.rainbow.fx.util;
 
 import javafx.scene.paint.Color;
 

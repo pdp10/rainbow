@@ -37,6 +37,7 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.config.InputControl;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.language.Language;
+import org.rainbow.scheduler.PolicyFactory;
 
 /**
  * Modular JavaFX configuration editor replacing the legacy Matisse DataInput dialog.
@@ -220,9 +221,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	}
 
 	private void updateQuantumEnabled(String pol) {
-		boolean usesQuantum = pol != null && (pol.contains("Round Robin")
-				|| pol.contains("Multilevel Feedback"));
-		quantumSpinner.setDisable(!usesQuantum);
+		quantumSpinner.setDisable(!PolicyFactory.isTimeSharing(pol));
 	}
 
 	@SuppressWarnings("unchecked")

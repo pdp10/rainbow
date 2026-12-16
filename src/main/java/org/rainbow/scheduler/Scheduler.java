@@ -39,9 +39,10 @@ package org.rainbow.scheduler;
 import java.util.*;
 
 import org.rainbow.config.RainbowConfig;
+import org.rainbow.config.SystemBounds;
 import org.rainbow.data.*;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
-import org.rainbow.simulation.*;
+import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 
 /**
  * Abstract discrete-event scheduler coordinating process activation, resource
@@ -121,10 +122,10 @@ public abstract class Scheduler {
 			throw new IllegalArgumentException("configuration must not be null");
 		}
 
-		/* SCHEDULING AND ASSIGNMENT POLICES SETTING */
-		schedulingPolicy = RainbowConfig.getSchedulingPolicy(configuration);
-		AssignmentPolicy assignmentPolicy = RainbowConfig
-				.getAssignmentPolicy(configuration);
+		SystemBounds bounds = RainbowConfig.getBounds();
+		schedulingPolicy = PolicyFactory.createSchedulingPolicy(configuration, bounds);
+		AssignmentPolicyType assignmentType = AssignmentPolicyType.fromName(
+				configuration.getAssignmentPolicy());
 
 		/* PROCESSES SETTING */
 		ArrayList<SimulatedProcess> processes = configuration.getProcesses();
@@ -176,14 +177,7 @@ public abstract class Scheduler {
 			resource = itAvailableResources.next();
 			currentAttribution.put(resource, new LinkedList<PCB>());
 			if (!(resource instanceof PreemptiveResource)) {
-				// Create a new instance of type AssignmentPolicy
-				try {
-					assignment.put(resource, assignmentPolicy.getClass()
-							.getDeclaredConstructor().newInstance());
-				} catch (ReflectiveOperationException e) {
-					System.out.println("The policy cannot be instanced.");
-				}
-
+				assignment.put(resource, assignmentType.create());
 			}
 		}
 

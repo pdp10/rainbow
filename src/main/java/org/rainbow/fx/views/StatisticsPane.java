@@ -1,6 +1,7 @@
 package org.rainbow.fx.views;
 
 import java.text.DecimalFormat;
+import java.util.function.Supplier;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -16,6 +17,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Statistics;
@@ -47,45 +49,45 @@ public class StatisticsPane extends BorderPane {
 		setPadding(new Insets(8));
 
 		HBox kpis = new HBox(10,
-				kpiCard(Language.getThroughput(), throughputVal),
-				kpiCard(Language.getAverageWaitingTime(), avgWaitVal),
-				kpiCard(Language.getAverageResponseTime(), avgRespVal),
-				kpiCard(Language.getAverageTurnAround(), avgTurnVal));
+				kpiCard(Language::getThroughput, throughputVal),
+				kpiCard(Language::getAverageWaitingTime, avgWaitVal),
+				kpiCard(Language::getAverageResponseTime, avgRespVal),
+				kpiCard(Language::getAverageTurnAround, avgTurnVal));
 		kpis.setPadding(new Insets(0, 0, 10, 0));
 		setTop(kpis);
 
 		barChart.setAnimated(false);
 		barChart.setLegendVisible(true);
-		barChart.setTitle(Language.getStatisticsOfProcesses());
-		xAxis.setLabel(Language.getProcess());
+		I18n.bind(barChart.titleProperty(), Language::getStatisticsOfProcesses);
+		I18n.bind(xAxis.labelProperty(), Language::getProcess);
 		yAxis.setLabel("Ticks");
 
-		TableColumn<ProcessStatistics, String> colName = new TableColumn<ProcessStatistics, String>(
-				Language.getName());
+		TableColumn<ProcessStatistics, String> colName = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colName.textProperty(), Language::getName);
 		colName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProcess().getName()));
 
-		TableColumn<ProcessStatistics, String> colResp = new TableColumn<ProcessStatistics, String>(
-				Language.getResponseTime());
+		TableColumn<ProcessStatistics, String> colResp = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colResp.textProperty(), Language::getResponseTime);
 		colResp.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getResponseTime() < 0 ? "--" : String.valueOf(c.getValue().getResponseTime())));
 
-		TableColumn<ProcessStatistics, String> colWait = new TableColumn<ProcessStatistics, String>(
-				Language.getWaitingTime());
+		TableColumn<ProcessStatistics, String> colWait = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colWait.textProperty(), Language::getWaitingTime);
 		colWait.setCellValueFactory(c -> new SimpleStringProperty(
 				String.valueOf(c.getValue().getWaitingTime())));
 
-		TableColumn<ProcessStatistics, String> colTurn = new TableColumn<ProcessStatistics, String>(
-				Language.getTurnAround());
+		TableColumn<ProcessStatistics, String> colTurn = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colTurn.textProperty(), Language::getTurnAround);
 		colTurn.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getTurnAround() < 0 ? "--" : String.valueOf(c.getValue().getTurnAround())));
 
-		TableColumn<ProcessStatistics, String> colCpu = new TableColumn<ProcessStatistics, String>(
-				Language.getCpuUsage());
+		TableColumn<ProcessStatistics, String> colCpu = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colCpu.textProperty(), Language::getCpuUsage);
 		colCpu.setCellValueFactory(c -> new SimpleStringProperty(
 				String.valueOf(c.getValue().getCPUUsage())));
 
-		TableColumn<ProcessStatistics, String> colCpuPct = new TableColumn<ProcessStatistics, String>(
-				Language.getCpuUsagePercentage());
+		TableColumn<ProcessStatistics, String> colCpuPct = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colCpuPct.textProperty(), Language::getCpuUsagePercentage);
 		colCpuPct.setCellValueFactory(c -> new SimpleStringProperty(
 				FMT.format(c.getValue().getCPUUsagePercent()) + "%"));
 
@@ -97,8 +99,9 @@ public class StatisticsPane extends BorderPane {
 		setCenter(split);
 	}
 
-	private static VBox kpiCard(String titleText, Label valueLabel) {
-		Label title = new Label(titleText);
+	private static VBox kpiCard(Supplier<String> titleSupplier, Label valueLabel) {
+		Label title = new Label();
+		I18n.bind(title.textProperty(), titleSupplier);
 		title.getStyleClass().add("kpi-title");
 		valueLabel.getStyleClass().add("kpi-value");
 		VBox card = new VBox(4, title, valueLabel);

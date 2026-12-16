@@ -20,7 +20,6 @@ package org.rainbow.scheduler;
 
 import java.util.*;
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * Discrete-event scheduler managing process activation, resource requests,

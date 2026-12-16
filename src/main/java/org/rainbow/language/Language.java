@@ -19,11 +19,11 @@
 package org.rainbow.language;
 
 import java.io.File;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import org.rainbow.config.RainbowConfig;
 import org.w3c.dom.Document;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
@@ -163,15 +163,21 @@ public final class Language {
 		}
 
 		File xmlFile = new File("language", matched.getFileName());
-		if (!xmlFile.isFile()) {
-			System.out.println(xmlFile.getPath() + " doesn't exist");
-			return false;
-		}
-
 		try {
 			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc = builder.parse(xmlFile);
+			Document doc;
+			if (xmlFile.isFile()) {
+				doc = builder.parse(xmlFile);
+			} else {
+				try (InputStream cpStream = Language.class.getResourceAsStream("/language/" + matched.getFileName())) {
+					if (cpStream == null) {
+						System.out.println(xmlFile.getPath() + " doesn't exist");
+						return false;
+					}
+					doc = builder.parse(cpStream);
+				}
+			}
 			NodeList wordNodes = doc.getElementsByTagName("word");
 			for (int i = 0; i < wordNodes.getLength(); i++) {
 				NamedNodeMap attrs = wordNodes.item(i).getAttributes();
@@ -340,6 +346,11 @@ public final class Language {
 		words.put("ER010", "Error010 - Incompatible access. See the table");
 		words.put("error", "Error");
 		words.put("language", "Language");
+		words.put("zoom", "Zoom:");
+		words.put("attributedHeld", "Attributed (Held)");
+		words.put("requestBlocked", "Request (Blocked)");
+		words.put("cpuIdle", "CPU Idle");
+		words.put("noContentConfigured", "No resources or processes configured.");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -453,9 +464,9 @@ public final class Language {
 	/** Returns localized {@code terminatedState} label.
 	 * @return localized text */
 	public static String getTerminatedState() { return word("terminatedState"); }
-	/** Returns localized About dialog title including application name.
+	/** Returns localized About prefix label.
 	 * @return localized text */
-	public static String getAbout() { return word("about") + RainbowConfig.getApplicationName(); }
+	public static String getAbout() { return word("about"); }
 	/** Returns localized {@code configurationSummary} label.
 	 * @return localized text */
 	public static String getConfigurationSummary() { return word("configurationSummary"); }
@@ -693,4 +704,19 @@ public final class Language {
 	/** Returns localized theme/look-and-feel tooltip.
 	 * @return localized text */
 	public static String getLookAndFeelTT() { return word("lafTT"); }
+	/** Returns localized zoom control label.
+	 * @return localized text */
+	public static String getZoom() { return word("zoom"); }
+	/** Returns localized Resource Allocation Graph held-edge legend.
+	 * @return localized text */
+	public static String getAttributedHeld() { return word("attributedHeld"); }
+	/** Returns localized Resource Allocation Graph blocked-request legend.
+	 * @return localized text */
+	public static String getRequestBlocked() { return word("requestBlocked"); }
+	/** Returns localized idle CPU tooltip text.
+	 * @return localized text */
+	public static String getCpuIdle() { return word("cpuIdle"); }
+	/** Returns localized empty-graph message.
+	 * @return localized text */
+	public static String getNoContentConfigured() { return word("noContentConfigured"); }
 }

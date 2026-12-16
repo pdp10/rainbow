@@ -1,4 +1,4 @@
-package org.rainbow.fx;
+package org.rainbow.fx.util;
 
 import java.net.URL;
 import javafx.scene.image.Image;

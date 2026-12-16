@@ -30,7 +30,6 @@
  */
 package org.rainbow.scheduler;
 
-import org.rainbow.simulation.*;
 import org.rainbow.data.*;
 
 /**

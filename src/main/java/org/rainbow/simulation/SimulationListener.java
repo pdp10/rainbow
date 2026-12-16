@@ -1,7 +1,8 @@
 package org.rainbow.simulation;
 
-import java.util.LinkedList;
+import java.util.List;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
  * Observer notified of simulation progress and state changes without coupling
@@ -24,9 +25,9 @@ public interface SimulationListener {
 	/**
 	 * Called when the running-process timeline advances or rewinds.
 	 *
-	 * @param executed per-tick sequence of executing processes (null for idle ticks)
+	 * @param executed per-tick sequence of executing processes (entries may be {@code null} for idle ticks)
 	 */
-	void onRunningTimelineUpdated(LinkedList<SimulatedProcess> executed);
+	void onRunningTimelineUpdated(List<SimulatedProcess> executed);
 
 	/**
 	 * Called when statistics are computed for the current point in the simulation.

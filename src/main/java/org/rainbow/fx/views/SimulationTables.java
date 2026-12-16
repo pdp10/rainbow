@@ -15,8 +15,9 @@ import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
-import org.rainbow.simulation.State;
+import org.rainbow.data.State;
 
 /**
  * Manages the four simulation table views (Processes, Ready Queue, Resources, Terminated)
@@ -228,22 +229,27 @@ public class SimulationTables {
 
 	@SuppressWarnings("unchecked")
 	private static void setupProcessTable(TableView<ProcessRow> table, boolean includeState) {
-		TableColumn<ProcessRow, String> cName = new TableColumn<ProcessRow, String>(Language.getName());
+		TableColumn<ProcessRow, String> cName = new TableColumn<ProcessRow, String>();
+		I18n.bind(cName.textProperty(), Language::getName);
 		cName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name));
 
-		TableColumn<ProcessRow, String> cAct = new TableColumn<ProcessRow, String>(Language.getActivationTime());
+		TableColumn<ProcessRow, String> cAct = new TableColumn<ProcessRow, String>();
+		I18n.bind(cAct.textProperty(), Language::getActivationTime);
 		cAct.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().activationTime));
 
-		TableColumn<ProcessRow, String> cExec = new TableColumn<ProcessRow, String>(Language.getExecutionTime());
+		TableColumn<ProcessRow, String> cExec = new TableColumn<ProcessRow, String>();
+		I18n.bind(cExec.textProperty(), Language::getExecutionTime);
 		cExec.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().executionTime));
 
-		TableColumn<ProcessRow, String> cPrio = new TableColumn<ProcessRow, String>(Language.getBasePriority());
+		TableColumn<ProcessRow, String> cPrio = new TableColumn<ProcessRow, String>();
+		I18n.bind(cPrio.textProperty(), Language::getBasePriority);
 		cPrio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().priority));
 
 		table.getColumns().addAll(cName, cAct, cExec, cPrio);
 
 		if (includeState) {
-			TableColumn<ProcessRow, String> cState = new TableColumn<ProcessRow, String>(Language.getState());
+			TableColumn<ProcessRow, String> cState = new TableColumn<ProcessRow, String>();
+			I18n.bind(cState.textProperty(), Language::getState);
 			cState.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().state));
 			cState.setCellFactory(col -> new TableCell<ProcessRow, String>() {
 				@Override
@@ -273,22 +279,28 @@ public class SimulationTables {
 
 	@SuppressWarnings("unchecked")
 	private void setupResourcesTable() {
-		TableColumn<ResourceRow, String> cName = new TableColumn<ResourceRow, String>(Language.getName());
+		TableColumn<ResourceRow, String> cName = new TableColumn<ResourceRow, String>();
+		I18n.bind(cName.textProperty(), Language::getName);
 		cName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name));
 
-		TableColumn<ResourceRow, String> cPre = new TableColumn<ResourceRow, String>(Language.getPreemptive());
+		TableColumn<ResourceRow, String> cPre = new TableColumn<ResourceRow, String>();
+		I18n.bind(cPre.textProperty(), Language::getPreemptive);
 		cPre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().preemptive));
 
-		TableColumn<ResourceRow, String> cMult = new TableColumn<ResourceRow, String>(Language.getMultiplicity());
+		TableColumn<ResourceRow, String> cMult = new TableColumn<ResourceRow, String>();
+		I18n.bind(cMult.textProperty(), Language::getMultiplicity);
 		cMult.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().multiplicity));
 
-		TableColumn<ResourceRow, String> cCeil = new TableColumn<ResourceRow, String>(Language.getCeilingPriority());
+		TableColumn<ResourceRow, String> cCeil = new TableColumn<ResourceRow, String>();
+		I18n.bind(cCeil.textProperty(), Language::getCeilingPriority);
 		cCeil.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().ceiling));
 
-		TableColumn<ResourceRow, String> cAttr = new TableColumn<ResourceRow, String>(Language.getAssignment());
+		TableColumn<ResourceRow, String> cAttr = new TableColumn<ResourceRow, String>();
+		I18n.bind(cAttr.textProperty(), Language::getAssignment);
 		cAttr.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().attributed));
 
-		TableColumn<ResourceRow, String> cBlock = new TableColumn<ResourceRow, String>(Language.getBlockedProcesses());
+		TableColumn<ResourceRow, String> cBlock = new TableColumn<ResourceRow, String>();
+		I18n.bind(cBlock.textProperty(), Language::getBlockedProcesses);
 		cBlock.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().blocked));
 
 		resourcesTable.getColumns().addAll(cName, cPre, cMult, cCeil, cAttr, cBlock);

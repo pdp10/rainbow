@@ -6,20 +6,15 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.simulation;
 
-import java.util.*;
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
  * Executes a processes and resources simulation and notifies a
@@ -30,7 +25,7 @@ import org.rainbow.data.*;
  */
 public class Simulation {
 
-	private final LinkedList<SimulatedProcess> executingProcesses;
+	private final ArrayList<SimulatedProcess> executingProcesses;
 	private State currentState;
 	private final SimulationListener listener;
 	private final Evolution evolution;
@@ -46,7 +41,7 @@ public class Simulation {
 	public Simulation(Configuration configuration, SimulationListener listener) {
 		this.listener = listener;
 		this.currentState = null;
-		this.executingProcesses = new LinkedList<SimulatedProcess>();
+		this.executingProcesses = new ArrayList<SimulatedProcess>();
 		this.evolution = new Evolution(configuration);
 	}
 
@@ -85,7 +80,7 @@ public class Simulation {
 			} else {
 				executingProcesses.add(nextState.getRunning());
 				if (listener != null) {
-					listener.onRunningTimelineUpdated(executingProcesses);
+					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
 				}
 				if (currentState != nextState) {
 					currentState = nextState;
@@ -119,9 +114,9 @@ public class Simulation {
 				currentState = null;
 				canContinue = false;
 			} else {
-				executingProcesses.removeLast();
+				executingProcesses.remove(executingProcesses.size() - 1);
 				if (listener != null) {
-					listener.onRunningTimelineUpdated(executingProcesses);
+					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
 				}
 				if (currentState != previousState) {
 					currentState = previousState;
@@ -161,7 +156,7 @@ public class Simulation {
 			currentState = lastState;
 			if (listener != null) {
 				listener.onStateChanged(lastState);
-				listener.onRunningTimelineUpdated(executingProcesses);
+				listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
 			}
 		}
 		if (listener != null) {
@@ -178,9 +173,8 @@ public class Simulation {
 		}
 		if (executingProcesses.size() == evolution.getDuration()
 				&& !executingProcesses.isEmpty()) {
-			LinkedList<SimulatedProcess> activeTimeline = new LinkedList<SimulatedProcess>(
-					executingProcesses);
-			activeTimeline.removeLast();
+			List<SimulatedProcess> activeTimeline = executingProcesses.subList(
+					0, executingProcesses.size() - 1);
 			listener.onStatisticsUpdated(new Statistics(currentState, activeTimeline));
 		} else if (!executingProcesses.isEmpty()) {
 			listener.onStatisticsUpdated(new Statistics(currentState, executingProcesses));

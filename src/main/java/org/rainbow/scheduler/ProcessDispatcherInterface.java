@@ -32,7 +32,6 @@ package org.rainbow.scheduler;
 
 import java.util.*;
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This is the interface specifying how a SchedulingPolicy can interact with

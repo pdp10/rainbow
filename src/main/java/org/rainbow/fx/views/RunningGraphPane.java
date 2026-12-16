@@ -2,7 +2,6 @@ package org.rainbow.fx.views;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import javafx.geometry.Insets;
@@ -24,7 +23,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.fx.ProcessColorPalette;
+import org.rainbow.fx.util.I18n;
+import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.language.Language;
 
 /**
@@ -75,7 +75,9 @@ public class RunningGraphPane extends BorderPane {
 			redraw();
 		});
 
-		HBox header = new HBox(10, statusBanner, spacer, new Label("Zoom:"), zoomSlider, zoomLabel);
+		Label zoomTitle = new Label();
+		I18n.bind(zoomTitle.textProperty(), Language::getZoom);
+		HBox header = new HBox(10, statusBanner, spacer, zoomTitle, zoomSlider, zoomLabel);
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.setPadding(new Insets(0, 0, 8, 0));
 		setTop(header);
@@ -180,7 +182,7 @@ public class RunningGraphPane extends BorderPane {
 	 *
 	 * @param executed ordered execution timeline (entries may be {@code null} for idle CPU ticks)
 	 */
-	public void updateTimeline(LinkedList<SimulatedProcess> executed) {
+	public void updateTimeline(List<SimulatedProcess> executed) {
 		if (executed == null) {
 			timeline = new int[0];
 		} else {
@@ -415,7 +417,7 @@ public class RunningGraphPane extends BorderPane {
 			hoverTooltip.setText("Tick " + tick + "  •  " + Language.getExecutingState()
 					+ ": " + processNames.get(runningRow));
 		} else {
-			hoverTooltip.setText("Tick " + tick + "  •  CPU Idle");
+			hoverTooltip.setText("Tick " + tick + "  •  " + Language.getCpuIdle());
 		}
 	}
 

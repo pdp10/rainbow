@@ -10,6 +10,7 @@
 
 package org.rainbow.fx.dock;
 
+import java.util.function.Supplier;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -30,6 +31,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import org.rainbow.fx.util.I18n;
 
 /**
  * Represents a single dockable view that can be docked in any {@link DockZone},
@@ -41,7 +43,7 @@ public final class DockableView {
 	static final DataFormat DOCK_VIEW_FORMAT = new DataFormat("application/x-rainbow-dock-view");
 
 	private final String id;
-	private final String title;
+	private final Supplier<String> titleSupplier;
 	private final Image iconImage;
 	private final Node content;
 	private final DockWorkspace workspace;
@@ -54,10 +56,10 @@ public final class DockableView {
 	private boolean minimized;
 	private boolean maximized;
 
-	DockableView(String id, String title, ImageView icon, Node content,
+	DockableView(String id, Supplier<String> titleSupplier, ImageView icon, Node content,
 			DockWorkspace workspace, DockZone defaultZone) {
 		this.id = id;
-		this.title = title;
+		this.titleSupplier = titleSupplier;
 		this.iconImage = icon != null ? icon.getImage() : null;
 		this.content = content;
 		this.workspace = workspace;
@@ -80,7 +82,8 @@ public final class DockableView {
 			header.getChildren().add(icon);
 		}
 
-		Label titleLabel = new Label(title);
+		Label titleLabel = new Label();
+		I18n.bind(titleLabel.textProperty(), titleSupplier);
 		header.getChildren().add(titleLabel);
 
 		Button minBtn = createToolButton("\u2581", "Minimize", () -> workspace.minimizeView(this));
@@ -125,7 +128,8 @@ public final class DockableView {
 			header.getChildren().add(icon);
 		}
 
-		Label titleLabel = new Label(title);
+		Label titleLabel = new Label();
+		I18n.bind(titleLabel.textProperty(), titleSupplier);
 		titleLabel.getStyleClass().add("dock-max-title");
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -207,7 +211,7 @@ public final class DockableView {
 		}
 
 		Stage stage = new Stage();
-		stage.setTitle(title);
+		stage.titleProperty().bind(I18n.createBinding(titleSupplier));
 		if (iconImage != null) {
 			stage.getIcons().add(iconImage);
 		}
@@ -253,7 +257,11 @@ public final class DockableView {
 	 * @return view title
 	 */
 	public String getTitle() {
-		return title;
+		return titleSupplier.get();
+	}
+
+	Supplier<String> getTitleSupplier() {
+		return titleSupplier;
 	}
 
 	/**

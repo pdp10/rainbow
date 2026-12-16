@@ -41,11 +41,11 @@ public class Statistics {
 	 * @param currentState current simulation state snapshot, or {@code null}
 	 * @param executed     tick-by-tick list of processes scheduled on the CPU
 	 */
-	public Statistics(State currentState, LinkedList<SimulatedProcess> executed) {
+	public Statistics(State currentState, List<SimulatedProcess> executed) {
 		processStatistics = new ArrayList<ProcessStatistics>();
-		LinkedList<SimulatedProcess> timeline = (executed != null)
+		List<SimulatedProcess> timeline = (executed != null)
 				? executed
-				: new LinkedList<SimulatedProcess>();
+				: Collections.emptyList();
 		if (currentState != null) {
 			SimulatedProcess running = currentState.getRunning();
 			ArrayList<SimulatedProcess> ready = currentState.getReady();

@@ -34,7 +34,6 @@ package org.rainbow.scheduler;
 import java.util.*;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This class represents the round robin scheduling algorithm. The ready queue

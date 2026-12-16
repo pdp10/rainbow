@@ -20,7 +20,6 @@ package org.rainbow.scheduler;
 
 import java.util.*;
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * Preemptive Multilevel Feedback scheduling policy. A newly ready process at

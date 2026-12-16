@@ -14,7 +14,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
-import org.rainbow.fx.FxIcons;
+import org.rainbow.fx.util.FxIcons;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.language.Language;
 
@@ -30,7 +30,7 @@ public class AboutDialog extends Dialog<Void> {
 	 */
 	public AboutDialog(Window owner) {
 		initOwner(owner);
-		setTitle(Language.getAbout());
+		setTitle(Language.getAbout() + RainbowConfig.getApplicationName());
 		setResizable(true);
 		getDialogPane().setPrefSize(540, 400);
 		getDialogPane().getButtonTypes().add(ButtonType.CLOSE);

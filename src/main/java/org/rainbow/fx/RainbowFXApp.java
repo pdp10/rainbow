@@ -3,10 +3,14 @@ package org.rainbow.fx;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
+import org.rainbow.fx.util.FxIcons;
+import org.rainbow.fx.util.I18n;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -54,7 +58,7 @@ import org.rainbow.language.Language;
 import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationListener;
-import org.rainbow.simulation.State;
+import org.rainbow.data.State;
 import org.rainbow.simulation.Statistics;
 
 /**
@@ -147,8 +151,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		stage.setOnCloseRequest(event -> {
 			if (!confirmSaveIfDirty()) {
 				event.consume();
-			} else if (dockWorkspace != null) {
-				dockWorkspace.closeFloatingWindows();
+			} else {
+				saveLayoutQuietly();
+				if (dockWorkspace != null) {
+					dockWorkspace.closeFloatingWindows();
+				}
 			}
 		});
 		stage.show();
@@ -170,23 +177,24 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		resourcesGraphPane.setDarkMode(dark);
 
 		dockWorkspace = new DockWorkspace();
-		dockWorkspace.registerView(VIEW_RUNNING, Language.getGraphOfRunningProcesses(),
+		dockWorkspace.registerView(VIEW_RUNNING, Language::getGraphOfRunningProcesses,
 				FxIcons.panel("function", 16), runningGraphPane, ZoneSlot.TOP_LEFT);
-		dockWorkspace.registerView(VIEW_RAG, Language.getGraphOfResourcesAssignment(),
+		dockWorkspace.registerView(VIEW_RAG, Language::getGraphOfResourcesAssignment,
 				FxIcons.panel("shapegraph", 16), resourcesGraphPane, ZoneSlot.TOP_RIGHT);
-		dockWorkspace.registerView(VIEW_PROCESSES, Language.getProcesses(),
+		dockWorkspace.registerView(VIEW_PROCESSES, Language::getProcesses,
 				FxIcons.panel("table", 16), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_READY, Language.getReadyQueue(),
+		dockWorkspace.registerView(VIEW_READY, Language::getReadyQueue,
 				FxIcons.panel("table", 16), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_RESOURCES, Language.getResources(),
+		dockWorkspace.registerView(VIEW_RESOURCES, Language::getResources,
 				FxIcons.panel("table", 16), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_TERMINATED, Language.getTerminated(),
+		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
 				FxIcons.panel("table", 16), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_STATISTICS, Language.getStatistics(),
+		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
 				FxIcons.panel("statistics", 16), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
 		VBox topChrome = new VBox(buildMenuBar(), buildToolBar());
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
+		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
 
 		rootPane.setTop(topChrome);
@@ -203,22 +211,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private MenuBar buildMenuBar() {
-		Menu fileMenu = new Menu(Language.getFile());
-		MenuItem mniNew = new MenuItem(Language.getNewConfiguration(), FxIcons.general("new_16", 16));
-		mniNew.setOnAction(e -> createConfiguration());
-		MenuItem mniOpen = new MenuItem(Language.getOpenConfiguration(), FxIcons.general("open_16", 16));
-		mniOpen.setOnAction(e -> openConfigurationFile());
-		mniSave = new MenuItem(Language.getSave(), FxIcons.general("save_16", 16));
-		mniSave.setOnAction(e -> saveConfiguration());
-		mniExportHtml = new MenuItem(Language.getExportHTML(), FxIcons.general("html_16", 16));
-		mniExportHtml.setOnAction(e -> exportHtml());
+		Menu fileMenu = boundMenu(Language::getFile);
+		MenuItem mniNew = boundMenuItem(Language::getNewConfiguration, FxIcons.general("new_16", 16), e -> createConfiguration());
+		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.general("open_16", 16), e -> openConfigurationFile());
+		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
+		mniExportHtml = boundMenuItem(Language::getExportHTML, FxIcons.general("html_16", 16), e -> exportHtml());
 		MenuItem mniImportFcs = new MenuItem("Import (*.fcs)");
 		mniImportFcs.setOnAction(e -> importFcs());
-		mniSummary = new MenuItem(Language.getConfigurationSummary(), FxIcons.general("summary_16", 16));
-		mniSummary.setOnAction(e -> showSummary());
-		MenuItem mniExit = new MenuItem(Language.getExit(), FxIcons.general("exit_16", 16));
-		mniExit.setOnAction(e -> {
+		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
+		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
 			if (confirmSaveIfDirty()) {
+				saveLayoutQuietly();
 				if (dockWorkspace != null) {
 					dockWorkspace.closeFloatingWindows();
 				}
@@ -229,39 +232,32 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				new SeparatorMenuItem(), mniExportHtml, mniImportFcs, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
-		Menu simMenu = new Menu(Language.getSimulation());
+		Menu simMenu = boundMenu(Language::getSimulation);
 		MenuItem mniRandom = new MenuItem("Random", FxIcons.general("reload", 16));
 		mniRandom.setOnAction(e -> createRandomConfiguration());
-		mniModify = new MenuItem(Language.getModifyConfiguration(), FxIcons.general("edit_16", 16));
-		mniModify.setOnAction(e -> modifyConfiguration());
-		mniStart = new MenuItem(Language.getMoveToInitialStateTT(), FxIcons.navigation("begin_16", 16));
-		mniStart.setOnAction(e -> simStart());
-		mniBack = new MenuItem(Language.getMoveBackwardStepTT(), FxIcons.navigation("backward_16", 16));
-		mniBack.setOnAction(e -> simBackward());
-		mniForward = new MenuItem(Language.getMoveForwardStepTT(), FxIcons.navigation("forward_16", 16));
-		mniForward.setOnAction(e -> simForward());
-		mniEnd = new MenuItem(Language.getMoveToFinalStateTT(), FxIcons.navigation("end_16", 16));
-		mniEnd.setOnAction(e -> simEnd());
+		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.general("edit_16", 16), e -> modifyConfiguration());
+		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.navigation("begin_16", 16), e -> simStart());
+		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.navigation("backward_16", 16), e -> simBackward());
+		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.navigation("forward_16", 16), e -> simForward());
+		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.navigation("end_16", 16), e -> simEnd());
 		simMenu.getItems().addAll(mniRandom, mniModify, new SeparatorMenuItem(),
 				mniStart, mniBack, mniForward, mniEnd);
 
-		Menu viewsMenu = new Menu(Language.getViews());
-		CheckMenuItem vRunning = createViewCheckItem(VIEW_RUNNING, Language.getGraphOfRunningProcesses());
-		CheckMenuItem vRag = createViewCheckItem(VIEW_RAG, Language.getGraphOfResourcesAssignment());
-		CheckMenuItem vProcs = createViewCheckItem(VIEW_PROCESSES, Language.getProcesses());
-		CheckMenuItem vReady = createViewCheckItem(VIEW_READY, Language.getReadyQueue());
-		CheckMenuItem vRes = createViewCheckItem(VIEW_RESOURCES, Language.getResources());
-		CheckMenuItem vTerm = createViewCheckItem(VIEW_TERMINATED, Language.getTerminated());
-		CheckMenuItem vStats = createViewCheckItem(VIEW_STATISTICS, Language.getStatistics());
-		MenuItem vDefaultLayout = new MenuItem(Language.getDefaultLayout());
-		vDefaultLayout.setOnAction(e -> dockWorkspace.applyDefaultLayout());
-		MenuItem vMaximumLayout = new MenuItem(Language.getMaximumLayout());
-		vMaximumLayout.setOnAction(e -> dockWorkspace.applyMaximumLayout());
+		Menu viewsMenu = boundMenu(Language::getViews);
+		CheckMenuItem vRunning = createViewCheckItem(VIEW_RUNNING, Language::getGraphOfRunningProcesses);
+		CheckMenuItem vRag = createViewCheckItem(VIEW_RAG, Language::getGraphOfResourcesAssignment);
+		CheckMenuItem vProcs = createViewCheckItem(VIEW_PROCESSES, Language::getProcesses);
+		CheckMenuItem vReady = createViewCheckItem(VIEW_READY, Language::getReadyQueue);
+		CheckMenuItem vRes = createViewCheckItem(VIEW_RESOURCES, Language::getResources);
+		CheckMenuItem vTerm = createViewCheckItem(VIEW_TERMINATED, Language::getTerminated);
+		CheckMenuItem vStats = createViewCheckItem(VIEW_STATISTICS, Language::getStatistics);
+		MenuItem vDefaultLayout = boundMenuItem(Language::getDefaultLayout, null, e -> dockWorkspace.applyDefaultLayout());
+		MenuItem vMaximumLayout = boundMenuItem(Language::getMaximumLayout, null, e -> dockWorkspace.applyMaximumLayout());
 		viewsMenu.getItems().addAll(vRunning, vRag, new SeparatorMenuItem(),
 				vProcs, vReady, vRes, vTerm, vStats, new SeparatorMenuItem(),
 				vDefaultLayout, vMaximumLayout);
 
-		Menu langMenu = new Menu(Language.getLanguage());
+		Menu langMenu = boundMenu(Language::getLanguage);
 		ToggleGroup langGroup = new ToggleGroup();
 		for (Language.LanguageItem item : Language.getLanguages()) {
 			String label = item.getDisplayName().equals(item.getName())
@@ -275,7 +271,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			langMenu.getItems().add(rmi);
 		}
 
-		Menu themeMenu = new Menu(Language.getThemes());
+		Menu themeMenu = boundMenu(Language::getThemes);
 		ToggleGroup themeGroup = new ToggleGroup();
 		for (String themeName : new String[] { "Light", "Dark" }) {
 			RadioMenuItem tmi = new RadioMenuItem(themeName);
@@ -285,36 +281,36 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			themeMenu.getItems().add(tmi);
 		}
 
-		Menu helpMenu = new Menu(Language.getHelp());
-		MenuItem mniDocs = new MenuItem(Language.getHelp(), FxIcons.help("help_16", 16));
-		mniDocs.setOnAction(e -> openHelp());
-		MenuItem mniAbout = new MenuItem(Language.getAbout(), FxIcons.help("info_16", 16));
-		mniAbout.setOnAction(e -> new AboutDialog(primaryStage).showAndWait());
+		Menu helpMenu = boundMenu(Language::getHelp);
+		MenuItem mniDocs = boundMenuItem(Language::getHelp, FxIcons.help("help_16", 16), e -> openHelp());
+		MenuItem mniAbout = boundMenuItem(() -> Language.getAbout() + RainbowConfig.getApplicationName(),
+				FxIcons.help("info_16", 16), e -> new AboutDialog(primaryStage).showAndWait());
 		helpMenu.getItems().addAll(mniDocs, mniAbout);
 
 		return new MenuBar(fileMenu, simMenu, viewsMenu, langMenu, themeMenu, helpMenu);
 	}
 
 	private ToolBar buildToolBar() {
-		Button btnNew = iconButton("general", "new", Language.getOpenConfigurationTT(), e -> createConfiguration());
-		Button btnOpen = iconButton("general", "open", Language.getLoadSavedConfigurationTT(), e -> openConfigurationFile());
-		btnSave = iconButton("general", "save", Language.getSaveConfigurationTT(), e -> saveConfiguration());
-		btnModify = iconButton("general", "edit", Language.getModifyConfigurationTT(), e -> modifyConfiguration());
-		Button btnRandom = iconButton("general", "reload", "Generate random configuration", e -> createRandomConfiguration());
-		btnSummary = iconButton("general", "summary", Language.getConfigurationSummary(), e -> showSummary());
+		Button btnNew = iconButton("general", "new", Language::getOpenConfigurationTT, e -> createConfiguration());
+		Button btnOpen = iconButton("general", "open", Language::getLoadSavedConfigurationTT, e -> openConfigurationFile());
+		btnSave = iconButton("general", "save", Language::getSaveConfigurationTT, e -> saveConfiguration());
+		btnModify = iconButton("general", "edit", Language::getModifyConfigurationTT, e -> modifyConfiguration());
+		Button btnRandom = iconButton("general", "reload", () -> "Generate random configuration", e -> createRandomConfiguration());
+		btnSummary = iconButton("general", "summary", Language::getConfigurationSummary, e -> showSummary());
 
-		btnStart = iconButton("navigation", "begin", Language.getMoveToInitialStateTT(), e -> simStart());
-		btnBack = iconButton("navigation", "backward", Language.getMoveBackwardStepTT(), e -> simBackward());
-		btnForward = iconButton("navigation", "forward", Language.getMoveForwardStepTT(), e -> simForward());
-		btnEnd = iconButton("navigation", "end", Language.getMoveToFinalStateTT(), e -> simEnd());
+		btnStart = iconButton("navigation", "begin", Language::getMoveToInitialStateTT, e -> simStart());
+		btnBack = iconButton("navigation", "backward", Language::getMoveBackwardStepTT, e -> simBackward());
+		btnForward = iconButton("navigation", "forward", Language::getMoveForwardStepTT, e -> simForward());
+		btnEnd = iconButton("navigation", "end", Language::getMoveToFinalStateTT, e -> simEnd());
 
 		stepSpinner = new Spinner<Integer>(1, 50, 1);
 		stepSpinner.setPrefWidth(68);
 		stepSpinner.setEditable(true);
-		stepSpinner.setTooltip(new Tooltip(Language.getSetDelaySimulationTT()));
+		stepSpinner.setTooltip(I18n.tooltip(Language::getSetDelaySimulationTT));
 
-		Button btnHelp = iconButton("help", "help", Language.getOpenHelpWindowTT(), e -> openHelp());
-		Button btnAbout = iconButton("general", "logo2", Language.getAbout(),
+		Button btnHelp = iconButton("help", "help", Language::getOpenHelpWindowTT, e -> openHelp());
+		Button btnAbout = iconButton("general", "logo2",
+				() -> Language.getAbout() + RainbowConfig.getApplicationName(),
 				e -> new AboutDialog(primaryStage).showAndWait());
 
 		Region spacer = new Region();
@@ -336,11 +332,25 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				btnTheme, btnHelp, btnAbout);
 	}
 
-	private static Button iconButton(String cat, String icon, String tip,
+	private static Menu boundMenu(Supplier<String> textSupplier) {
+		Menu menu = new Menu();
+		I18n.bind(menu.textProperty(), textSupplier);
+		return menu;
+	}
+
+	private static MenuItem boundMenuItem(Supplier<String> textSupplier, javafx.scene.Node graphic,
+			javafx.event.EventHandler<javafx.event.ActionEvent> action) {
+		MenuItem item = new MenuItem("", graphic);
+		I18n.bind(item.textProperty(), textSupplier);
+		item.setOnAction(action);
+		return item;
+	}
+
+	private static Button iconButton(String cat, String icon, Supplier<String> tipSupplier,
 			javafx.event.EventHandler<javafx.event.ActionEvent> action) {
 		Button btn = new Button();
 		btn.setGraphic(FxIcons.icon(cat, icon, 20));
-		btn.setTooltip(new Tooltip(tip));
+		btn.setTooltip(I18n.tooltip(tipSupplier));
 		btn.setOnAction(action);
 		return btn;
 	}
@@ -582,7 +592,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	@Override
-	public void onRunningTimelineUpdated(LinkedList<SimulatedProcess> executed) {
+	public void onRunningTimelineUpdated(List<SimulatedProcess> executed) {
 		runningGraphPane.updateTimeline(executed);
 		updateTickLabel();
 	}
@@ -647,9 +657,34 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private void switchLanguage(String languageName) {
 		Language.setLanguage(languageName);
 		RainbowConfig.saveLanguage(languageName);
-		buildUI();
-		if (simulation != null && simulation.getCurrentTick() > 0) {
-			simulation.start();
+		I18n.refresh();
+		if (simulation != null) {
+			State current = simulation.getCurrentState();
+			if (current == null) {
+				onSimulationReset();
+			} else {
+				onStateChanged(current);
+				simulation.statistics();
+				if (simulation.getCurrentTick() >= simulation.getDuration()) {
+					onSimulationTerminated();
+				}
+			}
+		} else {
+			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", "Ready");
+		}
+	}
+
+	private static Path layoutFilePath() {
+		return RainbowConfig.getUserConfigDirectory().resolve("layout.properties");
+	}
+
+	private void saveLayoutQuietly() {
+		if (dockWorkspace == null) {
+			return;
+		}
+		try {
+			dockWorkspace.saveLayout(layoutFilePath());
+		} catch (IOException ignored) {
 		}
 	}
 
@@ -664,8 +699,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private CheckMenuItem createViewCheckItem(String viewId, String title) {
-		CheckMenuItem item = new CheckMenuItem(title);
+	private CheckMenuItem createViewCheckItem(String viewId, Supplier<String> titleSupplier) {
+		CheckMenuItem item = new CheckMenuItem();
+		I18n.bind(item.textProperty(), titleSupplier);
 		item.setSelected(dockWorkspace != null && dockWorkspace.isViewOpen(viewId));
 		item.setOnAction(e -> {
 			if (dockWorkspace != null) {

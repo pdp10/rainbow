@@ -74,19 +74,22 @@ class ConfigurationAndValidationTest {
 				withSched(cfg, "Preemptive Multilevel Feedback Dynamic Quantum"));
 		assertInstanceOf(FIFO.class, withSched(cfg, "Unknown Policy"));
 
+		assertTrue(PolicyFactory.isTimeSharing("Round Robin"));
+		assertFalse(PolicyFactory.isTimeSharing("First In First Out"));
+
 		cfg.setAssignmentPolicy("First In First Out");
-		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Random");
-		assertInstanceOf(RandomAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		assertInstanceOf(RandomAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Highest Priority First");
-		assertInstanceOf(HPFAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		assertInstanceOf(HPFAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Unknown");
-		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 	}
 
 	private static SchedulingPolicy withSched(Configuration cfg, String policyName) {
 		cfg.setSchedulingPolicy(policyName);
-		return RainbowConfig.getSchedulingPolicy(cfg);
+		return PolicyFactory.createSchedulingPolicy(cfg);
 	}
 
 	@Test
@@ -237,12 +240,16 @@ class ConfigurationAndValidationTest {
 		assertTrue(InputControl.isSchedulingPolicyWrong(null));
 		assertTrue(InputControl.isAssignmentPolicyWrong(null));
 
-		assertInstanceOf(FIFO.class, RainbowConfig.getSchedulingPolicy(null));
-		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(null));
+		assertInstanceOf(FIFO.class, PolicyFactory.createSchedulingPolicy(null));
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(null));
 
 		Configuration nullPolicies = new Configuration(
 				null, null, new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
-		assertInstanceOf(FIFO.class, RainbowConfig.getSchedulingPolicy(nullPolicies));
-		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(nullPolicies));
+		assertInstanceOf(FIFO.class, PolicyFactory.createSchedulingPolicy(nullPolicies));
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(nullPolicies));
+
+		SystemBounds bad = new SystemBounds(0, 100, 100, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000);
+		assertEquals("max_number_processes", bad.findFirstInvalidField());
+		assertNull(SystemBounds.defaults().findFirstInvalidField());
 	}
 }

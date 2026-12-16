@@ -50,8 +50,6 @@ public class ConfigurationFileService {
 		if (file == null || !file.isFile()) {
 			throw new IOException("Configuration file does not exist.");
 		}
-		int lastId = Id.getCurrentId();
-		Id.resetCounter();
 		try {
 			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 			DocumentBuilder builder = factory.newDocumentBuilder();
@@ -74,6 +72,7 @@ public class ConfigurationFileService {
 			boolean icpp = Boolean.parseBoolean(textOf(doc, "icpp"));
 
 			ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
+			int nextProcessId = 1;
 			NodeList procNodes = doc.getElementsByTagName("process");
 			for (int i = 0; i < procNodes.getLength(); i++) {
 				Node node = procNodes.item(i);
@@ -95,7 +94,7 @@ public class ConfigurationFileService {
 					throw new IOException("Invalid process parameters for: " + name);
 				}
 				processes.add(new SimulatedProcess(
-						name, Integer.parseInt(at), Integer.parseInt(et), Integer.parseInt(prio)));
+						nextProcessId++, name, Integer.parseInt(at), Integer.parseInt(et), Integer.parseInt(prio)));
 			}
 
 			ArrayList<Resource> resources = new ArrayList<Resource>();
@@ -179,10 +178,8 @@ public class ConfigurationFileService {
 			conf.setICPP(icpp);
 			return conf;
 		} catch (IOException e) {
-			Id.setCurrentId(lastId);
 			throw e;
 		} catch (Exception e) {
-			Id.setCurrentId(lastId);
 			throw new IOException("Failed to parse configuration file: " + file.getName(), e);
 		}
 	}

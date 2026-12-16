@@ -14,7 +14,7 @@ import org.rainbow.data.Id;
 import org.rainbow.data.PCB;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.simulation.State;
+import org.rainbow.data.State;
 
 /**
  * Unit and end-to-end scheduling tests for all scheduling policies in
@@ -309,6 +309,32 @@ class SchedulingPoliciesTest {
 		hrrn.insert(freshWaiter);
 		assertSame(freshWaiter, hrrn.extract());
 		assertSame(alreadyExecuted, hrrn.extract());
+	}
+
+	@Test
+	void linuxSchedulingFavorsLowestExecutedCpuTimeWithinPriority() {
+		LinuxScheduling linux = new LinuxScheduling(2, -50, 50);
+		PCB busy = new PCB(new SimulatedProcess("Busy", 0, 10, 5));
+		busy.increaseExecutedTime(4);
+		PCB fresh = new PCB(new SimulatedProcess("Fresh", 0, 4, 5));
+
+		linux.insert(busy);
+		linux.insert(fresh);
+		assertSame(fresh, linux.extract());
+		assertSame(busy, linux.extract());
+	}
+
+	@Test
+	void unixSchedulingDecaysPriorityWithConsumedQuanta() {
+		UNIXScheduling unix = new UNIXScheduling(2, -50, 50);
+		PCB cpuHog = new PCB(new SimulatedProcess("Hog", 0, 10, 5));
+		cpuHog.increaseExecutedTime(4); // decays 5 -> 3
+		PCB normal = new PCB(new SimulatedProcess("Normal", 0, 4, 4));
+
+		unix.insert(cpuHog);
+		unix.insert(normal);
+		assertSame(normal, unix.extract());
+		assertSame(cpuHog, unix.extract());
 	}
 
 	private static final class StubDispatcher implements ProcessDispatcherInterface {

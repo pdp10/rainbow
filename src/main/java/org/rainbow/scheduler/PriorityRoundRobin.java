@@ -34,7 +34,6 @@ package org.rainbow.scheduler;
 import java.util.*;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This class implements a round robin scheduling algorithm using multiple

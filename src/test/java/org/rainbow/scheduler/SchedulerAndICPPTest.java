@@ -13,7 +13,7 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.simulation.State;
+import org.rainbow.data.State;
 
 /**
  * Tests for {@link RainbowScheduler} and {@link RainbowICPPScheduler} covering

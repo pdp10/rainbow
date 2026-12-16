@@ -33,7 +33,6 @@ package org.rainbow.scheduler;
 import java.util.*;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This class implemets the Shortest Job First scheduling policy. It choose the

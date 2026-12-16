@@ -33,7 +33,6 @@ package org.rainbow.scheduler;
 import java.util.*;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * Implements the Highest Response Ratio Next (HRRN) scheduling algorithm.

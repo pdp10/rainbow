@@ -33,7 +33,6 @@ import java.io.Serializable;
 import java.util.*;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This is a generic scheduling policy.

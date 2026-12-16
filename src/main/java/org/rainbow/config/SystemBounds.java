@@ -1,0 +1,105 @@
+/*
+ * Rainbow - A simulator of processes and resources in a multitasking computer.
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ */
+
+package org.rainbow.config;
+
+/**
+ * Immutable snapshot of system-wide simulation bounds and limits.
+ *
+ * @param maxProcessesNumber   maximum allowed processes per configuration
+ * @param maxResourcesNumber   maximum allowed resources per configuration
+ * @param maxAccessesNumber    maximum allowed resource accesses per configuration
+ * @param maxActivationTime    maximum process activation time in ticks
+ * @param maxExecutionTime     maximum process execution duration in ticks
+ * @param minPriority          minimum base process priority
+ * @param maxPriority          maximum base process priority
+ * @param minCeilingPriority   minimum ICPP resource ceiling priority
+ * @param maxCeilingPriority   maximum ICPP resource ceiling priority
+ * @param maxMultiplicity      maximum resource unit multiplicity
+ * @param maxQuantum           maximum time slice quantum in ticks
+ * @param maxLevelInMFpolicies number of multilevel feedback queues
+ * @param maxLengthSimulation  maximum total simulation duration in ticks
+ */
+public record SystemBounds(
+		int maxProcessesNumber,
+		int maxResourcesNumber,
+		int maxAccessesNumber,
+		int maxActivationTime,
+		int maxExecutionTime,
+		int minPriority,
+		int maxPriority,
+		int minCeilingPriority,
+		int maxCeilingPriority,
+		int maxMultiplicity,
+		int maxQuantum,
+		int maxLevelInMFpolicies,
+		int maxLengthSimulation) {
+
+	/** Default simulation duration cap in ticks. */
+	public static final int DEFAULT_MAX_LENGTH_SIMULATION = 15000;
+
+	/**
+	 * Returns default system bounds matching Rainbow's factory configuration.
+	 *
+	 * @return default {@link SystemBounds} instance
+	 */
+	public static SystemBounds defaults() {
+		return new SystemBounds(
+				100, 100, 500, 100, 100,
+				-50, 50, 0, 99,
+				99, 99, 10,
+				DEFAULT_MAX_LENGTH_SIMULATION);
+	}
+
+	/**
+	 * Validates all fields against Rainbow's admissible configuration limits.
+	 *
+	 * @return the XML key name of the first out-of-range field, or {@code null} if all values are valid
+	 */
+	public String findFirstInvalidField() {
+		if (maxProcessesNumber <= 0 || maxProcessesNumber > 10000) {
+			return "max_number_processes";
+		}
+		if (maxResourcesNumber <= 0 || maxResourcesNumber > 10000) {
+			return "max_number_resources";
+		}
+		if (maxAccessesNumber <= 0 || maxAccessesNumber > 20000) {
+			return "max_number_accesses";
+		}
+		if (maxActivationTime <= 0 || maxActivationTime > 14997) {
+			return "max_activation_time";
+		}
+		if (maxExecutionTime <= 0 || maxExecutionTime > 14998) {
+			return "max_execution_time";
+		}
+		if (minPriority <= -200 || minPriority > 0) {
+			return "min_priority";
+		}
+		if (maxPriority <= 0 || maxPriority > 200) {
+			return "max_priority";
+		}
+		if (minCeilingPriority <= -200 || minCeilingPriority > 0) {
+			return "min_ceiling_priority";
+		}
+		if (maxCeilingPriority <= 0 || maxCeilingPriority > 200) {
+			return "max_ceiling_priority";
+		}
+		if (maxMultiplicity <= 0 || maxMultiplicity > 99) {
+			return "max_multiplicity";
+		}
+		if (maxQuantum <= 0 || maxQuantum > 200) {
+			return "max_quantum";
+		}
+		if (maxLevelInMFpolicies <= 0 || maxLevelInMFpolicies > 100) {
+			return "number_levels_MF_policies";
+		}
+		return null;
+	}
+}

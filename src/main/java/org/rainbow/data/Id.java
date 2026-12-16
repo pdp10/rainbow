@@ -7,86 +7,67 @@
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
  * File: Id.java
  * Package: org.rainbow.data
  * Author: Michele Perin, Dalle Pezze Piero
- * Date: 16/02/2006
- * Version: 1.1
- *
- * Modifies:
- * v.1.1 (31/01/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v.1.0 (16/02/2006): Class and documentation definition.
  */
 
 package org.rainbow.data;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 /**
- * It generates unique process identification (ID).
- * 
+ * Thread-safe process identifier generator supporting global sequential IDs when
+ * explicit IDs are not supplied by the caller.
+ *
  * @author Michele Perin
  * @author Dalle Pezze Piero
- * @version 1.1
  */
-public class Id {
+public final class Id {
+
+	private static final AtomicInteger COUNTER = new AtomicInteger(0);
 
 	private Id() {
 	}
 
 	/**
-	 * Id type instance counter.
+	 * Generates and returns the next unique process identifier.
+	 *
+	 * @return newly incremented identifier
 	 */
-	private static int counter = 0;
-
-	/**
-	 * It returns a new increased id.
-	 * 
-	 * @return a new unique id.
-	 */
-	public final static int nextId() {
-		counter++;
-		return counter;
+	public static int nextId() {
+		return COUNTER.incrementAndGet();
 	}
 
 	/**
-	 * It sets the counter id.
-	 * 
-	 * @param id
-	 *            the current counter id.
+	 * Sets the underlying counter value.
+	 *
+	 * @param id new counter value
 	 */
-	public final static void setCurrentId(int id) {
-		counter = id;
+	public static void setCurrentId(int id) {
+		COUNTER.set(id);
 	}
 
 	/**
-	 * It gets the last id.
-	 * 
-	 * @return the last id.
+	 * Returns the most recently generated identifier value.
+	 *
+	 * @return current counter value
 	 */
-	public final static int getCurrentId() {
-		return counter;
+	public static int getCurrentId() {
+		return COUNTER.get();
 	}
 
 	/**
-	 * It decreases the counter id.
+	 * Decrements the counter by one.
 	 */
-	public final static void decrementId() {
-		counter--;
+	public static void decrementId() {
+		COUNTER.decrementAndGet();
 	}
 
 	/**
-	 * It resets the counter.
+	 * Resets the counter to zero.
 	 */
-	public final static void resetCounter() {
-		counter = 0;
+	public static void resetCounter() {
+		COUNTER.set(0);
 	}
 }

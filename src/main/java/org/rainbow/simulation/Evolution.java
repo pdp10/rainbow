@@ -6,25 +6,19 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.simulation;
 
-import java.util.*;
-import org.rainbow.data.*;
-import org.rainbow.scheduler.*;
+import java.util.LinkedList;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.State;
+import org.rainbow.scheduler.RainbowICPPScheduler;
+import org.rainbow.scheduler.RainbowScheduler;
+import org.rainbow.scheduler.Scheduler;
 
 /**
- * Stores all per-tick states of a simulation and supports forward, backward,
- * and reset navigation.
+ * Stores compressed simulation intervals supporting constant-time forward,
+ * backward, and reset navigation without replicating state references per tick.
  *
  * @author Bertolin Stefano
  * @author Dalle Pezze Piero
@@ -32,27 +26,35 @@ import org.rainbow.scheduler.*;
 public class Evolution {
 
 	private int currentTick = -1;
+	private int intervalIndex = 0;
 	private final int totalDuration;
-	private final ArrayList<State> history;
+	private final int[] intervalEndTicks;
+	private final State[] intervalStates;
 
 	/**
-	 * Precomputes the complete tick-by-tick simulation timeline for the supplied configuration.
+	 * Precomputes the complete simulation intervals for the supplied configuration.
 	 *
 	 * @param configuration validated simulation configuration
 	 */
 	public Evolution(Configuration configuration) {
-		history = new ArrayList<State>();
 		Scheduler scheduler = configuration.isICPP()
 				? new RainbowICPPScheduler(configuration)
 				: new RainbowScheduler(configuration);
 
 		LinkedList<State> compressedHistory = scheduler.run();
+		int count = compressedHistory.size();
+		this.intervalEndTicks = new int[count];
+		this.intervalStates = new State[count];
+
+		int cumulative = 0;
+		int idx = 0;
 		for (State state : compressedHistory) {
-			for (int tick = 0; tick < state.getDuration(); tick++) {
-				history.add(state);
-			}
+			cumulative += state.getDuration();
+			intervalEndTicks[idx] = cumulative;
+			intervalStates[idx] = state;
+			idx++;
 		}
-		totalDuration = history.size();
+		this.totalDuration = cumulative;
 	}
 
 	/**
@@ -60,6 +62,7 @@ public class Evolution {
 	 */
 	public synchronized void start() {
 		currentTick = -1;
+		intervalIndex = 0;
 	}
 
 	/**
@@ -70,7 +73,11 @@ public class Evolution {
 	public synchronized State forward() {
 		if (currentTick < totalDuration - 1) {
 			currentTick++;
-			return history.get(currentTick);
+			while (intervalIndex < intervalStates.length - 1
+					&& currentTick >= intervalEndTicks[intervalIndex]) {
+				intervalIndex++;
+			}
+			return intervalStates[intervalIndex];
 		}
 		return null;
 	}
@@ -83,10 +90,14 @@ public class Evolution {
 	public synchronized State backward() {
 		if (currentTick <= 0) {
 			currentTick = -1;
+			intervalIndex = 0;
 			return null;
 		}
 		currentTick--;
-		return history.get(currentTick);
+		while (intervalIndex > 0 && currentTick < intervalEndTicks[intervalIndex - 1]) {
+			intervalIndex--;
+		}
+		return intervalStates[intervalIndex];
 	}
 
 	/**
