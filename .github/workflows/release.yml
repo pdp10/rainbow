@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package & Publish Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Build and test with Maven
+        run: mvn -B package
+
+      - name: Assemble distributable archive
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          STAGE="dist/rainbow-${VERSION}"
+          mkdir -p "${STAGE}/target"
+          cp rainbow.sh rainbow.bat README.md RELEASE_NOTES.md LICENSE.txt "${STAGE}/"
+          cp -r config examples language lib doc "${STAGE}/"
+          cp target/rainbow-*-jar-with-dependencies.jar "${STAGE}/target/"
+          mkdir -p dist/out
+          tar -czf "dist/out/rainbow-${VERSION}.tar.gz" -C dist "rainbow-${VERSION}"
+          (cd dist && zip -rq "out/rainbow-${VERSION}.zip" "rainbow-${VERSION}")
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: rainbow-release-archives
+          path: dist/out/*
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/out/*
+          generate_release_notes: true
