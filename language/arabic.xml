@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "(xml) تصدير"/>
     <word themes = "مواضيع"/>
     <word lafTT = "أنت ينبغي [ربووت] أن يطبّق هذا نظرة وشعرت"/>
+    <word zoom = "التكبير:"/>
+    <word attributedHeld = "مخصص (محتجز)"/>
+    <word requestBlocked = "مطلوب (محجوب)"/>
+    <word cpuIdle = "المعالج خامل"/>
+    <word noContentConfigured = "لا توجد موارد أو عمليات مهيأة."/>
+    <word lockProtocol = "بروتوكول القفل"/>
+    <word scenarioTitle = "عنوان السيناريو"/>
+    <word scenarioDescription = "الوصف"/>
+    <word schedClass = "الفئة"/>
+    <word deadline = "الموعد النهائي"/>
+    <word period = "الفترة"/>
+    <word runtimeBudget = "ميزانية التشغيل"/>
+    <word accessMode = "الوضع"/>
+    <word cpuCores = "أنوية المعالج"/>
+    <word periodicHorizon = "الأفق الدوري"/>
+    <word priorityBoosted = "تم رفع الأولوية"/>
+    <word icppViolation = "مخالفة ICPP"/>
+    <word comparePolicies = "مقارنة السياسات..."/>
+    <word openExample = "فتح مثال"/>
+    <word playSpeed = "السرعة (ث)"/>
 </words> 
 
 <!-- end file -->

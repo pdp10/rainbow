@@ -365,6 +365,7 @@ public final class Language {
 		words.put("icppViolation", "ICPP Violation");
 		words.put("comparePolicies", "Compare policies...");
 		words.put("openExample", "Open example");
+		words.put("playSpeed", "Speed (s)");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -775,4 +776,7 @@ public final class Language {
 	/** Returns localized open-example menu label.
 	 * @return localized text */
 	public static String getOpenExample() { return word("openExample"); }
+	/** Returns localized auto-play interval speed label.
+	 * @return localized text */
+	public static String getPlaySpeed() { return word("playSpeed"); }
 }

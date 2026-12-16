@@ -46,7 +46,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
                  remove,accept,processParameters,resourceParameters,preemptive,ICPP,accessParameters,quantum,requestDuration,
                  addNewRowTT,removeSelectedRowTT,modifySelectedRowTT,ICPPTT,onlyForTimeSharingPoliciesTT,
                  ER000,ER001,ER002,ER003,ER004,ER005,ER006,ER007,ER008,ER009,language, maximumLayout, ER010, error, exportHTML,
-                 exportXML, themes, lafTT)>
+                 exportXML, themes, lafTT,zoom,attributedHeld,requestBlocked,cpuIdle,noContentConfigured,lockProtocol,scenarioTitle,scenarioDescription,schedClass,deadline,period,runtimeBudget,accessMode,cpuCores,periodicHorizon,priorityBoosted,icppViolation,comparePolicies,openExample,playSpeed)>
 <!ELEMENT assignment (#PCDATA)>
 <!ELEMENT averangeResponseTime (#PCDATA)>
 <!ELEMENT averangeTurnAround (#PCDATA)>
@@ -164,5 +164,25 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 <!ELEMENT exportXML (#PCDATA)>
 <!ELEMENT themes (#PCDATA)>
 <!ELEMENT lafTT (#PCDATA)>
+<!ELEMENT zoom (#PCDATA)>
+<!ELEMENT attributedHeld (#PCDATA)>
+<!ELEMENT requestBlocked (#PCDATA)>
+<!ELEMENT cpuIdle (#PCDATA)>
+<!ELEMENT noContentConfigured (#PCDATA)>
+<!ELEMENT lockProtocol (#PCDATA)>
+<!ELEMENT scenarioTitle (#PCDATA)>
+<!ELEMENT scenarioDescription (#PCDATA)>
+<!ELEMENT schedClass (#PCDATA)>
+<!ELEMENT deadline (#PCDATA)>
+<!ELEMENT period (#PCDATA)>
+<!ELEMENT runtimeBudget (#PCDATA)>
+<!ELEMENT accessMode (#PCDATA)>
+<!ELEMENT cpuCores (#PCDATA)>
+<!ELEMENT periodicHorizon (#PCDATA)>
+<!ELEMENT priorityBoosted (#PCDATA)>
+<!ELEMENT icppViolation (#PCDATA)>
+<!ELEMENT comparePolicies (#PCDATA)>
+<!ELEMENT openExample (#PCDATA)>
+<!ELEMENT playSpeed (#PCDATA)>
 
 <!-- end language.dtd -->

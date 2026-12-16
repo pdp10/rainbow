@@ -146,6 +146,26 @@ Description:
     <word exportXML = "Экспорт (xml)"/>
     <word themes = "Тема"/>
     <word lafTT = "Ви повинні reboot щоб застосувати цей погляд та відчуваєте"/>
+    <word zoom = "Масштаб:"/>
+    <word attributedHeld = "Призначено (Утримується)"/>
+    <word requestBlocked = "Запитано (Заблоковано)"/>
+    <word cpuIdle = "Простій ЦП"/>
+    <word noContentConfigured = "Ресурси та процеси не налаштовано."/>
+    <word lockProtocol = "Протокол блокування"/>
+    <word scenarioTitle = "Назва сценарію"/>
+    <word scenarioDescription = "Опис"/>
+    <word schedClass = "Клас"/>
+    <word deadline = "Дедлайн"/>
+    <word period = "Період"/>
+    <word runtimeBudget = "Бюджет часу"/>
+    <word accessMode = "Режим"/>
+    <word cpuCores = "Ядра ЦП"/>
+    <word periodicHorizon = "Періодичний горизонт"/>
+    <word priorityBoosted = "Пріоритет підвищено"/>
+    <word icppViolation = "Порушення ICPP"/>
+    <word comparePolicies = "Порівняти політики..."/>
+    <word openExample = "Відкрити приклад"/>
+    <word playSpeed = "Швидкість (с)"/>
 </words>
 
 <!-- end file -->

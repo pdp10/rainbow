@@ -210,6 +210,25 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getFile().isEmpty());
 			assertNotNull(Language.getThroughput());
 			assertFalse(Language.getThroughput().isEmpty());
+			assertNotNull(Language.getPlaySpeed());
+			assertFalse(Language.getPlaySpeed().isEmpty());
+			assertNotNull(Language.getLockProtocol());
+			assertFalse(Language.getLockProtocol().isEmpty());
+			assertNotNull(Language.getCpuCores());
+			assertFalse(Language.getCpuCores().isEmpty());
+			assertNotNull(Language.getDeadline());
+			assertFalse(Language.getDeadline().isEmpty());
+			assertNotNull(Language.getComparePolicies());
+			assertFalse(Language.getComparePolicies().isEmpty());
+			assertNotNull(Language.getOpenExample());
+			assertFalse(Language.getOpenExample().isEmpty());
+			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
+					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
+				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
+						"Expected localized playSpeed for " + item.getName());
+				assertNotEquals("Compare Policies...", Language.getComparePolicies(),
+						"Expected localized comparePolicies for " + item.getName());
+			}
 			assertNotNull(
 					ConfigurationAndValidationTest.class.getResource("/icons/flags/" + item.getIconID() + ".png"),
 					"Missing flag icon for " + item.getName() + ": " + item.getIconID());

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 #
 # Rainbow - A simulator of computer processes and resources.
 # Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com

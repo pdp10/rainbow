@@ -16,7 +16,7 @@
 - **Synchronization Protocols & SMP Multi-Core**: Supports **ICPP**, **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**, **`1..16` symmetric CPU cores**, optional **periodic job horizons**, side-by-side **Compare Policies** benchmarking, and real-world scenarios under [`examples/`](examples/).
 - **Modern Dockable JavaFX 27 Workspace**:
   - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
-  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
+  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** with configurable speed (`0.1s`–`5.0s`, default `0.5s`), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
 - **Import & Export**: Load/save `.xml` configurations, import legacy `.fcs` files, and export formatted `.html` summaries.
 
 ---

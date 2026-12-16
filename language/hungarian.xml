@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "Exportáld (xml)"/>
     <word themes = "Téma"/>
     <word lafTT = "Önnek kell újraindít -hoz alkalmaz ez megjelenés és megtapint"/>
+    <word zoom = "Nagyítás:"/>
+    <word attributedHeld = "Kiosztva (Foglalt)"/>
+    <word requestBlocked = "Igényelve (Blokkolt)"/>
+    <word cpuIdle = "CPU Tétlen"/>
+    <word noContentConfigured = "Nincs beállított erőforrás vagy folyamat."/>
+    <word lockProtocol = "Zárolási protokoll"/>
+    <word scenarioTitle = "Szituáció címe"/>
+    <word scenarioDescription = "Leírás"/>
+    <word schedClass = "Osztály"/>
+    <word deadline = "Határidő"/>
+    <word period = "Periódus"/>
+    <word runtimeBudget = "Futási keret"/>
+    <word accessMode = "Mód"/>
+    <word cpuCores = "CPU magok"/>
+    <word periodicHorizon = "Periodikus horizont"/>
+    <word priorityBoosted = "Prioritás megemelve"/>
+    <word icppViolation = "ICPP megsértés"/>
+    <word comparePolicies = "Ütemezők összehasonlítása..."/>
+    <word openExample = "Példa megnyitása"/>
+    <word playSpeed = "Sebesség (s)"/>
 </words> 
 
 <!-- end file -->

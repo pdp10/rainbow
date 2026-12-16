@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "Eksport (xml)"/>
     <word themes = "Tema"/>
     <word lafTT = "Anda harus menyalakan kembali untuk mempergunakan pandangan dan rasa ini"/>
+    <word zoom = "Perbesaran:"/>
+    <word attributedHeld = "Dialokasikan (Dipegang)"/>
+    <word requestBlocked = "Diminta (Terblokir)"/>
+    <word cpuIdle = "CPU Menganggur"/>
+    <word noContentConfigured = "Belum ada sumber daya atau proses."/>
+    <word lockProtocol = "Protokol penguncian"/>
+    <word scenarioTitle = "Judul skenario"/>
+    <word scenarioDescription = "Deskripsi"/>
+    <word schedClass = "Kelas"/>
+    <word deadline = "Tenggat waktu"/>
+    <word period = "Periode"/>
+    <word runtimeBudget = "Kuota waktu"/>
+    <word accessMode = "Mode"/>
+    <word cpuCores = "Inti CPU"/>
+    <word periodicHorizon = "Horizon periodik"/>
+    <word priorityBoosted = "Prioritas Dinaikkan"/>
+    <word icppViolation = "Pelanggaran ICPP"/>
+    <word comparePolicies = "Bandingkan kebijakan..."/>
+    <word openExample = "Buka contoh"/>
+    <word playSpeed = "Kecepatan (d)"/>
 </words> 
 
 <!-- end file -->

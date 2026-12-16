@@ -15,11 +15,15 @@ import org.rainbow.fx.dialogs.ComparePoliciesDialog;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.scheduler.SchedulingPolicyType;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.util.Duration;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -96,12 +100,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Label statusLabel;
 	private Label tickLabel;
 	private Spinner<Integer> stepSpinner;
+	private Spinner<Double> speedSpinner;
 
 	private Button btnSave;
 	private Button btnModify;
 	private Button btnSummary;
 	private Button btnStart;
 	private Button btnBack;
+	private Button btnPlayStop;
 	private Button btnForward;
 	private Button btnEnd;
 
@@ -112,8 +118,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private MenuItem mniCompare;
 	private MenuItem mniStart;
 	private MenuItem mniBack;
+	private MenuItem mniPlayStop;
 	private MenuItem mniForward;
 	private MenuItem mniEnd;
+
+	private Timeline playTimeline;
+	private boolean autoPlaying = false;
 
 	private ComboBox<String> quickSchedCombo;
 	private ComboBox<String> quickAssignCombo;
@@ -164,6 +174,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			if (!confirmSaveIfDirty()) {
 				event.consume();
 			} else {
+				stopAutoPlay();
 				saveLayoutQuietly();
 				if (dockWorkspace != null) {
 					dockWorkspace.closeFloatingWindows();
@@ -234,6 +245,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
 			if (confirmSaveIfDirty()) {
+				stopAutoPlay();
 				saveLayoutQuietly();
 				if (dockWorkspace != null) {
 					dockWorkspace.closeFloatingWindows();
@@ -252,10 +264,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.panel("statistics", 16), e -> showCompareDialog());
 		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.navigation("begin_16", 16), e -> simStart());
 		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.navigation("backward_16", 16), e -> simBackward());
+		mniPlayStop = boundMenuItem(Language::getPlayAutomaticAdvancementTT, FxIcons.navigation("playb_16", 16), e -> toggleAutoPlay());
 		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.navigation("forward_16", 16), e -> simForward());
 		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.navigation("end_16", 16), e -> simEnd());
 		simMenu.getItems().addAll(mniRandom, mniModify, mniCompare, new SeparatorMenuItem(),
-				mniStart, mniBack, mniForward, mniEnd);
+				mniStart, mniBack, mniPlayStop, mniForward, mniEnd);
 
 		Menu viewsMenu = boundMenu(Language::getViews);
 		CheckMenuItem vRunning = createViewCheckItem(VIEW_RUNNING, Language::getGraphOfRunningProcesses);
@@ -314,6 +327,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		btnStart = iconButton("navigation", "begin", Language::getMoveToInitialStateTT, e -> simStart());
 		btnBack = iconButton("navigation", "backward", Language::getMoveBackwardStepTT, e -> simBackward());
+		btnPlayStop = iconButton("navigation", "playb", Language::getPlayAutomaticAdvancementTT, e -> toggleAutoPlay());
 		btnForward = iconButton("navigation", "forward", Language::getMoveForwardStepTT, e -> simForward());
 		btnEnd = iconButton("navigation", "end", Language::getMoveToFinalStateTT, e -> simEnd());
 
@@ -321,6 +335,23 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		stepSpinner.setPrefWidth(68);
 		stepSpinner.setEditable(true);
 		stepSpinner.setTooltip(I18n.tooltip(Language::getSetDelaySimulationTT));
+
+		speedSpinner = new Spinner<Double>(0.1, 5.0, 0.5, 0.1);
+		speedSpinner.setPrefWidth(76);
+		speedSpinner.setEditable(true);
+		speedSpinner.focusedProperty().addListener((obs, was, now) -> {
+			if (!now) {
+				speedSpinner.increment(0);
+			}
+		});
+		speedSpinner.setTooltip(I18n.tooltip(() -> Language.getPlaySpeed() + " (default 0.5s)"));
+		speedSpinner.valueProperty().addListener((obs, o, n) -> {
+			if (autoPlaying) {
+				restartAutoPlayTimer();
+			}
+		});
+		Label speedLbl = new Label();
+		I18n.bind(speedLbl.textProperty(), () -> Language.getPlaySpeed() + ":");
 
 		quickSchedCombo = new ComboBox<String>();
 		quickSchedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
@@ -366,8 +397,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return new ToolBar(
 				btnNew, btnOpen, btnSave, btnModify, btnRandom, btnSummary,
 				new Separator(),
-				btnStart, btnBack, btnForward, btnEnd,
-				new Label("Step:"), stepSpinner,
+				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
+				new Label("Step:"), stepSpinner, speedLbl, speedSpinner,
 				new Separator(),
 				quickSchedCombo, quickAssignCombo, quickProtocolCombo, coresLbl, quickCoresSpinner,
 				spacer,
@@ -600,6 +631,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void loadSimulation(Configuration cfg, boolean saved) {
+		stopAutoPlay();
 		Simulation sim = new Simulation(cfg, this);
 		if (sim.getEffectiveConfiguration().getProcesses().size() == 0 && cfg.getProcesses().size() > 0) {
 			showError(Language.getError(), Language.getER003());
@@ -625,12 +657,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void simStart() {
+		stopAutoPlay();
 		if (simulation != null) {
 			simulation.start();
 		}
 	}
 
 	private void simBackward() {
+		stopAutoPlay();
 		if (simulation == null) {
 			return;
 		}
@@ -644,6 +678,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void simForward() {
+		stopAutoPlay();
+		advanceForwardStep();
+	}
+
+	private void advanceForwardStep() {
 		if (simulation == null) {
 			return;
 		}
@@ -654,12 +693,85 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void simEnd() {
+		stopAutoPlay();
 		if (simulation == null) {
 			return;
 		}
 		simulation.end();
 		simulation.statistics();
 		updateControlsState();
+	}
+
+	private void toggleAutoPlay() {
+		if (autoPlaying) {
+			stopAutoPlay();
+		} else {
+			startAutoPlay();
+		}
+	}
+
+	private double getPlayIntervalSeconds() {
+		Double val = (speedSpinner != null) ? speedSpinner.getValue() : null;
+		if (val == null || val.doubleValue() < 0.05) {
+			return 0.5;
+		}
+		return Math.min(10.0, Math.max(0.05, val.doubleValue()));
+	}
+
+	private void startAutoPlay() {
+		if (simulation == null || simulation.getCurrentTick() >= simulation.getDuration()) {
+			return;
+		}
+		autoPlaying = true;
+		refreshPlayButtonAppearance();
+		restartAutoPlayTimer();
+		updateControlsState();
+	}
+
+	private void restartAutoPlayTimer() {
+		if (playTimeline != null) {
+			playTimeline.stop();
+		}
+		double intervalSec = getPlayIntervalSeconds();
+		playTimeline = new Timeline(new KeyFrame(Duration.seconds(intervalSec), e -> {
+			if (simulation == null || simulation.getCurrentTick() >= simulation.getDuration()) {
+				stopAutoPlay();
+				return;
+			}
+			advanceForwardStep();
+			if (simulation == null || simulation.getCurrentTick() >= simulation.getDuration()) {
+				stopAutoPlay();
+			}
+		}));
+		playTimeline.setCycleCount(Animation.INDEFINITE);
+		playTimeline.play();
+	}
+
+	private void stopAutoPlay() {
+		if (playTimeline != null) {
+			playTimeline.stop();
+			playTimeline = null;
+		}
+		if (autoPlaying) {
+			autoPlaying = false;
+			refreshPlayButtonAppearance();
+			updateControlsState();
+		}
+	}
+
+	private void refreshPlayButtonAppearance() {
+		if (btnPlayStop != null) {
+			btnPlayStop.setGraphic(FxIcons.navigation(autoPlaying ? "stop" : "playb", 20));
+			btnPlayStop.setTooltip(I18n.tooltip(autoPlaying
+					? Language::getStopAutomaticAdvancementTT
+					: Language::getPlayAutomaticAdvancementTT));
+		}
+		if (mniPlayStop != null) {
+			mniPlayStop.setGraphic(FxIcons.navigation(autoPlaying ? "stop_16" : "playb_16", 16));
+			I18n.bind(mniPlayStop.textProperty(), autoPlaying
+					? Language::getStopAutomaticAdvancementTT
+					: Language::getPlayAutomaticAdvancementTT);
+		}
 	}
 
 	@Override
@@ -723,6 +835,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	@Override
 	public void onSimulationTerminated() {
+		stopAutoPlay();
 		State now = simulation != null ? simulation.getCurrentState() : null;
 		if (now != null && now.isDeadlock()) {
 			runningGraphPane.setStatusText(
@@ -791,6 +904,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnEnd.setDisable(atEnd);
 		mniForward.setDisable(atEnd);
 		mniEnd.setDisable(atEnd);
+		if (btnPlayStop != null) {
+			btnPlayStop.setDisable(!hasConf || (atEnd && !autoPlaying));
+		}
+		if (mniPlayStop != null) {
+			mniPlayStop.setDisable(!hasConf || (atEnd && !autoPlaying));
+		}
 	}
 
 	private void switchLanguage(String languageName) {
