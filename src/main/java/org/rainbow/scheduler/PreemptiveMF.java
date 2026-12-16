@@ -104,16 +104,12 @@ public class PreemptiveMF extends MF implements Preemptive {
 			// preemption??
 			PCB min = minor(ready, running);
 			if (running.equals(min)) {
-				// preemption.
+				// preemption: keep preempted process at its current level (not demoted mid-quantum)
 				preemption = true;
 				dispatcher.preemptionPCBCurrent();
-				// the running process now is ready.
-				// setting of the index of queue for running
-				// It adds running in the ready queue of the correct level.
-				setNextIndex(running);
 				Integer runningId = running.getSimulatedProcess().getId();
 				int indexQueue = readyCNT.get(runningId).intValue();
-				vectorQueues.get(indexQueue).addLast(running);
+				vectorQueues.get(indexQueue).addFirst(running);
 			}
 		}
 		Integer readyId = ready.getSimulatedProcess().getId();

@@ -67,7 +67,9 @@ public class FIFOAssign implements AssignmentPolicy {
 	 *            the request to add.
 	 */
 	public void insert(Request request) {
-		requestsQueue.add(request);
+		if (request != null) {
+			requestsQueue.add(request);
+		}
 	}
 
 	/**

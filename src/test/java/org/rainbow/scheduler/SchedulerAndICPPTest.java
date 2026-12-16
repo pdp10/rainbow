@@ -234,4 +234,48 @@ class SchedulerAndICPPTest {
 		}
 		assertEquals(java.util.List.of("P1", "P2", "P1", "P2"), timeline);
 	}
+
+	@Test
+	void icppSchedulerBlocksAndWakesContenderOnCeilingViolationAndSupportsHighCeiling() {
+		// Ceiling 80 exceeds maxPriority 50; another resource has ceiling 3 (< High prio 10)
+		NoPreemptiveResource highCeil = new NoPreemptiveResource("HighCeil", 1, 80);
+		NoPreemptiveResource lowCeil = new NoPreemptiveResource("LowCeil", 1, 3);
+
+		SimulatedProcess holder = new SimulatedProcess("Holder", 0, 4, 1);
+		assertTrue(holder.addNewAccessRequest(lowCeil, 0, 3));
+
+		SimulatedProcess preemptor = new SimulatedProcess("Preemptor", 1, 3, 10);
+		assertTrue(preemptor.addNewAccessRequest(lowCeil, 0, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(holder);
+		procs.add(preemptor);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(lowCeil);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, resources);
+		cfg.setICPP(true);
+
+		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
+		State last = states.getLast();
+		assertFalse(last.getDeadlock(), "Blocked contender must be woken when holder releases resource");
+		assertEquals(2, last.getTerminated().size());
+
+		// Also verify PreemptiveHPF works with ceiling 80 > maxPriority 50 without NPE
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 4, 1);
+		assertTrue(p1.addNewAccessRequest(highCeil, 0, 2));
+		SimulatedProcess p2 = new SimulatedProcess("P2", 1, 2, 10);
+		ArrayList<SimulatedProcess> pList = new ArrayList<>();
+		pList.add(p1);
+		pList.add(p2);
+		ArrayList<Resource> rList = new ArrayList<>();
+		rList.add(highCeil);
+		Configuration cfg80 = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", pList, rList);
+		cfg80.setICPP(true);
+		LinkedList<State> states80 = new RainbowICPPScheduler(cfg80).run();
+		assertFalse(states80.getLast().getDeadlock());
+		assertEquals(2, states80.getLast().getTerminated().size());
+	}
 }

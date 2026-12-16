@@ -102,4 +102,19 @@ class AssignmentPoliciesTest {
 		assertEquals(3, extractedIds.size());
 		assertNull(policy.extract());
 	}
+
+	@Test
+	void assignmentPoliciesIgnoreNullInsertions() {
+		FIFOAssign fifo = new FIFOAssign();
+		HPFAssign hpf = new HPFAssign();
+		RandomAssign rnd = new RandomAssign();
+
+		fifo.insert(null);
+		hpf.insert(null);
+		rnd.insert(null);
+
+		assertEquals(0, fifo.size());
+		assertEquals(0, hpf.size());
+		assertEquals(0, rnd.size());
+	}
 }

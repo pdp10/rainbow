@@ -287,7 +287,7 @@ public abstract class Scheduler {
 	 */
 	protected boolean allocate(Resource resource) {
 		// ap means attributedProcesses
-		Boolean allocated = false;
+		boolean allocated = false;
 		LinkedList<PCB> ap = currentAttribution.get(resource);
 		if (resource.getMultiplicity() > ap.size()) {
 			/* the resource is available. */

@@ -88,10 +88,10 @@ public class SRTF extends SJF implements Preemptive {
 			// there is a process in execution
 			PCB min = minor(ready, inExecution);
 			if (ready.equals(min)) {
-				// Preemption
+				// Preemption: keep readyQueue sorted by remainingTime
 				dispatcher.preemptionPCBCurrent();
-				readyQueue.addFirst(inExecution);
-				readyQueue.addFirst(ready);
+				super.insert(inExecution);
+				super.insert(ready);
 			} else {
 				super.insert(ready);
 			}

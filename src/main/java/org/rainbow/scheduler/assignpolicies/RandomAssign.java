@@ -71,7 +71,9 @@ public class RandomAssign implements AssignmentPolicy {
 	 *            The request of the process.
 	 */
 	public void insert(Request request) {
-		requestQueue.addLast(request);
+		if (request != null) {
+			requestQueue.addLast(request);
+		}
 	}
 
 	/**

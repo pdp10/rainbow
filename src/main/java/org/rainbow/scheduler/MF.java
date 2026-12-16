@@ -112,13 +112,13 @@ public class MF extends TimeSharing implements Interactive {
 	 *            The process just activated.
 	 */
 	public void insert(PCB ready) {
-		if (dispatcher.getPCBTable().size() > readyCNT.size()) {
+		Integer readyId = ready.getSimulatedProcess().getId();
+		if (!readyCNT.containsKey(readyId)) {
 			// It is the first time that the process is ready.
-			readyCNT.put(ready.getSimulatedProcess().getId(), Integer.valueOf(0));
+			readyCNT.put(readyId, Integer.valueOf(0));
 			vectorQueues.get(0).addLast(ready);
 		} else {
 			// the process was ready before.
-			Integer readyId = ready.getSimulatedProcess().getId();
 			int indexQueue = readyCNT.get(readyId).intValue();
 			// setting of the index of queue for ready
 			if (indexQueue + 1 >= vectorQueues.size()) {

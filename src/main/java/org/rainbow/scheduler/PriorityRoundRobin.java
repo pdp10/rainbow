@@ -104,6 +104,21 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		}
 	}
 
+	protected LinkedList<PCB> queueForPriority(int prio) {
+		LinkedList<PCB> queue = readyQueue.get(prio);
+		if (queue == null) {
+			queue = new LinkedList<PCB>();
+			readyQueue.put(prio, queue);
+			if (prio < minPriority) {
+				minPriority = prio;
+			}
+			if (prio > maxPriority) {
+				maxPriority = prio;
+			}
+		}
+		return queue;
+	}
+
 	/**
 	 * It adds a ready process in the queue of its priority.
 	 * 
@@ -111,7 +126,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	 *            The ready process to add to the ready queue.
 	 */
 	public void insert(PCB ready) {
-		readyQueue.get(ready.getActivePriority()).add(ready);
+		queueForPriority(ready.getActivePriority()).add(ready);
 	}
 
 	/**
@@ -120,15 +135,11 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	 * @return the process that must execute.
 	 */
 	public PCB extract() {
-		int index = minPriority - 1;
-		for (int key = maxPriority; key >= minPriority
-				&& index == minPriority - 1; key--) {
-			if (readyQueue.get(key).size() > 0) {
-				index = key;
+		for (int key = maxPriority; key >= minPriority; key--) {
+			LinkedList<PCB> queue = readyQueue.get(key);
+			if (queue != null && queue.size() > 0) {
+				return queue.removeFirst();
 			}
-		}
-		if (index != minPriority - 1) {
-			return readyQueue.get(index).removeFirst();
 		}
 		return null;
 	}
@@ -183,9 +194,8 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	 */
 	public int size() {
 		int size = 0;
-		for (int i = minPriority; i <= maxPriority; i++) {
-			// sum of the sizes
-			size = size + readyQueue.get(i).size();
+		for (LinkedList<PCB> queue : readyQueue.values()) {
+			size += queue.size();
 		}
 		return size;
 	}
@@ -198,6 +208,9 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 				size() + readyQueue.size());
 		for (int i = maxPriority; i >= minPriority; i--) {
 			LinkedList<PCB> tmp = readyQueue.get(i);
+			if (tmp == null) {
+				continue;
+			}
 			/*
 			 * IMPORTANT NOTICE: THIS IS NOT CLEAN! ArrayList is templated with
 			 * SimulatedProcess object. So it is impossible to add a particular

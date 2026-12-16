@@ -104,12 +104,11 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 				preemption = true;
 				dispatcher.preemptionPCBCurrent();
 				int priority = running.getActivePriority();
-				// running becomes ready
-				readyQueue.get(priority).addFirst(running);
-				// ready has the greatest priority! So I put it ahead of his
-				// priority queue.
+				// running becomes ready at front of its queue
+				queueForPriority(priority).addFirst(running);
+				// ready has higher priority; enqueue it at its queue
 				priority = ready.getActivePriority();
-				readyQueue.get(priority).addFirst(ready);
+				queueForPriority(priority).addLast(ready);
 			} else {
 				// no preemption
 				super.insert(ready);

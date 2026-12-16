@@ -66,6 +66,9 @@ public class HPFAssign implements AssignmentPolicy {
 	 *            the request to add.
 	 */
 	public void insert(Request request) {
+		if (request == null) {
+			return;
+		}
 		boolean added = false;
 		ListIterator<Request> itRequestsQueue = requestsQueue.listIterator();
 		while (itRequestsQueue.hasNext() && !added) {

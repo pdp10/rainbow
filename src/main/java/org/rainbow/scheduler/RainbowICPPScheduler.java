@@ -151,6 +151,15 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 				}
 			}
 			pcb.setActivePriority(maxPriority);
+			org.rainbow.scheduler.assignpolicies.AssignmentPolicy policy = assignment
+					.get(resource);
+			Request r = (policy != null) ? policy.extract() : null;
+			if (r != null) {
+				PCB waiting = pcbTable.get(r.getId());
+				if (waiting != null) {
+					schedulingPolicy.insert(waiting);
+				}
+			}
 		}
 	}
 
@@ -181,6 +190,11 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 			} else if (allocate(resource)) {
 				// the resource is available. Update of the following event.
 				eventTable[REQUEST_RESOURCE] = pcbCurrent.nextRequestTime();
+			} else {
+				// the resource is not available -> process blocked
+				assignment.get(resource).insert(new Request(pcbCurrent));
+				pcbCurrent = null;
+				resetProcessEVT();
 			}
 		}
 	}

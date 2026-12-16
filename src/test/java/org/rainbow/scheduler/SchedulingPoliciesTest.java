@@ -219,6 +219,98 @@ class SchedulingPoliciesTest {
 		assertEquals(0, fifo.size());
 	}
 
+	@Test
+	void srtfKeepsReadyQueueSortedWhenPreemptingWithNonEmptyQueue() {
+		SRTF srtf = new SRTF();
+		HashMap<Integer, PCB> table = new HashMap<>();
+		StubDispatcher stub = new StubDispatcher(table);
+		srtf.setProcessDispatcherInterface(stub);
+
+		PCB runningLong = new PCB(new SimulatedProcess("Long", 0, 8, 1));
+		PCB queuedMid = new PCB(new SimulatedProcess("Mid", 0, 5, 1));
+		PCB arrivingShort = new PCB(new SimulatedProcess("Short", 1, 2, 1));
+		stub.current = runningLong;
+
+		srtf.insert(queuedMid);
+		srtf.insert(arrivingShort);
+
+		assertSame(arrivingShort, srtf.extract());
+		assertSame(queuedMid, srtf.extract());
+		assertSame(runningLong, srtf.extract());
+	}
+
+	@Test
+	void priorityPoliciesSupportElevatedCeilingPrioritiesAboveMaxPriority() {
+		HPF hpf = new HPF(-50, 50);
+		PCB normal = new PCB(new SimulatedProcess("Normal", 0, 3, 50));
+		PCB elevated = new PCB(new SimulatedProcess("Elevated", 0, 3, 1));
+		elevated.setActivePriority(80);
+
+		hpf.insert(normal);
+		hpf.insert(elevated);
+		assertEquals(2, hpf.size());
+		assertSame(elevated, hpf.extract());
+		assertSame(normal, hpf.extract());
+
+		PriorityRoundRobin prr = new PriorityRoundRobin(2, -50, 50);
+		prr.insert(normal);
+		prr.insert(elevated);
+		assertEquals(2, prr.size());
+		assertSame(elevated, prr.extract());
+		assertSame(normal, prr.extract());
+	}
+
+	@Test
+	void preemptiveMfDoesNotDemotePreemptedProcessMidQuantum() {
+		PreemptiveMF pmf = new PreemptiveMF(2, 4);
+		HashMap<Integer, PCB> table = new HashMap<>();
+		StubDispatcher stub = new StubDispatcher(table);
+		pmf.setProcessDispatcherInterface(stub);
+
+		PCB p1 = new PCB(new SimulatedProcess("P1", 0, 6, 1));
+		PCB p2 = new PCB(new SimulatedProcess("P2", 0, 2, 1));
+		PCB p3 = new PCB(new SimulatedProcess("P3", 2, 1, 1));
+		table.put(p1.getSimulatedProcess().getId(), p1);
+		table.put(p2.getSimulatedProcess().getId(), p2);
+		table.put(p3.getSimulatedProcess().getId(), p3);
+
+		// Put P1 at level 1 and P2 at level 1
+		pmf.insert(p1); // level 0
+		assertSame(p1, pmf.extract());
+		pmf.insert(p1); // level 1
+		pmf.insert(p2); // level 0
+		assertSame(p2, pmf.extract());
+		pmf.insert(p2); // level 1
+		assertSame(p1, pmf.extract());
+		stub.current = p1;
+
+		// P3 arrives at level 0 and preempts P1; P1 must stay at level 1 (front), ahead of P2
+		pmf.insert(p3);
+		assertSame(p3, pmf.extract());
+		assertSame(p1, pmf.extract());
+		assertSame(p2, pmf.extract());
+	}
+
+	@Test
+	void hrrnUsesTrueWaitingTimeExcludingExecutedTime() {
+		HRRN hrrn = new HRRN();
+		HashMap<Integer, PCB> table = new HashMap<>();
+		StubDispatcher stub = new StubDispatcher(table);
+		stub.time = 6;
+		hrrn.setProcessDispatcherInterface(stub);
+
+		// AlreadyExecuted: act=0, exec=4, executed=3 -> rem=1, waited=6-0-3=3 -> RR=(1+3)/1=4.0
+		PCB alreadyExecuted = new PCB(new SimulatedProcess("Exec", 0, 4, 1));
+		alreadyExecuted.increaseExecutedTime(3);
+		// FreshWaiter: act=0, exec=1, executed=0 -> rem=1, waited=6-0-0=6 -> RR=(1+6)/1=7.0
+		PCB freshWaiter = new PCB(new SimulatedProcess("Waiter", 0, 1, 1));
+
+		hrrn.insert(alreadyExecuted);
+		hrrn.insert(freshWaiter);
+		assertSame(freshWaiter, hrrn.extract());
+		assertSame(alreadyExecuted, hrrn.extract());
+	}
+
 	private static final class StubDispatcher implements ProcessDispatcherInterface {
 		private final HashMap<Integer, PCB> table;
 		private PCB current;
