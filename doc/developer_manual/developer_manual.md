@@ -62,13 +62,13 @@ Rainbow uses **GitHub Actions**:
 | `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 19 CPU scheduling policies (including Linux CFS, EEVDF, RT FIFO/RR, EDF Deadline, Unified). |
 | `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
 | `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
-| `org.rainbow.io` | Schema-validated YAML v2.0 load/save (`schemas/rainbow-configuration.schema.json`) and HTML export (`ConfigurationFileService`). |
+| `org.rainbow.io` | Schema-validated YAML v2.0 load/save (`schemas/rainbow-configuration.schema.json`) and Markdown export (`ConfigurationFileService`). |
 | `org.rainbow.language` | Multi-language YAML bundle loader (`schemas/rainbow-language.schema.json`) and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
-| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `AboutDialog`). |
+| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `UserManualDialog`, `AboutDialog`). |
 
 All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
 

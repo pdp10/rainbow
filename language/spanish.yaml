@@ -114,7 +114,7 @@ words:
   maximumLayout: Disposición máxima
   ER010: Error010 - Acceso incompatible. Vea la tabla
   error: Error
-  exportHTML: Exportación (html)
+  exportMD: Exportación (md)
   exportYAML: Exportación (yaml)
   themes: Tema
   lafTT: Usted must reiniciar aplicar esto aspecto y palpar

@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Ristiriitainen pääsy. Hiippakunta esittää
   error: Erehdys
-  exportHTML: Viedä (html)
+  exportMD: Viedä (md)
   exportYAML: Viedä (yaml)
   themes: Aine
   lafTT: Te raivo uudestisyntynyt jotta anoa nyt kuluva etsiä ja koetella

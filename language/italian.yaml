@@ -114,7 +114,7 @@ words:
   maximumLayout: Layout massimo
   ER010: Error010 - Accesso incompatibile. Guarda la tabella
   error: Errore
-  exportHTML: Esporta (html)
+  exportMD: Esporta (md)
   exportYAML: Esporta (yaml)
   themes: Temi
   lafTT: Per applicare il look and feel devi riavviare

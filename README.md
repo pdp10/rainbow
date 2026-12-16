@@ -17,7 +17,7 @@
 - **Modern Dockable JavaFX 27 Workspace**:
   - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
   - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** with configurable speed (`0.1s`–`5.0s`, default `0.5s`), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
-- **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`) and export formatted `.html` summaries.
+- **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`) and export formatted `.md` (Markdown) summaries.
 
 ---
 
@@ -57,7 +57,7 @@ java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-depen
 
 ## Documentation & Architecture
 
-- **User Manual**: [`doc/user_manual/rainbow_manual_4_0_0.pdf`](doc/user_manual/rainbow_manual_4_0_0.pdf) (also accessible via **Help → Help** inside the application)
+- **User Manual**: [`doc/user_manual/user_manual.md`](doc/user_manual/user_manual.md) (also accessible via **Help → Help** inside the application)
 - **Developer Manual**: [`doc/developer_manual/developer_manual.md`](doc/developer_manual/developer_manual.md)
 - **UML Diagrams**: [`doc/uml_class_diagrams/`](doc/uml_class_diagrams/) (Package, Data Model, Scheduler & Assignment, Simulation Engine, JavaFX UI & Docking, and Runtime Sequence)
 - **Release Notes**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)

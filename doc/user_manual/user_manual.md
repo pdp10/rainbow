@@ -1,0 +1,303 @@
+# Rainbow 4.0.0 — User Manual
+
+![Rainbow Logo](images/rainbow_logo.png)
+
+> **An Open-Source Simulator for Operating System Process Scheduling and Shared Resource Allocation**
+
+| Field | Details |
+| --- | --- |
+| **Document Version** | 4.0.0 |
+| **Software Release** | Rainbow 4.0.0 (JavaFX 27 Edition) |
+| **Release Date** | December 16, 2026 |
+| **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
+| **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
+| **Software License** | GNU General Public License v2 (`GPLv2`) |
+| **Documentation License** | GNU Free Documentation License v1.3+ |
+
+---
+
+## Document Revision History
+
+| Version | Date | Author | Summary of Changes |
+| --- | --- | --- | --- |
+| 4.0.0 | 2026-12-16 | Rainbow Team | Migrated to Markdown; updated for Java 25+, JavaFX 27 UI, YAML v2.0 + JSON Schemas, Linux policies, SMP `1..16` cores, dockable workspace, Light/Dark themes, Auto-Play, and 24 YAML locales. |
+| 3.2.2 | 2016-05-01 | Piero Dalle Pezze | Legacy Swing / InfoNode manual edition. |
+
+---
+
+## Table of Contents
+
+1. [Introduction](#1-introduction)
+2. [System Requirements and Installation](#2-system-requirements-and-installation)
+3. [User Interface and Dockable Workspace](#3-user-interface-and-dockable-workspace)
+4. [System Configuration (`config/config.yaml`)](#4-system-configuration-configconfigyaml)
+5. [Creating and Managing Simulation Scenarios](#5-creating-and-managing-simulation-scenarios)
+6. [Running and Analyzing Simulations](#6-running-and-analyzing-simulations)
+7. [Scheduling Policies, Resource Assignment, and Lock Protocols](#7-scheduling-policies-resource-assignment-and-lock-protocols)
+8. [Multi-Language Localization](#8-multi-language-localization)
+9. [Menu Reference and Troubleshooting](#9-menu-reference-and-troubleshooting)
+10. [Appendix: Glossary, Architecture, and References](#10-appendix-glossary-architecture-and-references)
+
+---
+
+## 1. Introduction
+
+**Rainbow 4.0.0** is an interactive, open-source educational and analytical simulator designed for operating-systems students, instructors, and practitioners. It models how single-core or symmetric multi-core (`1..16` CPUs) multitasking kernels dispatch competing processes, resolve contention over preemptive and non-preemptive shared resources (`READ` / `WRITE`), detect deadlock conditions, and mitigate priority inversion using **ICPP** or **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**.
+
+Unlike batch-only simulation scripts, Rainbow lets you author deterministic or periodic scenarios in schema-validated **YAML**, step **forward** and **backward** tick-by-tick (or use configurable **Auto-Play**), inspect Resource Allocation Graphs at every state transition, benchmark policy variants side by side, and export Markdown reports.
+
+### What Is New in Rainbow 4.0.0
+
+- **Modern Java & Dependencies:** Targets Java 25+ (OpenJDK 25) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3.
+- **Pure-JavaFX 27 User Interface:** Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, comparative bar charts, Light/Dark themes, and Auto-Play with configurable interval (`0.1s`–`5.0s`, default `0.5s`).
+- **Flexible Dockable Workspace:** Seven independent views can be dragged across four quadrants, minimized to the dock bar, maximized, detached into floating windows, persisted across sessions, or switched between *Default layout* and *Maximum layout*.
+- **Linux, Multi-Core SMP & Protocols:** 19 selectable CPU scheduling policies (including Linux CFS, EEVDF, `SCHED_FIFO`, `SCHED_RR`, `SCHED_DEADLINE`, and Unified Linux), 7 resource assignment policies (including CFS Fair, SRTF, and Reader/Writer locks), SMP (`1..16` cores), periodic workloads, ICPP, and Linux `rt_mutex` Priority Inheritance.
+- **YAML-First Configuration & Schemas:** Human-readable YAML v2.0 files for scenarios (`examples/*.yaml`), system defaults (`config/config.yaml`), and 24 UI locales (`language/*.yaml`), each backed by JSON Schemas under `schemas/`.
+
+---
+
+## 2. System Requirements and Installation
+
+Rainbow runs on Linux, macOS, and Windows desktops.
+
+| Component | Requirement |
+| --- | --- |
+| **Java Runtime** | OpenJDK / JDK 25 or newer |
+| **UI & YAML Libraries** | JavaFX 27.0.1.1 and SnakeYAML 2.7 (shaded into the runnable assembly JAR) |
+| **Build Tools (source)** | Apache Maven 3.8+ |
+| **Processor** | Dual-core 1.0 GHz or faster |
+| **Memory (RAM)** | 512 MB minimum |
+| **Display** | 1024 x 768 resolution or higher |
+
+### Building and Running
+
+```bash
+# Build, run unit tests, and create runnable JAR
+mvn package
+
+# Validate strict Javadocs
+mvn javadoc:javadoc
+
+# Launch on Linux / macOS
+./rainbow.sh
+
+# Launch on Windows
+rainbow.bat
+```
+
+Or run the packaged fat JAR directly:
+
+```bash
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-dependencies.jar
+```
+
+---
+
+## 3. User Interface and Dockable Workspace
+
+![Main Rainbow 4.0.0 JavaFX Window](images/main_window.png)
+
+### Dockable View Management
+
+Rainbow organizes analysis into seven independent views:
+
+1. **Running processes graph** (top-left by default)
+2. **Resource assignment graph** (top-right by default)
+3. **Processes**, **Ready queue**, **Resources**, and **Terminated** tables (tabbed bottom-left by default)
+4. **Statistics** (bottom-right by default)
+
+Each tab header includes workspace controls and drag-and-drop support:
+
+- **Move / Reorder:** Drag any view tab header into any quadrant. Empty quadrants reveal drop targets during dragging and collapse automatically when empty.
+- **Minimize (`_`):** Collapses the view into a restore button on the bottom dock bar.
+- **Maximize / Restore (`□`):** Expands a view to fill the workspace (or double-click any tab header).
+- **Undock (`↗`):** Detaches a view into an independent floating window matching the active Light/Dark theme; click `↙` to dock back.
+- **Close / Reopen (`×`):** Hides the view and syncs its checkbox in the **Views** menu.
+- **Layout Presets:** Use **Views → Default layout** (4-quadrant split) or **Views → Maximum layout** (all open views in one tabbed zone). Layout geometry persists automatically in `~/.config/rainbow/layout.properties`.
+
+### Themes
+
+Switch between **Light** and **Dark** themes at any time via **Themes** or the toolbar toggle. The active theme persists automatically to `config/config.yaml` (or `~/.config/rainbow/config.yaml`) and updates all views, charts, tables, graphs, and floating windows in place.
+
+---
+
+## 4. System Configuration (`config/config.yaml`)
+
+Application defaults and validation bounds are loaded on startup from `config/config.yaml` (falling back to `~/.config/rainbow/config.yaml` or built-in defaults if missing/malformed) and validated against `schemas/rainbow-system-config.schema.json`.
+
+| YAML Key | Default Value | Valid / Enforced Range |
+| --- | --- | --- |
+| `application_name` | `Rainbow 4.0.0` | Non-empty string |
+| `bounds.max_number_processes` | `100` | `1 .. 10000` |
+| `bounds.max_number_resources` | `100` | `1 .. 10000` |
+| `bounds.max_number_accesses` | `500` | `1 .. 20000` |
+| `bounds.max_activation_time` | `100` | `1 .. 14997` |
+| `bounds.max_execution_time` | `100` | `1 .. 14998` |
+| `bounds.min_priority` | `-50` | `-199 .. 0` |
+| `bounds.max_priority` | `50` | `1 .. 200` (`> min_priority`) |
+| `bounds.min_ceiling_priority` | `0` | `-199 .. 0` |
+| `bounds.max_ceiling_priority` | `99` | `1 .. 200` (`> min_ceiling_priority`) |
+| `bounds.max_multiplicity` | `99` | `1 .. 99` |
+| `bounds.max_quantum` | `99` | `1 .. 200` |
+| `bounds.number_levels_MF_policies` | `10` | `1 .. 100` |
+| `ui.language` | `English` | Any of the 24 supported languages |
+| `ui.theme` | `Light` | `Light` or `Dark` |
+| `ui.look_and_feel` | `JavaFX` | `JavaFX` (legacy identifiers accepted) |
+
+---
+
+## 5. Creating and Managing Simulation Scenarios
+
+You can open a scenario from `examples/` (**File → Open Example** or **File → Open**), generate a randomized configuration (**Simulation → Random**), or author one via **File → New** / **Simulation → Modify**.
+
+### Policies Tab
+
+Choose the CPU scheduling policy, blocked-queue resource assignment policy, time slice (for time-sharing algorithms), lock protocol (`NONE`, `ICPP`, or `PRIORITY_INHERITANCE`), CPU cores (`1..16`), and optional periodic horizon.
+
+![Configuration Dialog — Policies Tab](images/config_policies.png)
+
+### Processes Tab
+
+Define each process with a unique name, activation time (`>= 0`), execution duration (`>= 1`), base priority within bounds, and optional Linux class, relative deadline, period, and runtime budget.
+
+![Configuration Dialog — Processes Tab](images/config_processes.png)
+
+### Resources Tab
+
+Define shared resources by name, unit multiplicity (`>= 1`), preemptive or non-preemptive behavior, and ceiling priority for ICPP analysis.
+
+![Configuration Dialog — Resources Tab](images/config_resources.png)
+
+### Resource Usage (Accesses) Tab
+
+Associate process execution intervals with resource acquisitions by specifying the process, resource, relative request offset (`requestTime >= 0`), hold duration (`requestDuration >= 1`), and access mode (`WRITE` exclusive or `READ` shared).
+
+![Configuration Dialog — Accesses Tab](images/config_accesses.png)
+
+### Schema, Import, Export, and Summary
+
+- **YAML Configurations (`.yaml` / `.yml`):** Load and save portable v2.0 scenarios validated against `schemas/rainbow-configuration.schema.json` via **File → Open** and **File → Save**.
+- **Markdown Report (`.md`):** Export a structured Markdown summary report via **File → Export (md)**.
+- **Configuration Summary:** View a read-only overview of active policies, processes, resources, and accesses via **File → Configuration Summary**.
+
+---
+
+## 6. Running and Analyzing Simulations
+
+Once a scenario is loaded, the discrete-event timeline is precomputed deterministically up to the simulation duration cap (`15000` ticks). Use the toolbar controls or **Simulation** menu to jump to Tick `0`, step backward, toggle **Auto-Play / Stop** (default `0.5s` step interval, adjustable `0.1s`–`5.0s`), step forward by **Step**, or jump to the final state. You can also switch scheduling policies, assignment policies, lock protocols, and CPU core counts live from the toolbar, or run **Compare Policies...** to benchmark policy variants side by side.
+
+![Active Simulation View](images/rainbow_simulation.png)
+
+![Maximized Statistics View](images/rainbow_statistics.png)
+
+### Simulation Views
+
+- **Running processes graph:** Tick-by-tick Gantt timeline across `1` to `16` symmetric cores (`C0`, `C1`, ... in SMP mode). Context switches are zero-overhead; idle ticks appear blank, and completion/deadlock status appears in the status bar. Supports horizontal zoom and tick hover tooltips.
+- **Resource assignment graph:** Vector Resource Allocation Graph (RAG). Resources show multiplicity `M` and ceiling `C` (or preemptive marker `P`); processes display live priority boosts (`base → boosted ↑`). Solid blue/teal arrows (`Resource → Process`) show active `WRITE`/`READ` allocations; dashed amber arrows (`Process → Resource`) show blocked wait requests.
+- **Processes:** Process name, activation time, execution duration, base/active priority, scheduling class, and live state (*To Activate*, *Ready*, *Running*, *Blocked*, *Terminated*).
+- **Ready queue:** Runnable processes ordered by the active scheduler (or bucketed by queue/level).
+- **Resources:** Resource type, multiplicity, ceiling priority, current holders, and blocked waiters.
+- **Terminated:** Completed processes in order of completion.
+- **Statistics:** System *Throughput* (completed processes per 100 CPU ticks), *CPU Usage (%)*, *Average waiting time*, *Average response time*, *Average turnaround time*, per-process metrics table, and comparative bar chart.
+
+---
+
+## 7. Scheduling Policies, Resource Assignment, and Lock Protocols
+
+### CPU Scheduling Policies (19 Selectable Policies)
+
+- **First In First Out (`FIFO`):** Non-preemptive batch policy dispatching processes in activation order.
+- **Shortest Job First (`SJF`):** Non-preemptive batch policy selecting the ready process with minimum execution time.
+- **Shortest Remaining Time First (`SRTF`):** Preemptive SJF; newly ready processes preempt if their remaining time is strictly shorter.
+- **Round Robin:** Time-sliced FIFO rotation using `timeSlice`.
+- **Priority Round Robin:** Fixed-priority buckets with FIFO round-robin rotation inside each priority level.
+- **Preemptive on Priority Round Robin:** Priority Round Robin with immediate preemption when a strictly higher-priority process arrives or wakes.
+- **Highest Priority First (`HPF`):** Non-preemptive fixed-priority scheduling (FIFO tie-breaking).
+- **Preemptive Highest Priority First:** Preemptive HPF; higher-priority arrivals preempt immediately.
+- **Highest Remaining Ratio First (`HRRN`):** Non-preemptive scheduling maximizing:
+  `Response Ratio = (remaining execution time + waiting time) / remaining execution time`.
+- **Multilevel Feedback (`MF`):** Feedback queues `Q0 .. Q(L-1)`. Processes enter `Q0` and demote on quantum expiration; lower-index queues dispatch first.
+- **Preemptive Multilevel Feedback:** MF variant where an arrival in `Qi` preempts a running process from `Qj` when `i < j`.
+- **Multilevel Feedback Dynamic Quantum (`MFDQ`):** MF variant where queue level `i` uses quantum `timeSlice * 2^i`.
+- **Preemptive MFDQ:** Preemptive variant of Multilevel Feedback with Dynamic Quantum.
+- **Linux CFS (`SCHED_OTHER`):** Completely Fair Scheduler mapping priorities to Linux exponential weights (`~1.25^prio`) and dispatching lowest accumulated `vruntime`.
+- **Linux EEVDF (`SCHED_OTHER 6.6+`):** Earliest Eligible Virtual Deadline First restricting dispatch to lag-eligible tasks (`vruntime <= V_bar`) sorted by earliest virtual deadline `vd = vi + slice / wi`.
+- **Linux `SCHED_FIFO` (Real-Time):** Preemptive fixed-priority real-time FIFO without time slicing.
+- **Linux `SCHED_RR` (Real-Time):** Preemptive fixed-priority real-time round-robin rotating equal-priority tasks every `timeSlice`.
+- **Linux `SCHED_DEADLINE` (EDF):** Preemptive Earliest Deadline First dispatching by `activationTime + relativeDeadline`.
+- **Linux Unified (RT + CFS):** Multi-band scheduler enforcing `SCHED_DEADLINE` > Real-Time (`SCHED_FIFO` / `SCHED_RR` and priority-boosted holders) > Fair (`SCHED_OTHER` / `SCHED_BATCH`) > `SCHED_IDLE`.
+
+*(Internal legacy `Linux` and `UNIX` scheduler variants also remain available to YAML configurations via `PolicyFactory`.)*
+
+### Resource Assignment Policies (7 Policies)
+
+- **First In First Out:** Wakes the longest-waiting blocker first (waking consecutive leading `READ` waiters concurrently).
+- **Highest Priority First:** Wakes the waiting process with the highest active dynamic priority (FIFO tie-breaking).
+- **CFS Fair (Lowest Executed Time):** Wakes the waiter with lowest accumulated `vruntime` and CPU execution time.
+- **Shortest Remaining Time First:** Wakes the blocked process closest to completion, mitigating lock convoys.
+- **Reader-Preferring RW:** Allows concurrent `READ` acquisitions whenever no writer holds the lock, waking queued readers together.
+- **Writer-Preferring RW:** Models Linux `rw_semaphore` by blocking incoming `READ` requests while an exclusive `WRITE` waiter is queued.
+- **Random:** Selects a waiting process uniformly at random.
+
+### Lock Protocols: ICPP and Linux Priority Inheritance (`rt_mutex`)
+
+- **Immediate Ceiling Priority Protocol (`ICPP`):** Supported across `FIFO`, `SJF`, `Priority Round Robin`, `Preemptive on Priority Round Robin`, `HPF`, `Preemptive HPF`, `HRRN`, `Linux SCHED_FIFO`, `Linux SCHED_RR`, `Linux SCHED_DEADLINE`, and `Linux Unified`. Acquiring a non-preemptive resource `R` elevates active priority immediately to ceiling `C(R)` (flagging ceiling violations if `p(P) > C(R)`) and restores priority on release.
+- **Linux Priority Inheritance (`PRIORITY_INHERITANCE`):** Models `rt_mutex` / `FUTEX_LOCK_PI`; a lock holder inherits higher active priority dynamically and transitively only while higher-priority waiters block on resources it holds.
+
+---
+
+## 8. Multi-Language Localization
+
+Rainbow 4.0.0 includes 24 YAML localization bundles under `language/` (validated against `schemas/rainbow-language.schema.json` and `schemas/rainbow-language-names.schema.json`):
+
+English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Arabic, Hungarian, Indonesian, Persian, and Esperanto.
+
+Selecting any language in the **Language** menu translates menus, buttons, tooltips, charts, tables, and floating dock windows in place and saves the selection in `config/config.yaml`.
+
+---
+
+## 9. Menu Reference and Troubleshooting
+
+### Menu Bar Summary
+
+- **File:** New, Open, Open Example (`Linux Real-World` & `Classic & ICPP`), Save, Export (`*.md`), Configuration Summary, Exit.
+- **Simulation:** Random, Modify, Compare Policies..., Initial state, Step backward, Play / Stop Auto-Play, Step forward, Final state.
+- **Views:** Individual toggles for all 7 views, plus *Default layout* and *Maximum layout*.
+- **Language:** Switch between all 24 UI locales.
+- **Themes:** Toggle between *Light* and *Dark* themes.
+- **Help:** Open this User Manual or view version, license, and contributor details via *About*.
+
+### Reporting Issues
+
+File issues and feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues). Include your Rainbow version (`4.0.0`), JDK version, active policy settings, and the `.yaml` scenario reproducing the behavior.
+
+---
+
+## 10. Appendix: Glossary, Architecture, and References
+
+### Glossary
+
+- **Attribution:** Granting available resource units to a requesting process.
+- **Deadlock:** Circular wait across non-preemptive resources where mutual exclusion, hold-and-wait, no preemption, and circular wait hold simultaneously and no blocked process can make progress.
+- **Multiplicity:** Maximum number of concurrent holders of a resource (`1` for mutual exclusion).
+- **Process States:** *To Activate* (future arrival), *Ready* (waiting for CPU), *Running* (executing on CPU), *Blocked* (waiting on an unavailable resource), and *Terminated* (completed).
+- **Response Time:** Ticks elapsed from activation until first CPU dispatch.
+- **Throughput:** Completed processes divided by elapsed simulation ticks (per 100 ticks).
+- **Time Slice (Quantum):** Maximum contiguous CPU ticks allocated before a time-sharing preemption check.
+- **Turnaround Time:** Ticks elapsed from activation to completion.
+- **Waiting Time:** Total ticks spent ready or blocked while not terminated.
+
+### Architecture and UML Overview
+
+Rainbow 4.0.0 maintains an acyclic 13-package architecture separating simulation & scheduling logic from the JavaFX 27 UI and dockable workspace (`doc/uml_class_diagrams/`).
+
+![Layered Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
+
+![Runtime Simulation Sequence](../uml_class_diagrams/UML_Simulation_Sequence.png)
+
+### References
+
+- Andrew S. Tanenbaum, *Modern Operating Systems*, Pearson.
+- Abraham Silberschatz, Peter B. Galvin, and Greg Gagne, *Operating System Concepts*, Wiley.
+- Alan Burns and Andy Wellings, *Concurrency in Ada*, Cambridge University Press.
+- IEEE Computer Society, *Guide to the Software Engineering Body of Knowledge (SWEBOK)*.

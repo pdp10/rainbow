@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Inkompatibel tillträde. Se borden
   error: Felaktighet
-  exportHTML: Exportera (html)
+  exportMD: Exportera (md)
   exportYAML: Exportera (yaml)
   themes: Dem
   lafTT: Du måste pånyttfödd till applicera den här utseende och känna

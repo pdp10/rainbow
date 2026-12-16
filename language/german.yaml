@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximale layout
   ER010: Error010 - Unvereinbare. Finden Sie in der Tabelle
   error: Fehler
-  exportHTML: Export (html)
+  exportMD: Export (md)
   exportYAML: Export (yaml)
   themes: Themen
   lafTT: Sie müssen neu starten, um für diesen Look and Feel

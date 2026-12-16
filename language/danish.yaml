@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Inkompatibel adgang. Se efter den bord
   error: Fejl
-  exportHTML: Eksport (html)
+  exportMD: Eksport (md)
   exportYAML: Eksport (yaml)
   themes: Sig
   lafTT: Jer skal genstarte hen til andrage indeværende lede og beføle

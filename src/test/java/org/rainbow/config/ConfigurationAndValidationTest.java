@@ -225,8 +225,8 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getOpenExample().isEmpty());
 			assertNotNull(Language.getConfigurationFile());
 			assertFalse(Language.getConfigurationFile().isEmpty());
-			assertNotNull(Language.getExportYAML());
-			assertFalse(Language.getExportYAML().isEmpty());
+			assertNotNull(Language.getExportMarkdown());
+			assertFalse(Language.getExportMarkdown().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
 				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
@@ -262,7 +262,7 @@ class ConfigurationAndValidationTest {
 
 		Configuration sample = svc.loadYaml(new java.io.File(examplesDir, "maxi-simulation.yaml"));
 		java.nio.file.Path tmpYaml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".yaml");
-		java.nio.file.Path tmpHtml = java.nio.file.Files.createTempFile("rainbow-export", ".html");
+		java.nio.file.Path tmpMd = java.nio.file.Files.createTempFile("rainbow-export", ".md");
 		try {
 			svc.saveYaml(sample, tmpYaml.toFile());
 			Configuration reloaded = svc.loadYaml(tmpYaml.toFile());
@@ -271,12 +271,13 @@ class ConfigurationAndValidationTest {
 			assertEquals(sample.getProcesses().size(), reloaded.getProcesses().size());
 			assertEquals(sample.getResources().size(), reloaded.getResources().size());
 
-			svc.exportHtml(sample, tmpHtml.toFile());
-			String html = java.nio.file.Files.readString(tmpHtml);
-			assertTrue(html.contains(sample.getSchedulingPolicy()));
+			svc.exportMarkdown(sample, tmpMd.toFile());
+			String md = java.nio.file.Files.readString(tmpMd);
+			assertTrue(md.contains(sample.getSchedulingPolicy()));
+			assertTrue(md.contains("| --- |"));
 		} finally {
 			java.nio.file.Files.deleteIfExists(tmpYaml);
-			java.nio.file.Files.deleteIfExists(tmpHtml);
+			java.nio.file.Files.deleteIfExists(tmpMd);
 		}
 	}
 

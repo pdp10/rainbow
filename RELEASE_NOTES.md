@@ -13,7 +13,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 - **Comprehensive JUnit 6 Test Suite**: 68 automated tests spanning all scheduling and assignment policies, SMP multi-core execution, ICPP and PI lock protocols, RW locks, YAML v2.0 persistence & schema validation, simulation evolution/statistics, and all 24 language bundles.
 - **GitHub Actions CI/CD**: Automated Maven build, test, strict `-Xdoclint:all` Javadoc verification, and Xvfb launch check on Java 25 (`.github/workflows/ci.yml`) plus tagged release packaging (`.github/workflows/release.yml`).
 - **Package-level & Javadoc Coverage**: Acyclic 13-package DAG, standardized Javadoc comments, and `package-info.java` files across all packages (`-Xdoclint:all` clean).
-- **Updated Documentation**: Rainbow 4.0.0 User Manual (`doc/user_manual/rainbow_manual_4_0_0.pdf`), built-in HTML help, `README.md`, and `developer_manual.md`.
+- **Updated Documentation**: Rainbow 4.0.0 Markdown User Manual (`doc/user_manual/user_manual.md`) with built-in JavaFX reader dialog, `README.md`, `developer_manual.md`, and Markdown configuration summary export (`Export (md)`).
 
 ### Changed
 - **Modern Java Compatibility**: Targeted Java 25+ (`<source>25</source>`) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3, replacing deprecated APIs and removing unmaintained InfoNode/JGoodies/Swing-layout/JavaHelp JAR dependencies.

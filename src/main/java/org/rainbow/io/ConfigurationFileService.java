@@ -36,7 +36,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 /**
  * UI-independent persistence service for reading and writing Rainbow
  * configurations (YAML v2.0 conforming to {@code schemas/rainbow-configuration.schema.json}
- * and HTML export).
+ * and Markdown summary export).
  */
 public class ConfigurationFileService {
 
@@ -429,14 +429,14 @@ public class ConfigurationFileService {
 	}
 
 	/**
-	 * Exports a formatted HTML summary of the simulation configuration.
+	 * Exports a formatted Markdown summary report of the simulation configuration.
 	 *
 	 * @param configuration configuration to export
-	 * @param file          destination HTML file
+	 * @param file          destination Markdown ({@code .md}) file
 	 * @throws IOException              if an I/O error occurs while writing
 	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
 	 */
-	public void exportHtml(Configuration configuration, File file) throws IOException {
+	public void exportMarkdown(Configuration configuration, File file) throws IOException {
 		if (configuration == null || file == null) {
 			throw new IllegalArgumentException("configuration and file must not be null");
 		}
@@ -444,77 +444,83 @@ public class ConfigurationFileService {
 		ArrayList<Resource> resources = configuration.getResources();
 		try (Writer output = new BufferedWriter(new OutputStreamWriter(
 				new FileOutputStream(file), StandardCharsets.UTF_8))) {
-			output.write("<!DOCTYPE html><html><head><meta charset=\"UTF-8\">");
-			output.write("<title>Rainbow Configuration Summary</title>");
-			output.write("<style>body{font-family:sans-serif;margin:24px;background:#f8fafc;color:#1e293b;}"
-					+ "table{border-collapse:collapse;width:100%;margin-bottom:24px;background:#fff;}"
-					+ "th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left;}"
-					+ "th{background:#e2e8f0;}</style></head><body>");
-			if (!configuration.getTitle().isEmpty()) {
-				output.write("<h1>" + escapeHtml(configuration.getTitle()) + "</h1>");
+			String heading = configuration.getTitle().isEmpty()
+					? "Rainbow Configuration Summary"
+					: configuration.getTitle();
+			output.write("# " + heading + "\n\n");
+			if (!configuration.getCategory().isEmpty()) {
+				output.write("**" + Language.getScenarioTitle() + " / Category:** "
+						+ configuration.getCategory() + "\n\n");
 			}
 			if (!configuration.getDescription().isEmpty()) {
-				output.write("<p>" + escapeHtml(configuration.getDescription()) + "</p>");
+				output.write("> " + configuration.getDescription().replace("\n", " ") + "\n\n");
 			}
-			output.write("<h2>" + escapeHtml(Language.getPolicies()) + "</h2><ul>");
-			output.write("<li><b>" + escapeHtml(Language.getSchedulingPolicy()) + ":</b> "
-					+ escapeHtml(configuration.getSchedulingPolicy()) + "</li>");
-			output.write("<li><b>" + escapeHtml(Language.getAssignmentPolicy()) + ":</b> "
-					+ escapeHtml(configuration.getAssignmentPolicy()) + "</li>");
-			output.write("<li><b>" + escapeHtml(Language.getQuantum()) + ":</b> "
-					+ configuration.getTimeSlice() + "</li>");
-			output.write("<li><b>Protocol:</b> "
-					+ escapeHtml(configuration.getConcurrencyProtocol().getDisplayName()) + "</li>");
-			output.write("<li><b>CPU Cores:</b> " + configuration.getCpuCores() + "</li></ul>");
 
-			output.write("<h3>" + escapeHtml(Language.getProcessParameters()) + "</h3><table><tr><th>"
-					+ escapeHtml(Language.getName()) + "</th><th>"
-					+ escapeHtml(Language.getActivationTime()) + "</th><th>"
-					+ escapeHtml(Language.getExecutionTime()) + "</th><th>"
-					+ escapeHtml(Language.getBasePriority()) + "</th><th>Class</th><th>Deadline</th></tr>");
+			output.write("## " + Language.getPolicies() + "\n\n");
+			output.write("- **" + Language.getSchedulingPolicy() + ":** "
+					+ configuration.getSchedulingPolicy() + "\n");
+			output.write("- **" + Language.getAssignmentPolicy() + ":** "
+					+ configuration.getAssignmentPolicy() + "\n");
+			output.write("- **" + Language.getQuantum() + ":** "
+					+ configuration.getTimeSlice() + "\n");
+			output.write("- **" + Language.getLockProtocol() + ":** "
+					+ configuration.getConcurrencyProtocol().getDisplayName() + "\n");
+			output.write("- **" + Language.getCpuCores() + ":** "
+					+ configuration.getCpuCores() + "\n\n");
+
+			output.write("## " + Language.getProcessParameters() + "\n\n");
+			output.write("| " + escapeMd(Language.getName()) + " | "
+					+ escapeMd(Language.getActivationTime()) + " | "
+					+ escapeMd(Language.getExecutionTime()) + " | "
+					+ escapeMd(Language.getBasePriority()) + " | "
+					+ escapeMd(Language.getSchedulingClass()) + " | "
+					+ escapeMd(Language.getDeadline()) + " |\n");
+			output.write("| --- | --- | --- | --- | --- | --- |\n");
 			for (SimulatedProcess p : processes) {
 				String dl = p.hasExplicitDeadline() ? String.valueOf(p.getRelativeDeadline()) : "--";
-				output.write("<tr><td>" + escapeHtml(p.getName()) + "</td><td>"
-						+ p.getActivationTime() + "</td><td>"
-						+ p.getExecutionTime() + "</td><td>"
-						+ p.getInitialPriority() + "</td><td>"
-						+ escapeHtml(p.getSchedulingClass().getDisplayName()) + "</td><td>"
-						+ dl + "</td></tr>");
+				output.write("| " + escapeMd(p.getName()) + " | "
+						+ p.getActivationTime() + " | "
+						+ p.getExecutionTime() + " | "
+						+ p.getInitialPriority() + " | "
+						+ escapeMd(p.getSchedulingClass().getDisplayName()) + " | "
+						+ dl + " |\n");
 			}
-			output.write("</table>");
+			output.write("\n");
 
-			output.write("<h3>" + escapeHtml(Language.getResourceParameters()) + "</h3><table><tr><th>"
-					+ escapeHtml(Language.getName()) + "</th><th>"
-					+ escapeHtml(Language.getPreemptive()) + "</th><th>"
-					+ escapeHtml(Language.getMultiplicity()) + "</th><th>"
-					+ escapeHtml(Language.getCeilingPriority()) + "</th></tr>");
+			output.write("## " + Language.getResourceParameters() + "\n\n");
+			output.write("| " + escapeMd(Language.getName()) + " | "
+					+ escapeMd(Language.getPreemptive()) + " | "
+					+ escapeMd(Language.getMultiplicity()) + " | "
+					+ escapeMd(Language.getCeilingPriority()) + " |\n");
+			output.write("| --- | --- | --- | --- |\n");
 			for (Resource r : resources) {
 				boolean preemptive = r instanceof PreemptiveResource;
 				String ceiling = preemptive
 						? "--"
 						: String.valueOf(((NoPreemptiveResource) r).getCeilingPriority());
-				output.write("<tr><td>" + escapeHtml(r.getName()) + "</td><td>"
-						+ preemptive + "</td><td>"
-						+ r.getMultiplicity() + "</td><td>"
-						+ ceiling + "</td></tr>");
+				output.write("| " + escapeMd(r.getName()) + " | "
+						+ preemptive + " | "
+						+ r.getMultiplicity() + " | "
+						+ ceiling + " |\n");
 			}
-			output.write("</table>");
+			output.write("\n");
 
-			output.write("<h3>" + escapeHtml(Language.getAccessParameters()) + "</h3><table><tr><th>"
-					+ escapeHtml(Language.getProcess()) + "</th><th>"
-					+ escapeHtml(Language.getResource()) + "</th><th>"
-					+ escapeHtml(Language.getRequestTime()) + "</th><th>"
-					+ escapeHtml(Language.getRequestDuration()) + "</th><th>Mode</th></tr>");
+			output.write("## " + Language.getAccessParameters() + "\n\n");
+			output.write("| " + escapeMd(Language.getProcess()) + " | "
+					+ escapeMd(Language.getResource()) + " | "
+					+ escapeMd(Language.getRequestTime()) + " | "
+					+ escapeMd(Language.getRequestDuration()) + " | "
+					+ escapeMd(Language.getAccessMode()) + " |\n");
+			output.write("| --- | --- | --- | --- | --- |\n");
 			for (SimulatedProcess p : processes) {
 				for (Access a : p.getAccessesList()) {
-					output.write("<tr><td>" + escapeHtml(p.getName()) + "</td><td>"
-							+ escapeHtml(a.getResource().getName()) + "</td><td>"
-							+ a.getRequestTime() + "</td><td>"
-							+ a.getDuration() + "</td><td>"
-							+ escapeHtml(a.getMode().getToken()) + "</td></tr>");
+					output.write("| " + escapeMd(p.getName()) + " | "
+							+ escapeMd(a.getResource().getName()) + " | "
+							+ a.getRequestTime() + " | "
+							+ a.getDuration() + " | "
+							+ escapeMd(a.getMode().getToken()) + " |\n");
 				}
 			}
-			output.write("</table></body></html>");
 		}
 	}
 
@@ -613,13 +619,10 @@ public class ConfigurationFileService {
 		return (List<Object>) list;
 	}
 
-	private static String escapeHtml(String s) {
+	private static String escapeMd(String s) {
 		if (s == null) {
 			return "";
 		}
-		return s.replace("&", "&amp;")
-				.replace("<", "&lt;")
-				.replace(">", "&gt;")
-				.replace("\"", "&quot;");
+		return s.replace("|", "\\|").replace("\r", "").replace("\n", " ");
 	}
 }

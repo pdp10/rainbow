@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Incompatível acesso. Ver a mesa
   error: Erro
-  exportHTML: Exportar (html)
+  exportMD: Exportar (md)
   exportYAML: Exportar (yaml)
   themes: Temas
   lafTT: Deve reinicialização aplicar este aspecto e sentir

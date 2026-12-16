@@ -286,7 +286,7 @@ public final class Language {
 		words.put("save", "Save");
 		words.put("simulation", "Simulation");
 		words.put("views", "Views");
-		words.put("exportHTML", "Export (html)");
+		words.put("exportMD", "Export (md)");
 		words.put("exportYAML", "Export (yaml)");
 		words.put("themes", "Themes");
 
@@ -512,9 +512,9 @@ public final class Language {
 	/** Returns localized {@code file} label.
 	 * @return localized text */
 	public static String getFile() { return word("file"); }
-	/** Returns localized {@code exportHTML} label.
+	/** Returns localized {@code exportMD} label.
 	 * @return localized text */
-	public static String getExportHTML() { return word("exportHTML"); }
+	public static String getExportMarkdown() { return word("exportMD"); }
 	/** Returns localized {@code exportYAML} label.
 	 * @return localized text */
 	public static String getExportYAML() { return word("exportYAML"); }

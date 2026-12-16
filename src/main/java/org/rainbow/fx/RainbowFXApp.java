@@ -56,6 +56,7 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
 import org.rainbow.fx.dialogs.SummaryDialog;
+import org.rainbow.fx.dialogs.UserManualDialog;
 import org.rainbow.fx.dock.DockWorkspace;
 import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
 import org.rainbow.fx.views.ResourcesGraphPane;
@@ -112,7 +113,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Button btnEnd;
 
 	private MenuItem mniSave;
-	private MenuItem mniExportHtml;
+	private MenuItem mniExportMd;
 	private MenuItem mniModify;
 	private MenuItem mniSummary;
 	private MenuItem mniCompare;
@@ -239,7 +240,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.general("open_16", 16), e -> openConfigurationFile());
 		Menu mniExamples = buildExamplesMenu();
 		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
-		mniExportHtml = boundMenuItem(Language::getExportHTML, FxIcons.general("html_16", 16), e -> exportHtml());
+		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.general("save_16", 16), e -> exportMarkdown());
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
 			if (confirmSaveIfDirty()) {
@@ -252,7 +253,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		});
 		fileMenu.getItems().addAll(mniNew, mniOpen, mniExamples, mniSave,
-				new SeparatorMenuItem(), mniExportHtml, mniSummary,
+				new SeparatorMenuItem(), mniExportMd, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -582,24 +583,24 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private void exportHtml() {
+	private void exportMarkdown() {
 		if (configuration == null) {
 			return;
 		}
 		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportHTML());
+		chooser.setTitle(Language.getExportMarkdown());
 		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportHTML(), "*.html"));
+				new FileChooser.ExtensionFilter(Language.getExportMarkdown(), "*.md"));
 		File chosen = chooser.showSaveDialog(primaryStage);
 		if (chosen == null) {
 			return;
 		}
-		if (!chosen.getName().toLowerCase().endsWith(".html")) {
-			chosen = new File(chosen.getAbsolutePath() + ".html");
+		if (!chosen.getName().toLowerCase().endsWith(".md")) {
+			chosen = new File(chosen.getAbsolutePath() + ".md");
 		}
 		try {
-			fileService.exportHtml(configuration, chosen);
-			setStatus("Exported HTML: " + chosen.getName(), "status-pill-ok", "Exported");
+			fileService.exportMarkdown(configuration, chosen);
+			setStatus("Exported Markdown: " + chosen.getName(), "status-pill-ok", "Exported");
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
 		}
@@ -852,7 +853,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnModify.setDisable(!hasConf);
 		btnSummary.setDisable(!hasConf);
 		mniSave.setDisable(!hasConf);
-		mniExportHtml.setDisable(!hasConf);
+		mniExportMd.setDisable(!hasConf);
 		mniModify.setDisable(!hasConf);
 		mniSummary.setDisable(!hasConf);
 		if (mniCompare != null) {
@@ -1000,17 +1001,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void openHelp() {
-		File pdfManual = new File("doc/user_manual/rainbow_manual_4_0_0.pdf");
-		if (pdfManual.isFile()) {
-			getHostServices().showDocument(pdfManual.toURI().toString());
-			return;
-		}
-		URL htmlHelp = getClass().getResource("/help/index.html");
-		if (htmlHelp != null) {
-			getHostServices().showDocument(htmlHelp.toExternalForm());
-			return;
-		}
-		showError(Language.getHelp(), "User manual file not found.");
+		new UserManualDialog(primaryStage, uri -> getHostServices().showDocument(uri)).showAndWait();
 	}
 
 	private void showError(String title, String message) {

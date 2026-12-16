@@ -114,7 +114,7 @@ words:
   maximumLayout: Susunan maksimum
   ER010: Error010 - Tidak rukun mengakses . melihat meja
   error: Kesalahan
-  exportHTML: Eksport (html)
+  exportMD: Eksport (md)
   exportYAML: Eksport (yaml)
   themes: Tema
   lafTT: Anda harus menyalakan kembali untuk mempergunakan pandangan dan rasa ini

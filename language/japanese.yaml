@@ -114,7 +114,7 @@ words:
   maximumLayout: 最高のレイアウト
   ER010: Error010 - 相容れないアクセス。テーブルを見なさい
   error: 間違い
-  exportHTML: 輸出(html)
+  exportMD: 輸出(md)
   exportYAML: 輸出(yaml)
   themes: 主題
   lafTT: この外観や質を適用するために再起動しなければならない

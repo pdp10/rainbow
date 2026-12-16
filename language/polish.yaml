@@ -114,7 +114,7 @@ words:
   maximumLayout: Maksimum layout
   ER010: Error010 - Niezgodny dostęp. Widzą tablicę
   error: Błąd
-  exportHTML: Wywóz (html)
+  exportMD: Wywóz (md)
   exportYAML: Wywóz (yaml)
   themes: Motyw
   lafTT: Wy musicie naładowywać powtórnie stosować to spojrzenie i czują

@@ -114,7 +114,7 @@ words:
   maximumLayout: طرح بیشترین حد
   ER010: Error010 - دستیابی ناسازگار. جدول راببینید
   error: خطا
-  exportHTML: (html) صادراتی
+  exportMD: (md) صادراتی
   exportYAML: (yaml) صادراتی
   themes: موضوع
   lafTT: شمابایدباردیگرشروع بکنیدکه درخواست کنیداین نگاه بکندواحساس بکند

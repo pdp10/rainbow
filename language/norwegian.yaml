@@ -114,7 +114,7 @@ words:
   maximumLayout: Maksimum layout
   ER010: Error010 - Inkompitabel adgang. Se bordet
   error: Feil
-  exportHTML: Eksport (html)
+  exportMD: Eksport (md)
   exportYAML: Eksport (yaml)
   themes: Seg
   lafTT: Du må gjenstarte å søke denne blikk og stemning

@@ -114,7 +114,7 @@ words:
   maximumLayout: تصميم قصوى
   ER010: Error010 - منفذة متعارضة. رأيت الطاولة
   error: خطأ
-  exportHTML: (html) تصدير
+  exportMD: (md) تصدير
   exportYAML: (yaml) تصدير
   themes: مواضيع
   lafTT: أنت ينبغي [ربووت] أن يطبّق هذا نظرة وشعرت

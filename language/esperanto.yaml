@@ -114,7 +114,7 @@ words:
   maximumLayout: Maksimuma aranĝo
   ER010: Eraro010 - Nekongrua aliro. Vidu la tablon
   error: Eraro
-  exportHTML: Eksportu (html)
+  exportMD: Eksportu (md)
   exportYAML: Eksportu (yaml)
   themes: Temoj
   lafTT: Vi devas restartigi apliki ĉi rigardo kaj sentas

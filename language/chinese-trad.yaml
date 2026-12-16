@@ -114,7 +114,7 @@ words:
   maximumLayout: 最大佈局
   ER010: Error010 - 不相容的通入。 看見桌
   error: 錯誤
-  exportHTML: 出口(html)
+  exportMD: 出口(md)
   exportYAML: 出口(yaml)
   themes: 題材
   lafTT: 您必須重新起動申請這品質

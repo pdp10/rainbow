@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximális alaprajz
   ER010: Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt
   error: Hiba
-  exportHTML: Exportáld (html)
+  exportMD: Exportáld (md)
   exportYAML: Exportáld (yaml)
   themes: Téma
   lafTT: Önnek kell újraindít -hoz alkalmaz ez megjelenés és megtapint

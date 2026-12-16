@@ -114,7 +114,7 @@ words:
   maximumLayout: 최대 배치
   ER010: Error010 - 상반되는 접근. 테이블을 보십시요
   error: 과실
-  exportHTML: 수출 (html)
+  exportMD: 수출 (md)
   exportYAML: 수출 (yaml)
   themes: 주제
   lafTT: 당신은 이 품질을 적용하기 위하여 재시동해야 한다

@@ -114,7 +114,7 @@ words:
   maximumLayout: Disposition maximum
   ER010: Error010 - Accès incompatible. Voyez la table
   error: Erreur
-  exportHTML: Exportation (html)
+  exportMD: Exportation (md)
   exportYAML: Exportation (yaml)
   themes: Thème
   lafTT: Vous devoir né à nouveau à valoir ça sembler et toucher

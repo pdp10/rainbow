@@ -114,7 +114,7 @@ words:
   maximumLayout: Максимальный план
   ER010: Error010 - Несовместимый доступ. См. таблицу
   error: Ошибка
-  exportHTML: Экспорт (html)
+  exportMD: Экспорт (md)
   exportYAML: Экспорт (yaml)
   themes: тема
   lafTT: Вы должны reboot для того чтобы приложить этот взгляд и почувствовать

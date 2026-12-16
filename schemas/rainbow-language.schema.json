@@ -130,7 +130,7 @@
         "maximumLayout",
         "ER010",
         "error",
-        "exportHTML",
+        "exportMD",
         "exportYAML",
         "themes",
         "lafTT",
@@ -609,7 +609,7 @@
           "type": "string",
           "minLength": 1
         },
-        "exportHTML": {
+        "exportMD": {
           "type": "string",
           "minLength": 1
         },

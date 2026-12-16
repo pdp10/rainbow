@@ -114,7 +114,7 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Onverenigbare toegang. Zie de lijst
   error: Fout
-  exportHTML: De uitvoer (html)
+  exportMD: De uitvoer (md)
   exportYAML: De uitvoer (yaml)
   themes: Thema
   lafTT: U most opnieuw opstarten voor toepassen zulks uiterlijk en voelen
