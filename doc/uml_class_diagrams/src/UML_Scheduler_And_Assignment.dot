@@ -1,0 +1,95 @@
+digraph SchedulerArchitecture {
+  rankdir=TB;
+  fontname="SansSerif";
+  nodesep=0.35;
+  ranksep=0.55;
+  edge [fontname="SansSerif", fontsize=9, color="#334155"];
+
+  subgraph cluster_engine {
+    label="Discrete-Event Schedulers (org.rainbow.scheduler)";
+    style=rounded; color="#B45309"; bgcolor="#FFFBEB";
+  Scheduler [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«abstract»</FONT><BR/><B>Scheduler</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9"># currentPcb : PCB<BR ALIGN="LEFT"/># schedulingPolicy : SchedulingPolicy<BR ALIGN="LEFT"/># assignment : HashMap&lt;Resource, AssignmentPolicy&gt;<BR ALIGN="LEFT"/># currentAttribution : HashMap&lt;Resource, LinkedList&lt;PCB&gt;&gt;<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ run() : LinkedList&lt;State&gt;<BR ALIGN="LEFT"/># allocate(Resource) : boolean<BR ALIGN="LEFT"/># releaseResource(PCB) : void<BR ALIGN="LEFT"/># signalNextWaitingProcess(Resource) : void<BR ALIGN="LEFT"/># computeState(int) : State<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  RainbowScheduler [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><B>RainbowScheduler</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9"># eventTable : int[4]<BR ALIGN="LEFT"/># nextEventTime : int<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ run() : LinkedList&lt;State&gt;<BR ALIGN="LEFT"/># handleProcessActivationEvent(...)<BR ALIGN="LEFT"/># handleProcessExtractionEvent()<BR ALIGN="LEFT"/># handleSchedulerAdvancementEvent(...)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  RainbowICPPScheduler [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><B>RainbowICPPScheduler</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9"># icppViolated : boolean<BR ALIGN="LEFT"/># priorityInversion : boolean<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9"># allocate(Resource) : boolean<BR ALIGN="LEFT"/># computeState(int) : State<BR ALIGN="LEFT"/># releaseResource(PCB) : void<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  ProcessDispatcherInterface [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#4338CA"><TR><TD BGCOLOR="#E0E7FF" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>ProcessDispatcherInterface</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ increaseSchedulerTime(int) : State<BR ALIGN="LEFT"/>+ getCurrentPcb() : PCB<BR ALIGN="LEFT"/>+ getCurrentTime() : int<BR ALIGN="LEFT"/>+ preemptCurrentPcb() : void<BR ALIGN="LEFT"/>+ removeCurrentPcb() : void<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  ProcessDispatcher [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«inner class»</FONT><BR/><B>RainbowScheduler.ProcessDispatcher</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ increaseSchedulerTime(int) : State<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+
+  }
+
+  subgraph cluster_assign {
+    label="Resource Assignment Policies (org.rainbow.scheduler.assignment)";
+    style=rounded; color="#0F766E"; bgcolor="#F0FDFA";
+  AssignmentPolicy [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#0F766E"><TR><TD BGCOLOR="#CCFBF1" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>AssignmentPolicy</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ insert(Request) : void<BR ALIGN="LEFT"/>+ extract() : Request<BR ALIGN="LEFT"/>+ getRequestsQueue() : ArrayList&lt;Request&gt;<BR ALIGN="LEFT"/>+ size() : int<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  FIFOAssign [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E2E8F0" ALIGN="CENTER"><B>FIFOAssign</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ insert(Request)<BR ALIGN="LEFT"/>+ extract() : Request<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  HPFAssign [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E2E8F0" ALIGN="CENTER"><B>HPFAssign</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ insert(Request)<BR ALIGN="LEFT"/>+ extract() : Request<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  RandomAssign [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E2E8F0" ALIGN="CENTER"><B>RandomAssign</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ insert(Request)<BR ALIGN="LEFT"/>+ extract() : Request<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+
+  }
+
+  subgraph cluster_policies {
+    label="CPU Scheduling Policies (org.rainbow.scheduler)";
+    style=rounded; color="#1D4ED8"; bgcolor="#EFF6FF";
+  SchedulingPolicy [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#1D4ED8"><TR><TD BGCOLOR="#DBEAFE" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>SchedulingPolicy</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ execute(int) : State<BR ALIGN="LEFT"/>+ insert(PCB) : void<BR ALIGN="LEFT"/>+ extract() : PCB<BR ALIGN="LEFT"/>+ getReadyQueue() : ArrayList&lt;SimulatedProcess&gt;<BR ALIGN="LEFT"/>+ setProcessDispatcherInterface(ProcessDispatcherInterface)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  Batch [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#4338CA"><TR><TD BGCOLOR="#E0E7FF" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>Batch</B></TD></TR></TABLE>>];
+  Interactive [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#4338CA"><TR><TD BGCOLOR="#E0E7FF" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>Interactive</B></TD></TR></TABLE>>];
+  Preemptive [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#4338CA"><TR><TD BGCOLOR="#E0E7FF" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>Preemptive</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ shouldPreempt(PCB candidate, PCB running) : boolean<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  TimeSharing [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#9D174D"><TR><TD BGCOLOR="#FCE7F3" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«abstract»</FONT><BR/><B>TimeSharing</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- tick : int<BR ALIGN="LEFT"/>- timeSlice : int<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ getTimeSlice() : int<BR ALIGN="LEFT"/>+ reset() : void<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  FIFO [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>FIFO</B></TD></TR></TABLE>>];
+  SJF [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>SJF</B></TD></TR></TABLE>>];
+  SRTF [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>SRTF</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ shouldPreempt(PCB, PCB)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  HPF [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>HPF</B></TD></TR></TABLE>>];
+  PreemptiveHPF [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>PreemptiveHPF</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ shouldPreempt(PCB, PCB)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  HRRN [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>HRRN</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ extract() : PCB<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  RoundRobin [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>RoundRobin</B></TD></TR></TABLE>>];
+  PriorityRoundRobin [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>PriorityRoundRobin</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9"># queueForPriority(int)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  PreemptiveOnPriorityRR [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>PreemptiveOnPriorityRoundRobin</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ shouldPreempt(PCB, PCB)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  LinuxScheduling [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>LinuxScheduling</B></TD></TR></TABLE>>];
+  UNIXScheduling [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>UNIXScheduling</B></TD></TR></TABLE>>];
+  MF [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>MF</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9"># levels : int<BR ALIGN="LEFT"/># processLevelMap : HashMap<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  PreemptiveMF [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>PreemptiveMF</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ shouldPreempt(PCB, PCB)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  MFDQ [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>MFDQ</B></TD></TR></TABLE>>];
+  PreemptiveMFDQ [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>PreemptiveMFDQ</B></TD></TR></TABLE>>];
+
+  }
+
+  RainbowScheduler -> Scheduler [arrowhead=empty];
+  RainbowICPPScheduler -> RainbowScheduler [arrowhead=empty];
+  RainbowScheduler -> ProcessDispatcher [dir=both, arrowtail=diamond, arrowhead=vee, label=" creates"];
+  ProcessDispatcher -> ProcessDispatcherInterface [style=dashed, arrowhead=empty];
+
+  Scheduler -> SchedulingPolicy [label=" dispatches via"];
+  Scheduler -> AssignmentPolicy [label=" manages blocked"];
+  SchedulingPolicy -> ProcessDispatcherInterface [style=dashed, label=" callbacks"];
+
+  FIFOAssign -> AssignmentPolicy [style=dashed, arrowhead=empty];
+  HPFAssign -> AssignmentPolicy [style=dashed, arrowhead=empty];
+  RandomAssign -> AssignmentPolicy [style=dashed, arrowhead=empty];
+
+  Batch -> SchedulingPolicy [arrowhead=empty];
+  Interactive -> SchedulingPolicy [arrowhead=empty];
+  Preemptive -> SchedulingPolicy [arrowhead=empty];
+  TimeSharing -> SchedulingPolicy [style=dashed, arrowhead=empty];
+
+  FIFO -> Batch [style=dashed, arrowhead=empty];
+  SJF -> Batch [style=dashed, arrowhead=empty];
+  SRTF -> SJF [arrowhead=empty];
+  SRTF -> Preemptive [style=dashed, arrowhead=empty];
+  HPF -> Interactive [style=dashed, arrowhead=empty];
+  PreemptiveHPF -> HPF [arrowhead=empty];
+  PreemptiveHPF -> Preemptive [style=dashed, arrowhead=empty];
+  HRRN -> Interactive [style=dashed, arrowhead=empty];
+  RoundRobin -> TimeSharing [arrowhead=empty];
+  RoundRobin -> Interactive [style=dashed, arrowhead=empty];
+  PriorityRoundRobin -> TimeSharing [arrowhead=empty];
+  PriorityRoundRobin -> Interactive [style=dashed, arrowhead=empty];
+  PreemptiveOnPriorityRR -> PriorityRoundRobin [arrowhead=empty];
+  PreemptiveOnPriorityRR -> Preemptive [style=dashed, arrowhead=empty];
+  LinuxScheduling -> PriorityRoundRobin [arrowhead=empty];
+  UNIXScheduling -> PriorityRoundRobin [arrowhead=empty];
+  MF -> TimeSharing [arrowhead=empty];
+  MF -> Interactive [style=dashed, arrowhead=empty];
+  PreemptiveMF -> MF [arrowhead=empty];
+  PreemptiveMF -> Preemptive [style=dashed, arrowhead=empty];
+  MFDQ -> MF [arrowhead=empty];
+  PreemptiveMFDQ -> PreemptiveMF [arrowhead=empty];
+}

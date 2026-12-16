@@ -21,7 +21,7 @@
   urlcolor=blue!70!black
 ]{hyperref}
 
-\graphicspath{{images/}}
+\graphicspath{{images/}{../uml_class_diagrams/}}
 \DeclareGraphicsExtensions{.png,.pdf,.jpg}
 
 \lstset{
@@ -386,6 +386,23 @@ Bug reports and feature requests are tracked on GitHub at \url{https://github.co
   \item[Turnaround Time] Elapsed ticks from process activation until completion.
   \item[Waiting Time] Total ticks a process spends ready or blocked while not yet terminated.
 \end{description}
+
+\section{Architecture and UML Overview}
+Rainbow 4.0.0 separates the UI-independent discrete-event scheduler and simulation core from the JavaFX 21 presentation and dockable workspace layers (Figure~\ref{fig:uml_pkg} and Figure~\ref{fig:uml_seq}). Full UML class diagrams for every package are maintained under \texttt{doc/uml\_class\_diagrams/}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{UML_Package_Architecture}
+  \caption{Layered package dependency architecture of Rainbow 4.0.0.}
+  \label{fig:uml_pkg}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{UML_Simulation_Sequence}
+  \caption{Runtime simulation and UI notification sequence via \texttt{SimulationListener}.}
+  \label{fig:uml_seq}
+\end{figure}
 
 \section{References}
 \begin{itemize}

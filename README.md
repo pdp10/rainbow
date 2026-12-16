@@ -56,11 +56,14 @@ java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-depen
 
 ---
 
-## Documentation
+## Documentation & Architecture
 
 - **User Manual**: [`doc/user_manual/rainbow_manual_4_0_0.pdf`](doc/user_manual/rainbow_manual_4_0_0.pdf) (also accessible via **Help → Help** inside the application)
 - **Developer Manual**: [`doc/developer_manual/developer_manual.md`](doc/developer_manual/developer_manual.md)
+- **UML Diagrams**: [`doc/uml_class_diagrams/`](doc/uml_class_diagrams/) (Package, Data Model, Scheduler & Assignment, Simulation Engine, JavaFX UI & Docking, and Runtime Sequence)
 - **Release Notes**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
+
+![Rainbow 4.0.0 Package Architecture](doc/uml_class_diagrams/UML_Package_Architecture.png)
 
 ---
 

@@ -52,7 +52,7 @@ Rainbow uses **GitHub Actions**:
 
 ---
 
-## 5. Package Architecture
+## 5. Package Architecture & UML Diagrams
 
 | Package | Responsibility |
 | --- | --- |
@@ -68,6 +68,26 @@ Rainbow uses **GitHub Actions**:
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`). |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
 | `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `SummaryDialog`, `AboutDialog`). |
+
+All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
+
+### 5.1 Package Architecture
+![Rainbow 4.0.0 Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
+
+### 5.2 Domain Data Model (`org.rainbow.data`)
+![Rainbow Data Model Class Diagram](../uml_class_diagrams/UML_Data_Model.png)
+
+### 5.3 Scheduler & Assignment Policies (`org.rainbow.scheduler.*`)
+![Scheduler and Assignment Policies Class Diagram](../uml_class_diagrams/UML_Scheduler_And_Assignment.png)
+
+### 5.4 Simulation Engine & Support Services (`org.rainbow.simulation`, `io`, `config`, `language`)
+![Simulation Engine and Support Services Class Diagram](../uml_class_diagrams/UML_Simulation_And_Support.png)
+
+### 5.5 JavaFX 21 UI & Dockable Workspace (`org.rainbow.fx.*`)
+![JavaFX 21 UI and Docking Class Diagram](../uml_class_diagrams/UML_JavaFX_UI_And_Docking.png)
+
+### 5.6 Runtime Simulation Sequence
+![Simulation Execution and UI Update Sequence](../uml_class_diagrams/UML_Simulation_Sequence.png)
 
 ---
 

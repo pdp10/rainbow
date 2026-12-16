@@ -1,0 +1,68 @@
+digraph PackageArchitecture {
+  rankdir=TB;
+  fontname="SansSerif";
+  fontsize=12;
+  compound=true;
+  splines=true;
+  nodesep=0.55;
+  ranksep=0.65;
+  node [shape=folder, style=filled, fontname="SansSerif", fontsize=10, margin="0.18,0.12"];
+  edge [fontname="SansSerif", fontsize=9, color="#475569"];
+
+  subgraph cluster_entry {
+    label="Entry Point";
+    style=dashed; color="#94A3B8";
+    main [label="org.rainbow.main\n(Rainbow)", fillcolor="#DBEAFE", color="#1D4ED8"];
+  }
+
+  subgraph cluster_ui {
+    label="Presentation Layer (JavaFX 21)";
+    style=rounded; color="#3B82F6"; bgcolor="#EFF6FF";
+    fx [label="org.rainbow.fx\n(RainbowFXApp, FxIcons, Palette)", fillcolor="#DBEAFE", color="#1D4ED8"];
+    fx_dock [label="org.rainbow.fx.dock\n(DockWorkspace, DockZone, DockableView)", fillcolor="#DBEAFE", color="#1D4ED8"];
+    fx_views [label="org.rainbow.fx.views\n(Graphs, Tables, Statistics)", fillcolor="#DBEAFE", color="#1D4ED8"];
+    fx_dialogs [label="org.rainbow.fx.dialogs\n(Config, Summary, About)", fillcolor="#DBEAFE", color="#1D4ED8"];
+  }
+
+  subgraph cluster_app {
+    label="Services & Configuration Layer";
+    style=rounded; color="#0D9488"; bgcolor="#F0FDFA";
+    io [label="org.rainbow.io\n(ConfigurationFileService)", fillcolor="#CCFBF1", color="#0F766E"];
+    config [label="org.rainbow.config\n(RainbowConfig, InputControl)", fillcolor="#CCFBF1", color="#0F766E"];
+    lang [label="org.rainbow.language\n(Language - 24 locales)", fillcolor="#CCFBF1", color="#0F766E"];
+  }
+
+  subgraph cluster_engine {
+    label="Simulation & Scheduling Core (UI-Independent)";
+    style=rounded; color="#D97706"; bgcolor="#FFFBEB";
+    sim [label="org.rainbow.simulation\n(Simulation, SimulationListener, Evolution, State, Statistics)", fillcolor="#FEF3C7", color="#B45309"];
+    sched [label="org.rainbow.scheduler\n(Scheduler, RainbowScheduler, ICPP, 15 Policies)", fillcolor="#FEF3C7", color="#B45309"];
+    assign [label="org.rainbow.scheduler.assignment\n(AssignmentPolicy, FIFO/HPF/Random)", fillcolor="#FEF3C7", color="#B45309"];
+    data [label="org.rainbow.data\n(Configuration, SimulatedProcess, PCB, Resource, Access)", fillcolor="#FEF3C7", color="#B45309"];
+  }
+
+  main -> fx;
+  fx -> fx_dock;
+  fx -> fx_views;
+  fx -> fx_dialogs;
+  fx -> io;
+  fx -> config;
+  fx -> lang;
+  fx -> sim [label=" implements SimulationListener"];
+  fx_dialogs -> config;
+  fx_dialogs -> data;
+  fx_views -> data;
+  fx_views -> sim;
+  io -> data;
+  io -> config;
+  io -> lang;
+  config -> lang;
+  config -> sched;
+  config -> assign;
+  sim -> sched;
+  sim -> data;
+  sched -> assign;
+  sched -> sim;
+  sched -> data;
+  assign -> data;
+}
