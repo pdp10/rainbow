@@ -6,15 +6,17 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.paint.Color;
@@ -26,21 +28,29 @@ import org.rainbow.fx.ProcessColorPalette;
 import org.rainbow.language.Language;
 
 /**
- * Interactive JavaFX Gantt timeline for process execution over discrete ticks.
+ * Virtualized interactive JavaFX Gantt timeline for process execution over discrete ticks.
+ * Renders only the visible viewport window onto a bounded {@link Canvas} so arbitrarily long
+ * timelines (up to 15,000+ ticks) never exceed GPU maximum texture dimensions.
  */
 public class RunningGraphPane extends BorderPane {
+
+	private static final double MAX_CANVAS_DIM = 4096.0;
 
 	private final Label statusBanner = new Label();
 	private final Slider zoomSlider = new Slider(0.6, 2.5, 1.0);
 	private final Label zoomLabel = new Label("100%");
+
+	private final Pane canvasHolder = new Pane();
 	private final Canvas canvas = new Canvas(600, 260);
-	private final ScrollPane scrollPane = new ScrollPane(canvas);
+	private final ScrollBar hScroll = new ScrollBar();
+	private final ScrollBar vScroll = new ScrollBar();
 	private final Tooltip hoverTooltip = new Tooltip();
 
 	private List<String> processNames = new ArrayList<String>();
 	private Map<Integer, Integer> idToRow = new HashMap<Integer, Integer>();
 	private int[] timeline = new int[0];
 	private boolean darkMode = false;
+	private boolean updatingScrollBars = false;
 
 	private double leftMargin = 100;
 	private double rowHeight = 28;
@@ -49,7 +59,8 @@ public class RunningGraphPane extends BorderPane {
 	private final double bottomMargin = 34;
 
 	/**
-	 * Creates the Gantt timeline pane with zoom slider and hover inspection tooltips.
+	 * Creates the Gantt timeline pane with zoom slider, virtualized scrollbars,
+	 * and hover inspection tooltips.
 	 */
 	public RunningGraphPane() {
 		getStyleClass().add("card-pane");
@@ -69,14 +80,55 @@ public class RunningGraphPane extends BorderPane {
 		header.setPadding(new Insets(0, 0, 8, 0));
 		setTop(header);
 
-		scrollPane.setPannable(true);
-		scrollPane.setFitToHeight(false);
-		scrollPane.setFitToWidth(false);
-		setCenter(scrollPane);
+		hScroll.setOrientation(Orientation.HORIZONTAL);
+		vScroll.setOrientation(Orientation.VERTICAL);
+		hScroll.valueProperty().addListener((obs, o, n) -> {
+			if (!updatingScrollBars) {
+				redraw();
+			}
+		});
+		vScroll.valueProperty().addListener((obs, o, n) -> {
+			if (!updatingScrollBars) {
+				redraw();
+			}
+		});
+
+		canvasHolder.setMinSize(0, 0);
+		canvasHolder.getChildren().add(canvas);
+		canvasHolder.widthProperty().addListener((obs, o, n) -> redraw());
+		canvasHolder.heightProperty().addListener((obs, o, n) -> redraw());
+
+		canvasHolder.setOnScroll(e -> {
+			double dx = e.getDeltaX();
+			double dy = e.getDeltaY();
+			if (e.isShiftDown() || Math.abs(dx) > Math.abs(dy)) {
+				double delta = Math.abs(dx) > 0 ? -dx : -dy;
+				adjustScroll(hScroll, delta);
+			} else if (vScroll.isVisible()) {
+				adjustScroll(vScroll, -dy);
+			} else {
+				adjustScroll(hScroll, -dy);
+			}
+			e.consume();
+		});
+
+		BorderPane chartArea = new BorderPane();
+		chartArea.setCenter(canvasHolder);
+		chartArea.setBottom(hScroll);
+		chartArea.setRight(vScroll);
+		setCenter(chartArea);
 
 		Tooltip.install(canvas, hoverTooltip);
 		canvas.setOnMouseMoved(e -> updateHoverTooltip(e.getX(), e.getY()));
 		canvas.setOnMouseExited(e -> hoverTooltip.hide());
+	}
+
+	private static void adjustScroll(ScrollBar bar, double delta) {
+		if (!bar.isVisible() || bar.getMax() <= bar.getMin()) {
+			return;
+		}
+		double next = Math.max(bar.getMin(), Math.min(bar.getMax(), bar.getValue() + delta));
+		bar.setValue(next);
 	}
 
 	/**
@@ -116,6 +168,10 @@ public class RunningGraphPane extends BorderPane {
 			}
 		}
 		timeline = new int[0];
+		updatingScrollBars = true;
+		hScroll.setValue(0);
+		vScroll.setValue(0);
+		updatingScrollBars = false;
 		redraw();
 	}
 
@@ -141,7 +197,9 @@ public class RunningGraphPane extends BorderPane {
 			timeline = next;
 		}
 		redraw();
-		scrollPane.setHvalue(1.0);
+		if (hScroll.isVisible()) {
+			hScroll.setValue(hScroll.getMax());
+		}
 	}
 
 	private void redraw() {
@@ -158,13 +216,27 @@ public class RunningGraphPane extends BorderPane {
 		}
 		leftMargin = maxLabelWidth;
 
+		double viewW = canvasHolder.getWidth() > 1 ? canvasHolder.getWidth() : 600;
+		double viewH = canvasHolder.getHeight() > 1 ? canvasHolder.getHeight() : 260;
+		double canvasW = Math.min(MAX_CANVAS_DIM, Math.max(1, Math.floor(viewW)));
+		double canvasH = Math.min(MAX_CANVAS_DIM, Math.max(1, Math.floor(viewH)));
+		if (canvas.getWidth() != canvasW) {
+			canvas.setWidth(canvasW);
+		}
+		if (canvas.getHeight() != canvasH) {
+			canvas.setHeight(canvasH);
+		}
+
 		int rows = Math.max(1, processNames.size());
 		int ticks = Math.max(12, timeline.length + 2);
-		double width = Math.max(560, leftMargin + ticks * tickWidth + 32);
-		double height = Math.max(200, topMargin + rows * rowHeight + bottomMargin);
+		double plotW = Math.max(40, canvasW - leftMargin);
+		double plotH = Math.max(40, canvasH - topMargin - bottomMargin);
+		double contentW = ticks * tickWidth + 32;
+		double contentH = rows * rowHeight;
 
-		canvas.setWidth(width);
-		canvas.setHeight(height);
+		updateScrollBarRanges(plotW, contentW, plotH, contentH);
+		double scrollX = hScroll.isVisible() ? hScroll.getValue() : 0;
+		double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
 
 		GraphicsContext gc = canvas.getGraphicsContext2D();
 		Color bg = darkMode ? Color.web("#0f172a") : Color.web("#ffffff");
@@ -174,14 +246,27 @@ public class RunningGraphPane extends BorderPane {
 		Color textColor = darkMode ? Color.web("#e2e8f0") : Color.web("#0f172a");
 
 		gc.setFill(bg);
-		gc.fillRect(0, 0, width, height);
+		gc.fillRect(0, 0, canvasW, canvasH);
 
-		double plotBottom = topMargin + rows * rowHeight;
-		double plotRight = leftMargin + ticks * tickWidth;
+		double visibleContentH = Math.min(plotH, contentH);
+		double plotBottom = topMargin + visibleContentH;
+		double plotRight = Math.min(canvasW, leftMargin + plotW);
 
-		// Alternating row bands and horizontal grid lines
+		int firstTick = Math.max(0, (int) Math.floor(scrollX / tickWidth) - 1);
+		int lastTick = Math.min(ticks, (int) Math.ceil((scrollX + plotW) / tickWidth) + 1);
+		int labelStep = tickWidth < 22 ? 5 : (tickWidth < 30 ? 2 : 1);
+
+		// Draw plot grid, vertical tick guides, and process bars clipped to plot viewport
+		gc.save();
+		gc.beginPath();
+		gc.rect(leftMargin, topMargin, Math.max(0, plotRight - leftMargin), visibleContentH);
+		gc.clip();
+
 		for (int r = 0; r < rows; r++) {
-			double y = topMargin + (rows - 1 - r) * rowHeight;
+			double y = topMargin + (rows - 1 - r) * rowHeight - scrollY;
+			if (y + rowHeight < topMargin || y > plotBottom) {
+				continue;
+			}
 			if (r % 2 == 1) {
 				gc.setFill(rowAlt);
 				gc.fillRect(leftMargin, y, plotRight - leftMargin, rowHeight);
@@ -189,37 +274,16 @@ public class RunningGraphPane extends BorderPane {
 			gc.setStroke(gridColor);
 			gc.setLineWidth(1);
 			gc.strokeLine(leftMargin, y, plotRight, y);
-
-			if (r < processNames.size()) {
-				gc.setFill(textColor);
-				gc.setFont(labelFont);
-				String label = truncate(processNames.get(r), 18);
-				gc.fillText(label, 10, y + rowHeight * 0.63);
-			}
 		}
 
-		// Vertical tick lines and labels
-		int labelStep = tickWidth < 22 ? 5 : (tickWidth < 30 ? 2 : 1);
-		gc.setFont(Font.font("SansSerif", 11));
-		for (int t = 0; t <= ticks; t++) {
-			double x = leftMargin + t * tickWidth;
+		for (int t = firstTick; t <= lastTick; t++) {
+			double x = leftMargin + t * tickWidth - scrollX;
 			gc.setStroke(gridColor);
 			gc.setLineWidth(t % 5 == 0 ? 1.2 : 0.7);
 			gc.strokeLine(x, topMargin, x, plotBottom);
-			if (t % labelStep == 0) {
-				gc.setFill(axisColor);
-				String ts = String.valueOf(t);
-				gc.fillText(ts, x - ts.length() * 3.0, plotBottom + 18);
-			}
 		}
 
-		// Axes
-		gc.setStroke(axisColor);
-		gc.setLineWidth(1.6);
-		gc.strokeLine(leftMargin, topMargin, leftMargin, plotBottom);
-		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
-
-		// Process execution bars (merge contiguous ticks for smooth rounded blocks)
+		// Merge contiguous ticks for smooth execution blocks within visible range
 		int i = 0;
 		while (i < timeline.length) {
 			int row = timeline[i];
@@ -232,11 +296,17 @@ public class RunningGraphPane extends BorderPane {
 				i++;
 			}
 			int end = i;
+			if (end < firstTick || start > lastTick) {
+				continue;
+			}
 
-			double x = leftMargin + start * tickWidth + 1;
-			double w = (end - start) * tickWidth - 2;
-			double y = topMargin + (rows - 1 - row) * rowHeight + 3;
+			double y = topMargin + (rows - 1 - row) * rowHeight - scrollY + 3;
 			double h = Math.max(8, rowHeight - 6);
+			if (y + h < topMargin || y > plotBottom) {
+				continue;
+			}
+			double x = leftMargin + start * tickWidth - scrollX + 1;
+			double w = (end - start) * tickWidth - 2;
 
 			Color barColor = ProcessColorPalette.colorForIndex(row, processNames.size());
 			gc.setFill(barColor);
@@ -246,16 +316,92 @@ public class RunningGraphPane extends BorderPane {
 			gc.setLineWidth(1);
 			gc.strokeRoundRect(x, y, Math.max(4, w), h, 6, 6);
 		}
+		gc.restore();
+
+		// Draw tick axis labels below the plot area
+		gc.save();
+		gc.beginPath();
+		gc.rect(leftMargin - 8, plotBottom, Math.max(0, canvasW - leftMargin + 8), bottomMargin);
+		gc.clip();
+		gc.setFont(Font.font("SansSerif", 11));
+		gc.setFill(axisColor);
+		for (int t = firstTick; t <= lastTick; t++) {
+			if (t % labelStep == 0) {
+				double x = leftMargin + t * tickWidth - scrollX;
+				String ts = String.valueOf(t);
+				gc.fillText(ts, x - ts.length() * 3.0, plotBottom + 18);
+			}
+		}
+		gc.restore();
+
+		// Draw pinned left process-name column
+		gc.save();
+		gc.beginPath();
+		gc.rect(0, topMargin, leftMargin, visibleContentH);
+		gc.clip();
+		gc.setFill(textColor);
+		gc.setFont(labelFont);
+		for (int r = 0; r < rows; r++) {
+			double y = topMargin + (rows - 1 - r) * rowHeight - scrollY;
+			if (y + rowHeight < topMargin || y > plotBottom) {
+				continue;
+			}
+			if (r < processNames.size()) {
+				gc.fillText(truncate(processNames.get(r), 18), 10, y + rowHeight * 0.63);
+			}
+		}
+		gc.restore();
+
+		// Axes
+		gc.setStroke(axisColor);
+		gc.setLineWidth(1.6);
+		gc.strokeLine(leftMargin, topMargin, leftMargin, plotBottom);
+		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
+	}
+
+	private void updateScrollBarRanges(double plotW, double contentW, double plotH, double contentH) {
+		updatingScrollBars = true;
+		try {
+			double maxX = Math.max(0, contentW - plotW);
+			hScroll.setMin(0);
+			hScroll.setMax(maxX);
+			hScroll.setVisibleAmount(maxX > 0 ? Math.max(1, maxX * (plotW / contentW)) : 0);
+			hScroll.setUnitIncrement(tickWidth * 2);
+			hScroll.setBlockIncrement(Math.max(tickWidth * 4, plotW * 0.8));
+			if (hScroll.getValue() > maxX) {
+				hScroll.setValue(maxX);
+			}
+			boolean showH = maxX > 0;
+			hScroll.setVisible(showH);
+			hScroll.setManaged(showH);
+
+			double maxY = Math.max(0, contentH - plotH);
+			vScroll.setMin(0);
+			vScroll.setMax(maxY);
+			vScroll.setVisibleAmount(maxY > 0 ? Math.max(1, maxY * (plotH / contentH)) : 0);
+			vScroll.setUnitIncrement(rowHeight);
+			vScroll.setBlockIncrement(Math.max(rowHeight * 2, plotH * 0.8));
+			if (vScroll.getValue() > maxY) {
+				vScroll.setValue(maxY);
+			}
+			boolean showV = maxY > 0;
+			vScroll.setVisible(showV);
+			vScroll.setManaged(showV);
+		} finally {
+			updatingScrollBars = false;
+		}
 	}
 
 	private void updateHoverTooltip(double mx, double my) {
+		double scrollX = hScroll.isVisible() ? hScroll.getValue() : 0;
+		double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
 		if (mx < leftMargin || my < topMargin) {
 			hoverTooltip.hide();
 			return;
 		}
-		int tick = (int) ((mx - leftMargin) / tickWidth);
+		int tick = (int) ((mx - leftMargin + scrollX) / tickWidth);
 		int rows = processNames.size();
-		int visualRow = (int) ((my - topMargin) / rowHeight);
+		int visualRow = (int) ((my - topMargin + scrollY) / rowHeight);
 		int procRow = rows - 1 - visualRow;
 		if (tick < 0 || tick >= timeline.length || procRow < 0 || procRow >= rows) {
 			hoverTooltip.hide();
