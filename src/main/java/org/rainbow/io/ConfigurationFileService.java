@@ -6,7 +6,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.ObjectInputStream;
 import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
@@ -36,8 +35,8 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
  * UI-independent persistence service for reading and writing Rainbow
- * configurations (YAML v2.0 conforming to {@code schemas/rainbow-configuration.schema.json},
- * HTML export, and legacy FCS import).
+ * configurations (YAML v2.0 conforming to {@code schemas/rainbow-configuration.schema.json}
+ * and HTML export).
  */
 public class ConfigurationFileService {
 
@@ -516,24 +515,6 @@ public class ConfigurationFileService {
 				}
 			}
 			output.write("</table></body></html>");
-		}
-	}
-
-	/**
-	 * Imports a legacy serialized binary {@code .fcs} configuration file.
-	 *
-	 * @param file source {@code .fcs} file
-	 * @return the deserialized {@link Configuration}
-	 * @throws IOException if the file does not exist or cannot be deserialized
-	 */
-	public Configuration importFcs(File file) throws IOException {
-		if (file == null || !file.isFile()) {
-			throw new IOException("FCS file does not exist.");
-		}
-		try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-			return (Configuration) in.readObject();
-		} catch (ClassNotFoundException e) {
-			throw new IOException("Corrupted FCS configuration file.", e);
 		}
 	}
 

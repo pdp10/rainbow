@@ -240,8 +240,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu mniExamples = buildExamplesMenu();
 		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
 		mniExportHtml = boundMenuItem(Language::getExportHTML, FxIcons.general("html_16", 16), e -> exportHtml());
-		MenuItem mniImportFcs = new MenuItem("Import (*.fcs)");
-		mniImportFcs.setOnAction(e -> importFcs());
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
 			if (confirmSaveIfDirty()) {
@@ -254,7 +252,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		});
 		fileMenu.getItems().addAll(mniNew, mniOpen, mniExamples, mniSave,
-				new SeparatorMenuItem(), mniExportHtml, mniImportFcs, mniSummary,
+				new SeparatorMenuItem(), mniExportHtml, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -604,24 +602,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			setStatus("Exported HTML: " + chosen.getName(), "status-pill-ok", "Exported");
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
-		}
-	}
-
-	private void importFcs() {
-		if (!confirmSaveIfDirty()) {
-			return;
-		}
-		FileChooser chooser = new FileChooser();
-		chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("FCS (*.fcs)", "*.fcs"));
-		File chosen = chooser.showOpenDialog(primaryStage);
-		if (chosen == null) {
-			return;
-		}
-		try {
-			Configuration loaded = fileService.importFcs(chosen);
-			loadSimulation(loaded, true);
-		} catch (IOException ex) {
-			showError(Language.getER001(), ex.getMessage());
 		}
 	}
 
