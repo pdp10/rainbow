@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Закріплення
+  averageResponseTime: Середній час відгуку
+  averageTurnAround: Середній час циклу обробки
+  averageWaitingTime: Середній час очікування
+  blockedProcesses: Заблоковані процеси
+  configurationFile: Файл конфігурації(*.yaml)
+  cpuUsage: Використання центрального процесора
+  cpuUsagePercentage: Використання центрального процесора (%)
+  deadlock: Взаємне блокування (deadlock)
+  deadlockSimulationTerminated: Взаємне блокування. Моделювання завершено
+  delay: Час затримки (десяті секунди)
+  graphOfResourcesAssignment: Графік розподілу ресурсів
+  graphOfRunningProcesses: Графік поточних процесів
+  hideStatistics: Сховати статистичні дані
+  noQueue: Черга відсутня
+  process: Процес
+  processes: Процеси
+  readyQueue: Черга готових процесів
+  resource: Ресурс
+  resources: Ресурси
+  responseTime: Час відгуку
+  showStatistics: Показати статистику
+  simulationAtInitialState: Моделювання в початковому стані
+  simulationCompleted: Моделювання завершено
+  state: Стан
+  statistics: Статистика
+  statisticsOfProcesses: Статистика процесів
+  statisticsOfTheSimulation: Статистика моделювання
+  terminated: Завершені
+  throughput: Пропускна здатність
+  turnAround: Час циклу обробки
+  waitingTime: Час очікування
+  blockedState: Заблокований
+  executingState: Виконується
+  readyState: Готовий
+  terminatedState: Завершений
+  toActivateState: До запуску
+  about: 'Про програму '
+  configurationSummary: Опис конфігурації
+  defaultLayout: Вигляд за умовчанням
+  exit: Вихід
+  file: Файл
+  help: Довідка
+  modifyConfiguration: Змінити
+  newConfiguration: Нова
+  openConfiguration: Відкрити
+  save: Зберегти
+  simulation: Моделювання
+  views: Вигляд
+  loadSavedConfigurationTT: Завантажити збережену конфігурацію
+  modifyConfigurationTT: Відкрити панель конфігурації для зміни поточного налаштування
+  moveBackwardStepTT: Повернутись на крок назад
+  moveForwardStepTT: Перейти на крок вперед
+  moveToFinalStateTT: Перейти до кінцевого стану
+  moveToInitialStateTT: Перейти до початкового стану
+  openConfigurationTT: Відкрити панель конфігурації для запуску нового сеансу моделювання
+  openHelpWindowTT: Відкрити вікно довідки
+  playAutomaticAdvancementTT: Запустити автоматичне відтворення
+  saveConfigurationTT: Зберегти конфігурацію
+  setDelaySimulationTT: Встановити затримку для автоматичного відтворення сеансу моделювання
+  stopAutomaticAdvancementTT: Припинити автоматичне відтворення
+  abort: Відміна
+  'no': Ні
+  saveQ: Зберегти кофігурацію?
+  submit: Гаразд
+  'yes': Так
+  activationTime: Час активації
+  assignmentPolicy: Політика розподілу
+  basePriority: Базовий пріоритет
+  ceilingPriority: Граничний пріоритет
+  chooseTheSchedulingPolicy: Вибрати політику планування
+  executionTime: Час виконання
+  multiplicity: Численність
+  name: Ім’я
+  processName: Ім’я процесу
+  preemption: Пріоритетне переривання
+  requestTime: Час запиту
+  schedulingPolicy: Політика планування
+  timeSlice: Квант часу
+  dataInput: Введення даних
+  accessesToResources: Доступ до ресурсів
+  policies: Політика
+  defaultName: Ім’я за умовчанням
+  add: Додати
+  modify: Змінити
+  remove: Вилучити
+  accept: Гаразд
+  processParameters: Параметри процесів
+  resourceParameters: Параметри ресурсів
+  preemptive: Пріоритетний
+  ICPP: ICCP
+  accessParameters: Параметри доступу
+  quantum: Квант
+  requestDuration: Тривалість запиту
+  addNewRowTT: Додати новий рядок
+  removeSelectedRowTT: Вилучити вибраний рядок
+  modifySelectedRowTT: Змінити вибраний рядок
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Тільки для політик планування з розподілом часу
+  ER000: Error000 - Файл конфігурації Rainbow відсутній або зіпсований.\nВстановлена конфігурація за умовчанням
+  ER001: Error001 - Відкрито зіпсований файл
+  ER002: Error002 - Файл не збережений
+  ER003: Error003 - Тривалість моделювання перевищує 15000 тактів
+  ER004: Error004 - Пріоритет за межами допустимих значень
+  ER005: Error005 - Значення часу виконання не додатне
+  ER006: Error006 - Не допустиме значення часу запиту ресурсу
+  ER007: Error007 - Значення численності  не додатне
+  ER008: Error008 - Значення граничного пріоритету поза межами допустимого
+  ER009: Error009 - Тривалість доступу поза межами допустимих значень
+  language: Мова
+  maximumLayout: Максимальний план
+  ER010: Error010 - Несовместимый доступ. См. таблицу
+  error: блуд
+  exportHTML: Экспорт (html)
+  exportYAML: Экспорт (yaml)
+  themes: Тема
+  lafTT: Ви повинні reboot щоб застосувати цей погляд та відчуваєте
+  zoom: 'Масштаб:'
+  attributedHeld: Призначено (Утримується)
+  requestBlocked: Запитано (Заблоковано)
+  cpuIdle: Простій ЦП
+  noContentConfigured: Ресурси та процеси не налаштовано.
+  lockProtocol: Протокол блокування
+  scenarioTitle: Назва сценарію
+  scenarioDescription: Опис
+  schedClass: Клас
+  deadline: Дедлайн
+  period: Період
+  runtimeBudget: Бюджет часу
+  accessMode: Режим
+  cpuCores: Ядра ЦП
+  periodicHorizon: Періодичний горизонт
+  priorityBoosted: Пріоритет підвищено
+  icppViolation: Порушення ICPP
+  comparePolicies: Порівняти політики...
+  openExample: Відкрити приклад
+  playSpeed: Швидкість (с)

@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Toewijzing
+  averageResponseTime: Gemiddelde responstijd
+  averageTurnAround: Gemiddelde turn around
+  averageWaitingTime: Gemiddelde wachttijd
+  blockedProcesses: Geblokkeerde processen
+  configurationFile: Configuratiebestand (*.yaml)
+  cpuUsage: CPU gebruik
+  cpuUsagePercentage: CPU gebruik (%)
+  deadlock: Deadlock
+  deadlockSimulationTerminated: Deadlock. Simulatie beëindigd
+  delay: Delay (tienden van seconden)
+  graphOfResourcesAssignment: Grafiek van brontoewijzing
+  graphOfRunningProcesses: Grafiek van lopende processen
+  hideStatistics: Verberg statistieken
+  noQueue: Geen rij
+  process: Proces
+  processes: Processen
+  readyQueue: Gereed-rij
+  resource: Bron
+  resources: Bronnen
+  responseTime: Responstijd
+  showStatistics: Toon statistieken
+  simulationAtInitialState: Simulatie bij de initiële toestand
+  simulationCompleted: Simulatie voltooid
+  state: Toestand
+  statistics: Statistieken
+  statisticsOfProcesses: Statistieken van processen
+  statisticsOfTheSimulation: Statistieken van de simulatie
+  terminated: Beëindigd
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Wachttijd
+  blockedState: Geblokkeerd
+  executingState: Lopend
+  readyState: Klaar
+  terminatedState: Beëindigd
+  toActivateState: Ter activatie
+  about: 'Over '
+  configurationSummary: Samenvatting van de configuratie
+  defaultLayout: Standaard layout
+  exit: Uitgang
+  file: Bestand
+  help: Hulp
+  modifyConfiguration: Wijzig
+  newConfiguration: Nieuw
+  openConfiguration: Lading
+  save: Opslaan
+  simulation: Simulatie
+  views: Views
+  loadSavedConfigurationTT: Laad een opgeslagen configuratie
+  modifyConfigurationTT: Open het configuratiepaneel om de huidige configuratie te wijzigen
+  moveBackwardStepTT: Ga een stap achteruit
+  moveForwardStepTT: Ga een stap vooruit
+  moveToFinalStateTT: Ga naar de eindtoestand
+  moveToInitialStateTT: Ga naar de begintoestand
+  openConfigurationTT: Open het configuratiepaneel om een nieuwe simulatie te starten
+  openHelpWindowTT: Open het helpvenster
+  playAutomaticAdvancementTT: Ga automatisch verder
+  saveConfigurationTT: Sla de configuratie op
+  setDelaySimulationTT: Stel het delay in voor het automatisch verdergaan van de simulatie
+  stopAutomaticAdvancementTT: Stop het automatisch verdergaan
+  abort: Afbreken
+  'no': Nee
+  saveQ: Wilt U de configuratie opslaan?
+  submit: Leg voor
+  'yes': Ja
+  activationTime: Activatietijd
+  assignmentPolicy: Toewijzings policy
+  basePriority: Grondprioriteit
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Kies de scheduling policy
+  executionTime: Executietijd
+  multiplicity: Multipliciteit
+  name: Naam
+  processName: Naam van het proces
+  preemption: Preëmptie
+  requestTime: Request tijd
+  schedulingPolicy: Scheduling policy
+  timeSlice: Time slice
+  dataInput: Data invoer
+  accessesToResources: Brontoegangen
+  policies: Policies
+  defaultName: Standaardnaam
+  add: Voeg toe
+  modify: Wijzig
+  remove: Verwijder
+  accept: Accepteer
+  processParameters: Procesparameters
+  resourceParameters: Bronparameters
+  preemptive: Preëmptief
+  ICPP: ICCP
+  accessParameters: Toegangsparameters
+  quantum: Quantum
+  requestDuration: Request duur
+  addNewRowTT: Voeg nieuwe regel toe
+  removeSelectedRowTT: Verwijder de geselecteerde regel
+  modifySelectedRowTT: Wijzig de geselecteerde regel
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Alleen voor time sharing scheduling policies
+  ER000: Error000 - Rainbow configuratiebestand niet gevonden of corrupt.\nInitialiseer standaardconfiguratie
+  ER001: Error001 - Geopende bestand is corrupt
+  ER002: Error002 - Bestand niet opgeslagen
+  ER003: Error003 - Simulatieduur groter dan 15000 ticks
+  ER004: Error004 - Prioriteit buiten bereik
+  ER005: Error005 - Executietijd niet positief
+  ER006: Error006 - Bronrequesttijd niet geldig
+  ER007: Error007 - Multipliciteit niet positief
+  ER008: Error008 - Ceiling prioriteit buiten bereik
+  ER009: Error009 - Toegangsduur niet geldig
+  language: Taal
+  maximumLayout: Maximum layout
+  ER010: Error010 - Onverenigbare toegang. Zie de lijst
+  error: Fout
+  exportHTML: De uitvoer (html)
+  exportYAML: De uitvoer (yaml)
+  themes: Thema
+  lafTT: U most opnieuw opstarten voor toepassen zulks uiterlijk en voelen
+  zoom: 'Zoom:'
+  attributedHeld: Toegewezen (Bezet)
+  requestBlocked: Aangevraagd (Geblokkeerd)
+  cpuIdle: CPU Inactief
+  noContentConfigured: Geen bronnen of processen geconfigureerd.
+  lockProtocol: Vergrendelingsprotocol
+  scenarioTitle: Scenariotitel
+  scenarioDescription: Beschrijving
+  schedClass: Klasse
+  deadline: Deadline
+  period: Periode
+  runtimeBudget: Looptijdbudget
+  accessMode: Modus
+  cpuCores: CPU-kernen
+  periodicHorizon: Periodieke horizon
+  priorityBoosted: Prioriteit verhoogd
+  icppViolation: ICPP-schending
+  comparePolicies: Beleid vergelijken...
+  openExample: Voorbeeld openen
+  playSpeed: Snelheid (s)

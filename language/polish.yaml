@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Wyznaczenie
+  averageResponseTime: Przeciętny czas odpowiedzi
+  averageTurnAround: Average turn around
+  averageWaitingTime: Osiągać przeciętnie czekający czas
+  blockedProcesses: Zablokowane procesy
+  configurationFile: Konfiguracja fajłu (*.yaml)
+  cpuUsage: CPU Używanie
+  cpuUsagePercentage: CPU Używanie (%)
+  deadlock: Impas
+  deadlockSimulationTerminated: Impas. Udawanie zakończył
+  delay: Wstrzymują (dziesiąty sekundy)
+  graphOfResourcesAssignment: Powielacz wyznaczenia bogactw
+  graphOfRunningProcesses: Powielacz procesów biegania
+  hideStatistics: Ukrywają statystykę
+  noQueue: Żadna kolejka
+  process: Proces
+  processes: Procesy
+  readyQueue: Gotowa kolejka
+  resource: Bogactwo
+  resources: Bogactwa
+  responseTime: Czas odpowiedzi
+  showStatistics: Pokazują statystykę
+  simulationAtInitialState: Udawanie przy początkowy państwo
+  simulationCompleted: Udawanie skończył
+  state: Państwo
+  statistics: Statystyka
+  statisticsOfProcesses: Statystyka procesów
+  statisticsOfTheSimulation: Statystyka udawania
+  terminated: Zakończony
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Czekanie czasu
+  blockedState: Zablokowany
+  executingState: Bieganie
+  readyState: Gotowy
+  terminatedState: Zakończony
+  toActivateState: Żeby uaktywniać
+  about: 'O '
+  configurationSummary: Skrót konfiguracji
+  defaultLayout: Default layout
+  exit: Wyjscie
+  file: Rejestrować
+  help: Pomoc
+  modifyConfiguration: Odmieniają
+  newConfiguration: Nowy
+  openConfiguration: Otwierać
+  save: Ratują
+  simulation: Udawanie
+  views: Widok
+  loadSavedConfigurationTT: Ładują oszczędzaną konfigurację
+  modifyConfigurationTT: Otwarty konfiguracja tablicy rozdzielczej odmieniać aktualną konfigurację
+  moveBackwardStepTT: Posuwają odwrotny kroku
+  moveForwardStepTT: Posuwają naprzód kroku
+  moveToFinalStateTT: Posuwają do końcowego państwo
+  moveToInitialStateTT: Posuwają do początkowy państwo
+  openConfigurationTT: Otwarty konfiguracja tablicy rozdzielczej rozpoczynać nowe udawanie
+  openHelpWindowTT: Otwarty pomoc okna
+  playAutomaticAdvancementTT: Grają automatyczne wspieranie
+  saveConfigurationTT: Ratują konfigurację
+  setDelaySimulationTT: Komplet zwłoka dla automatycznego wspierania udawania
+  stopAutomaticAdvancementTT: Przerywają automatyczne wspieranie
+  abort: Przerywać
+  'no': Żaden
+  saveQ: Robi wy potrzebujecie żeby ratować konfigurację?
+  submit: Oddają na rozpatrzenie
+  'yes': Tak
+  activationTime: Activation czas
+  assignmentPolicy: Wyznaczenie polityka
+  basePriority: Osadzają pierwszeństwo
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Wybierają planowanie polityka
+  executionTime: Czas wykonania
+  multiplicity: Multiplicity
+  name: Imię
+  processName: Imię procesu
+  preemption: Preemption
+  requestTime: Proszą o czas
+  schedulingPolicy: Planowanie polityka
+  timeSlice: Time slice
+  dataInput: Dane wprowadzenie
+  accessesToResources: Dostępy do bogactw
+  policies: Polisy
+  defaultName: Nie dotrzymują zobowiązań imię
+  add: Dodają
+  modify: Odmieniają
+  remove: Przesuwają
+  accept: Przyjmują
+  processParameters: Parametry procesów
+  resourceParameters: Parametry bogactw
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Parametry dostępów
+  quantum: Kwota
+  requestDuration: Czas trwania prośby
+  addNewRowTT: Dodają nowy rząd
+  removeSelectedRowTT: Przesuwają dobierany rząd
+  modifySelectedRowTT: Odmieniają dobierany rząd
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Tylko dla czasu rozdzielający planujący polisy
+  ER000: Error000 - Konfiguracja Tęczy fajłu nie znajdowany albo zepsuł. Rozpoczynać nie dotrzymują zobowiązań konfigurację
+  ER001: Error001 - Otwierany fajł zepsuł
+  ER002: Error002 - Rejestrują nie oszczędził
+  ER003: Error003 - Czas trwania udawania jest większe niż 15000 tykania
+  ER004: Error004 - Pierwszeństwo zza szeregu
+  ER005: Error005 - Czas wykonania nie pozytywny
+  ER006: Error006 - Prośba czas bogactwa nie jest ważny
+  ER007: 'Error007 - Multiplicity nie pozytywny '
+  ER008: Error008 - Ceiling priority zza szeregu
+  ER009: Error009 - Czas trwania dostępu nie jest ważny
+  language: Język
+  maximumLayout: Maksimum layout
+  ER010: Error010 - Niezgodny dostęp. Widzą tablicę
+  error: Błąd
+  exportHTML: Wywóz (html)
+  exportYAML: Wywóz (yaml)
+  themes: Motyw
+  lafTT: Wy musicie naładowywać powtórnie stosować to spojrzenie i czują
+  zoom: 'Powiększenie:'
+  attributedHeld: Przydzielono (Zajęty)
+  requestBlocked: Żądanie (Zablokowany)
+  cpuIdle: Bezczynność CPU
+  noContentConfigured: Brak skonfigurowanych zasobów lub procesów.
+  lockProtocol: Protokół blokad
+  scenarioTitle: Tytuł scenariusza
+  scenarioDescription: Opis
+  schedClass: Klasa
+  deadline: Termin
+  period: Okres
+  runtimeBudget: Budżet czasu
+  accessMode: Tryb
+  cpuCores: Rdzenie CPU
+  periodicHorizon: Horyzont okresowy
+  priorityBoosted: Priorytet podniesiony
+  icppViolation: Naruszenie ICPP
+  comparePolicies: Porównaj polityki...
+  openExample: Otwórz przykład
+  playSpeed: Prędkość (s)

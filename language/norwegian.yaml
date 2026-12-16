@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Tildeling
+  averageResponseTime: Gjennomsnittlig responstid
+  averageTurnAround: Average turn around time
+  averageWaitingTime: Beregner gjennomsnittet av ventingstid
+  blockedProcesses: Stengt bearbeider
+  configurationFile: Konfigurasjonsarkiv (*.yaml)
+  cpuUsage: CPUPraksis
+  cpuUsagePercentage: CPUPraksis (%)
+  deadlock: Stans
+  deadlockSimulationTerminated: Stans. Simulering avsluttet
+  delay: Utsetter (tiende av sekunder)
+  graphOfResourcesAssignment: Grafisk fremstilling av ressurstildeling
+  graphOfRunningProcesses: Grafisk fremstilling av å kjøre prosesser
+  hideStatistics: Gjemmer statistikk
+  noQueue: Ingen kø
+  process: Prosess
+  processes: Prosesser
+  readyQueue: Beredt kø
+  resource: Ressurs
+  resources: Ressurser
+  responseTime: Responstid
+  showStatistics: Viser seg statistikk
+  simulationAtInitialState: Simulering på den første stat
+  simulationCompleted: Simulering fullført
+  state: Stat
+  statistics: Statistikk
+  statisticsOfProcesses: Statistikk av prosesser
+  statisticsOfTheSimulation: Statistikk av simuleringen
+  terminated: Avsluttet
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Ventende tid
+  blockedState: Stengt
+  executingState: å Kjøring
+  readyState: Beredt
+  terminatedState: Avsluttet
+  toActivateState: Aktivisere
+  about: 'Omtrent '
+  configurationSummary: Sammendrag av konfigurasjonen
+  defaultLayout: Standardlayout
+  exit: Utgang
+  file: Arkiv
+  help: Hjelp
+  modifyConfiguration: Modifiserer
+  newConfiguration: Ny
+  openConfiguration: åPner
+  save: Untatt
+  simulation: Simulering
+  views: Sikter
+  loadSavedConfigurationTT: Laster en spart konfigurasjon
+  modifyConfigurationTT: åPner konfigurasjonspanelet modifisere den nåværende konfigurasjon
+  moveBackwardStepTT: Flytter baklengs av en trinn
+  moveForwardStepTT: Flytter frem av en trinn
+  moveToFinalStateTT: Flytter til den endelig stat
+  moveToInitialStateTT: Flytter til den første stat
+  openConfigurationTT: åPner konfigurasjonspanelet starte en ny simulering
+  openHelpWindowTT: åPner hjelpevinduet
+  playAutomaticAdvancementTT: Leker den automatisk avansement
+  saveConfigurationTT: Untatt konfigurasjonen
+  setDelaySimulationTT: Setter utsettelsen for den automatisk avansement av simuleringen
+  stopAutomaticAdvancementTT: Stanser den automatisk avansement
+  abort: Aborterer
+  'no': Ingen
+  saveQ: Gjør De sparer konfigurasjonen ?
+  submit: Forelegger
+  'yes': Ja
+  activationTime: Aktiveringstid
+  assignmentPolicy: Tildelingspolitikk
+  basePriority: Baserer prioritet
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Velger berammelsespolitikken
+  executionTime: Utførelsestid
+  multiplicity: Flerfoldighet
+  name: Navn
+  processName: Navn av prosessen
+  preemption: Preemption
+  requestTime: Tid av anmodning
+  schedulingPolicy: Berammelsespolitikk
+  timeSlice: Time slice
+  dataInput: Data tilfører
+  accessesToResources: Adgangtil ressurser
+  policies: Politikker
+  defaultName: Standardnavn
+  add: Add
+  modify: Modifiserer
+  remove: Fjerner
+  accept: Aksepterer
+  processParameters: Parametre av prosesser
+  resourceParameters: Parametre av ressurser
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Parametre av tilganger
+  quantum: Quantum
+  requestDuration: Varighet av anmodningen
+  addNewRowTT: Tilføyer ny rekke
+  removeSelectedRowTT: Fjerner den valgt ut rekke
+  modifySelectedRowTT: Modifiserer den valgt ut rekke
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Bare for tid deler berammelsespolitikker
+  ER000: Error000 - Regnbuekonfigurasjonsarkiv ikke funnet eller korrumpert. Begynner standardkonfigurasjon
+  ER001: Error001 - åPnet arkiv korrumpert
+  ER002: Error002 - Arkiverer ikke spart
+  ER003: Error003 - Varighet av simuleringen er større enn 15000 ticks
+  ER004: Error004 - Prioritet ut av rekkevidde
+  ER005: Error005 - Utførelsestid ikke positiv
+  ER006: Error006 - Ressursanmodningstid ikke gyldig
+  ER007: Error007 - Flerfoldighet ikke positiv
+  ER008: Error008 - Ceiling priority ut av rekkevidde
+  ER009: Error009 - Varighet av tilgang er ikke gyldig
+  language: Språk
+  maximumLayout: Maksimum layout
+  ER010: Error010 - Inkompitabel adgang. Se bordet
+  error: Feil
+  exportHTML: Eksport (html)
+  exportYAML: Eksport (yaml)
+  themes: Seg
+  lafTT: Du må gjenstarte å søke denne blikk og stemning
+  zoom: 'Zoom:'
+  attributedHeld: Tildelt (Holdt)
+  requestBlocked: Forespurt (Blokkert)
+  cpuIdle: CPU Inaktiv
+  noContentConfigured: Ingen ressurser eller prosesser konfigurert.
+  lockProtocol: Låseprotokoll
+  scenarioTitle: Scenariotittel
+  scenarioDescription: Beskrivelse
+  schedClass: Klasse
+  deadline: Frist
+  period: Periode
+  runtimeBudget: Kjøretidsbudsjett
+  accessMode: Modus
+  cpuCores: CPU-kjerner
+  periodicHorizon: Periodisk horisont
+  priorityBoosted: Prioritet hevet
+  icppViolation: ICPP-brudd
+  comparePolicies: Sammenlign retningslinjer...
+  openExample: Åpne eksempel
+  playSpeed: Hastighet (s)

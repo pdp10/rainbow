@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: 지정
+  averageResponseTime: 평균 응답 시간
+  averageTurnAround: 평균 주변에 돌십시요
+  averageWaitingTime: 평균 대기 시간
+  blockedProcesses: 막은 과정
+  configurationFile: 구성 파일 (*.yaml)
+  cpuUsage: 중앙 처리 장치 사용법
+  cpuUsagePercentage: 중앙 처리 장치 사용법 (%)
+  deadlock: 교착상태
+  deadlockSimulationTerminated: 교착상태. 종결되는 가장
+  delay: 지연 (초의 10 분의 1)
+  graphOfResourcesAssignment: 자원 지정의 도표
+  graphOfRunningProcesses: 운영하는 과정의 도표
+  hideStatistics: 은신처 통계
+  noQueue: 큐
+  process: 과정
+  processes: 과정
+  readyQueue: 준비되어 있는 큐
+  resource: 자원
+  resources: 자원
+  responseTime: 응답 시간
+  showStatistics: 쇼 통계
+  simulationAtInitialState: 초기 상태에 가장
+  simulationCompleted: 가장은 완료했다
+  state: 국가
+  statistics: 통계
+  statisticsOfProcesses: 과정의 통계
+  statisticsOfTheSimulation: 가장의 통계
+  terminated: 종결하는
+  throughput: 두는 여물통
+  turnAround: 주변에 돌십시요
+  waitingTime: 대기 시간
+  blockedState: 막는
+  executingState: 달림
+  readyState: 준비되어 있는
+  terminatedState: 종결하는
+  toActivateState: 활성화한 위하여
+  about: '에 관하여 '
+  configurationSummary: 윤곽의 개요
+  defaultLayout: 과태 배치
+  exit: 출구
+  file: 파일
+  help: 도움
+  modifyConfiguration: 변경하십시요
+  newConfiguration: 새로운
+  openConfiguration: 열려있는
+  save: 를 제외하고
+  simulation: 가장
+  views: 전망
+  loadSavedConfigurationTT: 저장한 윤곽을 적재하십시요
+  modifyConfigurationTT: 현재 윤곽을 변경하기 위하여 윤곽 위원회를 열십시요
+  moveBackwardStepTT: 단계의 뒤에의 움직임
+  moveForwardStepTT: 단계의 앞으로의 움직임
+  moveToFinalStateTT: 최종 상태에 움직임
+  moveToInitialStateTT: 초기 상태에 움직임
+  openConfigurationTT: 새로운 가장을 시작하기 위하여 윤곽 위원회를 열십시요
+  openHelpWindowTT: 도움말 윈도우를 열십시요
+  playAutomaticAdvancementTT: 자동 전진을 하십시요
+  saveConfigurationTT: 윤곽를 제외하고
+  setDelaySimulationTT: 가장의 자동 전진을 위해 지연을 놓으십시요
+  stopAutomaticAdvancementTT: 자동 전진을 멈추십시요
+  abort: 비행 중지
+  'no': 아니다
+  saveQ: 너는 윤곽을 저장하고는가 싶는가?
+  submit: 복종시키십시요
+  'yes': 그렇다
+  activationTime: 활성화 시간
+  assignmentPolicy: 지정 방침
+  basePriority: 우선권
+  ceilingPriority: 천장 우선권
+  chooseTheSchedulingPolicy: 계획 방침을 선택하십시요
+  executionTime: 실행 시간
+  multiplicity: 다양성
+  name: 이름
+  processName: 과정의 이름
+  preemption: 선매
+  requestTime: 요구 시간
+  schedulingPolicy: 계획 방침
+  timeSlice: 시간 조각
+  dataInput: 자료 입력
+  accessesToResources: 자원에 접근
+  policies: 방침
+  defaultName: 디폴트 이름
+  add: 추가하십시요
+  modify: 변경하십시요
+  remove: 제거하십시요
+  accept: 수락
+  processParameters: 가공 매개변수
+  resourceParameters: 자원 매개변수
+  preemptive: 선매
+  ICPP: ICPP
+  accessParameters: 접근 매개변수
+  quantum: 양
+  requestDuration: 요구 내구
+  addNewRowTT: 새로운 줄을 추가하십시요
+  removeSelectedRowTT: 선정한 줄을 제거하십시요
+  modifySelectedRowTT: 선정한 줄을 변경하십시요
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: 단 시분할 계획 방침을 위해
+  ER000: Error000 - 발견하지 않으나 타락시키지 않는 무지개 구성 파일. 과태 윤곽을 초기화하십시요
+  ER001: Error001 - 타락시키는 열n 파일
+  ER002: Error002 - 저장하지 않는 파일
+  ER003: Error003 - 가장 내구 보다 큰15000의 진드기
+  ER004: Error004 - 범위에서 우선권
+  ER005: Error005 - 긍정 실행 시간
+  ER006: Error006 - 부당한 자원 요구 시간
+  ER007: Error007 - 긍정 다양성
+  ER008: Error008 - 범위에서 천장 우선권
+  ER009: Error009 - 부당한 접근 내구
+  language: 언어
+  maximumLayout: 최대 배치
+  ER010: Error010 - 상반되는 접근. 테이블을 보십시요
+  error: 과실
+  exportHTML: 수출 (html)
+  exportYAML: 수출 (yaml)
+  themes: 주제
+  lafTT: 당신은 이 품질을 적용하기 위하여 재시동해야 한다
+  zoom: '확대/축소:'
+  attributedHeld: 할당됨 (보유)
+  requestBlocked: 요청됨 (대기)
+  cpuIdle: CPU 유휴
+  noContentConfigured: 구성된 리소스나 프로세스가 없습니다.
+  lockProtocol: 잠금 프로토콜
+  scenarioTitle: 시나리오 제목
+  scenarioDescription: 설명
+  schedClass: 클래스
+  deadline: 마감 시간
+  period: 주기
+  runtimeBudget: 실행 예산
+  accessMode: 모드
+  cpuCores: CPU 코어
+  periodicHorizon: 주기 범위
+  priorityBoosted: 우선순위 상승
+  icppViolation: ICPP 위반
+  comparePolicies: 정책 비교...
+  openExample: 예제 열기
+  playSpeed: 속도 (초)

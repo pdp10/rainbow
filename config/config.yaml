@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json
+version: "2.0"
+application_name: Rainbow 4.0.0
+bounds:
+  max_number_processes: 100
+  max_number_resources: 100
+  max_number_accesses: 500
+  max_activation_time: 100
+  max_execution_time: 100
+  min_priority: -50
+  max_priority: 50
+  min_ceiling_priority: 0
+  max_ceiling_priority: 99
+  max_multiplicity: 99
+  max_quantum: 99
+  number_levels_MF_policies: 10
+ui:
+  language: English
+  theme: Light
+  look_and_feel: JavaFX

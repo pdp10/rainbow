@@ -101,7 +101,7 @@ Unlike batch-only simulation scripts, Rainbow allows you to create deterministic
   \item \textbf{Pure-JavaFX 27 User Interface:} Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, process bar charts, and instant \textbf{Light} and \textbf{Dark} themes.
   \item \textbf{Flexible Dockable Workspace:} Seven independent views can be dragged across four quadrants, minimized to the taskbar, maximized, detached into floating windows, or switched between \emph{Default layout} and \emph{Maximum layout}.
   \item \textbf{Scheduling, Linux Policies \& Lock Protocols:} Verified behavior across 19 CPU scheduling policies (including Linux CFS, EEVDF, \texttt{SCHED\_FIFO}, \texttt{SCHED\_RR}, \texttt{SCHED\_DEADLINE}, and Unified Linux), 7 resource assignment policies (including CFS-Fair, SRTF, and Reader/Writer locks), ICPP, and Linux \texttt{rt\_mutex} Priority Inheritance backed by automated JUnit 6 tests.
-  \item \textbf{24 Languages:} Full XML-based localization with persistent user preference.
+  \item \textbf{24 Languages:} Full YAML-based localization with persistent user preference.
 \end{itemize}
 
 % ------------------------------------------------------------------
@@ -180,22 +180,22 @@ Every tab header includes compact workspace controls and drag-and-drop behavior:
 \end{itemize}
 
 \subsection{Themes}
-Switch between \textbf{Light} and \textbf{Dark} modes at any time via \textbf{Themes} or the top-right toolbar toggle. The active theme persists automatically to \texttt{config/config.xml} and updates all charts, tables, graphs, and floating windows immediately.
+Switch between \textbf{Light} and \textbf{Dark} modes at any time via \textbf{Themes} or the top-right toolbar toggle. The active theme persists automatically to \texttt{config/config.yaml} and updates all charts, tables, graphs, and floating windows immediately.
 
 % ------------------------------------------------------------------
-\section{System Configuration (\texttt{config/config.xml})}
+\section{System Configuration (\texttt{config/config.yaml})}
 \label{sec:rainbow_config}
 % ------------------------------------------------------------------
 
-Application defaults and validation bounds are loaded on startup from \texttt{config/config.xml}. If the file is missing or malformed, Rainbow initializes built-in defaults. Table~\ref{tab:default_config} summarizes the default values in Rainbow 4.0.0.
+Application defaults and validation bounds are loaded on startup from \texttt{config/config.yaml} (validated against \texttt{schemas/rainbow-system-config.schema.json}). If the file is missing or malformed, Rainbow initializes built-in defaults. Table~\ref{tab:default_config} summarizes the default values in Rainbow 4.0.0.
 
 \begin{table}[H]
   \centering
-  \caption{Default configuration parameters in \texttt{config/config.xml}.}
+  \caption{Default configuration parameters in \texttt{config/config.yaml}.}
   \label{tab:default_config}
   \begin{tabular}{@{}lll@{}}
     \toprule
-    \textbf{XML Attribute} & \textbf{Default Value} & \textbf{Valid / Enforced Range} \\
+    \textbf{YAML Key} & \textbf{Default Value} & \textbf{Valid / Enforced Range} \\
     \midrule
     \texttt{application\_name}          & Rainbow 4.0.0 & Non-empty string \\
     \texttt{max\_number\_processes}     & 100           & $1 \le v \le 10000$ \\
@@ -358,7 +358,7 @@ When a non-preemptive resource is released and multiple processes wait in its bl
 \label{sec:languages}
 % ------------------------------------------------------------------
 
-Rainbow 4.0.0 includes 24 localized XML dictionaries under \texttt{language/}: English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Arabic, Hungarian, Indonesian, Persian, and Esperanto. Selecting a language in the \textbf{Language} menu translates the entire interface immediately and stores the choice in \texttt{config/config.xml}.
+Rainbow 4.0.0 includes 24 localized YAML dictionaries under \texttt{language/} (validated against \texttt{schemas/rainbow-language.schema.json}): English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Arabic, Hungarian, Indonesian, Persian, and Esperanto. Selecting a language in the \textbf{Language} menu translates the entire interface immediately and stores the choice in \texttt{config/config.yaml}.
 
 % ------------------------------------------------------------------
 \section{Menu Reference and Troubleshooting}

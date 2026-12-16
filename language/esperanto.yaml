@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Asigno
+  averageResponseTime: Mezumo respondo tempo
+  averageTurnAround: Mezumo turno ĉirkaŭ
+  averageWaitingTime: Mezumo atendotempo
+  blockedProcesses: Blokita procezoj
+  configurationFile: Agordo de dosiero (*.yaml)
+  cpuUsage: CPU Uzado
+  cpuUsagePercentage: CPU Uzado (%)
+  deadlock: Blokiĝo
+  deadlockSimulationTerminated: Blokiĝo. Simulado finita
+  delay: Prokrasto (dekono da sekundoj)
+  graphOfResourcesAssignment: Rimedo atribuo grafeo
+  graphOfRunningProcesses: Running procezoj grafeo
+  hideStatistics: Kaŝu statistikoj
+  noQueue: Ne vosto
+  process: Procezo
+  processes: Procezoj
+  readyQueue: Lerta vosto
+  resource: Rimedo
+  resources: Rimedoj
+  responseTime: Respondo tempo
+  showStatistics: Montru statistikoj
+  simulationAtInitialState: Simulado en la komenca stato
+  simulationCompleted: Simulado kompletigis
+  state: Ŝtato
+  statistics: Statistikoj
+  statisticsOfProcesses: Procezo statistikoj
+  statisticsOfTheSimulation: Simulado statistikoj
+  terminated: Finita
+  throughput: Traigivo
+  turnAround: Turni
+  waitingTime: Atendante tempo
+  blockedState: Blokita
+  executingState: Kurado
+  readyState: Lerta
+  terminatedState: Finita
+  toActivateState: Esti aktivigitaj
+  about: 'Pri '
+  configurationSummary: Agordo resumo
+  defaultLayout: Defaŭlta aranĝo
+  exit: Eliro
+  file: Dosiero
+  help: Helpo
+  modifyConfiguration: Modifu
+  newConfiguration: Nova dosiero
+  openConfiguration: Malfermi
+  save: Konservi
+  simulation: Simulado
+  views: Vidaĵoj
+  loadSavedConfigurationTT: Ŝargi konservitan agordon
+  modifyConfigurationTT: Malfermu la agordo panelo modifi la nuna agordo
+  moveBackwardStepTT: Movi paŝon malantaŭen
+  moveForwardStepTT: Movu paŝo antaŭeniras
+  moveToFinalStateTT: Movu al la fina stato
+  moveToInitialStateTT: Movu al la komenca stato
+  openConfigurationTT: Malfermu la agordo panelo komenci novan simulado
+  openHelpWindowTT: Malfermu la helpo fenestro
+  playAutomaticAdvancementTT: Ludu la aŭtomatan progreson
+  saveConfigurationTT: Konservi la agordon
+  setDelaySimulationTT: Ŝanĝu la malfruo por la aŭtomata progreson de la simulado
+  stopAutomaticAdvancementTT: Haltu la aŭtomatan progreson
+  abort: Haltu
+  'no': Ne
+  saveQ: Ĉu vi volas konservi la agordon?
+  submit: Sendi
+  'yes': Jes
+  activationTime: Aktivigo tempo
+  assignmentPolicy: Asigno politiko
+  basePriority: Bazo prioritato
+  ceilingPriority: Plafono prioritato
+  chooseTheSchedulingPolicy: Elektu la temptabelanta politiko
+  executionTime: Ekzekuto tempo
+  multiplicity: Multeco
+  name: Nomo
+  processName: Procezo nomo
+  preemption: Preemption
+  requestTime: Petoj tempo
+  schedulingPolicy: Temptabelanta politiko
+  timeSlice: Tempo tranĉaĵo
+  dataInput: Datumoj enigo
+  accessesToResources: Rimedo uzado
+  policies: Politikoj
+  defaultName: Defaŭlta nomo
+  add: Aldonu
+  modify: Modifu
+  remove: Forigu
+  accept: Akceptu
+  processParameters: Procezo parametroj
+  resourceParameters: Rimedo parametroj
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Rimedo uzado parametroj
+  quantum: Kvantuma
+  requestDuration: Petoj daŭro
+  addNewRowTT: Aldonu novajn vico
+  removeSelectedRowTT: Forigu la elektitan vico
+  modifySelectedRowTT: Modifu la elektitan vico
+  ICPPTT: Tuja Plafono Prioritato Protokolo
+  onlyForTimeSharingPoliciesTT: Tempo por dividi temptabelanta politikoj nur
+  ER000: Eraro000 - Rainbow agordo-dosiero ne troviĝis aŭ koruptita. \ nInitialise defaŭlta agordo
+  ER001: Eraro001 - Inaŭgurita dosiero koruptita
+  ER002: Eraro002 - Dosiero ne savitaj
+  ER003: Eraro003 - La daŭro de la simulado estas pli granda ol 15000 iksodojn
+  ER004: Eraro004 - Prioritato el gamo
+  ER005: Eraro005 - Ekzekuto tempo ne pozitiva
+  ER006: Eraro006 - Peto tempo de rimedo estas ne valida
+  ER007: Eraro007 - Multeco ne pozitiva
+  ER008: Eraro008 - Plafono prioritaton el gamo
+  ER009: Eraro009 - Aliro daŭro ne valida
+  language: Lingvo
+  maximumLayout: Maksimuma aranĝo
+  ER010: Eraro010 - Nekongrua aliro. Vidu la tablon
+  error: Eraro
+  exportHTML: Eksportu (html)
+  exportYAML: Eksportu (yaml)
+  themes: Temoj
+  lafTT: Vi devas restartigi apliki ĉi rigardo kaj sentas
+  zoom: 'Zomo:'
+  attributedHeld: Atribuita (Tenata)
+  requestBlocked: Petita (Blokita)
+  cpuIdle: CPU Senokupa
+  noContentConfigured: Neniuj rimedoj aŭ procezoj agorditaj.
+  lockProtocol: Ŝlosa protokolo
+  scenarioTitle: Scenara titolo
+  scenarioDescription: Priskribo
+  schedClass: Klaso
+  deadline: Limtempo
+  period: Periodo
+  runtimeBudget: Rultempa buĝeto
+  accessMode: Reĝimo
+  cpuCores: CPU-kernoj
+  periodicHorizon: Perioda horizonto
+  priorityBoosted: Prioritato altigita
+  icppViolation: ICPP-malobservo
+  comparePolicies: Kompari politikojn...
+  openExample: Malfermi ekzemplon
+  playSpeed: Rapido (s)

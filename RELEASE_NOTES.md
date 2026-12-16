@@ -18,7 +18,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ### Changed
 - **Modern Java Compatibility**: Targeted Java 25+ (`<source>25</source>`) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3, replacing deprecated APIs and removing unmaintained InfoNode/JGoodies/Swing-layout/JavaHelp JAR dependencies.
 - **Refactored Architecture**: Standardized packages and naming (`org.rainbow.config`, `org.rainbow.language`, `org.rainbow.scheduler.assignment`, camelCase methods across domain and scheduler classes) and decoupled `Simulation` from UI via `SimulationListener`.
-- **Language Support Fixes**: Audited and corrected all 24 XML translations (`nederlands.xml`, `chinese-simp.xml`, `chinese-trad.xml`, `id.png`, multi-word DOM attribute parsing, thread-safe fallback to English).
+- **Language Support Fixes**: Migrated all 24 translations and language metadata to schema-validated YAML (`language/*.yaml`, `schemas/rainbow-language.schema.json`), corrected localization keys (`nederlands.yaml`, `chinese-simp.yaml`, `chinese-trad.yaml`, `id.png`), and implemented thread-safe fallback to English.
 
 ### Fixed
 - **Scheduling & Resource Assignment Correctness**: Fixed ICPP blocking/waking on ceiling violations, elevated ceiling priority buckets in `HPF`/`PriorityRoundRobin`, `SRTF` sorted preemption ordering, `MF`/`PreemptiveMF` level promotion/demotion tracking, `HRRN` waiting-time calculation, and null/edge-case guards throughout `Scheduler`, `Evolution`, `Statistics`, and file I/O.

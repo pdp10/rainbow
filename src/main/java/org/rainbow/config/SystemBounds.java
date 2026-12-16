@@ -61,7 +61,7 @@ public record SystemBounds(
 	/**
 	 * Validates all fields against Rainbow's admissible configuration limits.
 	 *
-	 * @return the XML key name of the first out-of-range field, or {@code null} if all values are valid
+	 * @return the configuration key name of the first out-of-range field, or {@code null} if all values are valid
 	 */
 	public String findFirstInvalidField() {
 		if (maxProcessesNumber <= 0 || maxProcessesNumber > 10000) {

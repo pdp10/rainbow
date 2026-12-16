@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Ανάθεση
+  averageResponseTime: Μέσος χρόνος απόκρισης
+  averageTurnAround: Μέση στροφή γύρω
+  averageWaitingTime: Μέσος αναμονής χρόνος
+  blockedProcesses: Παρεμποδισμένες διαδικασίες
+  configurationFile: Αρχείο διαμόρφωσης (*.yaml)
+  cpuUsage: Χρήση ΚΜΕ
+  cpuUsagePercentage: Χρήση ΚΜΕ (%)
+  deadlock: Αδιέξοδο
+  deadlockSimulationTerminated: Αδιέξοδο. Προσομοίωση που ολοκληρώνεται
+  delay: Καθυστέρηση (δέκατο των δευτερολέπτων)
+  graphOfResourcesAssignment: Γραφική παράσταση της ανάθεσης των πόρων
+  graphOfRunningProcesses: Γραφική παράσταση του τρεξίματος των διαδικασιών
+  hideStatistics: Στατιστικές δορών
+  noQueue: Καμία σειρά αναμονής
+  process: Διαδικασία
+  processes: Διαδικασίες
+  readyQueue: Αναμείνετε τη σειρά αναμονής
+  resource: Πόρος
+  resources: Πόροι
+  responseTime: Χρόνος απόκρισης
+  showStatistics: Παρουσιάστε στατιστικές
+  simulationAtInitialState: Προσομοίωση στο αρχικό κράτος
+  simulationCompleted: Προσομοίωση που ολοκληρώνεται
+  state: Κράτος
+  statistics: Στατιστικές
+  statisticsOfProcesses: Στατιστικές των διαδικασιών
+  statisticsOfTheSimulation: Στατιστικές της προσομοίωσης
+  terminated: Ολοκληρωμένος
+  throughput: Throughput
+  turnAround: Turn around
+  waitingTime: Αναμονής χρόνος
+  blockedState: Εμποδισμένος
+  executingState: Τρέξιμο
+  readyState: Αναμείνετε
+  terminatedState: Ολοκληρωμένος
+  toActivateState: Για να ενεργοποιήσει
+  about: 'Περίπου '
+  configurationSummary: Περίληψη της διαμόρφωσης
+  defaultLayout: Σχεδιάγραμμα προεπιλογής
+  exit: Έξοδος
+  file: Αρχείο
+  help: Βοήθεια
+  modifyConfiguration: Τροποποιήστε
+  newConfiguration: Νέος
+  openConfiguration: Ανοικτός
+  save: Εκτός από
+  simulation: Προσομοίωση
+  views: Απόψεις
+  loadSavedConfigurationTT: Φορτώστε μια σωζόμενη διαμόρφωση
+  modifyConfigurationTT: Ανοίξτε την επιτροπή διαμόρφωσης για να τροποποιήσετε την τρέχουσα διαμόρφωση
+  moveBackwardStepTT: Κίνηση προς τα πίσω ενός βήματος
+  moveForwardStepTT: Κίνηση προς τα εμπρός ενός βήματος
+  moveToFinalStateTT: Κίνηση προς το τελικό κράτος
+  moveToInitialStateTT: Κίνηση προς το αρχικό κράτος
+  openConfigurationTT: Ανοίξτε την επιτροπή διαμόρφωσης για να αρχίσετε μια νέα προσομοίωση
+  openHelpWindowTT: Ανοίξτε το παράθυρο βοήθειας
+  playAutomaticAdvancementTT: Παίξτε την αυτόματη πρόοδο
+  saveConfigurationTT: Εκτός από τη διαμόρφωση
+  setDelaySimulationTT: Θέστε την καθυστέρηση για την αυτόματη πρόοδο της προσομοίωσης
+  stopAutomaticAdvancementTT: Σταματήστε την αυτόματη πρόοδο
+  abort: Αποβάλτε
+  'no': Αριθ
+  saveQ: Θέλετε να σώσετε τη διαμόρφωση;
+  submit: Υποβάλτε
+  'yes': Ναι
+  activationTime: Χρόνος ενεργοποίησης
+  assignmentPolicy: Πολιτική ανάθεσης
+  basePriority: Προτεραιότητα βάσεων
+  ceilingPriority: Ανώτατη προτεραιότητα
+  chooseTheSchedulingPolicy: Επιλέξτε την πολιτική σχεδιασμού
+  executionTime: Χρόνος εκτέλεσης
+  multiplicity: Πολλαπλότητα
+  name: Όνομα
+  processName: Όνομα της διαδικασίας
+  preemption: Δικαίωμα προτίμησης
+  requestTime: Χρόνος αιτήματος
+  schedulingPolicy: Σχέδιο της πολιτικής
+  timeSlice: Χρονική φέτα
+  dataInput: Εισαγωγή στοιχείων
+  accessesToResources: Προσβάσεις στους πόρους
+  policies: Πολιτικές
+  defaultName: Όνομα προεπιλογής
+  add: Προσθέστε
+  modify: Τροποποιήστε
+  remove: Αφαιρέστε
+  accept: Δεχτείτε
+  processParameters: Παράμετροι διαδικασίας
+  resourceParameters: Παράμετροι των πόρων
+  preemptive: Προαγοραστικός
+  ICPP: ICPP
+  accessParameters: Παράμετροι πρόσβασης
+  quantum: Κβάντο
+  requestDuration: Διάρκεια αιτήματος
+  addNewRowTT: Προσθέστε τη νέα σειρά
+  removeSelectedRowTT: Αφαιρέστε την επιλεγμένη σειρά
+  modifySelectedRowTT: Τροποποιήστε την επιλεγμένη σειρά
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Μόνο για τον καταμερισμό χρόνου που σχεδιάζει τις πολιτικές
+  ER000: Error000 - Αρχείο διαμόρφωσης που δεν βρίσκεται ή που αλλοιώνεται. Μονογράψτε τη διαμόρφωση προεπιλογής
+  ER001: Error001 - Ανοιγμένο αρχείο που αλλοιώνεται
+  ER002: Error002 - Αρχείο σωζόμενο
+  ER003: Error003 - Διάρκεια προσομοίωσης μεγαλύτερη από 15000 κρότωνες
+  ER004: Error004 - Προτεραιότητα από τη σειρά
+  ER005: Error005 - Χρόνος εκτέλεσης μη θετικός
+  ER006: Error006 - Χρόνος αιτήματος των πόρων μη έγκυρος
+  ER007: Error007 - Πολλαπλότητα μη θετική
+  ER008: Error008 - Ανώτατη προτεραιότητα από τη σειρά
+  ER009: Error009 - Διάρκεια πρόσβασης μη έγκυρη
+  language: Γλώσσα
+  maximumLayout: Μέγιστο σχεδιάγραμμα
+  ER010: Error010 - Ασυμβίβαστη πρόσβαση. Δείτε τον πίνακα
+  error: Λάθος
+  exportHTML: Εξαγωγή (html)
+  exportYAML: Εξαγωγή (yaml)
+  themes: θέματα
+  lafTT: Πρέπει να ξαναφύγετε για να εφαρμόσετε αυτό το βλέμμα και να αισθανθείτε
+  zoom: 'Εστίαση:'
+  attributedHeld: Εκχωρήθηκε (Κατέχεται)
+  requestBlocked: Αίτημα (Αποκλεισμένο)
+  cpuIdle: Αδράνεια CPU
+  noContentConfigured: Δεν έχουν ρυθμιστεί πόροι ή διεργασίες.
+  lockProtocol: Πρωτόκολλο κλειδώματος
+  scenarioTitle: Τίτλος σεναρίου
+  scenarioDescription: Περιγραφή
+  schedClass: Κλάση
+  deadline: Προθεσμία
+  period: Περίοδος
+  runtimeBudget: Χρόνος εκτέλεσης
+  accessMode: Λειτουργία
+  cpuCores: Πυρήνες CPU
+  periodicHorizon: Περιοδικός ορίζοντας
+  priorityBoosted: Αυξημένη προτεραιότητα
+  icppViolation: Παραβίαση ICPP
+  comparePolicies: Σύγκριση πολιτικών...
+  openExample: Άνοιγμα παραδείγματος
+  playSpeed: Ταχύτητα (s)

@@ -34,7 +34,7 @@ jobs:
           STAGE="dist/rainbow-${VERSION}"
           mkdir -p "${STAGE}/target"
           cp rainbow.sh rainbow.bat README.md RELEASE_NOTES.md LICENSE.txt "${STAGE}/"
-          cp -r config examples language doc "${STAGE}/"
+          cp -r config examples language doc schemas "${STAGE}/"
           cp target/rainbow-*-jar-with-dependencies.jar "${STAGE}/target/"
           mkdir -p dist/out
           tar -czf "dist/out/rainbow-${VERSION}.tar.gz" -C dist "rainbow-${VERSION}"

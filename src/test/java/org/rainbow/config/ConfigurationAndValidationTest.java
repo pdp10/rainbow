@@ -37,6 +37,7 @@ class ConfigurationAndValidationTest {
 
 	@Test
 	void configLoadsExpectedRangesAndDefaults() {
+		assertTrue(RainbowConfig.setRainbowConfig());
 		assertTrue(RainbowConfig.getApplicationName().startsWith("Rainbow"));
 		assertTrue(RainbowConfig.getMaxProcessesNumber() >= 1);
 		assertTrue(RainbowConfig.getMaxResourcesNumber() >= 1);

@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Kinevezés
+  averageResponseTime: Átlag válaszidő
+  averageTurnAround: Átlag turn around
+  averageWaitingTime: Átlagos váró idő
+  blockedProcesses: Zárolt eljárások
+  configurationFile: Konfiguráció kartotékolja (*.yaml)
+  cpuUsage: CPU használat
+  cpuUsagePercentage: CPU használat (%)
+  deadlock: Befagyás
+  deadlockSimulationTerminated: Befagyás. Szimulálást fejeztek be
+  delay: Késedelem (tizedike másodpercek)
+  graphOfResourcesAssignment: Az erőforrások kinevezésének a grafikonja
+  graphOfRunningProcesses: A futó eljárások grafikonja
+  hideStatistics: Irha statisztika
+  noQueue: Nincs sor
+  process: Eljárás
+  processes: Eljárások
+  readyQueue: Kész sor
+  resource: Erőforrás
+  resources: Erőforrások
+  responseTime: Válaszidő
+  showStatistics: Bemutatóstatisztika
+  simulationAtInitialState: Szimulálás a kezdőállapotnál
+  simulationCompleted: Szimulálást fejeztek be
+  state: Állam
+  statistics: Statisztika
+  statisticsOfProcesses: Az eljárások statisztikája
+  statisticsOfTheSimulation: A szimulálás statisztikája
+  terminated: Véget ért
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Váró idő
+  blockedState: Meggátolták
+  executingState: Végrehajtásban
+  readyState: Kész
+  terminatedState: Véget ért
+  toActivateState: Aktiválni
+  about: Körös-körül
+  configurationSummary: A konfiguráció összefoglalása
+  defaultLayout: Alapértelmezett alaprajz
+  exit: Kijárat
+  file: Fájl
+  help: Segít
+  modifyConfiguration: Módosít
+  newConfiguration: Új
+  openConfiguration: Kinyílik
+  save: Spórol
+  simulation: Szimulálás
+  views: Nézetek
+  loadSavedConfigurationTT: Tölts be egy megmentett konfigurációt
+  modifyConfigurationTT: Nyisd ki a konfiguráció panelt hogy módosítsd az aktuális konfigurációt
+  moveBackwardStepTT: Hátrafelé mozog egy lépés
+  moveForwardStepTT: Egy lépés lépés csatára
+  moveToFinalStateTT: Költözz el a végső államba
+  moveToInitialStateTT: Költözz el a kezdőállapotba
+  openConfigurationTT: Nyisd ki a konfiguráció panelt hogy indíts el egy új szimulálást
+  openHelpWindowTT: Nyisd ki a segítőablakot
+  playAutomaticAdvancementTT: Játszd az automatikus haladást
+  saveConfigurationTT: Mentsd meg a konfigurációt
+  setDelaySimulationTT: Állítsd be a késedelmet a szimulálás automatikus haladásának
+  stopAutomaticAdvancementTT: Állítsd le az automatikus haladást
+  abort: Felfüggesztés
+  'no': Nem
+  saveQ: Meg akarod menteni a konfigurációt?
+  submit: Engedelmeskedj
+  'yes': Igen
+  activationTime: Aktiválás idő
+  assignmentPolicy: Kinevezés politika
+  basePriority: Közönséges prioritás
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Válaszd a beütemező politikát
+  executionTime: Végrehajtás idő
+  multiplicity: Sokaság
+  name: Név
+  processName: Az eljárás neve
+  preemption: Preemption
+  requestTime: Kérés idő
+  schedulingPolicy: Politikát beütemezni
+  timeSlice: Time slice
+  dataInput: Adatinput
+  accessesToResources: Hozzáférések az erőforrásokhoz
+  policies: Politikák
+  defaultName: Alapértelmezett név
+  add: Adj össze
+  modify: Módosít
+  remove: Költözz ki
+  accept: Fogadd el
+  processParameters: Az eljárások paraméterei
+  resourceParameters: Az erőforrások paraméterei
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: A hozzáférések paraméterei
+  quantum: Kvantum
+  requestDuration: A kérés tartama
+  addNewRowTT: Adj hozzá új vitát
+  removeSelectedRowTT: Távolítsd el a kiválasztott vitát
+  modifySelectedRowTT: Módosítsd a kiválasztott vitát
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Csak időosztásos ütemezés-politikákért
+  ER000: Error000 - Szivárvány konfiguráció fájlt nem találtak meg vagy megvesztegették. Inicializálj alapértelmezett konfigurációt
+  ER001: Error001 - Kinyitott fájlt vesztegettek meg
+  ER002: Error002 - Fájl, amit nem mentettek meg
+  ER003: Error003 - A szimulálás tartama nagyobb, mint 15000 ketyegés
+  ER004: Error004 - Prioritás tartományból
+  ER005: Error005 - Végrehajtás idő nem pozitív
+  ER006: Error006 - Az erőforrás kérés ideje nem érvényes
+  ER007: Error007 - Sokaság nem pozitív
+  ER008: Error008 - Ceiling priority tartományból
+  ER009: Error009 - A hozzáférés tartama nem érvényes
+  language: Nyelv
+  maximumLayout: Maximális alaprajz
+  ER010: Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt
+  error: Hiba
+  exportHTML: Exportáld (html)
+  exportYAML: Exportáld (yaml)
+  themes: Téma
+  lafTT: Önnek kell újraindít -hoz alkalmaz ez megjelenés és megtapint
+  zoom: 'Nagyítás:'
+  attributedHeld: Kiosztva (Foglalt)
+  requestBlocked: Igényelve (Blokkolt)
+  cpuIdle: CPU Tétlen
+  noContentConfigured: Nincs beállított erőforrás vagy folyamat.
+  lockProtocol: Zárolási protokoll
+  scenarioTitle: Szituáció címe
+  scenarioDescription: Leírás
+  schedClass: Osztály
+  deadline: Határidő
+  period: Periódus
+  runtimeBudget: Futási keret
+  accessMode: Mód
+  cpuCores: CPU magok
+  periodicHorizon: Periodikus horizont
+  priorityBoosted: Prioritás megemelve
+  icppViolation: ICPP megsértés
+  comparePolicies: Ütemezők összehasonlítása...
+  openExample: Példa megnyitása
+  playSpeed: Sebesség (s)

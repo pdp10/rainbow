@@ -31,7 +31,7 @@ public enum ConcurrencyProtocol {
 	}
 
 	/**
-	 * Returns the human-readable protocol name used in configuration UI and XML exports.
+	 * Returns the human-readable protocol name used in configuration UI and YAML/HTML exports.
 	 *
 	 * @return protocol display label
 	 */

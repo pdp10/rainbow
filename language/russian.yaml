@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Закрепление
+  averageResponseTime: Среднее время отклика
+  averageTurnAround: Среднее оборотное время
+  averageWaitingTime: Среднее время ожидания
+  blockedProcesses: Блокированные процессы
+  configurationFile: Файл конфигурации(*.yaml)
+  cpuUsage: Использование центрального процессора
+  cpuUsagePercentage: Использование центрального процессора (%)
+  deadlock: Взаимная блокировка (deadlock)
+  deadlockSimulationTerminated: Взаимная блокировка. Моделирование закончено.
+  delay: Время задержки (десятые секунды)
+  graphOfResourcesAssignment: График распределения ресурсов
+  graphOfRunningProcesses: График выполняемых процессов
+  hideStatistics: Скрыть статистические данные
+  noQueue: Очередь отсутствует
+  process: Процесс
+  processes: Процессы
+  readyQueue: Очередь готовых процессов
+  resource: Ресурс
+  resources: Ресурсы
+  responseTime: Время отклика
+  showStatistics: Показать статистику
+  simulationAtInitialState: Моделирование в начальном состоянии
+  simulationCompleted: Моделирование закончено
+  state: Состояние
+  statistics: Статистика
+  statisticsOfProcesses: Статистика процессов
+  statisticsOfTheSimulation: Статистика моделирования
+  terminated: Завершенные
+  throughput: Пропускная способность
+  turnAround: Оборотное время
+  waitingTime: Время  ожидания
+  blockedState: Заблокирован
+  executingState: Исполняется
+  readyState: Готовый
+  terminatedState: Завершен
+  toActivateState: К запуску
+  about: 'О программе '
+  configurationSummary: Описание конфигурации
+  defaultLayout: Вид по умолчанию
+  exit: Выход
+  file: Файл
+  help: Справка
+  modifyConfiguration: Изменить
+  newConfiguration: Новая
+  openConfiguration: Открыть
+  save: Сохранить
+  simulation: Моделирование
+  views: Вид
+  loadSavedConfigurationTT: Загрузить сохраненную конфигурацию
+  modifyConfigurationTT: Открыть панель управления для изменения текущей кофигурации
+  moveBackwardStepTT: Шаг назад
+  moveForwardStepTT: Шаг вперед
+  moveToFinalStateTT: Перейти к конечному состоянию
+  moveToInitialStateTT: Перейти к начальному состоянию
+  openConfigurationTT: Открыть панель конфигурации для запуска нового сеанса моделирования
+  openHelpWindowTT: Открыть окно справки
+  playAutomaticAdvancementTT: Запустить автоматическое воспроизведение
+  saveConfigurationTT: Сохранить конфигурацию
+  setDelaySimulationTT: Установить задержку для автоматического воспроизведения сеанса моделирования
+  stopAutomaticAdvancementTT: Прекратить автоматическое воспроизведение
+  abort: Отмена
+  'no': Нет
+  saveQ: Сохранить конфигурацию?
+  submit: Применить
+  'yes': Да
+  activationTime: Время активации
+  assignmentPolicy: Политика распределения
+  basePriority: Базовый приоритет
+  ceilingPriority: Предельный приоритет
+  chooseTheSchedulingPolicy: Выбрать политику планирования
+  executionTime: Время исполнения
+  multiplicity: Множественность
+  name: Имя
+  processName: Имя процесса
+  preemption: Приоритетное прерывание
+  requestTime: Время запроса
+  schedulingPolicy: Политика планирования
+  timeSlice: Квант времени
+  dataInput: Введение данных
+  accessesToResources: Доступ к ресурсам
+  policies: Политика
+  defaultName: Имя по умолчанию
+  add: Добавить
+  modify: Изменить
+  remove: Удалить
+  accept: Применить
+  processParameters: Параметры процессов
+  resourceParameters: Параметры ресурсов
+  preemptive: Приоритетный
+  ICPP: ICCP
+  accessParameters: Параметры доступа
+  quantum: Квант
+  requestDuration: Продолжительность запроса
+  addNewRowTT: Добавить ряд
+  removeSelectedRowTT: Удалить выделенный ряд
+  modifySelectedRowTT: Изменить выделенный ряд
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Только для политик планирования с разделением времени
+  ER000: Error000 - Файл конфигурации Rainbow не найден или испорчен.\nУстановлена конфигурация по умолчанию
+  ER001: Error001 - Открытый файл испорчен
+  ER002: Error002 - Файл не сохранен
+  ER003: Error003 - Продолжительность моделирования превышает 15000 тактов
+  ER004: Error004 - Недопустимое значение приоритета
+  ER005: Error005 - Значение времени исполнения не положительное
+  ER006: Error006 - Недопустимое значение времени запроса ресурса
+  ER007: Error007 - Множественность не положительна
+  ER008: Error008 - Значение предельного приоритета вне допустимого диапазона
+  ER009: Error009 - Продолжительность доступа вне допустимых значений
+  language: Язык
+  maximumLayout: Максимальный план
+  ER010: Error010 - Несовместимый доступ. См. таблицу
+  error: Ошибка
+  exportHTML: Экспорт (html)
+  exportYAML: Экспорт (yaml)
+  themes: тема
+  lafTT: Вы должны reboot для того чтобы приложить этот взгляд и почувствовать
+  zoom: 'Масштаб:'
+  attributedHeld: Назначен (Удерживается)
+  requestBlocked: Запрошен (Заблокирован)
+  cpuIdle: Простой ЦП
+  noContentConfigured: Ресурсы и процессы не настроены.
+  lockProtocol: Протокол блокировки
+  scenarioTitle: Название сценария
+  scenarioDescription: Описание
+  schedClass: Класс
+  deadline: Крайний срок
+  period: Период
+  runtimeBudget: Бюджет времени
+  accessMode: Режим
+  cpuCores: Ядра ЦП
+  periodicHorizon: Периодический горизонт
+  priorityBoosted: Приоритет повышен
+  icppViolation: Нарушение ICPP
+  comparePolicies: Сравнить политики...
+  openExample: Открыть пример
+  playSpeed: Скорость (с)

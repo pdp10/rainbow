@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Tugas
+  averageResponseTime: Waktu jawaban pukul rata
+  averageTurnAround: Rata-rata turn around
+  averageWaitingTime: Pukul rata waktu menunggu
+  blockedProcesses: Menghalangi diproses
+  configurationFile: Arsip bentuk ( *.yaml )
+  cpuUsage: Pemakaian cpu
+  cpuUsagePercentage: Pemakaian cpu (%)
+  deadlock: Jalan buntu
+  deadlockSimulationTerminated: Jalan buntu. pekerjaan tiruan diakhiri
+  delay: Kelambatan (kesepuluh detik)
+  graphOfResourcesAssignment: Grafik tugas sumber penghasilan
+  graphOfRunningProcesses: Grafik berlari diproses
+  hideStatistics: Statistik kulit
+  noQueue: Tidak antri
+  process: Proses
+  processes: Proses
+  readyQueue: Antri siap
+  resource: Sumber
+  resources: Sumber
+  responseTime: Waktu jawaban
+  showStatistics: Statistik menunjukan
+  simulationAtInitialState: Pekerjaan tiruan pada negara memaraf
+  simulationCompleted: Pekerjaan tiruan diselesaikan
+  state: Menyatakan
+  statistics: Statistik
+  statisticsOfProcesses: Statistik memproses
+  statisticsOfTheSimulation: Statistik pekerjaan tiruan
+  terminated: Mengakhiri
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Waktu menunggu
+  blockedState: Menghalangi
+  executingState: Menjalankan
+  readyState: Siap
+  terminatedState: Mengakhiri
+  toActivateState: Untuk mengaktipkan
+  about: Tentang
+  configurationSummary: Ringkasan bentuk
+  defaultLayout: Susunan kegagalan
+  exit: Pergi
+  file: Arsip
+  help: Membantu
+  modifyConfiguration: Memodifikasi
+  newConfiguration: Baru
+  openConfiguration: Membuka
+  save: Menabung
+  simulation: Simulasi
+  views: Memandang
+  loadSavedConfigurationTT: Beban bentuk diselamatkan
+  modifyConfigurationTT: Membuka sehelai papan bentuk ke memodifikasi bentuk arus
+  moveBackwardStepTT: Terbelakang gerak langkah
+  moveForwardStepTT: Depan gerak langkah
+  moveToFinalStateTT: Gerak untuk negara akhir
+  moveToInitialStateTT: Gerak untuk negara memaraf
+  openConfigurationTT: Membuka sehelai papan bentuk untuk start pekerjaan tiruan baru
+  openHelpWindowTT: Membuka jendela membantu
+  playAutomaticAdvancementTT: Main seperti kemajuan otomatis
+  saveConfigurationTT: Menyelamatkan bentuk
+  setDelaySimulationTT: Kumpulan kelambatan untuk seperti kemajuan otomatis pekerjaan tiruan
+  stopAutomaticAdvancementTT: Berhenti seperti kemajuan otomatis
+  abort: Menggugurkan
+  'no': Tidak
+  saveQ: Melakukan kamu ingin untuk menyelamatkan bentuk
+  submit: Menyampaikan
+  'yes': Ya
+  activationTime: Waktu penggerakan
+  assignmentPolicy: Kebijakan tugas
+  basePriority: 'Prioritas kaki '
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Memilih kebijakan skeduling
+  executionTime: Waktu pelaksanaan
+  multiplicity: Serbaragam
+  name: Menyebut
+  processName: Nama cara
+  preemption: Preemption
+  requestTime: Waktu permintaan
+  schedulingPolicy: Kebijakan skeduling
+  timeSlice: Time slice
+  dataInput: Input data
+  accessesToResources: Mengakses ke sumber penghasilan
+  policies: Menjaga
+  defaultName: Nama kegagalan
+  add: Menambahkan
+  modify: Memodifikasi
+  remove: Memindahkan
+  accept: Menerima
+  processParameters: Parameter memproses
+  resourceParameters: Parameter sumber penghasilan
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Parameter mengakses
+  quantum: Kuantum
+  requestDuration: Lamanya permintaan
+  addNewRowTT: Jajaran baru menjumlahkan
+  removeSelectedRowTT: Memindahkan jajaran dipilih
+  modifySelectedRowTT: Memodifikasi jajaran dipilih
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Hanya untuk waktu berbagi skeduling policies
+  ER000: 'Error000 - Arsip bentuk pelangi tidak menemukan atau merusak . Initialize bentuk kegagalan '
+  ER001: Error001 - Arsip membuka dirusak
+  ER002: Error002 - Arsip tidak menyelamatkan
+  ER003: Error003 - Lamanya pekerjaan tiruan lebih besar dari 15000 detik
+  ER004: Error004 - Prioritas luar cakupan
+  ER005: Error005 - Waktu pelaksanaan tidak positif
+  ER006: 'Error006 - Waktu permintaan sumber penghasilan tidak sah '
+  ER007: Error007 - Serbaragam tidak positif
+  ER008: Error008 - Ceiling priority luar cakupan
+  ER009: Error009 - Lamanya mengakses tidak sah
+  language: Bahasa
+  maximumLayout: Susunan maksimum
+  ER010: Error010 - Tidak rukun mengakses . melihat meja
+  error: Kesalahan
+  exportHTML: Eksport (html)
+  exportYAML: Eksport (yaml)
+  themes: Tema
+  lafTT: Anda harus menyalakan kembali untuk mempergunakan pandangan dan rasa ini
+  zoom: 'Perbesaran:'
+  attributedHeld: Dialokasikan (Dipegang)
+  requestBlocked: Diminta (Terblokir)
+  cpuIdle: CPU Menganggur
+  noContentConfigured: Belum ada sumber daya atau proses.
+  lockProtocol: Protokol penguncian
+  scenarioTitle: Judul skenario
+  scenarioDescription: Deskripsi
+  schedClass: Kelas
+  deadline: Tenggat waktu
+  period: Periode
+  runtimeBudget: Kuota waktu
+  accessMode: Mode
+  cpuCores: Inti CPU
+  periodicHorizon: Horizon periodik
+  priorityBoosted: Prioritas Dinaikkan
+  icppViolation: Pelanggaran ICPP
+  comparePolicies: Bandingkan kebijakan...
+  openExample: Buka contoh
+  playSpeed: Kecepatan (d)

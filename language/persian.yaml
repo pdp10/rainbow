@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: واگذاری
+  averageResponseTime: مدت زمان پاسخگویی میانگین به دست بیاورید
+  averageTurnAround: Average turn around
+  averageWaitingTime: زمان انتظارمیانگین به دست بیاورید
+  blockedProcesses: فراروندبازداشته شده ها
+  configurationFile: فایل پیکربندی (*.yaml)
+  cpuUsage: استفاده واحدپردازشگر
+  cpuUsagePercentage: استفاده واحدپردازشگر (%)
+  deadlock: بن بست
+  deadlockSimulationTerminated: بن بستشبیه سازی پایان داد
+  delay: ' ) دهمین ثانیه ها ( نگه بدارید'
+  graphOfResourcesAssignment: ازواگذاری منابع به صورت نمودارنشان بدهید
+  graphOfRunningProcesses: به صورت نمودارنشان بدهیدازاداره کردن پیش برود
+  hideStatistics: آمارمخفی بشوید
+  noQueue: هیچ ردیف
+  process: فرایند
+  processes: جریانها
+  readyQueue: صف حاضر
+  resource: منابع
+  resources: منابع
+  responseTime: مدت زمان پاسخگویی
+  showStatistics: آمارنشان بدهید
+  simulationAtInitialState: شبیه سازی در ) به ( وضعیت ابتدائی
+  simulationCompleted: شبیه سازی کامل شده
+  state: ایالت
+  statistics: آمار
+  statisticsOfProcesses: آمارجریانها
+  statisticsOfTheSimulation: آمارازشبیه سازی
+  terminated: پایان داده شده
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: زمان منتظر
+  blockedState: بلوک
+  executingState: دراجرا
+  readyState: آماده
+  terminatedState: پایان داده شده
+  toActivateState: به فعال می کند
+  about: 'درباره '
+  configurationSummary: خلاصه ازپیکربند
+  defaultLayout: طرح پیش فرض
+  exit: خارج بشوید
+  file: فایل
+  help: راهنما
+  modifyConfiguration: اصلاح کنی
+  newConfiguration: جدید
+  openConfiguration: باز
+  save: ذخیره بنمایید
+  simulation: شبیه سازی
+  views: نظرات
+  loadSavedConfigurationTT: یک پیکربندی ذخیره شده منتقل کنید
+  modifyConfigurationTT: بازصفحه پیکربندی که پیکربندی جاری اصلاح می کن
+  moveBackwardStepTT: ماقبل انتقال ازیک مرحله ای
+  moveForwardStepTT: انتقال جلویی ازیک مرحله ای
+  moveToFinalStateTT: انتقال به وضعیت آخری
+  moveToInitialStateTT: انتقال به وضعیت ابتدائی
+  openConfigurationTT: بازصفحه پیکربندی که یک شبیه سازی جدیدشروع می کند
+  openHelpWindowTT: بازپنجره راهنما
+  playAutomaticAdvancementTT: بازی پیشرفت خودکار
+  saveConfigurationTT: پیکربندی ذخیره بنمایید
+  setDelaySimulationTT: تاخیربرای پیشرفت خودکارشبیه سازی تعیین کنید
+  stopAutomaticAdvancementTT: پیشرفت خودکارتوقف کنید
+  abort: ناقص بگذارید
+  'no': نه
+  saveQ: شمامی خواهیدکه پیکربندی ؟ذخیره بنمایید
+  submit: ارسال
+  'yes': بلی
+  activationTime: زمان فعال سازی
+  assignmentPolicy: خطمشی واگذاری
+  basePriority: اولویت پایه
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: خطمشی زمان بندی انتخاب کنید
+  executionTime: زمان اجرا
+  multiplicity: تعدد
+  name: نام
+  processName: نام ازفرآیند
+  preemption: انحصار
+  requestTime: زمان درخواست
+  schedulingPolicy: خطمشی زمان بندی
+  timeSlice: Time slice
+  dataInput: ورودی داده ها
+  accessesToResources: دستیابی هابه منابع
+  policies: خطمشی
+  defaultName: نام پیش فرض
+  add: اضافه بنمایید
+  modify: اصلاح کنی
+  remove: خارج کنید
+  accept: بپذیرید
+  processParameters: پارامترهافرآیندها
+  resourceParameters: پارامترهامنابع
+  preemptive: انحصاری
+  ICPP: ICPP
+  accessParameters: پارامترهادستیابی ها
+  quantum: کوانتوم
+  requestDuration: مدت درخواست
+  addNewRowTT: سطرجدیداضافه بنمایید
+  removeSelectedRowTT: سطرانتحاب شده خارج کنید
+  modifySelectedRowTT: سطرانتحاب شده اصلاح کنی
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: تنهابرای خطمشی زمان بندی اشتراک زمانی
+  ER000: Error000 - فایل پیکربندی نه یامعیوب بوده شده یافت. پیکربندی پیش فرض مقداراولیه بدهید
+  ER001: Error001 - فایل بازشده معیوب بوده شده
+  ER002: Error002 - فایل نه ذخیره نمود
+  ER003: Error003 - مدت شبیه سازی بزرگتراز ۱۵۰۰۰ نشانه است
+  ER004: Error004 - اولویت ) با ( خارج ازمحدوده
+  ER005: Error005 - زمان اجراهیچ مثبت
+  ER006: Error006 - زمان درخواست ازمنبع معتبرنیست
+  ER007: Error007 - تعددهیچ مثبت
+  ER008: Error008 - Ceiling priority  ) با ( خارج ازمحدوده
+  ER009: Error009 - مدت دستیابی معتبرنیست
+  language: زبان
+  maximumLayout: طرح بیشترین حد
+  ER010: Error010 - دستیابی ناسازگار. جدول راببینید
+  error: خطا
+  exportHTML: (html) صادراتی
+  exportYAML: (yaml) صادراتی
+  themes: موضوع
+  lafTT: شمابایدباردیگرشروع بکنیدکه درخواست کنیداین نگاه بکندواحساس بکند
+  zoom: 'بزرگنمایی:'
+  attributedHeld: تخصیص‌یافته (در اختیار)
+  requestBlocked: درخواستی (مسدود)
+  cpuIdle: پردازنده بیکار
+  noContentConfigured: منبع یا فرآیندی پیکربندی نشده است.
+  lockProtocol: پروتکل قفل
+  scenarioTitle: عنوان سناریو
+  scenarioDescription: توضیحات
+  schedClass: کلاس
+  deadline: ضرب‌الاجل
+  period: دوره
+  runtimeBudget: سهم زمان اجرا
+  accessMode: حالت
+  cpuCores: هسته‌های پردازنده
+  periodicHorizon: افق دوره‌ای
+  priorityBoosted: اولویت افزایش یافت
+  icppViolation: نقض ICPP
+  comparePolicies: مقایسه سیاست‌ها...
+  openExample: باز کردن مثال
+  playSpeed: سرعت (ثانیه)

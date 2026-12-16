@@ -1,0 +1,140 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Assegnazione
+  averageResponseTime: Tempo medio di risposta
+  averageTurnAround: Tempo medio di turn around
+  averageWaitingTime: Tempo medio di attesa
+  blockedProcesses: Processi bloccati
+  configurationFile: File di configurazione (*.yaml)
+  cpuUsage: Uso CPU
+  cpuUsagePercentage: Uso CPU (%)
+  deadlock: Stallo
+  deadlockSimulationTerminated: Stallo. Simulazione terminata
+  delay: Delay (decimi di secondo)
+  graphOfResourcesAssignment: Grafico dell'assegnazione delle risorse
+  graphOfRunningProcesses: Grafico dei processi in esecuzione
+  hideStatistics: Nascondi statistiche
+  noQueue: Nessuna coda
+  process: Processo
+  processes: Processi
+  readyQueue: Coda pronti
+  resource: Risorsa
+  resources: Risorse
+  responseTime: Tempo di risposta
+  showStatistics: Mostra statistiche
+  simulationAtInitialState: Simulazione allo stato iniziale
+  simulationCompleted: Simulazione completata
+  state: Stato
+  statistics: Statistiche
+  statisticsOfProcesses: Statistiche dei processi
+  statisticsOfTheSimulation: Statistiche della simulazione
+  terminated: Terminati
+  throughput: Troughput
+  turnAround: Tempo di Turn around
+  waitingTime: Tempo di attesa
+  blockedState: Bloccato
+  executingState: In esecuzione
+  readyState: Pronto
+  terminatedState: Terminato
+  toActivateState: Da attivare
+  about: 'Riguardo '
+  configurationSummary: Sommario della configurazione
+  defaultLayout: Default layout
+  exit: Esci
+  file: File
+  help: Aiuto
+  modifyConfiguration: Modifica
+  newConfiguration: Nuova
+  openConfiguration: Apri
+  save: Salva
+  simulation: Simulazione
+  views: Viste
+  loadSavedConfigurationTT: Carica una configurazione salvata
+  modifyConfigurationTT: Apri il pannello della configurazione per modificare la configurazione corrente
+  moveBackwardStepTT: Vai indietro di un passo
+  moveForwardStepTT: Vai avanti di un passo
+  moveToFinalStateTT: Vai allo stato finale
+  moveToInitialStateTT: Vai allo stato iniziale
+  openConfigurationTT: Apri il pannello della configurazione per iniziare una nuova simulazione
+  openHelpWindowTT: Apri la finestra di aiuto
+  playAutomaticAdvancementTT: Attiva l'avanzamento automatico
+  saveConfigurationTT: Salva la configurazione
+  setDelaySimulationTT: Setta il passo di avanzamento della simulazione
+  stopAutomaticAdvancementTT: Disattiva l'avanzamento automatico
+  abort: Annulla
+  'no': 'No'
+  saveQ: Vuoi salvare la configurazione?
+  submit: Applica
+  'yes': Si
+  activationTime: Tempo di attivazione
+  assignmentPolicy: Politica di assegnazione
+  basePriority: Priorità base
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Scegli la politica di ordinamento
+  executionTime: Tempo di esecuzione
+  multiplicity: Molteplicità
+  name: Nome
+  processName: Nome del processo
+  preemption: Prerilasciabile
+  requestTime: Tempo di richiesta
+  schedulingPolicy: Politica di ordinamento
+  timeSlice: Time slice
+  dataInput: Inserimento dati
+  accessesToResources: Accessi a risorse
+  policies: Politiche
+  defaultName: Nome di default
+  add: Aggiungi
+  modify: Modifica
+  remove: Rimuovi
+  accept: Accetta
+  processParameters: Parametri dei processi
+  resourceParameters: Parametri delle risorse
+  preemptive: Prerilasciabile
+  ICPP: ICPP
+  accessParameters: Parametri di accesso
+  quantum: Quanto
+  requestDuration: Durata richiesta
+  addNewRowTT: Aggiungi una nuova riga
+  removeSelectedRowTT: Rimuovi la riga selezionata
+  modifySelectedRowTT: Modifica la riga selezionata
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Solo per le politiche di ordinamento time sharing
+  ER000: Error000 - File di configurazione Rainbow non trovato o corrotto.\nIniziazione configurazione di default
+  ER001: Error001 - File aperto corrotto
+  ER002: Error002 - File non salvato
+  ER003: Error003 - Durata simulazione superiore ai 15000 istanti
+  ER004: Error004 - Priorità non ammissibile
+  ER005: Error005 - Tempo di esecuzione non positivo
+  ER006: Error006 - Tempo di richiesta di risorsa non valido
+  ER007: Error007 - Molteplicità non positiva
+  ER008: Error008 - Ceiling priority non ammissibile
+  ER009: Error009 - Durata di accesso non valido
+  language: Lingua
+  maximumLayout: Layout massimo
+  ER010: Error010 - Accesso incompatibile. Guarda la tabella
+  error: Errore
+  exportHTML: Esporta (html)
+  exportYAML: Esporta (yaml)
+  themes: Temi
+  lafTT: Per applicare il look and feel devi riavviare
+  zoom: 'Zoom:'
+  attributedHeld: Assegnato (Occupato)
+  requestBlocked: Richiesto (Bloccato)
+  cpuIdle: CPU Inattiva
+  noContentConfigured: Nessuna risorsa o processo configurato.
+  lockProtocol: Protocollo di lock
+  scenarioTitle: Titolo scenario
+  scenarioDescription: Descrizione
+  schedClass: Classe
+  deadline: Scadenza
+  period: Periodo
+  runtimeBudget: Budget CPU
+  accessMode: Modalità
+  cpuCores: Core CPU
+  periodicHorizon: Orizzonte periodico
+  priorityBoosted: Priorità Elevata
+  icppViolation: Violazione ICPP
+  comparePolicies: Confronta politiche...
+  openExample: Apri esempio
+  playSpeed: Velocità (s)

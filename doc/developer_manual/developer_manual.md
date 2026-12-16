@@ -63,7 +63,7 @@ Rainbow uses **GitHub Actions**:
 | `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
 | `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
 | `org.rainbow.io` | Schema-validated YAML v2.0 load/save (`schemas/rainbow-configuration.schema.json`) and HTML export (`ConfigurationFileService`). |
-| `org.rainbow.language` | Multi-language XML bundle loader and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
+| `org.rainbow.language` | Multi-language YAML bundle loader (`schemas/rainbow-language.schema.json`) and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |

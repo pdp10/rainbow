@@ -15,32 +15,35 @@ package org.rainbow.config;
 
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.FactoryConfigurationError;
-import javax.xml.parsers.ParserConfigurationException;
 import org.rainbow.language.Language;
-import org.w3c.dom.Document;
-import org.w3c.dom.NamedNodeMap;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.SAXException;
+import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
  * Global configuration facade backed by an atomic {@link SystemBounds} snapshot
- * and XML persistence ({@code config/config.xml} with {@code ~/.config/rainbow/config.xml} fallback).
+ * and YAML persistence ({@code config/config.yaml} conforming to
+ * {@code schemas/rainbow-system-config.schema.json} with
+ * {@code ~/.config/rainbow/config.yaml} fallback).
  *
  * @author Piero Dalle Pezze
  */
@@ -52,7 +55,11 @@ public final class RainbowConfig {
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
 
-	private static final String RELATIVE_CONFIG_PATH = "config/config.xml";
+	private static final String SCHEMA_VERSION = "2.0";
+	private static final String RELATIVE_CONFIG_PATH = "config/config.yaml";
+
+	private static final Set<String> ROOT_KEYS = Set.of("version", "application_name", "bounds", "ui");
+	private static final Set<String> UI_KEYS = Set.of("language", "theme", "look_and_feel");
 
 	private static final AtomicReference<SystemBounds> boundsRef =
 			new AtomicReference<SystemBounds>(SystemBounds.defaults());
@@ -112,12 +119,6 @@ public final class RainbowConfig {
 	private RainbowConfig() {
 	}
 
-	/**
-	 * Resolves the preferred configuration file for reading, checking workspace-relative
-	 * {@code config/config.xml} first and falling back to user config directory.
-	 *
-	 * @return readable {@link File} candidate
-	 */
 	private static File resolveReadFile() {
 		File local = new File(RELATIVE_CONFIG_PATH);
 		if (local.isFile()) {
@@ -130,9 +131,6 @@ public final class RainbowConfig {
 		return local;
 	}
 
-	/**
-	 * Resolves a writable configuration file path.
-	 */
 	private static Path resolveWritePath() {
 		Path local = Paths.get(RELATIVE_CONFIG_PATH);
 		if (Files.isWritable(local) || (local.getParent() != null && Files.isWritable(local.getParent()))) {
@@ -152,50 +150,75 @@ public final class RainbowConfig {
 	}
 
 	private static Path userConfigPath() {
-		return getUserConfigDirectory().resolve("config.xml");
+		return getUserConfigDirectory().resolve("config.yaml");
 	}
 
 	/**
-	 * Initializes Rainbow configuration from XML ({@code config/config.xml}, user config,
+	 * Initializes Rainbow configuration from YAML ({@code config/config.yaml}, user config,
 	 * or classpath fallback). Loads built-in defaults if missing or invalid.
 	 *
-	 * @return {@code true} if XML configuration was parsed and validated without errors
+	 * @return {@code true} if YAML configuration was parsed and validated without errors
 	 */
 	public static boolean setRainbowConfig() {
-		File xmlFile = resolveReadFile();
+		File yamlFile = resolveReadFile();
 		try {
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc;
-			if (xmlFile.isFile()) {
-				doc = builder.parse(xmlFile);
+			Object parsed;
+			LoaderOptions loaderOptions = new LoaderOptions();
+			loaderOptions.setAllowDuplicateKeys(false);
+			Yaml yaml = new Yaml(new SafeConstructor(loaderOptions));
+
+			if (yamlFile.isFile()) {
+				try (Reader reader = new InputStreamReader(
+						new FileInputStream(yamlFile), StandardCharsets.UTF_8)) {
+					parsed = yaml.load(reader);
+				}
 			} else {
-				try (InputStream cpStream = RainbowConfig.class.getResourceAsStream("/config/config.xml")) {
+				try (InputStream cpStream = RainbowConfig.class.getResourceAsStream("/config/config.yaml")) {
 					if (cpStream == null) {
 						setDefaultRainbowConfig();
 						return false;
 					}
-					doc = builder.parse(cpStream);
+					try (Reader reader = new InputStreamReader(cpStream, StandardCharsets.UTF_8)) {
+						parsed = yaml.load(reader);
+					}
 				}
 			}
 
-			NodeList configs = doc.getElementsByTagName("config");
-			String parsedName = readAttr(configs, 0, "application_name");
-			int maxProcs = Integer.parseInt(readAttr(configs, 1, "max_number_processes"));
-			int maxRes = Integer.parseInt(readAttr(configs, 2, "max_number_resources"));
-			int maxAcc = Integer.parseInt(readAttr(configs, 3, "max_number_accesses"));
-			int maxAt = Integer.parseInt(readAttr(configs, 4, "max_activation_time"));
-			int maxEt = Integer.parseInt(readAttr(configs, 5, "max_execution_time"));
-			int minPrio = Integer.parseInt(readAttr(configs, 6, "min_priority"));
-			int maxPrio = Integer.parseInt(readAttr(configs, 7, "max_priority"));
-			int minCeil = Integer.parseInt(readAttr(configs, 8, "min_ceiling_priority"));
-			int maxCeil = Integer.parseInt(readAttr(configs, 9, "max_ceiling_priority"));
-			int maxMult = Integer.parseInt(readAttr(configs, 10, "max_multiplicity"));
-			int maxQ = Integer.parseInt(readAttr(configs, 11, "max_quantum"));
-			int maxMf = Integer.parseInt(readAttr(configs, 12, "number_levels_MF_policies"));
-			String parsedLang = readAttr(configs, 13, "language");
-			String parsedTheme = readAttr(configs, 14, "theme");
-			String parsedLaf = readAttr(configs, 15, "look_and_feel");
+			Map<String, Object> root = requireMap(parsed, "root config");
+			for (String key : root.keySet()) {
+				if (!ROOT_KEYS.contains(key)) {
+					throw new IllegalArgumentException("Unknown config field: " + key);
+				}
+			}
+			String version = requireString(root, "version");
+			if (!SCHEMA_VERSION.equals(version)) {
+				throw new IllegalArgumentException("Unsupported config version: " + version);
+			}
+			String parsedName = requireString(root, "application_name");
+			Map<String, Object> boundsMap = requireMap(root.get("bounds"), "bounds");
+			Map<String, Object> uiMap = requireMap(root.get("ui"), "ui");
+			for (String key : uiMap.keySet()) {
+				if (!UI_KEYS.contains(key)) {
+					throw new IllegalArgumentException("Unknown ui field: " + key);
+				}
+			}
+
+			int maxProcs = requireInt(boundsMap, "max_number_processes");
+			int maxRes = requireInt(boundsMap, "max_number_resources");
+			int maxAcc = requireInt(boundsMap, "max_number_accesses");
+			int maxAt = requireInt(boundsMap, "max_activation_time");
+			int maxEt = requireInt(boundsMap, "max_execution_time");
+			int minPrio = requireInt(boundsMap, "min_priority");
+			int maxPrio = requireInt(boundsMap, "max_priority");
+			int minCeil = requireInt(boundsMap, "min_ceiling_priority");
+			int maxCeil = requireInt(boundsMap, "max_ceiling_priority");
+			int maxMult = requireInt(boundsMap, "max_multiplicity");
+			int maxQ = requireInt(boundsMap, "max_quantum");
+			int maxMf = requireInt(boundsMap, "number_levels_MF_policies");
+
+			String parsedLang = requireString(uiMap, "language");
+			String parsedTheme = requireString(uiMap, "theme");
+			String parsedLaf = requireString(uiMap, "look_and_feel");
 
 			SystemBounds candidate = new SystemBounds(
 					maxProcs, maxRes, maxAcc, maxAt, maxEt,
@@ -204,7 +227,7 @@ public final class RainbowConfig {
 			String invalidField = candidate.findFirstInvalidField();
 			if (invalidField != null) {
 				lastErrorField = invalidField;
-				System.out.println(xmlFile.getPath() + " contains an error in " + invalidField
+				System.out.println(yamlFile.getPath() + " contains an error in " + invalidField
 						+ ". See help to configure it correctly.");
 				setDefaultRainbowConfig();
 				return false;
@@ -215,44 +238,62 @@ public final class RainbowConfig {
 			language = parsedLang;
 			theme = parsedTheme;
 			laf = parsedLaf;
-		} catch (NumberFormatException e) {
-			System.out.println(xmlFile.getPath()
-					+ " doesn't contains integers values (except for language).");
-			setDefaultRainbowConfig();
-			return false;
 		} catch (IOException ex) {
-			System.out.println("Some I/O errors was found in the file: " + xmlFile.getPath());
-			setDefaultRainbowConfig();
-			return false;
-		} catch (SAXException | FactoryConfigurationError | ParserConfigurationException ex) {
-			System.out.println("Parsing error in " + xmlFile.getPath());
+			System.out.println("Some I/O errors was found in the file: " + yamlFile.getPath());
 			setDefaultRainbowConfig();
 			return false;
 		} catch (Exception ex) {
-			System.out.println("Corrupted file: " + xmlFile.getPath());
+			System.out.println("Corrupted file: " + yamlFile.getPath());
 			setDefaultRainbowConfig();
 			return false;
 		}
 
 		if (!validateLanguage()) {
-			System.out.println(xmlFile.getPath()
+			System.out.println(yamlFile.getPath()
 					+ " contains an error in the language configuration. See help to configure it correctly.");
 		}
 		if (!validateTheme()) {
-			System.out.println(xmlFile.getPath()
+			System.out.println(yamlFile.getPath()
 					+ " contains an error in the theme configuration. See help to configure it correctly.");
 		}
 		if (!validateLookAndFeel()) {
-			System.out.println(xmlFile.getPath()
+			System.out.println(yamlFile.getPath()
 					+ " contains an error in the look and feel configuration. See help to configure it correctly.");
 		}
 		return true;
 	}
 
-	private static String readAttr(NodeList configs, int index, String attrName) {
-		Node item = configs.item(index);
-		NamedNodeMap attrs = item.getAttributes();
-		return attrs.getNamedItem(attrName).getNodeValue();
+	private static Map<String, Object> requireMap(Object raw, String context) {
+		if (!(raw instanceof Map<?, ?> map)) {
+			throw new IllegalArgumentException("Expected mapping in " + context);
+		}
+		Map<String, Object> out = new LinkedHashMap<String, Object>();
+		for (Map.Entry<?, ?> entry : map.entrySet()) {
+			if (!(entry.getKey() instanceof String key)) {
+				throw new IllegalArgumentException("Expected string key in " + context);
+			}
+			out.put(key, entry.getValue());
+		}
+		return out;
+	}
+
+	private static String requireString(Map<String, Object> map, String key) {
+		Object v = map.get(key);
+		if (!(v instanceof String str) || str.isBlank()) {
+			throw new IllegalArgumentException("Missing or invalid string: " + key);
+		}
+		return str;
+	}
+
+	private static int requireInt(Map<String, Object> map, String key) {
+		Object v = map.get(key);
+		if (v instanceof Integer i) {
+			return i;
+		}
+		if (v instanceof Long l && l >= Integer.MIN_VALUE && l <= Integer.MAX_VALUE) {
+			return l.intValue();
+		}
+		throw new IllegalArgumentException("Missing or invalid integer: " + key);
 	}
 
 	private static void setDefaultRainbowConfig() {
@@ -312,7 +353,7 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * Saves the selected UI theme to the active XML configuration file.
+	 * Saves the selected UI theme to the active YAML configuration file.
 	 *
 	 * @param themeName theme name (for example {@code "Light"} or {@code "Dark"})
 	 * @return {@code true} if saved successfully, {@code false} otherwise
@@ -323,7 +364,7 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * Saves the selected look-and-feel identifier to the active XML configuration file.
+	 * Saves the selected look-and-feel identifier to the active YAML configuration file.
 	 *
 	 * @param lafName look-and-feel identifier
 	 * @return {@code true} if saved successfully, {@code false} otherwise
@@ -334,7 +375,7 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * Saves the selected language to the active XML configuration file.
+	 * Saves the selected language to the active YAML configuration file.
 	 *
 	 * @param newLanguage language name or native display name
 	 * @return {@code true} if saved successfully, {@code false} otherwise
@@ -369,45 +410,46 @@ public final class RainbowConfig {
 		SimpleDateFormat formatter = new SimpleDateFormat("E yyyy.MM.dd 'at' hh:mm:ss a zzz");
 		SystemBounds b = boundsRef.get();
 
+		Map<String, Object> bounds = new LinkedHashMap<String, Object>();
+		bounds.put("max_number_processes", b.maxProcessesNumber());
+		bounds.put("max_number_resources", b.maxResourcesNumber());
+		bounds.put("max_number_accesses", b.maxAccessesNumber());
+		bounds.put("max_activation_time", b.maxActivationTime());
+		bounds.put("max_execution_time", b.maxExecutionTime());
+		bounds.put("min_priority", b.minPriority());
+		bounds.put("max_priority", b.maxPriority());
+		bounds.put("min_ceiling_priority", b.minCeilingPriority());
+		bounds.put("max_ceiling_priority", b.maxCeilingPriority());
+		bounds.put("max_multiplicity", b.maxMultiplicity());
+		bounds.put("max_quantum", b.maxQuantum());
+		bounds.put("number_levels_MF_policies", b.maxLevelInMFpolicies());
+
+		Map<String, Object> ui = new LinkedHashMap<String, Object>();
+		ui.put("language", language);
+		ui.put("theme", theme);
+		ui.put("look_and_feel", laf);
+
+		Map<String, Object> root = new LinkedHashMap<String, Object>();
+		root.put("version", SCHEMA_VERSION);
+		root.put("application_name", applicationName);
+		root.put("bounds", bounds);
+		root.put("ui", ui);
+
+		DumperOptions dumperOptions = new DumperOptions();
+		dumperOptions.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
+		dumperOptions.setPrettyFlow(true);
+		dumperOptions.setIndent(2);
+		Yaml yaml = new Yaml(dumperOptions);
+
 		try {
 			if (targetPath.getParent() != null) {
 				Files.createDirectories(targetPath.getParent());
 			}
-			try (PrintWriter printout = new PrintWriter(new BufferedWriter(
-					new OutputStreamWriter(new FileOutputStream(targetPath.toFile()),
-							StandardCharsets.UTF_8)))) {
-				printout.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-				printout.println("");
-				printout.println("<!--");
-				printout.println("    Document   : config.xml");
-				printout.println("    Created on : " + formatter.format(now.getTime()));
-				printout.println("    Author     : auto-generated");
-				printout.println("    Description:");
-				printout.println("        This is the configuration file of Rainbow.");
-				printout.println("        You can edit values to change the parameters of Rainbow's configuration.");
-				printout.println("-->");
-				printout.println("");
-				printout.println("<!DOCTYPE words SYSTEM \"config.dtd\">");
-				printout.println("<configuration>");
-				printout.println("    <config application_name = \"" + applicationName + "\"/>");
-				printout.println("    <config max_number_processes = \"" + b.maxProcessesNumber() + "\"/>");
-				printout.println("    <config max_number_resources = \"" + b.maxResourcesNumber() + "\"/>");
-				printout.println("    <config max_number_accesses = \"" + b.maxAccessesNumber() + "\"/>");
-				printout.println("    <config max_activation_time = \"" + b.maxActivationTime() + "\"/>");
-				printout.println("    <config max_execution_time = \"" + b.maxExecutionTime() + "\"/>");
-				printout.println("    <config min_priority = \"" + b.minPriority() + "\"/>");
-				printout.println("    <config max_priority = \"" + b.maxPriority() + "\"/>");
-				printout.println("    <config min_ceiling_priority = \"" + b.minCeilingPriority() + "\"/>");
-				printout.println("    <config max_ceiling_priority = \"" + b.maxCeilingPriority() + "\"/>");
-				printout.println("    <config max_multiplicity = \"" + b.maxMultiplicity() + "\"/>");
-				printout.println("    <config max_quantum = \"" + b.maxQuantum() + "\"/>");
-				printout.println("    <config number_levels_MF_policies = \"" + b.maxLevelInMFpolicies() + "\"/>");
-				printout.println("    <config language = \"" + language + "\"/>");
-				printout.println("    <config theme = \"" + theme + "\"/>");
-				printout.println("    <config look_and_feel = \"" + laf + "\"/>");
-				printout.println("</configuration>");
-				printout.println("");
-				printout.println("<!-- end config.xml -->");
+			try (Writer writer = new BufferedWriter(new OutputStreamWriter(
+					new FileOutputStream(targetPath.toFile()), StandardCharsets.UTF_8))) {
+				writer.write("# yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json\n");
+				writer.write("# Updated on: " + formatter.format(now.getTime()) + "\n");
+				yaml.dump(root, writer);
 			}
 		} catch (IOException e) {
 			System.out.println("Cannot save the new configuration file of Rainbow.");
@@ -420,7 +462,7 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * Validates and saves core Rainbow bounds and application name to XML.
+	 * Validates and saves core Rainbow bounds and application name to YAML.
 	 *
 	 * @param applicationNameValue      configured application name
 	 * @param maxProcessesValue         maximum number of processes

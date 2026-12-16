@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-system-config.schema.json",
+  "title": "Rainbow 4.0.0 System Configuration",
+  "description": "Schema for Rainbow application bounds and UI preferences (config/config.yaml).",
+  "type": "object",
+  "required": [
+    "version",
+    "application_name",
+    "bounds",
+    "ui"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "application_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_number_processes",
+        "max_number_resources",
+        "max_number_accesses",
+        "max_activation_time",
+        "max_execution_time",
+        "min_priority",
+        "max_priority",
+        "min_ceiling_priority",
+        "max_ceiling_priority",
+        "max_multiplicity",
+        "max_quantum",
+        "number_levels_MF_policies"
+      ],
+      "properties": {
+        "max_number_processes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "max_number_resources": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "max_number_accesses": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "max_activation_time": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14997
+        },
+        "max_execution_time": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 14998
+        },
+        "min_priority": {
+          "type": "integer",
+          "minimum": -199,
+          "maximum": 0
+        },
+        "max_priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "min_ceiling_priority": {
+          "type": "integer",
+          "minimum": -199,
+          "maximum": 0
+        },
+        "max_ceiling_priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "max_multiplicity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "max_quantum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "number_levels_MF_policies": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "theme",
+        "look_and_feel"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "theme": {
+          "type": "string",
+          "enum": [
+            "Light",
+            "Dark"
+          ]
+        },
+        "look_and_feel": {
+          "type": "string",
+          "enum": [
+            "JavaFX",
+            "System",
+            "InfoNode",
+            "JGoodies",
+            "NimRod"
+          ]
+        }
+      }
+    }
+  }
+}
