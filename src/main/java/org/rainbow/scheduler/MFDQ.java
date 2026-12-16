@@ -81,38 +81,30 @@ public class MFDQ extends MF {
 	 * @return the state of the process.
 	 */
 	public State execute(int time) {
-		State s;
-		PCB running = dispatcher.getPCBCurrent();
+		State state;
+		PCB running = dispatcher.getCurrentPcb();
 		if (!(running.equals(lastRun))) {
-			// The last running process is different by this one.
-			// resetting of the counter.
 			this.reset();
 		}
-		// It computes the next first event (the minor between time and the
-		// preemption)
-		int executionTime, remainingTime = getDynamicTimeSlice() - getTick();
-		if (remainingTime <= time) {
-			executionTime = remainingTime;
+		int executionTime;
+		int remainingSlice = getDynamicTimeSlice() - getTick();
+		if (remainingSlice <= time) {
+			executionTime = remainingSlice;
 		} else {
 			executionTime = time;
 		}
-		// increasing of the counter
 		setTick(getTick() + executionTime);
-		// executing of the process
-		s = dispatcher.increaseSchedulerTime(executionTime);
+		state = dispatcher.increaseSchedulerTime(executionTime);
 		if (running.getRemainingTime() == 0) {
-			// remove its id in the readyCNT.
-			readyCNT.remove(running.getSimulatedProcess().getId());
+			processLevelMap.remove(running.getSimulatedProcess().getId());
 		} else if (getTick() == getDynamicTimeSlice()) {
-			// preemption
-			dispatcher.removePCBCurrent();
+			dispatcher.removeCurrentPcb();
 			insert(running);
 			reset();
 		} else {
-			// remember the last run process
 			lastRun = running;
 		}
-		return s;
+		return state;
 	}
 
 	/**
@@ -144,7 +136,7 @@ public class MFDQ extends MF {
 	protected void setDynamicTimeSlice(PCB pcb) {
 		/* It finds the index of the last ready queue of pcb */
 		Integer readyId = pcb.getSimulatedProcess().getId();
-		int indexQueue = readyCNT.get(readyId).intValue();
+		int indexQueue = processLevelMap.get(readyId).intValue();
 		int i = 1;
 		/* It sets the base case */
 		dynamicTimeSlice = getTimeSlice();

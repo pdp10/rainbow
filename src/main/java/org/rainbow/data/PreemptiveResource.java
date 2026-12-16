@@ -51,7 +51,7 @@ public class PreemptiveResource extends Resource {
 	 * @param molteplicity
 	 *            The resource molteplicity. It must be grater than 0.
 	 */
-	public PreemptiveResource(String name, int molteplicity) {
-		super(name, molteplicity);
+	public PreemptiveResource(String name, int multiplicity) {
+		super(name, multiplicity);
 	}
 }

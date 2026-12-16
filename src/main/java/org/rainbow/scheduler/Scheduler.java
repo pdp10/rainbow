@@ -38,9 +38,9 @@ package org.rainbow.scheduler;
 
 import java.util.*;
 
-import org.rainbow.gui.input.RainbowConfig;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.*;
-import org.rainbow.scheduler.assignpolicies.AssignmentPolicy;
+import org.rainbow.scheduler.assignment.AssignmentPolicy;
 import org.rainbow.simulation.*;
 
 /**
@@ -73,7 +73,7 @@ public abstract class Scheduler {
 	/**
 	 * The process that is executing at the current time.
 	 */
-	protected PCB pcbCurrent = null;
+	protected PCB currentPcb = null;
 
 	/**
 	 * The scheduling algorithm to use.
@@ -229,55 +229,40 @@ public abstract class Scheduler {
 	 * @return an object State.
 	 */
 	protected State computeState(int duration) {
-		State s = new State(duration);
-		/* copy the current process */
-		SimulatedProcess cp = null;
-		if (pcbCurrent != null) {
-			cp = pcbCurrent.getSimulatedProcess();
-		}
-		s.setRunning(cp);
-		s.setReady(schedulingPolicy.getReadyQueue());
-		s.setTerminated(new ArrayList<SimulatedProcess>(terminatedProcesses));
+		State state = new State(duration);
+		SimulatedProcess runningProcess = (currentPcb != null)
+				? currentPcb.getSimulatedProcess()
+				: null;
+		state.setRunning(runningProcess);
+		state.setReady(schedulingPolicy.getReadyQueue());
+		state.setTerminated(new ArrayList<SimulatedProcess>(terminatedProcesses));
 		ArrayList<ResourceAttribution> attribution = new ArrayList<ResourceAttribution>();
 		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<ResourceAttribution>();
-		/* Dichiarati oggetti qui */
-		LinkedList<PCB> pcbList = null;
-		ArrayList<SimulatedProcess> processQueue = null;
-		Resource r = null;
-		AssignmentPolicy ap = null;
 		if (availableResources != null) {
-			/* Copy of currentAttribution */
-			Iterator<Resource> itAvailableResources = availableResources
-					.iterator();
-			while (itAvailableResources.hasNext()) {
-				r = itAvailableResources.next();
-				pcbList = currentAttribution.get(r);
-				processQueue = new ArrayList<SimulatedProcess>(pcbList.size());
-				Iterator<PCB> itPCBList = pcbList.iterator();
-				while (itPCBList.hasNext()) {
-					processQueue.add(itPCBList.next().getSimulatedProcess());
+			for (Resource resource : availableResources) {
+				LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
+				ArrayList<SimulatedProcess> processQueue = new ArrayList<SimulatedProcess>(attributedPcbs.size());
+				for (PCB attributed : attributedPcbs) {
+					processQueue.add(attributed.getSimulatedProcess());
 				}
-				attribution.add(new ResourceAttribution(r, processQueue));
-				if (r instanceof NoPreemptiveResource) {
-					/* Copy of assignment. */
-					ap = assignment.get(r);
-					ArrayList<Request> req = ap.getRequestsQueue();
-					ArrayList<SimulatedProcess> sp = new ArrayList<SimulatedProcess>(
-							req.size());
-					Iterator<Request> itReq = req.iterator();
-					while (itReq.hasNext()) {
-						PCB waiting = pcbTable.get(itReq.next().getId());
+				attribution.add(new ResourceAttribution(resource, processQueue));
+				if (resource instanceof NoPreemptiveResource) {
+					AssignmentPolicy policy = assignment.get(resource);
+					ArrayList<Request> requests = policy.getRequestsQueue();
+					ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<SimulatedProcess>(requests.size());
+					for (Request req : requests) {
+						PCB waiting = pcbTable.get(req.getId());
 						if (waiting != null) {
-							sp.add(waiting.getSimulatedProcess());
+							waitingProcesses.add(waiting.getSimulatedProcess());
 						}
 					}
-					blockedQueues.add(new ResourceAttribution(r, sp));
+					blockedQueues.add(new ResourceAttribution(resource, waitingProcesses));
 				}
 			}
 		}
-		s.setAttributedResources(attribution);
-		s.setBlocked(blockedQueues);
-		return s;
+		state.setAttributedResources(attribution);
+		state.setBlocked(blockedQueues);
+		return state;
 	}
 
 	/* RESOURCE ALLOCATION */
@@ -286,37 +271,26 @@ public abstract class Scheduler {
 	 * otherwise.
 	 */
 	protected boolean allocate(Resource resource) {
-		// ap means attributedProcesses
 		boolean allocated = false;
-		LinkedList<PCB> ap = currentAttribution.get(resource);
-		if (resource.getMultiplicity() > ap.size()) {
-			/* the resource is available. */
-			ap.addFirst(pcbCurrent);
+		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
+		if (resource.getMultiplicity() > attributedPcbs.size()) {
+			attributedPcbs.addFirst(currentPcb);
 			allocated = true;
-		} else {
-			/* The resource is completely occupated. */
-			if (resource instanceof PreemptiveResource) {
-				ap.removeFirst();
-				ap.addFirst(pcbCurrent);
-				allocated = true;
-			}
+		} else if (resource instanceof PreemptiveResource) {
+			attributedPcbs.removeFirst();
+			attributedPcbs.addFirst(currentPcb);
+			allocated = true;
 		}
 		if (allocated) {
-			pcbCurrent.resourceAttribuited();
-			/*
-			 * it allocates its preemptive resources. They can be subtracted.
-			 * This is implemented as a stack.
-			 */
-			LinkedList<Resource> prStack = pcbCurrent.getPreemptiveResources();
-			if (prStack != null) {
-				while (!prStack.isEmpty()) {
-					attributePreemptiveResource(prStack.pop());
+			currentPcb.markResourceAttributed();
+			LinkedList<Resource> preemptiveResources = currentPcb.getPreemptiveResources();
+			if (preemptiveResources != null) {
+				while (!preemptiveResources.isEmpty()) {
+					attributePreemptiveResource(preemptiveResources.pop());
 				}
 			}
 			return true;
 		}
-		// the resource cannot be assigned to the pcbCurrent.
-		// Note: it is a non preemptive resource.
 		return false;
 	}
 
@@ -324,89 +298,69 @@ public abstract class Scheduler {
 	 * It allocates all the requested preemptive resources to the process in execution.
 	 */
 	protected void attributePreemptiveResource(Resource resource) {
-		LinkedList<PCB> ap = currentAttribution.get(resource);
-		if (ap.contains(pcbCurrent)) {
-			/* the resource is already allocated to the process. */
+		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
+		if (attributedPcbs.contains(currentPcb)) {
 			return;
 		}
-		if (resource.getMultiplicity() > ap.size()) {
-			/* the resource is available. */
-			ap.addFirst(pcbCurrent);
+		if (resource.getMultiplicity() > attributedPcbs.size()) {
+			attributedPcbs.addFirst(currentPcb);
 		} else {
-			ap.removeFirst();
-			ap.addFirst(pcbCurrent);
+			attributedPcbs.removeFirst();
+			attributedPcbs.addFirst(currentPcb);
 		}
 	}
 
 	/**
-	 * It releases a resource attributed to the process.
-	 *
-	 * @param pcb
-	 *            The process that have to release the resource.
+	 * Wakes the next process waiting for a non-preemptive resource, if any.
 	 */
-	protected void releaseResource(PCB pcb) {
-		if (pcb == null) {
+	protected void signalNextWaitingProcess(Resource resource) {
+		if (!(resource instanceof NoPreemptiveResource)) {
 			return;
 		}
-		// lp means list processes
-		Resource resource = pcb.getReleasedResource();
-		if (resource == null) {
-			return;
-		}
-		LinkedList<PCB> lp = currentAttribution.get(resource);
-		if (lp != null) {
-			lp.remove(pcb);
-		}
-		if (resource instanceof NoPreemptiveResource) {
-			/* SIGNAL */
-			// signal a process that is waiting for the resource.
-			AssignmentPolicy policy = assignment.get(resource);
-			Request r = (policy != null) ? policy.extract() : null;
-			if (r != null) {
-				PCB waiting = pcbTable.get(r.getId());
-				if (waiting != null) {
-					/* SIGNAL and SCHEDULING */
-					schedulingPolicy.insert(waiting);
-				}
+		AssignmentPolicy policy = assignment.get(resource);
+		Request nextRequest = (policy != null) ? policy.extract() : null;
+		if (nextRequest != null) {
+			PCB waiting = pcbTable.get(nextRequest.getId());
+			if (waiting != null) {
+				schedulingPolicy.insert(waiting);
 			}
 		}
 	}
 
 	/**
-	 * It release all resource used by a running process that has completed its
-	 * execution.
-	 *
-	 * @param terminated
-	 *            The process that has terminated its execution.
+	 * Releases one completed resource held by {@code pcb} and signals any waiter.
+	 */
+	protected void releaseResource(PCB pcb) {
+		if (pcb == null) {
+			return;
+		}
+		Resource resource = pcb.getReleasedResource();
+		if (resource == null) {
+			return;
+		}
+		LinkedList<PCB> attributedList = currentAttribution.get(resource);
+		if (attributedList != null) {
+			attributedList.remove(pcb);
+		}
+		signalNextWaitingProcess(resource);
+	}
+
+	/**
+	 * Releases all resources held by a terminated process.
 	 */
 	protected void releaseAllResources(PCB terminated) {
 		if (terminated == null) {
 			return;
 		}
-		// ur means used resources. This is implemented as a Stack
-		LinkedList<Resource> urStack = terminated.getUsedResources();
-		Resource resource = null;
-
-		if (urStack != null) {
-			while (!urStack.isEmpty()) {
-				resource = urStack.pop();
-				LinkedList<PCB> lp = currentAttribution.get(resource);
-				if (lp != null) {
-					lp.remove(terminated);
+		LinkedList<Resource> usedResources = terminated.getUsedResources();
+		if (usedResources != null) {
+			while (!usedResources.isEmpty()) {
+				Resource resource = usedResources.pop();
+				LinkedList<PCB> attributedList = currentAttribution.get(resource);
+				if (attributedList != null) {
+					attributedList.remove(terminated);
 				}
-				if (resource instanceof NoPreemptiveResource) {
-					/* SIGNAL */
-					// signal a process that is waiting for the resource.
-					AssignmentPolicy policy = assignment.get(resource);
-					Request r = (policy != null) ? policy.extract() : null;
-					if (r != null) {
-						PCB waiting = pcbTable.get(r.getId());
-						if (waiting != null) {
-							/* SIGNAL and SCHEDULING */
-							schedulingPolicy.insert(waiting);
-						}
-					}
-				}
+				signalNextWaitingProcess(resource);
 			}
 		}
 	}

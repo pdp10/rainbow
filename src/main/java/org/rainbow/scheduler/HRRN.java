@@ -104,26 +104,22 @@ public class HRRN implements Interactive {
 	 */
 	public PCB extract() {
 		if (readyQueue.size() > 0) {
-			/* rr means response ratio */
-			float maxRR = -1.0f, rr = 0.0f;
-			int j = 0;
-			PCB pcb = null;
-			/* Search the process having the highest response ratio */
+			float maxResponseRatio = -1.0f;
+			int bestIndex = 0;
 			ListIterator<PCB> itReadyQueue = readyQueue.listIterator();
 			while (itReadyQueue.hasNext()) {
-				pcb = itReadyQueue.next();
-				int rem = Math.max(1, pcb.getRemainingTime());
+				PCB pcb = itReadyQueue.next();
+				int remaining = Math.max(1, pcb.getRemainingTime());
 				int waited = Math.max(0, dispatcher.getCurrentTime()
 						- pcb.getSimulatedProcess().getActivationTime()
 						- pcb.getExecutedTime());
-				/* compute the response-ratio of the process i-th. */
-				rr = (float) (rem + waited) / rem;
-				if (maxRR < rr) {
-					maxRR = rr;
-					j = itReadyQueue.previousIndex();
+				float responseRatio = (float) (remaining + waited) / remaining;
+				if (maxResponseRatio < responseRatio) {
+					maxResponseRatio = responseRatio;
+					bestIndex = itReadyQueue.previousIndex();
 				}
 			}
-			return readyQueue.remove(j);
+			return readyQueue.remove(bestIndex);
 		}
 		return null;
 	}

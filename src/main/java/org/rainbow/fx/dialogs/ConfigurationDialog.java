@@ -34,9 +34,9 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.gui.input.InputControl;
-import org.rainbow.gui.input.RainbowConfig;
-import org.rainbow.gui.language.Language;
+import org.rainbow.config.InputControl;
+import org.rainbow.config.RainbowConfig;
+import org.rainbow.language.Language;
 
 /**
  * Modular JavaFX configuration editor replacing the legacy Matisse DataInput dialog.
@@ -130,7 +130,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		if (assignCombo.getValue() == null) {
 			assignCombo.getSelectionModel().selectFirst();
 		}
-		int ts = Math.max(1, existing.getTimeslice());
+		int ts = Math.max(1, existing.getTimeSlice());
 		quantumSpinner.getValueFactory().setValue(Math.min(ts, RainbowConfig.getMaxQuantum()));
 
 		ArrayList<SimulatedProcess> copiedProcs = new ArrayList<SimulatedProcess>();

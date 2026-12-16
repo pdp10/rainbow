@@ -327,7 +327,7 @@ class SchedulingPoliciesTest {
 		}
 
 		@Override
-		public PCB getPCBCurrent() {
+		public PCB getCurrentPcb() {
 			return current;
 		}
 
@@ -337,17 +337,17 @@ class SchedulingPoliciesTest {
 		}
 
 		@Override
-		public HashMap<Integer, PCB> getPCBTable() {
+		public HashMap<Integer, PCB> getPcbTable() {
 			return table;
 		}
 
 		@Override
-		public void preemptionPCBCurrent() {
+		public void preemptCurrentPcb() {
 			current = null;
 		}
 
 		@Override
-		public void removePCBCurrent() {
+		public void removeCurrentPcb() {
 			current = null;
 		}
 	}

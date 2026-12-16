@@ -56,13 +56,12 @@ public class MF extends TimeSharing implements Interactive {
 	/**
 	 * The vector containing the queues.
 	 */
-	protected ArrayList<LinkedList<PCB>> vectorQueues;
+	protected ArrayList<LinkedList<PCB>> levelQueues;
 
 	/**
-	 * Counter. The key is the process id, the value is the times that the
-	 * process was ready.
+	 * Maps each active process ID to its current feedback queue level.
 	 */
-	protected TreeMap<Integer, Integer> readyCNT;
+	protected TreeMap<Integer, Integer> processLevelMap;
 
 	/**
 	 * The last running process
@@ -90,10 +89,9 @@ public class MF extends TimeSharing implements Interactive {
 	public MF(int timeSlice, int level) {
 		super(timeSlice);
 		this.levels = level;
-		vectorQueues = new ArrayList<LinkedList<PCB>>(levels);
-		readyCNT = new TreeMap<Integer, Integer>();
-		/* It adds the C0 queue. */
-		vectorQueues.add(new LinkedList<PCB>());
+		levelQueues = new ArrayList<LinkedList<PCB>>(levels);
+		processLevelMap = new TreeMap<Integer, Integer>();
+		levelQueues.add(new LinkedList<PCB>());
 	}
 
 	/**
@@ -113,142 +111,80 @@ public class MF extends TimeSharing implements Interactive {
 	 */
 	public void insert(PCB ready) {
 		Integer readyId = ready.getSimulatedProcess().getId();
-		if (!readyCNT.containsKey(readyId)) {
-			// It is the first time that the process is ready.
-			readyCNT.put(readyId, Integer.valueOf(0));
-			vectorQueues.get(0).addLast(ready);
+		if (!processLevelMap.containsKey(readyId)) {
+			processLevelMap.put(readyId, Integer.valueOf(0));
+			levelQueues.get(0).addLast(ready);
 		} else {
-			// the process was ready before.
-			int indexQueue = readyCNT.get(readyId).intValue();
-			// setting of the index of queue for ready
-			if (indexQueue + 1 >= vectorQueues.size()) {
-				if (vectorQueues.size() < levels) {
-					// I create a new queue
-					vectorQueues.add(new LinkedList<PCB>());
-					/* Setting of the NEW index of queue for ready. */
-					readyCNT.remove(readyId);
-					readyCNT.put(readyId, Integer.valueOf(indexQueue + 1));
+			int indexQueue = processLevelMap.get(readyId).intValue();
+			if (indexQueue + 1 >= levelQueues.size()) {
+				if (levelQueues.size() < levels) {
+					levelQueues.add(new LinkedList<PCB>());
+					processLevelMap.put(readyId, Integer.valueOf(indexQueue + 1));
 				}
-				/* It adds ready in the last queue created. */
-				vectorQueues.get(vectorQueues.size() - 1).addLast(ready);
+				levelQueues.get(levelQueues.size() - 1).addLast(ready);
 			} else {
-				/* Setting of the NEW index of queue for ready. */
-				readyCNT.remove(readyId);
-				readyCNT.put(readyId, Integer.valueOf(indexQueue + 1));
-				/*
-				 * It adds ready in the queue with the following index
-				 * (indexQueue + 1)
-				 */
-				vectorQueues.get(indexQueue + 1).addLast(ready);
+				processLevelMap.put(readyId, Integer.valueOf(indexQueue + 1));
+				levelQueues.get(indexQueue + 1).addLast(ready);
 			}
 		}
 	}
 
-	/**
-	 * It runs the process in execution at most for a time passed as parameter.
-	 * It is possible that the time slice is minor than the time value. In this
-	 * case, the policy always considers the minor time. Therefore if the
-	 * quantum is elapsed, the policy removes the running process from the cpu
-	 * and inserts it on the bottom of the ready queue. This operation is called
-	 * context switch.
-	 * 
-	 * @param time
-	 *            The maximum time that the process can run.
-	 * 
-	 * @return the state of the dispatcher after having executed the process.
-	 */
+	@Override
 	public State execute(int time) {
-		State s;
-		PCB running = dispatcher.getPCBCurrent();
+		State state;
+		PCB running = dispatcher.getCurrentPcb();
 		if (!(running.equals(lastRun))) {
-			// The last running process is different by this one.
-			// resetting of the counter.
 			this.reset();
 		}
-		// It computes the next first event (the minor between time and the
-		// preemption)
-		int executionTime, remainingTime = getTimeSlice() - getTick();
-		if (remainingTime <= time) {
-			executionTime = remainingTime;
+		int executionTime;
+		int remainingSlice = getTimeSlice() - getTick();
+		if (remainingSlice <= time) {
+			executionTime = remainingSlice;
 		} else {
 			executionTime = time;
 		}
-		// increasing of the counter
 		setTick(getTick() + executionTime);
-		// executing of the process
-		s = dispatcher.increaseSchedulerTime(executionTime);
+		state = dispatcher.increaseSchedulerTime(executionTime);
 		if (running.getRemainingTime() == 0) {
-			// remove its id in the readyCNT.
-			readyCNT.remove(running.getSimulatedProcess().getId());
+			processLevelMap.remove(running.getSimulatedProcess().getId());
 		} else if (getTick() == getTimeSlice()) {
-			// preemption
-			dispatcher.removePCBCurrent();
+			dispatcher.removeCurrentPcb();
 			insert(running);
 			reset();
 		} else {
-			// remember the last run process
 			lastRun = running;
 		}
-		return s;
+		return state;
 	}
 
-	/**
-	 * It returns the first process of the queue with the lower index.
-	 * 
-	 * @return a process.
-	 */
+	@Override
 	public PCB extract() {
-		PCB extracted = null;
-		boolean found = false;
-		LinkedList<PCB> l = null;
-		Iterator<LinkedList<PCB>> itVectorQueues = vectorQueues.iterator();
-		while (itVectorQueues.hasNext() && !found) {
-			l = itVectorQueues.next();
-			if (l.size() != 0) {
-				extracted = l.removeFirst();
-				found = true;
+		for (LinkedList<PCB> queue : levelQueues) {
+			if (!queue.isEmpty()) {
+				return queue.removeFirst();
 			}
 		}
-		return extracted;
+		return null;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	@Override
 	public int size() {
 		int size = 0;
-		Iterator<LinkedList<PCB>> itVectorQueues = vectorQueues.iterator();
-		while (itVectorQueues.hasNext()) {
-			size += itVectorQueues.next().size();
+		for (LinkedList<PCB> queue : levelQueues) {
+			size += queue.size();
 		}
 		return size;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
+	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		// see later why vectorQueues.size()
 		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(
-				size() + vectorQueues.size());
-		LinkedList<PCB> l = null;
-		ListIterator<LinkedList<PCB>> itVectorQueues = vectorQueues
-				.listIterator();
-		while (itVectorQueues.hasNext()) {
-			l = itVectorQueues.next();
-			/*
-			 * IMPORTANT NOTICE: THIS IS NOT CLEAN! ArrayList ids templated with
-			 * SimulatedProcess object. So it is impossible to add a particular
-			 * message as the following one. Here it is necessary to print the
-			 * queues otherwise the user don't understand the behaviour of the
-			 * this policy. The processes here created are only used to print
-			 * the sentence "Queue with priority i-th", NOT for other cases.
-			 */
-			ready.add(new SimulatedProcess("Queue of level "
-					+ itVectorQueues.previousIndex(), -1, -1, 1));
-			Iterator<PCB> itL = l.iterator();
-			while (itL.hasNext()) {
-				ready.add(itL.next().getSimulatedProcess());
+				size() + levelQueues.size());
+		for (int i = 0; i < levelQueues.size(); i++) {
+			LinkedList<PCB> queue = levelQueues.get(i);
+			ready.add(new SimulatedProcess("Queue of level " + i, -1, -1, 1));
+			for (PCB pcb : queue) {
+				ready.add(pcb.getSimulatedProcess());
 			}
 		}
 		return ready;

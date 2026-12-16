@@ -15,13 +15,6 @@
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: Simulation.java
- * Package: simulation
- * Author: Stefano Bertolin, Piero Dalle Pezze
- * Date: 28/01/2006
- * Version: 1.4
  */
 package org.rainbow.simulation;
 
@@ -34,147 +27,106 @@ import org.rainbow.data.*;
  *
  * @author Stefano Bertolin
  * @author Dalle Pezze Piero
- * @version 1.4
  */
 public class Simulation {
 
-	/**
-	 * For each tick, the running process (or null when CPU is idle).
-	 */
-	private LinkedList<SimulatedProcess> executingProcesses;
+	private final LinkedList<SimulatedProcess> executingProcesses;
+	private State currentState;
+	private final SimulationListener listener;
+	private final Evolution evolution;
+	private int stepSize = 1;
 
-	/**
-	 * The current simulation state.
-	 */
-	private State now;
-
-	/**
-	 * Listener notified of UI/state updates.
-	 */
-	private SimulationListener listener;
-
-	/**
-	 * The simulation state history.
-	 */
-	private Evolution evolution;
-
-	/**
-	 * The number of ticks per forward/backward step.
-	 */
-	private int delay = 1;
-
-	/**
-	 * Creates a simulation of processes.
-	 *
-	 * @param conf     the user configuration
-	 * @param listener optional listener for simulation events
-	 */
-	public Simulation(Configuration conf, SimulationListener listener) {
+	public Simulation(Configuration configuration, SimulationListener listener) {
 		this.listener = listener;
-		this.now = null;
+		this.currentState = null;
 		this.executingProcesses = new LinkedList<SimulatedProcess>();
-		this.evolution = new Evolution(conf);
+		this.evolution = new Evolution(configuration);
 	}
 
-	public int getDelay() {
-		return delay;
+	public int getStepSize() {
+		return stepSize;
 	}
 
-	public void setDelay(int delay) {
-		this.delay = Math.max(1, delay);
+	public void setStepSize(int stepSize) {
+		this.stepSize = Math.max(1, stepSize);
 	}
 
-	/**
-	 * Moves the simulation forward by up to {@code delay} ticks.
-	 *
-	 * @return true if the simulation has not yet reached the end, false otherwise
-	 */
 	public boolean forward() {
-		boolean carryon = true;
-		for (int i = 0; i < delay && carryon; i++) {
-			State next = evolution.forward();
-			if (next == null) {
+		boolean canContinue = true;
+		for (int i = 0; i < stepSize && canContinue; i++) {
+			State nextState = evolution.forward();
+			if (nextState == null) {
 				if (listener != null) {
 					listener.onSimulationTerminated();
 				}
-				carryon = false;
+				canContinue = false;
 			} else {
-				executingProcesses.add(next.getRunning());
+				executingProcesses.add(nextState.getRunning());
 				if (listener != null) {
 					listener.onRunningTimelineUpdated(executingProcesses);
 				}
-				if (now != next) {
-					now = next;
+				if (currentState != nextState) {
+					currentState = nextState;
 					if (listener != null) {
-						listener.onStateChanged(next);
+						listener.onStateChanged(nextState);
 					}
 				}
 				if (executingProcesses.size() == evolution.getDuration()) {
 					if (listener != null) {
 						listener.onSimulationTerminated();
 					}
-					carryon = false;
+					canContinue = false;
 				}
 			}
 		}
-		return carryon;
+		return canContinue;
 	}
 
-	/**
-	 * Moves the simulation backward by up to {@code delay} ticks.
-	 *
-	 * @return true if a previous state exists, false if the simulation is back at start
-	 */
 	public boolean backward() {
-		boolean carryon = true;
-		for (int i = 0; i < delay && carryon; i++) {
-			State previous = evolution.backward();
-			if (previous == null) {
+		boolean canContinue = true;
+		for (int i = 0; i < stepSize && canContinue; i++) {
+			State previousState = evolution.backward();
+			if (previousState == null) {
 				executingProcesses.clear();
-				now = null;
-				carryon = false;
+				currentState = null;
+				canContinue = false;
 			} else {
 				executingProcesses.removeLast();
 				if (listener != null) {
 					listener.onRunningTimelineUpdated(executingProcesses);
 				}
-				if (now != previous) {
-					now = previous;
+				if (currentState != previousState) {
+					currentState = previousState;
 					if (listener != null) {
-						listener.onStateChanged(previous);
+						listener.onStateChanged(previousState);
 					}
 				}
 			}
 		}
-		return carryon;
+		return canContinue;
 	}
 
-	/**
-	 * Resets the simulation to its initial state.
-	 */
 	public void start() {
 		evolution.start();
 		executingProcesses.clear();
-		now = null;
+		currentState = null;
 		if (listener != null) {
 			listener.onSimulationReset();
 		}
 	}
 
-	/**
-	 * Advances the simulation to the final state.
-	 */
 	public void end() {
-		State j = null, i = evolution.forward();
-		while (i != null) {
-			executingProcesses.add(i.getRunning());
-			j = i;
-			i = evolution.forward();
+		State lastState = null;
+		State nextState = evolution.forward();
+		while (nextState != null) {
+			executingProcesses.add(nextState.getRunning());
+			lastState = nextState;
+			nextState = evolution.forward();
 		}
-		if (j != null) {
-			now = j;
+		if (lastState != null) {
+			currentState = lastState;
 			if (listener != null) {
-				listener.onStateChanged(j);
+				listener.onStateChanged(lastState);
 				listener.onRunningTimelineUpdated(executingProcesses);
 			}
 		}
@@ -183,21 +135,18 @@ public class Simulation {
 		}
 	}
 
-	/**
-	 * Computes statistics up to the current simulation tick and notifies the listener.
-	 */
 	public void statistics() {
 		if (listener == null) {
 			return;
 		}
 		if (executingProcesses.size() == evolution.getDuration()
 				&& !executingProcesses.isEmpty()) {
-			LinkedList<SimulatedProcess> last = new LinkedList<SimulatedProcess>(
+			LinkedList<SimulatedProcess> activeTimeline = new LinkedList<SimulatedProcess>(
 					executingProcesses);
-			last.removeLast();
-			listener.onStatisticsUpdated(new Statistics(now, last));
+			activeTimeline.removeLast();
+			listener.onStatisticsUpdated(new Statistics(currentState, activeTimeline));
 		} else if (!executingProcesses.isEmpty()) {
-			listener.onStatisticsUpdated(new Statistics(now, executingProcesses));
+			listener.onStatisticsUpdated(new Statistics(currentState, executingProcesses));
 		}
 	}
 
@@ -210,6 +159,6 @@ public class Simulation {
 	}
 
 	public State getCurrentState() {
-		return now;
+		return currentState;
 	}
 }

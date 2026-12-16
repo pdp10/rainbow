@@ -87,7 +87,7 @@ class SchedulerAndICPPTest {
 
 		LinkedList<State> states = new RainbowScheduler(cfg).run();
 		assertFalse(states.isEmpty());
-		assertTrue(states.getLast().getDeadlock(), "Final state should flag deadlock");
+		assertTrue(states.getLast().isDeadlock(), "Final state should flag deadlock");
 	}
 
 	@Test
@@ -111,7 +111,7 @@ class SchedulerAndICPPTest {
 
 		LinkedList<State> states = new RainbowScheduler(cfg).run();
 		State last = states.getLast();
-		assertFalse(last.getDeadlock());
+		assertFalse(last.isDeadlock());
 		assertEquals(2, last.getTerminated().size());
 	}
 
@@ -140,7 +140,7 @@ class SchedulerAndICPPTest {
 
 		LinkedList<State> states = new RainbowScheduler(cfg).run();
 		State last = states.getLast();
-		assertFalse(last.getDeadlock());
+		assertFalse(last.isDeadlock());
 		assertEquals(3, last.getTerminated().size());
 		// MidWaiter has higher priority than LowWaiter so it finishes before LowWaiter
 		assertEquals("MidWaiter", last.getTerminated().get(1).getName());
@@ -165,7 +165,7 @@ class SchedulerAndICPPTest {
 		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
 		boolean sawViolation = false;
 		for (State s : states) {
-			if (s.getCeilingPriorityViolation()) {
+			if (s.isCeilingPriorityViolation()) {
 				sawViolation = true;
 			}
 		}
@@ -216,7 +216,7 @@ class SchedulerAndICPPTest {
 				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
 		LinkedList<State> emptyStates = new RainbowScheduler(empty).run();
 		assertEquals(1, emptyStates.size());
-		assertFalse(emptyStates.getFirst().getDeadlock());
+		assertFalse(emptyStates.getFirst().isDeadlock());
 
 		ArrayList<SimulatedProcess> procs = new ArrayList<>();
 		procs.add(new SimulatedProcess("P1", 0, 2, 1));
@@ -259,7 +259,7 @@ class SchedulerAndICPPTest {
 
 		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
 		State last = states.getLast();
-		assertFalse(last.getDeadlock(), "Blocked contender must be woken when holder releases resource");
+		assertFalse(last.isDeadlock(), "Blocked contender must be woken when holder releases resource");
 		assertEquals(2, last.getTerminated().size());
 
 		// Also verify PreemptiveHPF works with ceiling 80 > maxPriority 50 without NPE
@@ -275,7 +275,7 @@ class SchedulerAndICPPTest {
 				"First In First Out", "Preemptive Highest Priority First", pList, rList);
 		cfg80.setICPP(true);
 		LinkedList<State> states80 = new RainbowICPPScheduler(cfg80).run();
-		assertFalse(states80.getLast().getDeadlock());
+		assertFalse(states80.getLast().isDeadlock());
 		assertEquals(2, states80.getLast().getTerminated().size());
 	}
 }

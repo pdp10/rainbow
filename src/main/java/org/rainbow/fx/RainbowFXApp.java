@@ -48,8 +48,8 @@ import org.rainbow.fx.views.ResourcesGraphPane;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.fx.views.SimulationTablesPane;
 import org.rainbow.fx.views.StatisticsPane;
-import org.rainbow.gui.input.RainbowConfig;
-import org.rainbow.gui.language.Language;
+import org.rainbow.config.RainbowConfig;
+import org.rainbow.language.Language;
 import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationListener;
@@ -498,7 +498,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (simulation == null) {
 			return;
 		}
-		simulation.setDelay(stepSpinner.getValue() != null ? stepSpinner.getValue() : 1);
+		simulation.setStepSize(stepSpinner.getValue() != null ? stepSpinner.getValue() : 1);
 		if (simulation.backward()) {
 			simulation.statistics();
 		} else {
@@ -511,7 +511,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (simulation == null) {
 			return;
 		}
-		simulation.setDelay(stepSpinner.getValue() != null ? stepSpinner.getValue() : 1);
+		simulation.setStepSize(stepSpinner.getValue() != null ? stepSpinner.getValue() : 1);
 		simulation.forward();
 		simulation.statistics();
 		updateControlsState();
@@ -544,7 +544,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	public void onStateChanged(State state) {
 		resourcesGraphPane.updateState(state);
 		tablesPane.updateState(state);
-		if (state != null && state.getDeadlock()) {
+		if (state != null && state.isDeadlock()) {
 			runningGraphPane.setStatusText(
 					Language.getDeadlockSimulationTerminated(),
 					"-fx-text-fill: #dc2626; -fx-font-weight: bold;");
@@ -571,7 +571,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onSimulationTerminated() {
 		State now = simulation != null ? simulation.getCurrentState() : null;
-		if (now != null && now.getDeadlock()) {
+		if (now != null && now.isDeadlock()) {
 			runningGraphPane.setStatusText(
 					Language.getDeadlockSimulationTerminated(),
 					"-fx-text-fill: #dc2626; -fx-font-weight: bold;");

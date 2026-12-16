@@ -158,35 +158,28 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	 * @return the state of the dispatcher after having executed the process.
 	 */
 	public State execute(int time) {
-		State s;
-		PCB running = dispatcher.getPCBCurrent();
+		State state;
+		PCB running = dispatcher.getCurrentPcb();
 		if (!(running.equals(lastRun))) {
-			// The last running process is different by this one.
-			// resetting of the counter.
 			this.reset();
 		}
-		// It computes the next first event (the minor between time and the
-		// preemption)
-		int executionTime, remainingTime = getTimeSlice() - getTick();
-		if (remainingTime <= time) {
-			executionTime = remainingTime;
+		int executionTime;
+		int remainingSlice = getTimeSlice() - getTick();
+		if (remainingSlice <= time) {
+			executionTime = remainingSlice;
 		} else {
 			executionTime = time;
 		}
-		// increasing of the counter
 		setTick(getTick() + executionTime);
-		// executing of the process
-		s = dispatcher.increaseSchedulerTime(executionTime);
-		if (getTick() == getTimeSlice() && !(running.getRemainingTime() == 0)) {
-			// preemption
-			dispatcher.removePCBCurrent();
+		state = dispatcher.increaseSchedulerTime(executionTime);
+		if (getTick() == getTimeSlice() && running.getRemainingTime() != 0) {
+			dispatcher.removeCurrentPcb();
 			insert(running);
 			reset();
 		} else {
-			// remember the last run process
 			lastRun = running;
 		}
-		return s;
+		return state;
 	}
 
 	/**

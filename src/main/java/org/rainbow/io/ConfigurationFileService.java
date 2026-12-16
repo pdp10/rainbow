@@ -20,8 +20,8 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.gui.input.InputControl;
-import org.rainbow.gui.language.Language;
+import org.rainbow.config.InputControl;
+import org.rainbow.language.Language;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -37,7 +37,7 @@ public class ConfigurationFileService {
 		if (file == null || !file.isFile()) {
 			throw new IOException("Configuration file does not exist.");
 		}
-		int lastId = Id.getCounterId();
+		int lastId = Id.getCurrentId();
 		Id.resetCounter();
 		try {
 			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -166,10 +166,10 @@ public class ConfigurationFileService {
 			conf.setICPP(icpp);
 			return conf;
 		} catch (IOException e) {
-			Id.setCounterId(lastId);
+			Id.setCurrentId(lastId);
 			throw e;
 		} catch (Exception e) {
-			Id.setCounterId(lastId);
+			Id.setCurrentId(lastId);
 			throw new IOException("Failed to parse configuration file: " + file.getName(), e);
 		}
 	}
@@ -193,7 +193,7 @@ public class ConfigurationFileService {
 					+ "</schedulingPolicy>\n");
 			output.write("      <assignmentPolicy>" + escapeXml(configuration.getAssignmentPolicy())
 					+ "</assignmentPolicy>\n");
-			output.write("      <timeSlice>" + configuration.getTimeslice() + "</timeSlice>\n");
+			output.write("      <timeSlice>" + configuration.getTimeSlice() + "</timeSlice>\n");
 			output.write("      <icpp>" + configuration.isICPP() + "</icpp>\n");
 			output.write("  <processes>\n");
 			for (SimulatedProcess p : processes) {
@@ -260,7 +260,7 @@ public class ConfigurationFileService {
 			output.write("<li><b>" + escapeXml(Language.getAssignmentPolicy()) + ":</b> "
 					+ escapeXml(configuration.getAssignmentPolicy()) + "</li>");
 			output.write("<li><b>" + escapeXml(Language.getQuantum()) + ":</b> "
-					+ configuration.getTimeslice() + "</li>");
+					+ configuration.getTimeSlice() + "</li>");
 			output.write("<li><b>" + escapeXml(Language.getICPPTT()) + ":</b> "
 					+ configuration.isICPP() + "</li></ul>");
 

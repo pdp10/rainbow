@@ -23,7 +23,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.ProcessColorPalette;
-import org.rainbow.gui.language.Language;
+import org.rainbow.language.Language;
 
 /**
  * Interactive JavaFX Gantt timeline for process execution over discrete ticks.

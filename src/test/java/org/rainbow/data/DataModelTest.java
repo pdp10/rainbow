@@ -20,20 +20,20 @@ class DataModelTest {
 
 	@Test
 	void idCounterLifecycleWorks() {
-		assertEquals(0, Id.getCounterId());
-		assertEquals(1, Id.returnNewId());
-		assertEquals(2, Id.returnNewId());
-		assertEquals(2, Id.getCounterId());
+		assertEquals(0, Id.getCurrentId());
+		assertEquals(1, Id.nextId());
+		assertEquals(2, Id.nextId());
+		assertEquals(2, Id.getCurrentId());
 
-		Id.decreaseId();
-		assertEquals(1, Id.getCounterId());
+		Id.decrementId();
+		assertEquals(1, Id.getCurrentId());
 
-		Id.setCounterId(42);
-		assertEquals(42, Id.getCounterId());
-		assertEquals(43, Id.returnNewId());
+		Id.setCurrentId(42);
+		assertEquals(42, Id.getCurrentId());
+		assertEquals(43, Id.nextId());
 
 		Id.resetCounter();
-		assertEquals(0, Id.getCounterId());
+		assertEquals(0, Id.getCurrentId());
 	}
 
 	@Test
@@ -176,7 +176,7 @@ class DataModelTest {
 		assertEquals(0, pcb.nextRequestTime());
 		assertSame(pr, pcb.getResource());
 
-		pcb.resourceAttribuited();
+		pcb.markResourceAttributed();
 		assertEquals(3, pcb.firstReleaseTime());
 		assertEquals(1, pcb.getUsedResources().size());
 		assertEquals(1, pcb.getPreemptiveResources().size());
@@ -188,7 +188,7 @@ class DataModelTest {
 
 		pcb.increaseExecutedTime(1);
 		assertSame(npr, pcb.getResource());
-		pcb.resourceAttribuited();
+		pcb.markResourceAttributed();
 		assertEquals(0, pcb.getPreemptiveResources().size());
 		assertEquals(1, pcb.getUsedResources().size());
 
@@ -208,22 +208,22 @@ class DataModelTest {
 		Configuration cfg = new Configuration("First In First Out", "Round Robin", procs, res, 3);
 		assertEquals("First In First Out", cfg.getAssignmentPolicy());
 		assertEquals("Round Robin", cfg.getSchedulingPolicy());
-		assertEquals(3, cfg.getTimeslice());
+		assertEquals(3, cfg.getTimeSlice());
 		assertFalse(cfg.isICPP());
 		assertEquals(1, cfg.getProcesses().size());
 		assertEquals(1, cfg.getResources().size());
 
 		cfg.setICPP(true);
-		cfg.setTimeslice(5);
+		cfg.setTimeSlice(5);
 		cfg.setSchedulingPolicy("FIFO");
 		cfg.setAssignmentPolicy("Random");
 		assertTrue(cfg.isICPP());
-		assertEquals(5, cfg.getTimeslice());
+		assertEquals(5, cfg.getTimeSlice());
 		assertEquals("FIFO", cfg.getSchedulingPolicy());
 		assertEquals("Random", cfg.getAssignmentPolicy());
 
 		Configuration empty = new Configuration();
-		assertEquals(-1, empty.getTimeslice());
+		assertEquals(-1, empty.getTimeSlice());
 		assertTrue(empty.getProcesses().isEmpty());
 		assertTrue(empty.getResources().isEmpty());
 
@@ -238,10 +238,10 @@ class DataModelTest {
 
 	@Test
 	void simulatedProcessEqualityWorksBeyondIntegerCacheAndNullInputsAreSafe() {
-		Id.setCounterId(127);
+		Id.setCurrentId(127);
 		SimulatedProcess p1 = new SimulatedProcess("HighId", 0, 5, 1);
 		assertEquals(128, p1.getId());
-		Id.setCounterId(127);
+		Id.setCurrentId(127);
 		SimulatedProcess p2 = new SimulatedProcess("HighIdCopy", 0, 5, 1);
 		assertEquals(128, p2.getId());
 
@@ -252,7 +252,7 @@ class DataModelTest {
 		PCB pcb2 = new PCB(p2);
 		assertEquals(pcb1, pcb2);
 		assertEquals(pcb1.hashCode(), pcb2.hashCode());
-		assertDoesNotThrow(pcb1::resourceAttribuited);
+		assertDoesNotThrow(pcb1::markResourceAttributed);
 
 		assertFalse(p1.addNewAccessRequest(null, 0, 1));
 		assertFalse(p1.removeRequest(null));
@@ -266,6 +266,6 @@ class DataModelTest {
 		assertTrue(cfg.getResources().size() >= 1);
 		assertNotNull(cfg.getSchedulingPolicy());
 		assertNotNull(cfg.getAssignmentPolicy());
-		assertTrue(cfg.getTimeslice() >= 1);
+		assertTrue(cfg.getTimeSlice() >= 1);
 	}
 }

@@ -15,18 +15,6 @@
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: Statistics.java
- * Package: simulation
- * Author: Stefano Bertolin, Piero Dalle Pezze
- * Date: 28/01/2006
- * Version: 1.2
- * 
- * Modifies:
- *  v1.2 (01/02/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  v1.1 (30/01/2006): Codify.
- *  v1.0 (28/01/2006): Documentation.
  */
 package org.rainbow.simulation;
 
@@ -34,169 +22,104 @@ import java.util.*;
 import org.rainbow.data.*;
 
 /**
- * This class represents all statistics of the simulation.
- * 
+ * Computes aggregate simulation statistics and per-process metrics.
+ *
  * @author Stefano Bertolin
  * @author Piero Dalle Pezze
- * @version 1.2
  */
 public class Statistics {
 
-	/**
-	 * The throughput.
-	 */
 	private double throughput = 0;
+	private double averageTurnAround = 0;
+	private double averageWaitingTime = 0;
+	private double averageResponseTime = 0;
+	private final ArrayList<ProcessStatistics> processStatistics;
 
-	/**
-	 * The turn around average.
-	 */
-	private double turnAroundAV = 0;
-
-	/**
-	 * The waiting time average.
-	 */
-	private double waitingTimeAV = 0;
-
-	/**
-	 * The response time average.
-	 */
-	private double responseTimeAV = 0;
-
-	/**
-	 * List of ProcessStatistic.
-	 */
-	private ArrayList<ProcessStatistics> procStat;
-
-	/**
-	 * It creates all the statistics of the simulation.
-	 * 
-	 * @param now
-	 *            The actual time of the simulation.
-	 * @param executed
-	 *            The list containing, for each tick, the reference to the
-	 *            running process.
-	 */
-	public Statistics(State now, LinkedList<SimulatedProcess> executed) {
-		procStat = new ArrayList<ProcessStatistics>();
+	public Statistics(State currentState, LinkedList<SimulatedProcess> executed) {
+		processStatistics = new ArrayList<ProcessStatistics>();
 		LinkedList<SimulatedProcess> timeline = (executed != null)
 				? executed
 				: new LinkedList<SimulatedProcess>();
-		if (now != null) {
-			SimulatedProcess running = now.getRunning();
-			ArrayList<SimulatedProcess> ready = now.getReady();
-			ArrayList<ResourceAttribution> blocked = now.getBlockedQueues();
-			ArrayList<SimulatedProcess> terminated = now.getTerminated();
-			int i;
+		if (currentState != null) {
+			SimulatedProcess running = currentState.getRunning();
+			ArrayList<SimulatedProcess> ready = currentState.getReady();
+			ArrayList<ResourceAttribution> blocked = currentState.getBlockedQueues();
+			ArrayList<SimulatedProcess> terminated = currentState.getTerminated();
 
-			// for each process, it computes its statistics.
 			if (running != null) {
-				procStat.add(new ProcessStatistics(running, timeline));
+				processStatistics.add(new ProcessStatistics(running, timeline));
 			}
-
 			if (ready != null) {
-				for (i = 0; i < ready.size(); i++) {
-					/*
-					 * This test avoids to consider processes created during the
-					 * simulation from policies with priority or multilevel. (See the
-					 * method getReadyQueue() in HPF.java, MF.java,
-					 * PriorityRoundRobin.java .)
-					 */
-					if (ready.get(i).getActivationTime() != -1) {
-						procStat.add(new ProcessStatistics(ready.get(i), timeline));
+				for (SimulatedProcess process : ready) {
+					if (process.getActivationTime() != -1) {
+						processStatistics.add(new ProcessStatistics(process, timeline));
 					}
 				}
 			}
-
 			if (blocked != null) {
-				ResourceAttribution ra;
-				ArrayList<SimulatedProcess> blockedQueue;
-				for (i = 0; i < blocked.size(); i++) {
-					ra = blocked.get(i);
-					blockedQueue = ra.getProcessList();
+				for (ResourceAttribution ra : blocked) {
+					ArrayList<SimulatedProcess> blockedQueue = ra.getProcessList();
 					if (blockedQueue != null) {
-						for (int j = 0; j < blockedQueue.size(); j++)
-							procStat.add(new ProcessStatistics(blockedQueue.get(j),
-									timeline));
+						for (SimulatedProcess process : blockedQueue) {
+							processStatistics.add(new ProcessStatistics(process, timeline));
+						}
 					}
 				}
 			}
 			if (terminated != null) {
-				for (i = 0; i < terminated.size(); i++) {
-					procStat.add(new ProcessStatistics(terminated.get(i), timeline));
+				for (SimulatedProcess process : terminated) {
+					processStatistics.add(new ProcessStatistics(process, timeline));
 				}
 			}
 		}
 
-		// it computes all general statistics.
-		int completed = 0, started = 0, totWaiting = 0, totResponse = 0, totTurnAround = 0;
-		ProcessStatistics sp;
-		for (int i = 0; i < procStat.size(); i++) {
-			sp = procStat.get(i);
-			totWaiting += sp.getWaitingTime();
-			if (sp.getResponseTime() != -1) {
-				totResponse += sp.getResponseTime();
+		int completed = 0;
+		int started = 0;
+		int totalWaiting = 0;
+		int totalResponse = 0;
+		int totalTurnAround = 0;
+		for (ProcessStatistics stat : processStatistics) {
+			totalWaiting += stat.getWaitingTime();
+			if (stat.getResponseTime() != -1) {
+				totalResponse += stat.getResponseTime();
 				started++;
 			}
-			if (sp.getTurnAround() != -1) {
-				totTurnAround += sp.getTurnAround();
+			if (stat.getTurnAround() != -1) {
+				totalTurnAround += stat.getTurnAround();
 				completed++;
 			}
 		}
-		// only if there are some processes.
-		if (procStat.size() != 0)
-			waitingTimeAV = (double) totWaiting / procStat.size();
-		if (completed != 0)
-			turnAroundAV = (double) totTurnAround / completed;
-		if (started != 0)
-			responseTimeAV = (double) totResponse / started;
+		if (!processStatistics.isEmpty()) {
+			averageWaitingTime = (double) totalWaiting / processStatistics.size();
+		}
+		if (completed != 0) {
+			averageTurnAround = (double) totalTurnAround / completed;
+		}
+		if (started != 0) {
+			averageResponseTime = (double) totalResponse / started;
+		}
 		throughput = timeline.isEmpty()
 				? 0.0
 				: (double) 100 * completed / timeline.size();
 	}
 
-	/**
-	 * It returns the waiting time average.
-	 * 
-	 * @return the waiting time average.
-	 */
-	public double getWaitingTimeAV() {
-		return waitingTimeAV;
+	public double getAverageWaitingTime() {
+		return averageWaitingTime;
 	}
 
-	/**
-	 * It returns the response time average.
-	 * 
-	 * @return the response time average.
-	 */
-	public double getResponseTimeAV() {
-		return responseTimeAV;
+	public double getAverageResponseTime() {
+		return averageResponseTime;
 	}
 
-	/**
-	 * It returns the turn around average.
-	 * 
-	 * @return the turn around average.
-	 */
-	public double getTurnAroundAV() {
-		return turnAroundAV;
+	public double getAverageTurnAround() {
+		return averageTurnAround;
 	}
 
-	/**
-	 * It returns the throughput.
-	 * 
-	 * @return the throughput.
-	 */
 	public double getThroughput() {
 		return throughput;
 	}
 
-	/**
-	 * It returns a list of the statistics of every process in the simulation.
-	 * 
-	 * @return a list of statistics of every process.
-	 */
 	public ArrayList<ProcessStatistics> getProcessesStatistics() {
-		return procStat;
+		return processStatistics;
 	}
-
 }

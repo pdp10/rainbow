@@ -182,7 +182,7 @@ public class PCB {
 	/**
 	 * Signal to the PCB that the resource is given to the process.
 	 */
-	public void resourceAttribuited() {
+	public void markResourceAttributed() {
 		if (resource != null && accessDuration != null) {
 			usedResources.add(new UseResource(resource, accessDuration.intValue()));
 		}

@@ -42,14 +42,12 @@ import org.rainbow.data.*;
 public interface Preemptive extends SchedulingPolicy {
 
 	/**
-	 * It compares the process in execution with the process ready.
-	 * 
-	 * @param ready
-	 *            A process inside the ready queue.
-	 * @param inExecution
-	 *            The process actually in execution.
-	 * @return the process that satisfy the minor condition.
+	 * Determines whether a newly ready process should preempt the currently running process.
+	 *
+	 * @param candidate the newly ready process
+	 * @param running   the process currently executing on the CPU
+	 * @return true if {@code candidate} should preempt {@code running}
 	 */
-	public PCB minor(PCB ready, PCB inExecution);
+	public boolean shouldPreempt(PCB candidate, PCB running);
 
 }

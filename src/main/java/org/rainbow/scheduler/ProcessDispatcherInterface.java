@@ -62,7 +62,7 @@ interface ProcessDispatcherInterface {
 	 *
 	 * @return the process in execution if it exist or null otherwise.
 	 */
-	PCB getPCBCurrent();
+	PCB getCurrentPcb();
 
 	/**
 	 * It returns the current time.
@@ -77,23 +77,18 @@ interface ProcessDispatcherInterface {
 	 *
 	 * @return the processes table.
 	 */
-	HashMap<Integer, PCB> getPCBTable();
+	HashMap<Integer, PCB> getPcbTable();
 
 	/**
-	 * It removes the pcbCurrent from the CPU. The next time, a new process must
-	 * be extracted from the ready queue. This method must be called by
-	 * preemptive scheduling policies inside the method insert() if the there is
-	 * the preemption of the pcbCurrent.
+	 * Preempts {@code currentPcb} from the CPU so another process can be
+	 * extracted from the ready queue.
 	 */
-	void preemptionPCBCurrent();
+	void preemptCurrentPcb();
 
 	/**
-	 * It removes the pcbCurrent from the CPU. The next time, a new process must
-	 * be extracted from the ready queue. It tests also if releasing or removing
-	 * the current process. This method must be called by time sharing
-	 * scheduling policies inside the method execute() when the quantum is
-	 * elapsed.
+	 * Removes {@code currentPcb} from the CPU when its time slice expires,
+	 * handling any pending termination or resource release events.
 	 */
-	void removePCBCurrent();
+	void removeCurrentPcb();
 
 }

@@ -48,7 +48,7 @@ public class Id {
 	 * 
 	 * @return a new unique id.
 	 */
-	public final static int returnNewId() {
+	public final static int nextId() {
 		counter++;
 		return counter;
 	}
@@ -59,7 +59,7 @@ public class Id {
 	 * @param id
 	 *            the current counter id.
 	 */
-	public final static void setCounterId(int id) {
+	public final static void setCurrentId(int id) {
 		counter = id;
 	}
 
@@ -68,14 +68,14 @@ public class Id {
 	 * 
 	 * @return the last id.
 	 */
-	public final static int getCounterId() {
+	public final static int getCurrentId() {
 		return counter;
 	}
 
 	/**
 	 * It decreases the counter id.
 	 */
-	public final static void decreaseId() {
+	public final static void decrementId() {
 		counter--;
 	}
 

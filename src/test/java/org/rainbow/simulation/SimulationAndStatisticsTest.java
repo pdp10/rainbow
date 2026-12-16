@@ -57,9 +57,9 @@ class SimulationAndStatisticsTest {
 		assertSame(terminated, state.getTerminated());
 		assertSame(attributed, state.getAttributedResources());
 		assertSame(blocked, state.getBlockedQueues());
-		assertTrue(state.getDeadlock());
-		assertTrue(state.getPriorityInversion());
-		assertTrue(state.getCeilingPriorityViolation());
+		assertTrue(state.isDeadlock());
+		assertTrue(state.isPriorityInversion());
+		assertTrue(state.isCeilingPriorityViolation());
 	}
 
 	@Test
@@ -172,9 +172,9 @@ class SimulationAndStatisticsTest {
 		Statistics stats = new Statistics(finalState, executed);
 		assertEquals(2, stats.getProcessesStatistics().size());
 		// P1: wait=0, resp=0, ta=2; P2: wait=2, resp=2, ta=6
-		assertEquals(1.0, stats.getWaitingTimeAV(), 0.001);
-		assertEquals(1.0, stats.getResponseTimeAV(), 0.001);
-		assertEquals(4.0, stats.getTurnAroundAV(), 0.001);
+		assertEquals(1.0, stats.getAverageWaitingTime(), 0.001);
+		assertEquals(1.0, stats.getAverageResponseTime(), 0.001);
+		assertEquals(4.0, stats.getAverageTurnAround(), 0.001);
 		assertEquals(100.0 * 2 / 6, stats.getThroughput(), 0.001);
 	}
 
@@ -200,7 +200,7 @@ class SimulationAndStatisticsTest {
 		boolean sawPriorityInversion = false;
 		State s;
 		while ((s = evo.forward()) != null) {
-			if (s.getPriorityInversion()) {
+			if (s.isPriorityInversion()) {
 				sawPriorityInversion = true;
 			}
 		}
@@ -221,7 +221,7 @@ class SimulationAndStatisticsTest {
 
 		Statistics nullStats = new Statistics(null, null);
 		assertEquals(0.0, nullStats.getThroughput(), 0.001);
-		assertEquals(0.0, nullStats.getWaitingTimeAV(), 0.001);
+		assertEquals(0.0, nullStats.getAverageWaitingTime(), 0.001);
 		assertTrue(nullStats.getProcessesStatistics().isEmpty());
 
 		State bareState = new State(1);

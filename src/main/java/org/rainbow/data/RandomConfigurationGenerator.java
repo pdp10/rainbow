@@ -2,7 +2,7 @@ package org.rainbow.data;
 
 import java.util.ArrayList;
 import java.util.Random;
-import org.rainbow.gui.input.RainbowConfig;
+import org.rainbow.config.RainbowConfig;
 
 /**
  * Generates valid random {@link Configuration} instances without any UI dependency.

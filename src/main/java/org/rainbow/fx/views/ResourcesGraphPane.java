@@ -22,7 +22,7 @@ import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.gui.language.Language;
+import org.rainbow.language.Language;
 import org.rainbow.simulation.State;
 
 /**

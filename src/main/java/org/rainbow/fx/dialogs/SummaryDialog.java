@@ -22,7 +22,7 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.gui.language.Language;
+import org.rainbow.language.Language;
 
 /**
  * Displays a read-only summary of the active {@link Configuration}.
@@ -43,7 +43,7 @@ public class SummaryDialog extends Dialog<Void> {
 		header.addRow(0, boldLabel(Language.getSchedulingPolicy() + ":"), new Label(conf.getSchedulingPolicy()));
 		header.addRow(1, boldLabel(Language.getAssignmentPolicy() + ":"), new Label(conf.getAssignmentPolicy()));
 		header.addRow(2, boldLabel(Language.getQuantum() + ":"),
-				new Label(conf.getTimeslice() > 0 ? String.valueOf(conf.getTimeslice()) : "--"));
+				new Label(conf.getTimeSlice() > 0 ? String.valueOf(conf.getTimeSlice()) : "--"));
 		header.addRow(3, boldLabel(Language.getICPP() + ":"),
 				new Label(conf.isICPP() ? Language.getYes() : Language.getNo()));
 

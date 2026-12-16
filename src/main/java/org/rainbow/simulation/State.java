@@ -106,32 +106,19 @@ public class State {
 	 * 
 	 * @return true if there is a deadlock, false otherwise
 	 */
-	public boolean getDeadlock() {
+	public boolean isDeadlock() {
 		return deadlock;
 	}
 
-	/**
-	 * It returns true if the ceiling priority is violated.
-	 * 
-	 * @return true if the ceiling priority is violated.
-	 */
-	public boolean getCeilingPriorityViolation() {
+	public boolean isCeilingPriorityViolation() {
 		return ceilingPriority;
 	}
 
-	/**
-	 * It setts a violation of ceiling priority.
-	 */
 	public void setCeilingPriorityViolation(boolean ceilingPriorityViolation) {
 		this.ceilingPriority = ceilingPriorityViolation;
 	}
 
-	/**
-	 * It returns true if the ceiling priority is violated.
-	 * 
-	 * @return true if the ceiling priority is violated.
-	 */
-	public boolean getPriorityInversion() {
+	public boolean isPriorityInversion() {
 		return priorityInversion;
 	}
 

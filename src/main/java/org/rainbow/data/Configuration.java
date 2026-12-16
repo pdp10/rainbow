@@ -61,12 +61,12 @@ public class Configuration implements Serializable {
 	/**
 	 * The timeslice for scheduling algorithms with time-sharing.
 	 */
-	private int timeslice = -1;
+	private int timeSlice = -1;
 
 	/**
-	 * A flag to notify if there the immediate ceiling priority protocol.
+	 * A flag indicating whether the Immediate Ceiling Priority Protocol is enabled.
 	 */
-	private boolean ICPP = false;
+	private boolean icpp = false;
 
 	/**
 	 * A list of processes.
@@ -120,9 +120,9 @@ public class Configuration implements Serializable {
 	 */
 	public Configuration(String assignmentPolicy, String schedulingPolicy,
 			ArrayList<SimulatedProcess> processes,
-			ArrayList<Resource> resources, int timeslice) {
+			ArrayList<Resource> resources, int timeSlice) {
 		this(assignmentPolicy, schedulingPolicy, processes, resources);
-		this.timeslice = timeslice;
+		this.timeSlice = timeSlice;
 	}
 
 	/**
@@ -135,19 +135,19 @@ public class Configuration implements Serializable {
 	}
 
 	/**
-	 * It returns true user wants the immediate ceiling priority protocol.
+	 * It returns true if the Immediate Ceiling Priority Protocol is enabled.
 	 * 
-	 * @return true if user wants the immediate ceiling priority protocol.
+	 * @return true if ICPP is enabled.
 	 */
 	public boolean isICPP() {
-		return ICPP;
+		return icpp;
 	}
 
 	/**
-	 * It setts true if user wants the immediate ceiling priority protocol.
+	 * Enables or disables the Immediate Ceiling Priority Protocol.
 	 */
-	public void setICPP(boolean ICPP) {
-		this.ICPP = ICPP;
+	public void setICPP(boolean icpp) {
+		this.icpp = icpp;
 	}
 
 	/**
@@ -185,18 +185,17 @@ public class Configuration implements Serializable {
 	 * 
 	 * @return Timeslice.
 	 */
-	public int getTimeslice() {
-		return timeslice;
+	public int getTimeSlice() {
+		return timeSlice;
 	}
 
 	/**
-	 * It sets the timeslice value. (Only for time-sharing scheduling policy.
+	 * Sets the time slice value (only for time-sharing scheduling policies).
 	 * 
-	 * @param timeslice
-	 *            Timeslice.
+	 * @param timeSlice the time slice value.
 	 */
-	public void setTimeslice(int timeslice) {
-		this.timeslice = timeslice;
+	public void setTimeSlice(int timeSlice) {
+		this.timeSlice = timeSlice;
 	}
 
 	/**

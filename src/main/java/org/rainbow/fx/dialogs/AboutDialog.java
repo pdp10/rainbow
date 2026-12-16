@@ -15,8 +15,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import org.rainbow.fx.FxIcons;
-import org.rainbow.gui.input.RainbowConfig;
-import org.rainbow.gui.language.Language;
+import org.rainbow.config.RainbowConfig;
+import org.rainbow.language.Language;
 
 /**
  * About dialog displaying application info, contributors, and GPLv2 license notice.

@@ -16,7 +16,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import org.rainbow.gui.language.Language;
+import org.rainbow.language.Language;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Statistics;
 
@@ -121,9 +121,9 @@ public class StatisticsPane extends BorderPane {
 			return;
 		}
 		throughputVal.setText(FMT.format(stats.getThroughput()) + "%");
-		avgWaitVal.setText(FMT.format(stats.getWaitingTimeAV()));
-		avgRespVal.setText(FMT.format(stats.getResponseTimeAV()));
-		avgTurnVal.setText(FMT.format(stats.getTurnAroundAV()));
+		avgWaitVal.setText(FMT.format(stats.getAverageWaitingTime()));
+		avgRespVal.setText(FMT.format(stats.getAverageResponseTime()));
+		avgTurnVal.setText(FMT.format(stats.getAverageTurnAround()));
 
 		table.setItems(FXCollections.observableArrayList(stats.getProcessesStatistics()));
 

@@ -67,7 +67,7 @@ public class SimulatedProcess implements Serializable {
 	/**
 	 * It decreases the counter id.
 	 */
-	public final void decreaseId() {
+	public final void decrementId() {
 		id--;
 	}
 
@@ -294,7 +294,7 @@ public class SimulatedProcess implements Serializable {
 	 */
 	public SimulatedProcess(String name, int activationTime, int executionTime,
 			int initialPriority) {
-		id = Integer.valueOf(Id.returnNewId()); // get the new id (unique)
+		id = Integer.valueOf(Id.nextId()); // get the new id (unique)
 		this.name = name;
 		this.activationTime = activationTime;
 		this.executionTime = executionTime;
