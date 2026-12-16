@@ -18,7 +18,7 @@
  *
  *
  * File: Resource.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
  * Version: 1.2

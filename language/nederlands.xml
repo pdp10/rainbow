@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "De uitvoer (xml)"/>
     <word themes = "Thema"/>
     <word lafTT = "U most opnieuw opstarten voor toepassen zulks uiterlijk en voelen"/>
+    <word zoom = "Zoom:"/>
+    <word attributedHeld = "Toegewezen (Bezet)"/>
+    <word requestBlocked = "Aangevraagd (Geblokkeerd)"/>
+    <word cpuIdle = "CPU Inactief"/>
+    <word noContentConfigured = "Geen bronnen of processen geconfigureerd."/>
+    <word lockProtocol = "Vergrendelingsprotocol"/>
+    <word scenarioTitle = "Scenariotitel"/>
+    <word scenarioDescription = "Beschrijving"/>
+    <word schedClass = "Klasse"/>
+    <word deadline = "Deadline"/>
+    <word period = "Periode"/>
+    <word runtimeBudget = "Looptijdbudget"/>
+    <word accessMode = "Modus"/>
+    <word cpuCores = "CPU-kernen"/>
+    <word periodicHorizon = "Periodieke horizon"/>
+    <word priorityBoosted = "Prioriteit verhoogd"/>
+    <word icppViolation = "ICPP-schending"/>
+    <word comparePolicies = "Beleid vergelijken..."/>
+    <word openExample = "Voorbeeld openen"/>
+    <word playSpeed = "Snelheid (s)"/>
 </words> 
 
 <!-- end file -->

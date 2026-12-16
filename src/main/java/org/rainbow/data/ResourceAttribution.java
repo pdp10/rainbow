@@ -18,7 +18,7 @@
  *
  *
  * File: ResourceAttribution.java
- * Package: data
+ * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
  * Version: 1.2
@@ -31,6 +31,8 @@
 package org.rainbow.data;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * This class represents a generic relation between an object Resource and a
@@ -51,6 +53,9 @@ public class ResourceAttribution {
 	 */
 	private Resource resource;
 
+	/** Optional parallel lock modes aligned with {@link #processList}. */
+	private List<AccessMode> accessModes = Collections.emptyList();
+
 	/**
 	 * It creates an instance of this relation.
 	 * 
@@ -63,6 +68,35 @@ public class ResourceAttribution {
 			ArrayList<SimulatedProcess> processList) {
 		this.resource = resource;
 		this.processList = processList;
+	}
+
+	/**
+	 * Creates a resource-process attribution entry including per-process lock acquisition modes.
+	 *
+	 * @param resource    contended or held resource
+	 * @param processList list of processes holding or waiting on {@code resource}
+	 * @param accessModes acquisition modes aligned with {@code processList}
+	 */
+	public ResourceAttribution(Resource resource, ArrayList<SimulatedProcess> processList,
+			List<AccessMode> accessModes) {
+		this.resource = resource;
+		this.processList = processList;
+		this.accessModes = (accessModes != null)
+				? Collections.unmodifiableList(new ArrayList<AccessMode>(accessModes))
+				: Collections.emptyList();
+	}
+
+	/**
+	 * Returns the acquisition mode for process at {@code index}, defaulting to {@link AccessMode#EXCLUSIVE}.
+	 *
+	 * @param index index into {@link #getProcessList()}
+	 * @return lock acquisition mode
+	 */
+	public AccessMode getModeAt(int index) {
+		if (accessModes != null && index >= 0 && index < accessModes.size() && accessModes.get(index) != null) {
+			return accessModes.get(index);
+		}
+		return AccessMode.EXCLUSIVE;
 	}
 
 	/**

@@ -18,7 +18,7 @@
  *
  *
  * File: PreemptiveMFDQ.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
@@ -31,7 +31,6 @@
 package org.rainbow.scheduler;
 
 import org.rainbow.data.*;
-import org.rainbow.simulation.*;
 
 /**
  * This is an implementation of the Multilevel Feedback with dynamic quantum
@@ -82,41 +81,33 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 	 */
 	public State execute(int time) {
 		preemption = false;
-		State s;
-		PCB running = dispatcher.getPCBCurrent();
+		State state;
+		PCB running = dispatcher.getCurrentPcb();
 		if (!(running.equals(lastRun))) {
-			// The last running process is different by this one.
-			// resetting of the counter.
 			this.reset();
 		}
-		// It computes the next first event (the minor between time and the
-		// preemption)
-		int executionTime, remainingTime = getDynamicTimeSlice() - getTick();
-		if (remainingTime <= time) {
-			executionTime = remainingTime;
+		int executionTime;
+		int remainingSlice = getDynamicTimeSlice() - getTick();
+		if (remainingSlice <= time) {
+			executionTime = remainingSlice;
 		} else {
 			executionTime = time;
 		}
-		// increasing of the counter
 		setTick(getTick() + executionTime);
-		// executing of the process
-		s = dispatcher.increaseSchedulerTime(executionTime);
+		state = dispatcher.increaseSchedulerTime(executionTime);
 		if (running.getRemainingTime() == 0) {
-			// remove its id in the readyCNT.
-			readyCNT.remove(running.getSimulatedProcess().getId());
+			processLevelMap.remove(running.getSimulatedProcess().getId());
 		}
-		if (getTick() == getDynamicTimeSlice()
-				&& !(running.getRemainingTime() == 0)) {
-			// preemption
-			dispatcher.removePCBCurrent();
-			if (!preemption)
+		if (getTick() == getDynamicTimeSlice() && running.getRemainingTime() != 0) {
+			dispatcher.removeCurrentPcb();
+			if (!preemption) {
 				insert(running);
+			}
 			reset();
 		} else {
-			// remember the last run process
 			lastRun = running;
 		}
-		return s;
+		return state;
 	}
 
 	/**
@@ -148,7 +139,7 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 	protected void setDynamicTimeSlice(PCB pcb) {
 		/* It finds the index of the last ready queue of pcb */
 		Integer readyId = pcb.getSimulatedProcess().getId();
-		int indexQueue = readyCNT.get(readyId).intValue();
+		int indexQueue = processLevelMap.get(readyId).intValue();
 		int i = 1;
 		/* It sets the base case */
 		dynamicTimeSlice = getTimeSlice();

@@ -1,0 +1,66 @@
+digraph JavaFXArchitecture {
+  rankdir=TB;
+  fontname="SansSerif";
+  nodesep=0.4;
+  ranksep=0.6;
+  edge [fontname="SansSerif", fontsize=9, color="#334155"];
+
+  Rainbow [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#1D4ED8"><TR><TD BGCOLOR="#DBEAFE" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«entry point»</FONT><BR/><B>Rainbow</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ main(String[]) : void<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  RainbowFXApp [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#1D4ED8"><TR><TD BGCOLOR="#DBEAFE" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«JavaFX Application»</FONT><BR/><B>RainbowFXApp</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- configuration : Configuration<BR ALIGN="LEFT"/>- simulation : Simulation<BR ALIGN="LEFT"/>- dockWorkspace : DockWorkspace<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ launchApp(String[])<BR ALIGN="LEFT"/>+ start(Stage)<BR ALIGN="LEFT"/>- switchLanguage(String)<BR ALIGN="LEFT"/>+ onSimulationReset()<BR ALIGN="LEFT"/>+ onStateChanged(State)<BR ALIGN="LEFT"/>+ onRunningTimelineUpdated(List)<BR ALIGN="LEFT"/>+ onStatisticsUpdated(Statistics)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  SimulationListener [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#4338CA"><TR><TD BGCOLOR="#E0E7FF" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«interface»</FONT><BR/><B>SimulationListener</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ onStateChanged(State)<BR ALIGN="LEFT"/>+ ...<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  I18n [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E2E8F0" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«utility»</FONT><BR/><B>org.rainbow.fx.util.I18n</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ createBinding(Supplier&lt;String&gt;) : StringBinding<BR ALIGN="LEFT"/>+ bind(Property&lt;String&gt;, Supplier&lt;String&gt;)<BR ALIGN="LEFT"/>+ tooltip(Supplier&lt;String&gt;) : Tooltip<BR ALIGN="LEFT"/>+ refresh() : void<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  FxIcons [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E2E8F0" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«utility»</FONT><BR/><B>org.rainbow.fx.util.FxIcons</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ general/navigation/panel/help/flag(...)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  ProcessColorPalette [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E2E8F0" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«utility»</FONT><BR/><B>org.rainbow.fx.util.ProcessColorPalette</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ colorForIndex(int, int) : Color<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+
+
+  subgraph cluster_dock {
+    label="Docking Subsystem (org.rainbow.fx.dock)";
+    style=rounded; color="#2563EB"; bgcolor="#EFF6FF";
+  DockWorkspace [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#1D4ED8"><TR><TD BGCOLOR="#DBEAFE" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends BorderPane»</FONT><BR/><B>DockWorkspace</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- topSplit, bottomSplit, mainSplit : SplitPane<BR ALIGN="LEFT"/>- minimizedBar : HBox<BR ALIGN="LEFT"/>- views : Map&lt;String, DockableView&gt;<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ registerView(..., Supplier&lt;String&gt;, ...)<BR ALIGN="LEFT"/>+ applyDefaultLayout()<BR ALIGN="LEFT"/>+ saveLayout(Path) / loadLayout(Path)<BR ALIGN="LEFT"/>+ closeFloatingWindows()<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  ZoneSlot [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#E0E7FF" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«enum»</FONT><BR/><B>DockWorkspace.ZoneSlot</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">TOP_LEFT, TOP_RIGHT<BR ALIGN="LEFT"/>BOTTOM_LEFT, BOTTOM_RIGHT<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  DockZone [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends TabPane»</FONT><BR/><B>DockZone</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- zoneId : String<BR ALIGN="LEFT"/>- workspace : DockWorkspace<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">~ addView(DockableView)<BR ALIGN="LEFT"/>~ removeView(DockableView)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  DockableView [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#475569"><TR><TD BGCOLOR="#F1F5F9" ALIGN="CENTER"><B>DockableView</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- id : String<BR ALIGN="LEFT"/>- titleSupplier : Supplier&lt;String&gt;<BR ALIGN="LEFT"/>- content : Node<BR ALIGN="LEFT"/>- tab : Tab<BR ALIGN="LEFT"/>- floatingStage : Stage<BR ALIGN="LEFT"/>- open, minimized, maximized : boolean<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ getId() / getTitle() / getTitleSupplier()<BR ALIGN="LEFT"/>+ isOpen() / isMinimized() / isMaximized() / isFloating()<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+
+  }
+
+  subgraph cluster_views {
+    label="Visualization Views (org.rainbow.fx.views)";
+    style=rounded; color="#0F766E"; bgcolor="#F0FDFA";
+  RunningGraphPane [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#0F766E"><TR><TD BGCOLOR="#CCFBF1" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends BorderPane»</FONT><BR/><B>RunningGraphPane</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- canvas : Canvas (virtualized)<BR ALIGN="LEFT"/>- hScroll, vScroll : ScrollBar<BR ALIGN="LEFT"/>- zoomSlider : Slider<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ initialize(List&lt;SimulatedProcess&gt;)<BR ALIGN="LEFT"/>+ updateTimeline(List&lt;SimulatedProcess&gt;)<BR ALIGN="LEFT"/>+ setDarkMode(boolean)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  ResourcesGraphPane [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#0F766E"><TR><TD BGCOLOR="#CCFBF1" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends BorderPane»</FONT><BR/><B>ResourcesGraphPane</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- graphCanvas : Pane<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ initialize(List&lt;Resource&gt;, List&lt;SimulatedProcess&gt;)<BR ALIGN="LEFT"/>+ updateState(State)<BR ALIGN="LEFT"/>+ setDarkMode(boolean)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  SimulationTables [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#0F766E"><TR><TD BGCOLOR="#CCFBF1" ALIGN="CENTER"><B>SimulationTables</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- processesTable, readyTable, terminatedTable<BR ALIGN="LEFT"/>- resourcesTable<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ getProcessesTable() / getReadyTable() / ...<BR ALIGN="LEFT"/>+ initialize(...)<BR ALIGN="LEFT"/>+ updateState(State)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  StatisticsPane [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#0F766E"><TR><TD BGCOLOR="#CCFBF1" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends BorderPane»</FONT><BR/><B>StatisticsPane</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">- table : TableView&lt;ProcessStatistics&gt;<BR ALIGN="LEFT"/>- barChart : BarChart&lt;String, Number&gt;<BR ALIGN="LEFT"/></FONT></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ updateStatistics(Statistics)<BR ALIGN="LEFT"/>+ clear()<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+
+  }
+
+  subgraph cluster_dialogs {
+    label="Dialogs (org.rainbow.fx.dialogs)";
+    style=rounded; color="#B45309"; bgcolor="#FFFBEB";
+  ConfigurationDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Configuration&gt;»</FONT><BR/><B>ConfigurationDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ edit(Window, Configuration) : Optional<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  ComparePoliciesDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Void&gt;»</FONT><BR/><B>ComparePoliciesDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ ComparePoliciesDialog(Window, Configuration)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  SummaryDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Void&gt;»</FONT><BR/><B>SummaryDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ SummaryDialog(Window, Configuration)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  AboutDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Void&gt;»</FONT><BR/><B>AboutDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ AboutDialog(Window)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+
+  }
+
+  Rainbow -> RainbowFXApp [style=dashed, label=" launches"];
+  RainbowFXApp -> SimulationListener [style=dashed, arrowhead=empty];
+  RainbowFXApp -> DockWorkspace [dir=both, arrowtail=diamond, arrowhead=vee, headlabel="1"];
+  RainbowFXApp -> RunningGraphPane [dir=both, arrowtail=diamond, arrowhead=vee];
+  RainbowFXApp -> ResourcesGraphPane [dir=both, arrowtail=diamond, arrowhead=vee];
+  RainbowFXApp -> SimulationTables [dir=both, arrowtail=diamond, arrowhead=vee];
+  RainbowFXApp -> StatisticsPane [dir=both, arrowtail=diamond, arrowhead=vee];
+  RainbowFXApp -> ConfigurationDialog [style=dashed, label=" opens"];
+  RainbowFXApp -> ComparePoliciesDialog [style=dashed, label=" opens"];
+  RainbowFXApp -> SummaryDialog [style=dashed, label=" opens"];
+  RainbowFXApp -> AboutDialog [style=dashed, label=" opens"];
+  RainbowFXApp -> I18n [style=dashed];
+  RainbowFXApp -> FxIcons [style=dashed];
+  RunningGraphPane -> ProcessColorPalette [style=dashed];
+  DockWorkspace -> I18n [style=dashed];
+
+  DockWorkspace -> DockZone [dir=both, arrowtail=diamond, arrowhead=vee, headlabel="4"];
+  DockWorkspace -> DockableView [dir=both, arrowtail=diamond, arrowhead=vee, headlabel="7"];
+  DockWorkspace -> ZoneSlot [style=dashed];
+  DockZone -> DockableView [headlabel="0..*", label=" hosts tabs"];
+}

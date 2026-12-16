@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration version="2.0">
+  <metadata>
+      <title>Linux rw_semaphore Cache Readers vs Config Writer</title>
+      <category>Linux Synchronization / Real-World</category>
+      <description>Multiple concurrent shared READ workers access RoutingTableCache simultaneously until SchemaWriter requests an EXCLUSIVE WRITE lock; Writer-Preferring RW prevents writer starvation against incoming readers.</description>
+  </metadata>
+      <schedulingPolicy>Linux CFS (SCHED_OTHER)</schedulingPolicy>
+      <assignmentPolicy>Writer-Preferring RW</assignmentPolicy>
+      <timeSlice>2</timeSlice>
+      <concurrencyProtocol>NONE</concurrencyProtocol>
+      <icpp>false</icpp>
+  <processes>
+      <process>
+          <name>CacheReader1</name>
+          <activationTime>0</activationTime>
+          <executionTime>6</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>CacheReader2</name>
+          <activationTime>0</activationTime>
+          <executionTime>6</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>SchemaWriter</name>
+          <activationTime>1</activationTime>
+          <executionTime>4</executionTime>
+          <basePriority>4</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>CacheReader3</name>
+          <activationTime>3</activationTime>
+          <executionTime>5</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+  </processes>
+  <resources>
+      <resource>
+          <name>RoutingTableCache</name>
+          <preemptive>false</preemptive>
+          <multiplicity>1</multiplicity>
+          <ceilingPriority>10</ceilingPriority>
+      </resource>
+  </resources>
+  <accesses>
+      <access>
+          <processName>CacheReader1</processName>
+          <resourceName>RoutingTableCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>5</requestDuration>
+          <mode>READ</mode>
+      </access>
+      <access>
+          <processName>CacheReader2</processName>
+          <resourceName>RoutingTableCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>5</requestDuration>
+          <mode>READ</mode>
+      </access>
+      <access>
+          <processName>SchemaWriter</processName>
+          <resourceName>RoutingTableCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>3</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+      <access>
+          <processName>CacheReader3</processName>
+          <resourceName>RoutingTableCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>3</requestDuration>
+          <mode>READ</mode>
+      </access>
+  </accesses>
+</configuration>

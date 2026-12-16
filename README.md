@@ -1,49 +1,73 @@
-
 # Rainbow
 
-[![Build Status](https://travis-ci.org/pdp10/rainbow.svg?branch=master)](https://travis-ci.org/pdp10/rainbow)
+[![CI](https://github.com/pdp10/rainbow/actions/workflows/ci.yml/badge.svg)](https://github.com/pdp10/rainbow/actions/workflows/ci.yml)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
+![Java 25+](https://img.shields.io/badge/Java-25%2B-orange.svg)
+![Version 4.0.0](https://img.shields.io/badge/Version-4.0.0-2563eb.svg)
 
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://img.shields.io/badge/License-GPL%20v2-blue.svg)
+**Rainbow 4.0.0** is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, and priority-inversion protocols (including Immediate Ceiling Priority Protocol — ICPP). It features an interactive **JavaFX 27** desktop interface with a fully dockable 4-quadrant workspace, real-time Gantt & Resource Allocation Graphs, per-process metrics, **Light / Dark** themes, and **24 languages**.
 
-Rainbow is an open source software simulator of an abstract operating system. It allows users to simulate several scheduling and assignment policies of computer processes and resources, and visualise results as plots and statistics. It is available in several languages. This software is release under the GNU General Public License v2.
+---
 
+## Key Features
 
-### Introduction
-The original idea of this software was conceived in 2005 at the Department of Pure and Applied Mathematics, University of Padua (Italy) in the course of "Software Engineering". It was meant to be a supporting tool for the course of *Operating Systems*. The project name was SGPEMv1 (2005) (in Italian, *Simulatore di Gestione dei Processi in un Elaboratore Multiprogrammato*. One year later, the same project was purposed again in order to improve its design, and was called SGPEMv2. The SGPEMv2 (2006) project was a re-engineering of SGPEMv1. It reused the code of the main GUI (by Fabio Gallonetto) with a few edits, but the engine was completely re-designed. Rainbow is the natural second version of SGPEMv2, but for versioning reasons, it is the third version. Rainbow (2006-now) is a personal initiative, unrelated with the University of Padova.
+- **19 CPU Scheduling Policies**: FIFO, SJF, SRTF, Round Robin, Priority Round Robin, Preemptive Priority Round Robin, HPF, Preemptive HPF, HRRN, MF, Preemptive MF, MFDQ, Preemptive MFDQ, plus **Linux CFS (`SCHED_OTHER`)**, **Linux EEVDF (`SCHED_OTHER 6.6+`)**, **Linux `SCHED_FIFO`**, **Linux `SCHED_RR`**, **Linux `SCHED_DEADLINE` (EDF)**, and **Linux Unified (`DEADLINE > RT > CFS > IDLE`)**.
+- **7 Resource Assignment & Reader/Writer Policies**: First In First Out (FIFO), Highest Priority First (HPF), Random, **CFS Fair (Lowest Executed Time)**, **Shortest Remaining Time First**, **Reader-Preferring RW**, and **Writer-Preferring RW (`rw_semaphore`)**.
+- **Synchronization Protocols & SMP Multi-Core**: Supports **ICPP**, **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**, **`1..16` symmetric CPU cores**, optional **periodic job horizons**, side-by-side **Compare Policies** benchmarking, and real-world scenarios under [`examples/`](examples/).
+- **Modern Dockable JavaFX 27 Workspace**:
+  - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
+  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** with configurable speed (`0.1s`–`5.0s`, default `0.5s`), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
+- **Import & Export**: Load/save `.xml` configurations, import legacy `.fcs` files, and export formatted `.html` summaries.
 
+---
 
-### Minimal requirements
-Software requirements: 
-- JVM 1.7,
-- Infonode GUI libraries 1.6.1 (included, GPL license),
-- JGoodies GUI libraries 2.3.1 (included, BSD license),
-- Swing-layout GUI libraries 1.0.3 (included, LGPL license).
+## Requirements
 
-Hardware requirements: 
-- Processor: 800 MHz, 
-- RAM: 128 MB.
+- **Runtime**: Java 25 or newer (tested on OpenJDK 25). JavaFX 27.0.1.1 dependencies are shaded into the runnable assembly JAR.
+- **Build from Source**: Apache Maven 3.8+ and JDK 25+.
 
+---
 
-### Compilation / Execution
-To compile the source code, you need JDK 1.7 and Maven. 
+## Build, Test & Run
 
-To compile the source code, type:
-``` 
-mvn package 
+### Build and Run Tests
+
+```bash
+# Compile, run the JUnit 6 test suite (68 tests), and package the runnable JAR
+mvn package
+
+# Generate strict Javadoc HTML documentation (-Xdoclint:all)
+mvn javadoc:javadoc
 ```
 
-To execute Rainbow, type:
-```
-# On GNU/Linux: 
+### Launch Rainbow 4.0.0
+
+```bash
+# On Linux / macOS:
 ./rainbow.sh
+
 # On Windows:
 rainbow.bat
+
+# Or directly via Maven / Java:
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-dependencies.jar
 ```
 
-### Developing
-If you wish to develop new features, you can fork the project and then send a pull request. Everyone is welcome, particularly students keen to learn how the core of an operating system works. For details, please see `doc/developer_manual/developer_manual.md`.
+---
 
+## Documentation & Architecture
 
-### About
-The name was changed because SGPEM was an Italian acronym. Rainbow was suggested by the colours of running processes in the scheduling function.
+- **User Manual**: [`doc/user_manual/rainbow_manual_4_0_0.pdf`](doc/user_manual/rainbow_manual_4_0_0.pdf) (also accessible via **Help → Help** inside the application)
+- **Developer Manual**: [`doc/developer_manual/developer_manual.md`](doc/developer_manual/developer_manual.md)
+- **UML Diagrams**: [`doc/uml_class_diagrams/`](doc/uml_class_diagrams/) (Package, Data Model, Scheduler & Assignment, Simulation Engine, JavaFX UI & Docking, and Runtime Sequence)
+- **Release Notes**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
 
+![Rainbow 4.0.0 Package Architecture](doc/uml_class_diagrams/UML_Package_Architecture.png)
+
+---
+
+## Background & Contributing
+
+Rainbow originated in 2005–2006 at the Department of Pure and Applied Mathematics, University of Padua (Italy), evolving from SGPEMv1/SGPEMv2 into Rainbow, inspired by the colorful timeline bars of scheduled processes.
+
+Contributions are welcome via GitHub issues and pull requests at [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow). See the [Developer Manual](doc/developer_manual/developer_manual.md) for guidelines.

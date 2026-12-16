@@ -6,130 +6,125 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: Evolution.java
- * Package: simulation
- * Author: Stefano Bertolin, Piero Dalle Pezze
- * Date: 28/01/2006
- * Version: 1.2
- *
- * Modifies:
- *  v1.2 (01/02/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  v1.1 (30/01/2006): Codify.
- *  v1.0 (28/01/2006): Documentation.
  */
 package org.rainbow.simulation;
 
-import java.util.*;
-import org.rainbow.data.*;
-import org.rainbow.scheduler.*;
+import java.util.LinkedList;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.PeriodicWorkloadExpander;
+import org.rainbow.data.State;
+import org.rainbow.scheduler.RainbowICPPScheduler;
+import org.rainbow.scheduler.RainbowPIScheduler;
+import org.rainbow.scheduler.RainbowScheduler;
+import org.rainbow.scheduler.RainbowSmpScheduler;
+import org.rainbow.scheduler.Scheduler;
 
 /**
- * This class store all states of the simulation in an array. It is possible to
- * go forward(), backward(), start().
+ * Stores compressed simulation intervals supporting constant-time forward,
+ * backward, and reset navigation without replicating state references per tick.
  *
  * @author Bertolin Stefano
  * @author Dalle Pezze Piero
- * @version 1.2
  */
 public class Evolution {
 
-	/**
-	 * The actual time.
-	 */
-	private int actualTime = -1;
+	private int currentTick = -1;
+	private int intervalIndex = 0;
+	private final int totalDuration;
+	private final int[] intervalEndTicks;
+	private final State[] intervalStates;
+	private final Configuration effectiveConfiguration;
 
 	/**
-	 * The lenght of the history.
-	 */
-	private int length = 0;
-
-	/**
-	 * The history of the simulation created by the Scheduler.
-	 */
-	private ArrayList<State> history;
-
-	/**
-	 * It creates an instance of Evolution. It creates an instance of Scheduler
-	 * and invoke the method Scheduler.run();
+	 * Precomputes the complete simulation intervals for the supplied configuration,
+	 * expanding periodic job templates when configured and selecting single-core or SMP execution.
 	 *
-	 * @param configuration
-	 *            The user configuration.
+	 * @param configuration validated simulation configuration
 	 */
 	public Evolution(Configuration configuration) {
-		history = new ArrayList<State>();
-		Scheduler scheduler;
-
-		if (configuration.isICPP()) {
-			scheduler = new RainbowICPPScheduler(configuration);
-		} else {
-			scheduler = new RainbowScheduler(configuration);
-		}
+		this.effectiveConfiguration = PeriodicWorkloadExpander.expandIfPeriodic(configuration);
+		Scheduler scheduler = (effectiveConfiguration.getCpuCores() > 1)
+				? new RainbowSmpScheduler(effectiveConfiguration)
+				: switch (effectiveConfiguration.getConcurrencyProtocol()) {
+					case ICPP -> new RainbowICPPScheduler(effectiveConfiguration);
+					case PRIORITY_INHERITANCE -> new RainbowPIScheduler(effectiveConfiguration);
+					case NONE -> new RainbowScheduler(effectiveConfiguration);
+				};
 
 		LinkedList<State> compressedHistory = scheduler.run();
-		// A state can take more than 1 tick.
-		State s;
-		int i, j;
-		// history can have equal states.
-		for (i = 0; i < compressedHistory.size(); i++) {
-			s = compressedHistory.get(i);
-			for (j = 0; j < s.getDuration(); j++) {
-				history.add(s);
-			}
+		int count = compressedHistory.size();
+		this.intervalEndTicks = new int[count];
+		this.intervalStates = new State[count];
+
+		int cumulative = 0;
+		int idx = 0;
+		for (State state : compressedHistory) {
+			cumulative += state.getDuration();
+			intervalEndTicks[idx] = cumulative;
+			intervalStates[idx] = state;
+			idx++;
 		}
-		length = history.size();
+		this.totalDuration = cumulative;
 	}
 
 	/**
-	 * It reset the actual time.
+	 * Returns the effective configuration simulated (with periodic expansion applied if enabled).
+	 *
+	 * @return effective simulation configuration
+	 */
+	public Configuration getEffectiveConfiguration() {
+		return effectiveConfiguration;
+	}
+
+	/**
+	 * Resets the cursor back to the initial state before tick 0.
 	 */
 	public synchronized void start() {
-		actualTime = -1;
+		currentTick = -1;
+		intervalIndex = 0;
 	}
 
 	/**
-	 * It returns the next state.
+	 * Advances the simulation cursor by one tick.
 	 *
-	 * @return the next state.
+	 * @return the {@link State} at the new tick, or {@code null} if the simulation has ended
 	 */
 	public synchronized State forward() {
-		if (actualTime < length - 1) {
-			actualTime = actualTime + 1;
-			return history.get(actualTime);
+		if (currentTick < totalDuration - 1) {
+			currentTick++;
+			while (intervalIndex < intervalStates.length - 1
+					&& currentTick >= intervalEndTicks[intervalIndex]) {
+				intervalIndex++;
+			}
+			return intervalStates[intervalIndex];
 		}
 		return null;
 	}
 
 	/**
-	 * It returns the previous state.
+	 * Steps the simulation cursor backward by one tick.
 	 *
-	 * @return the previous state.
+	 * @return the {@link State} at the preceding tick, or {@code null} if at the initial state
 	 */
 	public synchronized State backward() {
-		if (actualTime <= 0) {
-			actualTime = -1;
+		if (currentTick <= 0) {
+			currentTick = -1;
+			intervalIndex = 0;
 			return null;
 		}
-		actualTime = actualTime - 1;
-		return history.get(actualTime);
+		currentTick--;
+		while (intervalIndex > 0 && currentTick < intervalEndTicks[intervalIndex - 1]) {
+			intervalIndex--;
+		}
+		return intervalStates[intervalIndex];
 	}
 
 	/**
-	 * It returns the length of the simulation.
+	 * Returns the total number of ticks in the precomputed simulation.
 	 *
-	 * @return the length of the simulation.
+	 * @return simulation duration in ticks
 	 */
 	public synchronized int getDuration() {
-		return length;
+		return totalDuration;
 	}
 }

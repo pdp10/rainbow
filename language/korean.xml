@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "수출 (xml)"/>
     <word themes = "주제"/>
     <word lafTT = "당신은 이 품질을 적용하기 위하여 재시동해야 한다"/>
+    <word zoom = "확대/축소:"/>
+    <word attributedHeld = "할당됨 (보유)"/>
+    <word requestBlocked = "요청됨 (대기)"/>
+    <word cpuIdle = "CPU 유휴"/>
+    <word noContentConfigured = "구성된 리소스나 프로세스가 없습니다."/>
+    <word lockProtocol = "잠금 프로토콜"/>
+    <word scenarioTitle = "시나리오 제목"/>
+    <word scenarioDescription = "설명"/>
+    <word schedClass = "클래스"/>
+    <word deadline = "마감 시간"/>
+    <word period = "주기"/>
+    <word runtimeBudget = "실행 예산"/>
+    <word accessMode = "모드"/>
+    <word cpuCores = "CPU 코어"/>
+    <word periodicHorizon = "주기 범위"/>
+    <word priorityBoosted = "우선순위 상승"/>
+    <word icppViolation = "ICPP 위반"/>
+    <word comparePolicies = "정책 비교..."/>
+    <word openExample = "예제 열기"/>
+    <word playSpeed = "속도 (초)"/>
 </words> 
 
 <!-- end file -->

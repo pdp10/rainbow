@@ -1,0 +1,379 @@
+package org.rainbow.config;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.ConcurrencyProtocol;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.Resource;
+import org.rainbow.data.SchedulingClass;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.simulation.Evolution;
+import org.rainbow.language.Language;
+import org.rainbow.scheduler.*;
+import org.rainbow.scheduler.assignment.*;
+
+/**
+ * Unit tests for {@link InputControl}, {@link RainbowConfig}, and {@link Language}.
+ */
+class ConfigurationAndValidationTest {
+
+	@BeforeAll
+	static void loadConfig() {
+		RainbowConfig.setRainbowConfig();
+		Language.setLanguage("English");
+	}
+
+	@AfterEach
+	void restoreEnglish() {
+		Language.setLanguage("English");
+	}
+
+	@Test
+	void configLoadsExpectedRangesAndDefaults() {
+		assertTrue(RainbowConfig.getApplicationName().startsWith("Rainbow"));
+		assertTrue(RainbowConfig.getMaxProcessesNumber() >= 1);
+		assertTrue(RainbowConfig.getMaxResourcesNumber() >= 1);
+		assertTrue(RainbowConfig.getMaxAccessesNumber() >= 1);
+		assertTrue(RainbowConfig.getMaxActivationTime() >= 1);
+		assertTrue(RainbowConfig.getMaxExecutionTime() >= 1);
+		assertTrue(RainbowConfig.getMinPriority() <= RainbowConfig.getMaxPriority());
+		assertTrue(RainbowConfig.getMinCeilingPriority() <= RainbowConfig.getMaxCeilingPriority());
+		assertTrue(RainbowConfig.getMaxMultiplicity() >= 1);
+		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
+		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
+		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
+		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 19);
+		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 11);
+		assertEquals(7, RainbowConfig.getAssignmentPolicies().length);
+	}
+
+	@Test
+	void configFactoryInstantiatesAllSchedulingAndAssignmentPolicies() {
+		Configuration cfg = new Configuration(
+				"First In First Out", "First In First Out",
+				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>(), 2);
+
+		assertInstanceOf(FIFO.class, withSched(cfg, "First In First Out"));
+		assertInstanceOf(SJF.class, withSched(cfg, "Shortest Job First"));
+		assertInstanceOf(SRTF.class, withSched(cfg, "Shortest Remaining Time First"));
+		assertInstanceOf(RoundRobin.class, withSched(cfg, "Round Robin"));
+		assertInstanceOf(PriorityRoundRobin.class, withSched(cfg, "Priority Round Robin"));
+		assertInstanceOf(PreemptiveOnPriorityRoundRobin.class,
+				withSched(cfg, "Preemptive on Priority Round Robin"));
+		assertInstanceOf(LinuxScheduling.class, withSched(cfg, "Linux"));
+		assertInstanceOf(UNIXScheduling.class, withSched(cfg, "UNIX"));
+		assertInstanceOf(HPF.class, withSched(cfg, "Highest Priority First"));
+		assertInstanceOf(PreemptiveHPF.class, withSched(cfg, "Preemptive Highest Priority First"));
+		assertInstanceOf(HRRN.class, withSched(cfg, "Highest Remaining Ratio First"));
+		assertInstanceOf(MF.class, withSched(cfg, "Multilevel Feedback"));
+		assertInstanceOf(PreemptiveMF.class, withSched(cfg, "Preemptive Multilevel Feedback"));
+		assertInstanceOf(MFDQ.class, withSched(cfg, "Multilevel Feedback Dynamic Quantum"));
+		assertInstanceOf(PreemptiveMFDQ.class,
+				withSched(cfg, "Preemptive Multilevel Feedback Dynamic Quantum"));
+		assertInstanceOf(LinuxCFSScheduling.class, withSched(cfg, "Linux CFS (SCHED_OTHER)"));
+		assertInstanceOf(LinuxEEVDFScheduling.class, withSched(cfg, "Linux EEVDF (SCHED_OTHER 6.6+)"));
+		assertInstanceOf(LinuxRealTimeFIFO.class, withSched(cfg, "Linux SCHED_FIFO (Real-Time)"));
+		assertInstanceOf(LinuxRealTimeRR.class, withSched(cfg, "Linux SCHED_RR (Real-Time)"));
+		assertInstanceOf(LinuxDeadlineScheduling.class, withSched(cfg, "Linux SCHED_DEADLINE (EDF)"));
+		assertInstanceOf(LinuxUnifiedScheduling.class, withSched(cfg, "Linux Unified (RT + CFS)"));
+		assertInstanceOf(FIFO.class, withSched(cfg, "Unknown Policy"));
+
+		assertTrue(PolicyFactory.isTimeSharing("Round Robin"));
+		assertTrue(PolicyFactory.isTimeSharing("Linux CFS (SCHED_OTHER)"));
+		assertFalse(PolicyFactory.isTimeSharing("Linux SCHED_FIFO (Real-Time)"));
+		assertFalse(PolicyFactory.isTimeSharing("First In First Out"));
+
+		cfg.setAssignmentPolicy("First In First Out");
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Random");
+		assertInstanceOf(RandomAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Highest Priority First");
+		assertInstanceOf(HPFAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("CFS Fair (Lowest Executed Time)");
+		assertInstanceOf(CFSAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Shortest Remaining Time First");
+		assertInstanceOf(SRTFAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Reader-Preferring RW");
+		assertInstanceOf(ReaderPreferringRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Writer-Preferring RW");
+		assertInstanceOf(WriterPreferringRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Unknown");
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+	}
+
+	private static SchedulingPolicy withSched(Configuration cfg, String policyName) {
+		cfg.setSchedulingPolicy(policyName);
+		return PolicyFactory.createSchedulingPolicy(cfg);
+	}
+
+	@Test
+	void inputControlValidatesProcessBoundsAndInvalidNumbers() {
+		String maxAct = String.valueOf(RainbowConfig.getMaxActivationTime());
+		String maxExec = String.valueOf(RainbowConfig.getMaxExecutionTime());
+		String minPrio = String.valueOf(RainbowConfig.getMinPriority());
+		String maxPrio = String.valueOf(RainbowConfig.getMaxPriority());
+
+		assertFalse(InputControl.isProcessWrong("0", "1", minPrio));
+		assertFalse(InputControl.isProcessWrong(maxAct, maxExec, maxPrio));
+
+		assertTrue(InputControl.isProcessWrong("-1", "1", "0"));
+		assertTrue(InputControl.isProcessWrong(
+				String.valueOf(RainbowConfig.getMaxActivationTime() + 1), "1", "0"));
+		assertTrue(InputControl.isProcessWrong("0", "0", "0"));
+		assertTrue(InputControl.isProcessWrong("0",
+				String.valueOf(RainbowConfig.getMaxExecutionTime() + 1), "0"));
+		assertTrue(InputControl.isProcessWrong("0", "1",
+				String.valueOf(RainbowConfig.getMinPriority() - 1)));
+		assertTrue(InputControl.isProcessWrong("0", "1",
+				String.valueOf(RainbowConfig.getMaxPriority() + 1)));
+		assertTrue(InputControl.isProcessWrong("abc", "1", "0"));
+	}
+
+	@Test
+	void inputControlValidatesResourcesAndAccesses() {
+		String maxMult = String.valueOf(RainbowConfig.getMaxMultiplicity());
+		String minCeil = String.valueOf(RainbowConfig.getMinCeilingPriority());
+		String maxCeil = String.valueOf(RainbowConfig.getMaxCeilingPriority());
+
+		assertFalse(InputControl.isPreemptiveResourceWrong("1"));
+		assertFalse(InputControl.isPreemptiveResourceWrong(maxMult));
+		assertTrue(InputControl.isPreemptiveResourceWrong("0"));
+		assertTrue(InputControl.isPreemptiveResourceWrong(
+				String.valueOf(RainbowConfig.getMaxMultiplicity() + 1)));
+		assertTrue(InputControl.isPreemptiveResourceWrong("NaN"));
+
+		assertFalse(InputControl.isNoPreemptiveResourceWrong("1", minCeil));
+		assertFalse(InputControl.isNoPreemptiveResourceWrong(maxMult, maxCeil));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("0", minCeil));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("1",
+				String.valueOf(RainbowConfig.getMinCeilingPriority() - 1)));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("1",
+				String.valueOf(RainbowConfig.getMaxCeilingPriority() + 1)));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("1", "bad"));
+
+		assertFalse(InputControl.isAccessWrong("0", "10", "0", "10"));
+		assertFalse(InputControl.isAccessWrong("0", "10", "9", "1"));
+		assertTrue(InputControl.isAccessWrong("-1", "10", "0", "1"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "10", "1"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "5", "6"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "5", "0"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "x", "1"));
+
+		assertFalse(InputControl.isRequestTimeWrong("10", "0"));
+		assertFalse(InputControl.isRequestTimeWrong("10", "9"));
+		assertTrue(InputControl.isRequestTimeWrong("10", "-1"));
+		assertTrue(InputControl.isRequestTimeWrong("10", "10"));
+		assertTrue(InputControl.isRequestTimeWrong("0", "0"));
+		assertTrue(InputControl.isRequestTimeWrong("x", "0"));
+
+		assertFalse(InputControl.isRequestDurationWrong("10", "3", "7"));
+		assertTrue(InputControl.isRequestDurationWrong("10", "3", "8"));
+		assertTrue(InputControl.isRequestDurationWrong("10", "3", "0"));
+		assertTrue(InputControl.isRequestDurationWrong("10", "bad", "1"));
+	}
+
+	@Test
+	void inputControlValidatesPoliciesAndQuantum() {
+		assertFalse(InputControl.isSchedulingPolicyWrong("First In First Out"));
+		assertFalse(InputControl.isSchedulingPolicyWrong("Round Robin"));
+		assertTrue(InputControl.isSchedulingPolicyWrong("NonExistent"));
+
+		assertFalse(InputControl.isAssignmentPolicyWrong("First In First Out"));
+		assertFalse(InputControl.isAssignmentPolicyWrong("Random"));
+		assertFalse(InputControl.isAssignmentPolicyWrong("Highest Priority First"));
+		assertTrue(InputControl.isAssignmentPolicyWrong("NonExistent"));
+
+		assertFalse(InputControl.isQuantumWrong("1"));
+		assertFalse(InputControl.isQuantumWrong(String.valueOf(RainbowConfig.getMaxQuantum())));
+		assertTrue(InputControl.isQuantumWrong("0"));
+		assertTrue(InputControl.isQuantumWrong(
+				String.valueOf(RainbowConfig.getMaxQuantum() + 1)));
+		assertTrue(InputControl.isQuantumWrong("nope"));
+	}
+
+	@Test
+	void languageLoadsAll24TranslationsAndFallsBackGracefully() {
+		Language.LanguageItem[] languages = Language.getLanguages();
+		assertEquals(24, languages.length);
+
+		for (Language.LanguageItem item : languages) {
+			assertTrue(Language.setLanguage(item.getName()),
+					"Failed to load language: " + item.getName() + " -> " + item.getFileName());
+			assertNotNull(Language.getFile());
+			assertFalse(Language.getFile().isEmpty());
+			assertNotNull(Language.getThroughput());
+			assertFalse(Language.getThroughput().isEmpty());
+			assertNotNull(Language.getPlaySpeed());
+			assertFalse(Language.getPlaySpeed().isEmpty());
+			assertNotNull(Language.getLockProtocol());
+			assertFalse(Language.getLockProtocol().isEmpty());
+			assertNotNull(Language.getCpuCores());
+			assertFalse(Language.getCpuCores().isEmpty());
+			assertNotNull(Language.getDeadline());
+			assertFalse(Language.getDeadline().isEmpty());
+			assertNotNull(Language.getComparePolicies());
+			assertFalse(Language.getComparePolicies().isEmpty());
+			assertNotNull(Language.getOpenExample());
+			assertFalse(Language.getOpenExample().isEmpty());
+			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
+					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
+				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
+						"Expected localized playSpeed for " + item.getName());
+				assertNotEquals("Compare Policies...", Language.getComparePolicies(),
+						"Expected localized comparePolicies for " + item.getName());
+			}
+			assertNotNull(
+					ConfigurationAndValidationTest.class.getResource("/icons/flags/" + item.getIconID() + ".png"),
+					"Missing flag icon for " + item.getName() + ": " + item.getIconID());
+		}
+
+		// Unknown or null language falls back to default (index 0) and returns false
+		assertFalse(Language.setLanguage("NonExistentLanguage"));
+		assertFalse(Language.setLanguage(null));
+		assertNotNull(Language.getFile());
+		assertEquals("Throughput", Language.getThroughput());
+	}
+
+	@Test
+	void configurationFileServiceLoadsAllExamplesAndRoundTripsXml() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.io.File examplesDir = new java.io.File("examples");
+		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".xml"));
+		assertNotNull(files);
+		assertTrue(files.length >= 40);
+
+		for (java.io.File f : files) {
+			Configuration loaded = svc.loadXml(f);
+			assertNotNull(loaded, "Loaded null for " + f.getName());
+			assertFalse(loaded.getProcesses().isEmpty(), "No processes in " + f.getName());
+		}
+
+		Configuration sample = svc.loadXml(new java.io.File(examplesDir, "maxi-simulation.xml"));
+		java.nio.file.Path tmpXml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".xml");
+		java.nio.file.Path tmpHtml = java.nio.file.Files.createTempFile("rainbow-export", ".html");
+		try {
+			svc.saveXml(sample, tmpXml.toFile());
+			Configuration reloaded = svc.loadXml(tmpXml.toFile());
+			assertEquals(sample.getSchedulingPolicy(), reloaded.getSchedulingPolicy());
+			assertEquals(sample.getAssignmentPolicy(), reloaded.getAssignmentPolicy());
+			assertEquals(sample.getProcesses().size(), reloaded.getProcesses().size());
+			assertEquals(sample.getResources().size(), reloaded.getResources().size());
+
+			svc.exportHtml(sample, tmpHtml.toFile());
+			String html = java.nio.file.Files.readString(tmpHtml);
+			assertTrue(html.contains(sample.getSchedulingPolicy()));
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpXml);
+			java.nio.file.Files.deleteIfExists(tmpHtml);
+		}
+	}
+
+	@Test
+	void nullInputsToValidationAndConfigFactoriesAreHandledSafely() {
+		assertTrue(InputControl.isSchedulingPolicyWrong(null));
+		assertTrue(InputControl.isAssignmentPolicyWrong(null));
+
+		assertInstanceOf(FIFO.class, PolicyFactory.createSchedulingPolicy(null));
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(null));
+
+		Configuration nullPolicies = new Configuration(
+				null, null, new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
+		assertInstanceOf(FIFO.class, PolicyFactory.createSchedulingPolicy(nullPolicies));
+		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(nullPolicies));
+
+		SystemBounds bad = new SystemBounds(0, 100, 100, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000);
+		assertEquals("max_number_processes", bad.findFirstInvalidField());
+		assertNull(SystemBounds.defaults().findFirstInvalidField());
+	}
+
+	@Test
+	void schemaV2MetadataProtocolClassDeadlineAndAccessModeRoundTrip() throws Exception {
+		NoPreemptiveResource res = new NoPreemptiveResource("Lock", 1, 20);
+		SimulatedProcess p = new SimulatedProcess("Worker", 0, 6, 15);
+		p.setSchedulingClass(SchedulingClass.FIFO);
+		p.setRelativeDeadline(10);
+		p.setPeriod(20);
+		p.setRuntimeBudget(4);
+		assertTrue(p.addNewAccessRequest(res, 1, 2, AccessMode.SHARED));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(p);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(res);
+
+		Configuration cfg = new Configuration(
+				"Writer-Preferring RW", "Linux Unified (RT + CFS)", procs, resources, 2);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.PRIORITY_INHERITANCE);
+		cfg.setCpuCores(4);
+		cfg.setPeriodicHorizon(30);
+		cfg.setTitle("Schema v2 Test");
+		cfg.setCategory("Verification");
+		cfg.setDescription("Round-trip test for Linux v2.0 schema fields");
+
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.nio.file.Path tmpXml = java.nio.file.Files.createTempFile("rainbow-v2-", ".xml");
+		try {
+			svc.saveXml(cfg, tmpXml.toFile());
+			Configuration reloaded = svc.loadXml(tmpXml.toFile());
+			assertEquals(ConcurrencyProtocol.PRIORITY_INHERITANCE, reloaded.getConcurrencyProtocol());
+			assertEquals(4, reloaded.getCpuCores());
+			assertEquals(30, reloaded.getPeriodicHorizon());
+			assertFalse(reloaded.isICPP());
+			assertEquals("Schema v2 Test", reloaded.getTitle());
+			assertEquals("Verification", reloaded.getCategory());
+			assertEquals("Round-trip test for Linux v2.0 schema fields", reloaded.getDescription());
+
+			SimulatedProcess rp = reloaded.getProcesses().get(0);
+			assertEquals(SchedulingClass.FIFO, rp.getSchedulingClass());
+			assertEquals(10, rp.getRelativeDeadline());
+			assertEquals(20, rp.getPeriod());
+			assertEquals(4, rp.getRuntimeBudget());
+			assertEquals(AccessMode.SHARED, rp.getAccessesList().get(0).getMode());
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpXml);
+		}
+	}
+
+	@Test
+	void allNewLinuxRealWorldExamplesExecuteCleanlyWithoutDeadlockAndCompareVariants() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.io.File examplesDir = new java.io.File("examples");
+		java.io.File[] linuxFiles = examplesDir.listFiles((d, n) -> n.startsWith("linux-") && n.endsWith(".xml"));
+		assertNotNull(linuxFiles);
+		assertEquals(10, linuxFiles.length);
+
+		for (java.io.File f : linuxFiles) {
+			Configuration cfg = svc.loadXml(f);
+			Evolution evo = new Evolution(cfg);
+			assertTrue(evo.getDuration() > 0, "Expected non-zero duration for " + f.getName());
+			evo.start();
+			org.rainbow.data.State last = null;
+			while (true) {
+				org.rainbow.data.State next = evo.forward();
+				if (next == null) {
+					break;
+				}
+				last = next;
+			}
+			assertNotNull(last, "No states produced for " + f.getName());
+			assertFalse(last.isDeadlock(), "Unexpected deadlock in " + f.getName());
+			assertEquals(evo.getEffectiveConfiguration().getProcesses().size(), last.getTerminated().size(),
+					"Not all processes terminated in " + f.getName());
+		}
+
+		Configuration piExample = svc.loadXml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.xml"));
+		var smpRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
+				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING);
+		assertEquals(4, smpRows.size());
+		var protoRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
+				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.LOCK_PROTOCOLS);
+		assertEquals(3, protoRows.size());
+	}
+}

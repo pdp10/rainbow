@@ -1,177 +1,100 @@
-# Developer Manual
+# Rainbow 4.0.0 Developer Manual
 
-Author: Piero Dalle Pezze
+- **Author:** Piero Dalle Pezze
+- **License:** GNU General Public License v2 (`LICENSE.txt`)
+- **Repository:** [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow)
 
-Licence: GPL v3 (2015)
+---
 
+## 1. Overview
 
+This guide is intended for contributors maintaining or extending **Rainbow 4.0.0**.
 
-## Introduction
-This guide is meant for developers of the project (Rainbow)[https://github.com/pdp10/rainbow].
+---
 
+## 2. Development Requirements
 
-## Requirements
-To compile Rainbow you need to install:
+- **Git** 2.x
+- **JDK 25+** (verified on OpenJDK 25)
+- **Apache Maven 3.8+** (automatically resolves JavaFX 27.0.1.1 and JUnit 6.1.3 dependencies)
 
-- [Git](https://git-scm.com/downloads)
+---
 
-- [Java 1.7+](https://java.com/en/download/)
+## 3. Clone, Build, Test & Document
 
-- Maven
-
-
-## Clone and Compile
-To clone Rainbow repository:
-```
+```bash
+# Clone the repository
 git clone https://github.com/pdp10/rainbow.git
-```
+cd rainbow
 
-To create a jar file for Rainbow you need Maven. Therefore, type:
-```
+# Compile and run all JUnit 6 unit tests (headless)
+mvn test
+
+# Build the self-contained runnable assembly JAR (target/rainbow-4.0.0-jar-with-dependencies.jar)
 mvn package
+
+# Generate and validate strict Javadocs (-Xdoclint:all)
+mvn javadoc:javadoc
+
+# Launch Rainbow
+./rainbow.sh      # Linux / macOS
+rainbow.bat       # Windows
 ```
 
-To test Rainbow on GNU/Linux type:
-```
-./rainbow.sh
-```
+---
 
+## 4. Continuous Integration & Releases
 
-## Integration Tests
-A .travis.yml script is included with this project in order to perform continuous integration tests at each git push.
-To use travis-ci, an account on github.com is required as now and [this guide](https://docs.travis-ci.com/user/getting-started/) 
-is suggested. Information on how to fork Rainbow can be found [here](https://help.github.com/articles/fork-a-repo/).
+Rainbow uses **GitHub Actions**:
 
+- **`.github/workflows/ci.yml`**: Builds with Maven and runs the JUnit 6 suite on JDK 25 on pushes and pull requests, then verifies packaging and headless GUI startup via `xvfb-run`.
+- **`.github/workflows/release.yml`**: On pushed version tags matching `v*`, packages `.tar.gz` and `.zip` distributions and attaches them to the GitHub Release.
 
-## Development Model
-This project follows the Feature-Branching model. Briefly, there are two main branches: `master` and `develop`. The former contains the history of stable releases, the latter contains the history of development. The `master` branch only serves as checkout points for production hot-fixes or as merge point for release-x.x.x branches. The `develop` branch only serves for feature/bug-fix integration and as checkout point and is is versionless. Nobody should directly develop in here.
+---
 
+## 5. Package Architecture & UML Diagrams
 
-### Conventions
-- Each new feature is developed in a separate branch called featureNUMBER, where NUMBER is the number of the issue discussing this feature. The first line of each commit message for this branch should report (Issue #NUMBER) at the end before the dot. Doing so, the commit is automatically recorded by the Issue Tracking System for that specific Issue. Note that `#` is required.  
-- Same for each new bug-fix, but in this case the branch name is called bugfixNUMBER.
-- Same for each new hot-fix, but in this case the branch name is called hotfixNUMBER.
+| Package | Responsibility |
+| --- | --- |
+| `org.rainbow.main` | Entry point (`Rainbow`) delegating startup to `RainbowFXApp`. |
+| `org.rainbow.config` | Immutable system limits record (`SystemBounds`), user/classpath config management (`RainbowConfig`), and validator (`InputControl`). |
+| `org.rainbow.data` | Domain entities (`SimulatedProcess`, `PCB`, `Resource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`, `RandomConfigurationGenerator`). |
+| `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 19 CPU scheduling policies (including Linux CFS, EEVDF, RT FIFO/RR, EDF Deadline, Unified). |
+| `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
+| `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
+| `org.rainbow.io` | XML v1/v2 load/save, HTML export, and legacy `.fcs` import (`ConfigurationFileService`). |
+| `org.rainbow.language` | Multi-language XML bundle loader and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
+| `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
+| `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
+| `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |
+| `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
+| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `AboutDialog`). |
 
+All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
 
-### Work Flow
-- Each new feature is checked out from the branch `develop` we want to add functionalities / fix bugs.
-- Same for new bug fixes.
-- Each new hot-fix is checked out from the `master` branch.
+### 5.1 Package Architecture
+![Rainbow 4.0.0 Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
 
-The procedure for checking out a new feature from the `develop` branch is: 
-```
-$ git checkout -b feature10 develop
-```
-This creates the `feature10` branch off `develop`. 
-When you are ready to add and commit your work, run:
-```
-$ git commit -am "Summary of the changes (Issue #10). Detailed description of the changes, if any."
-$ git push origin feature10       # sometimes and at the end.
-```
+### 5.2 Domain Data Model (`org.rainbow.data`)
+![Rainbow Data Model Class Diagram](../uml_class_diagrams/UML_Data_Model.png)
 
-As of June 2016, the branches `master` and `develop` are protected and a status check using Travis-CI must be performed before merging or pushing into these branches. This automatically forces a merge without fast-forward. 
-In order to merge **any** new feature, bugfix or simple edits into `master` or `develop`, a developer **must** checkout a new branch and, once committed and pushed, **merge** it to `master` or `develop` using a `pull request`. To merge `feature10` to `develop`, the pull request will 
-look like this:
-```
-base:develop  compare:feature10   Able to merge. These branches can be automatically merged.
+### 5.3 Scheduler & Assignment Policies (`org.rainbow.scheduler.*`)
+![Scheduler and Assignment Policies Class Diagram](../uml_class_diagrams/UML_Scheduler_And_Assignment.png)
 
-```
-A small discussion about feature10 should also be included to allow other users to understand the feature.
+### 5.4 Simulation Engine & Support Services (`org.rainbow.simulation`, `io`, `config`, `language`)
+![Simulation Engine and Support Services Class Diagram](../uml_class_diagrams/UML_Simulation_And_Support.png)
 
+### 5.5 JavaFX 27 UI & Dockable Workspace (`org.rainbow.fx.*`)
+![JavaFX 27 UI and Docking Class Diagram](../uml_class_diagrams/UML_JavaFX_UI_And_Docking.png)
 
-**OBSOLETE**
-This was used in the past when the branches `master` and `develop` were not protected. At the time a user could push directly into these branches. The procedure worked as follows: `feature10` was merged to `develop` WITHOUT a fast-forward, so that the history of `feature10` was also recorded (= we know that there was a branch, which is very useful for debugging). 
-```
-$ git pull origin develop         # update the branch develop in the local repository. Don't do this on master.
-$ git checkout develop            # switch to develop
-$ git merge --no-ff feature10  
-```
+### 5.6 Runtime Simulation Sequence
+![Simulation Execution and UI Update Sequence](../uml_class_diagrams/UML_Simulation_Sequence.png)
 
+---
 
-When the integration tests are successful, then: 
-```
-$ git branch -d feature10      # delete the branch feature10 (locally)
-```
+## 6. Contribution Workflow
 
-** OBSOLETE - replaced by pull request mechanism **
-Finally, push everything to the server:
-```
-$ git push origin develop
-```
-
-### New Releases:
-When the `develop` branch includes all the desired feature for a release, it is time to checkout this 
-branch in a new one called `release-x.x.x`. It is at this stage that a version is established. Only bug-fixes or hot-fixes are applied to this branch. When this testing/correction phase is completed, the `master` branch will merge with the `release-x.x.x` branch, using the commands above.
-To record the release add a tag:
-```
-git tag -a v1.3 -m "PROGRAM_NAME v1.3"
-```
-To transfer the tag to the remote server:
-```
-git push origin v1.3   # Note: it goes in a separate 'branch'
-```
-To see all the releases:
-```
-git show
-```
-
-
-
-## Project Structure: 
-See UML diagrams in main/resources.
-
-
-
-## Miscellaneous of Useful Commands:
-
-### Git
-##### Startup
-```
-$ git clone https://YOURUSERNAME@server/YOURUSERNAME/SB_pipe.git   # to clone the master
-$ git checkout -b develop origin/develop                               # to get the develop branch
-$ for b in `git branch -r | grep -v -- '->'`; do git branch --track ${b##origin/} $b; done     # to get all the other branches
-$ git fetch --all    # to update all the branches with remote
-```
-
-##### Update
-```
-$ git pull [--rebase] origin BRANCH  # ONLY use --rebase for private branches. Never use it for shared branches otherwise it breaks the history. --rebase moves your commits ahead. I think for shared branches, you should use `git fetch && git merge --no-ff`. **[FOR NOW, DON'T USE REBASE BEFORE AGREED]**.
-```
-
-##### File System
-```
-$ git rm [--cache] filename 
-$ git add filename
-```
-
-##### Information
-```
-$ git status 
-$ git log [--stat]
-$ git branch       # list the branches
-```
-
-##### Maintenance
-```
-$ git fsck      # check errors
-$ git gc        # clean up
-```
-
-##### Rename a branch locally and remotely
-```
-git branch -m old_branch new_branch         # Rename branch locally    
-git push origin :old_branch                 # Delete the old branch    
-git push --set-upstream origin new_branch   # Push the new branch, set local branch to track the new remote
-```
-
-##### Reset
-```
-git reset --hard HEAD    # to undo all the local uncommitted changes
-```
-
-##### Syncing a fork (assumes upstreams are set)
-```
-git fetch upstream
-git checkout develop
-git merge upstream/develop
-```
+1. Create a focused branch off the target integration branch (`feature/<topic>`, `bugfix/<topic>`, or `hotfix/<topic>`).
+2. Add or update JUnit 6 tests in `src/test/java/` covering new behavior or bug fixes.
+3. Ensure `mvn test` and `mvn javadoc:javadoc` (with `-Xdoclint:all`) pass without warnings or errors.
+4. Open a Pull Request describing the motivation, architectural changes, and verification steps.

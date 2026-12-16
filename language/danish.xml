@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "Eksport (xml)"/>
     <word themes = "Sig"/>
     <word lafTT = "Jer skal genstarte hen til andrage indeværende lede og beføle"/>
+    <word zoom = "Zoom:"/>
+    <word attributedHeld = "Tildelt (Holdt)"/>
+    <word requestBlocked = "Anmodet (Blokeret)"/>
+    <word cpuIdle = "CPU Inaktiv"/>
+    <word noContentConfigured = "Ingen ressourcer eller processer konfigureret."/>
+    <word lockProtocol = "Låseprotokol"/>
+    <word scenarioTitle = "Scenarietitel"/>
+    <word scenarioDescription = "Beskrivelse"/>
+    <word schedClass = "Klasse"/>
+    <word deadline = "Deadline"/>
+    <word period = "Periode"/>
+    <word runtimeBudget = "Køretidsbudget"/>
+    <word accessMode = "Tilstand"/>
+    <word cpuCores = "CPU-kerner"/>
+    <word periodicHorizon = "Periodisk horisont"/>
+    <word priorityBoosted = "Prioritet hævet"/>
+    <word icppViolation = "ICPP-overtrædelse"/>
+    <word comparePolicies = "Sammenlign politikker..."/>
+    <word openExample = "Åbn eksempel"/>
+    <word playSpeed = "Hastighed (s)"/>
 </words>
 
 <!-- end file -->

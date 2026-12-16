@@ -18,7 +18,7 @@
  *
  *
  * File: TimeSharing.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/04/01/2006
  * Version: 1.2
@@ -30,7 +30,6 @@
  */
 package org.rainbow.scheduler;
 
-import org.rainbow.simulation.*;
 import org.rainbow.data.*;
 
 /**
@@ -55,15 +54,12 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	protected boolean preemption = false;
 
 	/**
-	 * It creates a round robin object with the selected time slice and a number
-	 * of priority. Note that minPriority must be < than maximum priority.
-	 * 
-	 * @param timeSlice
-	 *            The value of the time slice.
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * Creates a preemptive priority round-robin policy with the specified time
+	 * slice and priority range (requires {@code minPriority < maxPriority}).
+	 *
+	 * @param timeSlice   time slice in ticks
+	 * @param minPriority minimum configured priority
+	 * @param maxPriority maximum configured priority
 	 */
 	public PreemptiveOnPriorityRoundRobin(int timeSlice, int minPriority,
 			int maxPriority) {
@@ -71,100 +67,57 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	}
 
 	/**
-	 * It returns the process with the minimum priority.
-	 * 
-	 * @param ready
-	 *            The ready process with the greatest priority.
-	 * @param running
-	 *            The running process.
-	 * @return The process with the minimum priority.
+	 * Determines whether {@code candidate} has strictly higher active priority than {@code running}.
+	 *
+	 * @param candidate newly ready process
+	 * @param running   currently running process
+	 * @return {@code true} if {@code candidate} should preempt {@code running}
 	 */
-	public PCB minor(PCB ready, PCB running) {
-		int readyPriority = ready.getActivePriority();
-		int runningPriority = running.getActivePriority();
-		if (runningPriority < readyPriority) {
-			return running;
-		}
-		return ready;
+	@Override
+	public boolean shouldPreempt(PCB candidate, PCB running) {
+		return running.getActivePriority() < candidate.getActivePriority();
 	}
 
-	/**
-	 * {@inheritDoc} This variant uses preemption if the priority of the ready
-	 * process is bigger than the priority of the running one.
-	 * 
-	 * @param ready
-	 *            The ready process to add to the ready queue.
-	 */
+	@Override
 	public void insert(PCB ready) {
-		PCB running = dispatcher.getPCBCurrent();
-		if (running != null) {
-			PCB min = minor(ready, running);
-			if (running.equals(min)) {
-				// preemption
-				preemption = true;
-				dispatcher.preemptionPCBCurrent();
-				int priority = running.getActivePriority();
-				// running becomes ready
-				readyQueue.get(priority).addFirst(running);
-				// ready has the greatest priority! So I put it ahead of his
-				// priority queue.
-				priority = ready.getActivePriority();
-				readyQueue.get(priority).addFirst(ready);
-			} else {
-				// no preemption
-				super.insert(ready);
-			}
+		PCB running = dispatcher.getCurrentPcb();
+		if (running != null && shouldPreempt(ready, running)) {
+			preemption = true;
+			dispatcher.preemptCurrentPcb();
+			queueForPriority(running.getActivePriority()).addFirst(running);
+			queueForPriority(ready.getActivePriority()).addLast(ready);
 		} else {
-			// no running process.
 			super.insert(ready);
 		}
 	}
 
-	/**
-	 * It runs the process in execution at most for a time passed as parameter.
-	 * It is possible that the time slice is minor than the time value. In this
-	 * case, the policy always considers the minor time. Therefore if the
-	 * quantum is elapsed, the policy removes the running process from the cpu
-	 * and inserts it on the bottom of the ready queue. This operation is called
-	 * context switch.
-	 * 
-	 * @param time
-	 *            The maximum time that the process can run.
-	 * 
-	 * @return the state of the dispatcher after having executed the process.
-	 */
+	@Override
 	public State execute(int time) {
 		preemption = false;
-		State s;
-		PCB running = dispatcher.getPCBCurrent();
+		State state;
+		PCB running = dispatcher.getCurrentPcb();
 		if (!(running.equals(lastRun))) {
-			// The last running process is different by this one.
-			// resetting of the counter.
 			this.reset();
 		}
-		// It computes the next first event (the minor between time and the
-		// preemption)
-		int executionTime, remainingTime = getTimeSlice() - getTick();
-		if (remainingTime <= time) {
-			executionTime = remainingTime;
+		int executionTime;
+		int remainingSlice = getTimeSlice() - getTick();
+		if (remainingSlice <= time) {
+			executionTime = remainingSlice;
 		} else {
 			executionTime = time;
 		}
-		// increasing of the counter
 		setTick(getTick() + executionTime);
-		// executing of the process
-		s = dispatcher.increaseSchedulerTime(executionTime);
-		if (getTick() == getTimeSlice() && !(running.getRemainingTime() == 0)) {
-			// preemption
-			dispatcher.removePCBCurrent();
-			if (!preemption)
+		state = dispatcher.increaseSchedulerTime(executionTime);
+		if (getTick() == getTimeSlice() && running.getRemainingTime() != 0) {
+			dispatcher.removeCurrentPcb();
+			if (!preemption) {
 				insert(running);
+			}
 			reset();
 		} else {
-			// remember the last run process
 			lastRun = running;
 		}
-		return s;
+		return state;
 	}
 
 	/**

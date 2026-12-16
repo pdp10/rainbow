@@ -7,53 +7,55 @@
  * the Free Software Foundation; either version 2 of the License, or
  * (at your option) any later version.
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
  * File: UNIXScheduling.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
- * Date: 03/03/2007
- * Version: 1.0
- * 
- * Modifies:
- *  - v.1.0 (03/03/2007): Codify and documentation.
  */
 package org.rainbow.scheduler;
 
+import org.rainbow.data.PCB;
+
 /**
- * This class implements the UNIX scheduling policy.
- * 
+ * UNIX-inspired dynamic priority-decay round-robin scheduler. Processes that have
+ * consumed CPU quanta decay proportionally in ready-queue priority, mitigating
+ * CPU-hog starvation of slightly lower-priority processes.
+ *
  * @author Dalle Pezze Piero
- * @version 1.0
  */
 public class UNIXScheduling extends PriorityRoundRobin {
 
-	/**
-	 * To serializable
-	 */
 	private static final long serialVersionUID = -5018L;
 
 	/**
-	 * It creates a round robin object with the selected time slice and a number
-	 * of priority. Note that minPriority must be < than maximum priority.
-	 * 
-	 * @param timeSlice
-	 *            The value of the time slice.
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * Creates a UNIX-style priority-decay scheduler with the specified time slice
+	 * and priority range (requires {@code minPriority < maxPriority}).
+	 *
+	 * @param timeSlice   time slice in simulation ticks
+	 * @param minPriority minimum base priority bound
+	 * @param maxPriority maximum base priority bound
 	 */
 	public UNIXScheduling(int timeSlice, int minPriority, int maxPriority) {
 		super(timeSlice, minPriority, maxPriority);
 	}
 
+	/**
+	 * Inserts {@code ready} into the queue matching its decayed effective priority:
+	 * {@code max(minPriority, activePriority - executedTime / timeSlice)}.
+	 *
+	 * @param ready ready {@link PCB} to enqueue
+	 */
+	@Override
+	public void insert(PCB ready) {
+		if (ready == null) {
+			return;
+		}
+		int completedQuanta = ready.getExecutedTime() / Math.max(1, getTimeSlice());
+		int effectivePriority = Math.max(minPriority, ready.getActivePriority() - completedQuanta);
+		queueForPriority(effectivePriority).add(ready);
+	}
+
+	@Override
+	public String toString() {
+		return "UNIX";
+	}
 }

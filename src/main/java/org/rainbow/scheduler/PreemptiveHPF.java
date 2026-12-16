@@ -18,7 +18,7 @@
  *
  *
  * File: PreemptiveHPF.java
- * Package: scheduler
+ * Package: org.rainbow.scheduler
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
@@ -60,41 +60,29 @@ public class PreemptiveHPF extends HPF implements Preemptive {
 	}
 
 	/**
-	 * It returns the process with the minimum priority.
-	 * 
-	 * @param ready
-	 *            A process.
-	 * @param inExecution
-	 *            The process actually in execution.
-	 * @return the process with the minimum remaining time of execution.
+	 * Determines whether {@code candidate} has strictly higher active priority than {@code running}.
+	 *
+	 * @param candidate newly arriving ready process
+	 * @param running   currently executing process
+	 * @return {@code true} if {@code candidate} should preempt {@code running}
 	 */
-	public PCB minor(PCB ready, PCB inExecution) {
-		if (inExecution.getActivePriority() < ready.getActivePriority()) {
-			return inExecution;
-		}
-		return ready;
+	@Override
+	public boolean shouldPreempt(PCB candidate, PCB running) {
+		return running.getActivePriority() < candidate.getActivePriority();
 	}
 
 	/**
-	 * It inserts the new ready process in the ready queue. Before inserting, it
-	 * observes if the process in execution has a priority less than the process
-	 * ready. In these case, it applies the preemption of the process in
-	 * execution and the new process becomes the process in execution. It
-	 * inserts the yield the queue sorted by priority decreasing.
-	 * 
-	 * @param ready
-	 *            the process to insert in the ready queue.
+	 * Inserts the ready process, preempting the running process if the new
+	 * process has strictly higher priority.
+	 *
+	 * @param ready the process to insert in the ready queue
 	 */
+	@Override
 	public void insert(PCB ready) {
-		PCB running = dispatcher.getPCBCurrent();
-		if (running != null) {
-			/* there is a running process. */
-			PCB min = minor(ready, running);
-			if (running.equals(min)) {
-				/* Preemption */
-				dispatcher.preemptionPCBCurrent();
-				super.insert(running);
-			}
+		PCB running = dispatcher.getCurrentPcb();
+		if (running != null && shouldPreempt(ready, running)) {
+			dispatcher.preemptCurrentPcb();
+			super.insert(running);
 		}
 		super.insert(ready);
 	}

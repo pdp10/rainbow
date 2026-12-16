@@ -146,6 +146,26 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word exportXML = "Eksportu (xml)"/>
     <word themes = "Temoj"/>
     <word lafTT = "Vi devas restartigi apliki ĉi rigardo kaj sentas"/>
+    <word zoom = "Zomo:"/>
+    <word attributedHeld = "Atribuita (Tenata)"/>
+    <word requestBlocked = "Petita (Blokita)"/>
+    <word cpuIdle = "CPU Senokupa"/>
+    <word noContentConfigured = "Neniuj rimedoj aŭ procezoj agorditaj."/>
+    <word lockProtocol = "Ŝlosa protokolo"/>
+    <word scenarioTitle = "Scenara titolo"/>
+    <word scenarioDescription = "Priskribo"/>
+    <word schedClass = "Klaso"/>
+    <word deadline = "Limtempo"/>
+    <word period = "Periodo"/>
+    <word runtimeBudget = "Rultempa buĝeto"/>
+    <word accessMode = "Reĝimo"/>
+    <word cpuCores = "CPU-kernoj"/>
+    <word periodicHorizon = "Perioda horizonto"/>
+    <word priorityBoosted = "Prioritato altigita"/>
+    <word icppViolation = "ICPP-malobservo"/>
+    <word comparePolicies = "Kompari politikojn..."/>
+    <word openExample = "Malfermi ekzemplon"/>
+    <word playSpeed = "Rapido (s)"/>
 </words>
 
 <!-- end file -->

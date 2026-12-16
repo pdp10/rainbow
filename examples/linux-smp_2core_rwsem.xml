@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration version="2.0">
+  <metadata>
+      <title>2-Core SMP Linux Parallel Read/Write Cache &amp; PI Contention</title>
+      <category>Linux SMP / Real-World</category>
+      <description>Simulates a dual-core SMP kernel running CacheReaderA and CacheReaderB simultaneously on Core 0 and Core 1 with concurrent SHARED reads on ConfigCache, followed by exclusive WRITE acquisition and parallel background tasks.</description>
+  </metadata>
+      <schedulingPolicy>Linux Unified (RT + CFS)</schedulingPolicy>
+      <assignmentPolicy>Writer-Preferring RW</assignmentPolicy>
+      <timeSlice>2</timeSlice>
+      <concurrencyProtocol>PRIORITY_INHERITANCE</concurrencyProtocol>
+      <icpp>false</icpp>
+      <cpuCores>2</cpuCores>
+  <processes>
+      <process>
+          <name>CacheReaderA</name>
+          <activationTime>0</activationTime>
+          <executionTime>6</executionTime>
+          <basePriority>5</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>CacheReaderB</name>
+          <activationTime>0</activationTime>
+          <executionTime>6</executionTime>
+          <basePriority>5</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>SchemaWriter</name>
+          <activationTime>2</activationTime>
+          <executionTime>5</executionTime>
+          <basePriority>28</basePriority>
+          <schedulingClass>SCHED_FIFO</schedulingClass>
+      </process>
+      <process>
+          <name>TelemetryWorker</name>
+          <activationTime>1</activationTime>
+          <executionTime>6</executionTime>
+          <basePriority>-5</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+  </processes>
+  <resources>
+      <resource>
+          <name>ConfigCache</name>
+          <preemptive>false</preemptive>
+          <multiplicity>1</multiplicity>
+          <ceilingPriority>30</ceilingPriority>
+      </resource>
+  </resources>
+  <accesses>
+      <access>
+          <processName>CacheReaderA</processName>
+          <resourceName>ConfigCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>4</requestDuration>
+          <mode>READ</mode>
+      </access>
+      <access>
+          <processName>CacheReaderB</processName>
+          <resourceName>ConfigCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>4</requestDuration>
+          <mode>READ</mode>
+      </access>
+      <access>
+          <processName>SchemaWriter</processName>
+          <resourceName>ConfigCache</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>3</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+  </accesses>
+</configuration>
