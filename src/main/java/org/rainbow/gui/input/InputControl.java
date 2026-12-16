@@ -205,6 +205,9 @@ public class InputControl {
 	 * @return true if the scheduling policy doesn't exist, false otherwise.
 	 */
 	public static boolean isSchedulingPolicyWrong(String schedulingPolicy) {
+		if (schedulingPolicy == null) {
+			return true;
+		}
 		String[] schedulingPolicies = RainbowConfig.getSchedulingPolicies();
 		boolean notExist = true;
 		for (int i = 0; i < schedulingPolicies.length && notExist; i++) {
@@ -221,6 +224,9 @@ public class InputControl {
 	 * @return true if the assignment policy doesn't exist, false otherwise.
 	 */
 	public static boolean isAssignmentPolicyWrong(String assignmentPolicy) {
+		if (assignmentPolicy == null) {
+			return true;
+		}
 		String[] assignmentPolicies = RainbowConfig.getAssignmentPolicies();
 		boolean notExist = true;
 		for (int i = 0; i < assignmentPolicies.length && notExist; i++) {

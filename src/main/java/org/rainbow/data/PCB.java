@@ -183,7 +183,9 @@ public class PCB {
 	 * Signal to the PCB that the resource is given to the process.
 	 */
 	public void resourceAttribuited() {
-		usedResources.add(new UseResource(resource, accessDuration.intValue()));
+		if (resource != null && accessDuration != null) {
+			usedResources.add(new UseResource(resource, accessDuration.intValue()));
+		}
 		resource = null;
 		accessDuration = null;
 		nextRequest++;
@@ -235,9 +237,14 @@ public class PCB {
 	public boolean equals(Object pcb) {
 		if (pcb instanceof PCB) {
 			PCB pcb1 = (PCB) pcb;
-			return process.equals(pcb1.process);
+			return Objects.equals(process, pcb1.process);
 		}
 		return false;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(process);
 	}
 
 	/**

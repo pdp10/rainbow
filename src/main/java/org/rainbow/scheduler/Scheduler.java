@@ -119,6 +119,9 @@ public abstract class Scheduler {
 	 *            The user configuration.
 	 */
 	public Scheduler(Configuration configuration) {
+		if (configuration == null) {
+			throw new IllegalArgumentException("configuration must not be null");
+		}
 
 		/* SCHEDULING AND ASSIGNMENT POLICES SETTING */
 		schedulingPolicy = RainbowConfig.getSchedulingPolicy(configuration);
@@ -130,9 +133,6 @@ public abstract class Scheduler {
 
 		if (processes == null) {
 			processes = new ArrayList<SimulatedProcess>();
-		}
-		if (availableResources == null) {
-			availableResources = new ArrayList<Resource>(1);
 		}
 
 		/* sorting by activation time increasing */
@@ -162,8 +162,10 @@ public abstract class Scheduler {
 				createdProcesses.size());
 
 		/* RESOURCES SETTING */
-		availableResources = new ArrayList<Resource>(
-				configuration.getResources());
+		ArrayList<Resource> configResources = configuration.getResources();
+		availableResources = (configResources == null)
+				? new ArrayList<Resource>()
+				: new ArrayList<Resource>(configResources);
 		// Setting of the capacity
 		assignment = new HashMap<Resource, AssignmentPolicy>(
 				availableResources.size());
@@ -264,8 +266,10 @@ public abstract class Scheduler {
 							req.size());
 					Iterator<Request> itReq = req.iterator();
 					while (itReq.hasNext()) {
-						sp.add(pcbTable.get(itReq.next().getId())
-								.getSimulatedProcess());
+						PCB waiting = pcbTable.get(itReq.next().getId());
+						if (waiting != null) {
+							sp.add(waiting.getSimulatedProcess());
+						}
 					}
 					blockedQueues.add(new ResourceAttribution(r, sp));
 				}
@@ -341,17 +345,29 @@ public abstract class Scheduler {
 	 *            The process that have to release the resource.
 	 */
 	protected void releaseResource(PCB pcb) {
+		if (pcb == null) {
+			return;
+		}
 		// lp means list processes
 		Resource resource = pcb.getReleasedResource();
+		if (resource == null) {
+			return;
+		}
 		LinkedList<PCB> lp = currentAttribution.get(resource);
-		lp.remove(pcb);
+		if (lp != null) {
+			lp.remove(pcb);
+		}
 		if (resource instanceof NoPreemptiveResource) {
 			/* SIGNAL */
 			// signal a process that is waiting for the resource.
-			Request r = assignment.get(resource).extract();
+			AssignmentPolicy policy = assignment.get(resource);
+			Request r = (policy != null) ? policy.extract() : null;
 			if (r != null) {
-				/* SIGNAL and SCHEDULING */
-				schedulingPolicy.insert(pcbTable.get(r.getId()));
+				PCB waiting = pcbTable.get(r.getId());
+				if (waiting != null) {
+					/* SIGNAL and SCHEDULING */
+					schedulingPolicy.insert(waiting);
+				}
 			}
 		}
 	}
@@ -364,6 +380,9 @@ public abstract class Scheduler {
 	 *            The process that has terminated its execution.
 	 */
 	protected void releaseAllResources(PCB terminated) {
+		if (terminated == null) {
+			return;
+		}
 		// ur means used resources. This is implemented as a Stack
 		LinkedList<Resource> urStack = terminated.getUsedResources();
 		Resource resource = null;
@@ -372,14 +391,20 @@ public abstract class Scheduler {
 			while (!urStack.isEmpty()) {
 				resource = urStack.pop();
 				LinkedList<PCB> lp = currentAttribution.get(resource);
-				lp.remove(terminated);
+				if (lp != null) {
+					lp.remove(terminated);
+				}
 				if (resource instanceof NoPreemptiveResource) {
 					/* SIGNAL */
 					// signal a process that is waiting for the resource.
-					Request r = assignment.get(resource).extract();
+					AssignmentPolicy policy = assignment.get(resource);
+					Request r = (policy != null) ? policy.extract() : null;
 					if (r != null) {
-						/* SIGNAL and SCHEDULING */
-						schedulingPolicy.insert(pcbTable.get(r.getId()));
+						PCB waiting = pcbTable.get(r.getId());
+						if (waiting != null) {
+							/* SIGNAL and SCHEDULING */
+							schedulingPolicy.insert(waiting);
+						}
 					}
 				}
 			}

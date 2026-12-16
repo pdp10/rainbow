@@ -100,8 +100,8 @@ public class Configuration implements Serializable {
 			ArrayList<SimulatedProcess> processes, ArrayList<Resource> resources) {
 		this.assignmentPolicy = assignmentPolicy;
 		this.schedulingPolicy = schedulingPolicy;
-		this.processes = processes;
-		this.resources = resources;
+		this.processes = (processes != null) ? processes : new ArrayList<SimulatedProcess>();
+		this.resources = (resources != null) ? resources : new ArrayList<Resource>();
 	}
 
 	/**
@@ -215,7 +215,7 @@ public class Configuration implements Serializable {
 	 *            A vector of processes.
 	 */
 	public void setProcesses(ArrayList<SimulatedProcess> processes) {
-		this.processes = processes;
+		this.processes = (processes != null) ? processes : new ArrayList<SimulatedProcess>();
 	}
 
 	/**
@@ -234,7 +234,7 @@ public class Configuration implements Serializable {
 	 *            A vector of resources.
 	 */
 	public void setResources(ArrayList<Resource> resources) {
-		this.resources = resources;
+		this.resources = (resources != null) ? resources : new ArrayList<Resource>();
 	}
 
 }

@@ -84,25 +84,30 @@ public class ProcessStatistics {
 	public ProcessStatistics(SimulatedProcess proc,
 			LinkedList<SimulatedProcess> executed) {
 		process = proc;
+		LinkedList<SimulatedProcess> timeline = (executed != null)
+				? executed
+				: new LinkedList<SimulatedProcess>();
 		// count the tick that the process has executed.
-		for (int j = 0; j < executed.size(); j++) {
-			if (executed.get(j) != null && executed.get(j).equals(process))
+		for (int j = 0; j < timeline.size(); j++) {
+			if (timeline.get(j) != null && timeline.get(j).equals(process))
 				cpuUsage++;
 		}
-		cpuUsagePercent = (double) 100 * cpuUsage / executed.size();
+		cpuUsagePercent = timeline.isEmpty()
+				? 0.0
+				: (double) 100 * cpuUsage / timeline.size();
 		// Test if the process has terminated.
 		if (cpuUsage == process.getExecutionTime()) {
-			int endExecution = executed.lastIndexOf(process) + 1;
+			int endExecution = timeline.lastIndexOf(process) + 1;
 			waitingTime = endExecution - process.getActivationTime() - cpuUsage;
 			// set the turn around only if the process is terminated
 			turnAround = endExecution - process.getActivationTime();
 		} else
-			waitingTime = executed.size() - process.getActivationTime()
+			waitingTime = timeline.size() - process.getActivationTime()
 					- cpuUsage;
 		if (cpuUsage != 0)
 			// set the response time only if the process has already executed at
 			// least for a tick.
-			responseTime = executed.indexOf(process)
+			responseTime = timeline.indexOf(process)
 					- process.getActivationTime();
 	}
 

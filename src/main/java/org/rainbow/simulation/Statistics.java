@@ -78,46 +78,59 @@ public class Statistics {
 	 */
 	public Statistics(State now, LinkedList<SimulatedProcess> executed) {
 		procStat = new ArrayList<ProcessStatistics>();
-		SimulatedProcess running = now.getRunning();
-		ArrayList<SimulatedProcess> ready = now.getReady();
-		ArrayList<ResourceAttribution> blocked = now.getBlockedQueues();
-		ArrayList<SimulatedProcess> terminated = now.getTerminated();
-		int i;
+		LinkedList<SimulatedProcess> timeline = (executed != null)
+				? executed
+				: new LinkedList<SimulatedProcess>();
+		if (now != null) {
+			SimulatedProcess running = now.getRunning();
+			ArrayList<SimulatedProcess> ready = now.getReady();
+			ArrayList<ResourceAttribution> blocked = now.getBlockedQueues();
+			ArrayList<SimulatedProcess> terminated = now.getTerminated();
+			int i;
 
-		// for each process, it computes its statistics.
-		if (running != null) {
-			procStat.add(new ProcessStatistics(running, executed));
-		}
-
-		for (i = 0; i < ready.size(); i++) {
-			/*
-			 * This test avoids to consider processes created during the
-			 * simulation from policies with priority or multilevel. (See the
-			 * method getReadyQueue() in HPF.java, MF.java,
-			 * PriorityRoundRobin.java .)
-			 */
-			if (ready.get(i).getActivationTime() != -1) {
-				procStat.add(new ProcessStatistics(ready.get(i), executed));
+			// for each process, it computes its statistics.
+			if (running != null) {
+				procStat.add(new ProcessStatistics(running, timeline));
 			}
-		}
 
-		ResourceAttribution ra;
-		ArrayList<SimulatedProcess> blockedQueue;
-		for (i = 0; i < blocked.size(); i++) {
-			ra = blocked.get(i);
-			blockedQueue = ra.getProcessList();
-			for (int j = 0; j < blockedQueue.size(); j++)
-				procStat.add(new ProcessStatistics(blockedQueue.get(j),
-						executed));
-		}
-		for (i = 0; i < terminated.size(); i++) {
-			procStat.add(new ProcessStatistics(terminated.get(i), executed));
+			if (ready != null) {
+				for (i = 0; i < ready.size(); i++) {
+					/*
+					 * This test avoids to consider processes created during the
+					 * simulation from policies with priority or multilevel. (See the
+					 * method getReadyQueue() in HPF.java, MF.java,
+					 * PriorityRoundRobin.java .)
+					 */
+					if (ready.get(i).getActivationTime() != -1) {
+						procStat.add(new ProcessStatistics(ready.get(i), timeline));
+					}
+				}
+			}
+
+			if (blocked != null) {
+				ResourceAttribution ra;
+				ArrayList<SimulatedProcess> blockedQueue;
+				for (i = 0; i < blocked.size(); i++) {
+					ra = blocked.get(i);
+					blockedQueue = ra.getProcessList();
+					if (blockedQueue != null) {
+						for (int j = 0; j < blockedQueue.size(); j++)
+							procStat.add(new ProcessStatistics(blockedQueue.get(j),
+									timeline));
+					}
+				}
+			}
+			if (terminated != null) {
+				for (i = 0; i < terminated.size(); i++) {
+					procStat.add(new ProcessStatistics(terminated.get(i), timeline));
+				}
+			}
 		}
 
 		// it computes all general statistics.
 		int completed = 0, started = 0, totWaiting = 0, totResponse = 0, totTurnAround = 0;
 		ProcessStatistics sp;
-		for (i = 0; i < procStat.size(); i++) {
+		for (int i = 0; i < procStat.size(); i++) {
 			sp = procStat.get(i);
 			totWaiting += sp.getWaitingTime();
 			if (sp.getResponseTime() != -1) {
@@ -136,7 +149,9 @@ public class Statistics {
 			turnAroundAV = (double) totTurnAround / completed;
 		if (started != 0)
 			responseTimeAV = (double) totResponse / started;
-		throughput = (double) 100 * completed / executed.size();
+		throughput = timeline.isEmpty()
+				? 0.0
+				: (double) 100 * completed / timeline.size();
 	}
 
 	/**

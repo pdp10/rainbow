@@ -51,7 +51,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 	 *            The time slice of the time sharing policy.
 	 */
 	public TimeSharing(int timeSlice) {
-		this.timeSlice = timeSlice;
+		this.timeSlice = Math.max(1, timeSlice);
 	}
 
 	/**
@@ -87,7 +87,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 	 *            the value of the time slice.
 	 */
 	public void setTimeSlice(int timeSlice) {
-		this.timeSlice = timeSlice;
+		this.timeSlice = Math.max(1, timeSlice);
 	}
 
 	/**

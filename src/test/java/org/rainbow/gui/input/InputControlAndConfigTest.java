@@ -187,8 +187,23 @@ class InputControlAndConfigTest {
 		assertNotNull(Language.getFile());
 		assertFalse(Language.getFile().isEmpty());
 
-		// Unknown language falls back to default (index 0) and returns false
+		// Unknown or null language falls back to default (index 0) and returns false
 		assertFalse(Language.setLanguage("NonExistentLanguage"));
+		assertFalse(Language.setLanguage(null));
 		assertNotNull(Language.getFile());
+	}
+
+	@Test
+	void nullInputsToValidationAndConfigFactoriesAreHandledSafely() {
+		assertTrue(InputControl.isSchedulingPolicyWrong(null));
+		assertTrue(InputControl.isAssignmentPolicyWrong(null));
+
+		assertInstanceOf(FIFO.class, RainbowConfig.getSchedulingPolicy(null));
+		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(null));
+
+		Configuration nullPolicies = new Configuration(
+				null, null, new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
+		assertInstanceOf(FIFO.class, RainbowConfig.getSchedulingPolicy(nullPolicies));
+		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(nullPolicies));
 	}
 }

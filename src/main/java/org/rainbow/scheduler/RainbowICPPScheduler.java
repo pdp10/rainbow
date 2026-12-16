@@ -120,14 +120,22 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 	 *            The process that have to release the resource.
 	 */
 	protected void releaseResource(PCB pcb) {
+		if (pcb == null) {
+			return;
+		}
 		// lp means list processes
 		Resource resource = pcb.getReleasedResource();
+		if (resource == null) {
+			return;
+		}
 		LinkedList<PCB> lp = currentAttribution.get(resource);
-		lp.remove(pcb);
+		if (lp != null) {
+			lp.remove(pcb);
+		}
 		if (resource instanceof NoPreemptiveResource) {
 			/* It sets the priority. (monotonic non-increasing) */
-			LinkedList<Resource> resourcesStack = pcbCurrent.getUsedResources();
-			int maxPriority = pcbCurrent.getSimulatedProcess()
+			LinkedList<Resource> resourcesStack = pcb.getUsedResources();
+			int maxPriority = pcb.getSimulatedProcess()
 					.getInitialPriority();
 			int priorityCeiling = maxPriority;
 
@@ -152,6 +160,9 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 	protected void process_extraction_event() {
 		if (pcbCurrent == null) {
 			pcbCurrent = schedulingPolicy.extract();
+			if (pcbCurrent == null) {
+				return;
+			}
 			LinkedList<Resource> prStack = pcbCurrent.getPreemptiveResources();
 			if (prStack != null) {
 				Resource r = null;
@@ -165,7 +176,9 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 		}
 		if (eventTable[REQUEST_RESOURCE] == 0) {
 			Resource resource = pcbCurrent.getResource();
-			if (allocate(resource)) {
+			if (resource == null) {
+				eventTable[REQUEST_RESOURCE] = -1;
+			} else if (allocate(resource)) {
 				// the resource is available. Update of the following event.
 				eventTable[REQUEST_RESOURCE] = pcbCurrent.nextRequestTime();
 			}

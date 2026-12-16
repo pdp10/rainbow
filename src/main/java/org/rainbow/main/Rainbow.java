@@ -66,7 +66,7 @@ public class Rainbow {
 			}
 		} catch (Exception e) {
 			System.out.println("Look And Feel is not available!");
-			System.out.println(e.getStackTrace());
+			e.printStackTrace();
 		}
 
 		// Docking windows should be run in the Swing thread

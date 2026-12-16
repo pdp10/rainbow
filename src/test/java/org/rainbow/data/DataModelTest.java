@@ -226,5 +226,35 @@ class DataModelTest {
 		assertEquals(-1, empty.getTimeslice());
 		assertTrue(empty.getProcesses().isEmpty());
 		assertTrue(empty.getResources().isEmpty());
+
+		Configuration nullLists = new Configuration("FIFO", "FIFO", null, null);
+		assertNotNull(nullLists.getProcesses());
+		assertNotNull(nullLists.getResources());
+		nullLists.setProcesses(null);
+		nullLists.setResources(null);
+		assertTrue(nullLists.getProcesses().isEmpty());
+		assertTrue(nullLists.getResources().isEmpty());
+	}
+
+	@Test
+	void simulatedProcessEqualityWorksBeyondIntegerCacheAndNullInputsAreSafe() {
+		Id.setCounterId(127);
+		SimulatedProcess p1 = new SimulatedProcess("HighId", 0, 5, 1);
+		assertEquals(128, p1.getId());
+		Id.setCounterId(127);
+		SimulatedProcess p2 = new SimulatedProcess("HighIdCopy", 0, 5, 1);
+		assertEquals(128, p2.getId());
+
+		assertEquals(p1, p2);
+		assertEquals(p1.hashCode(), p2.hashCode());
+
+		PCB pcb1 = new PCB(p1);
+		PCB pcb2 = new PCB(p2);
+		assertEquals(pcb1, pcb2);
+		assertEquals(pcb1.hashCode(), pcb2.hashCode());
+		assertDoesNotThrow(pcb1::resourceAttribuited);
+
+		assertFalse(p1.addNewAccessRequest(null, 0, 1));
+		assertFalse(p1.removeRequest(null));
 	}
 }

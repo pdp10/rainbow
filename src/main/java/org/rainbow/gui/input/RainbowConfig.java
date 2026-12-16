@@ -421,11 +421,13 @@ public final class RainbowConfig {
 	public static boolean saveLanguage(String newLanguage) {
 		final Language.LanguageItem[] languages = Language.getLanguages();
 		boolean found = false;
-		for (int i = 0; i < languages.length && !found; i++) {
-			final Language.LanguageItem lang = languages[i];
-			if (newLanguage.equals(lang.getName())) {
-				language = newLanguage;
-				found = true;
+		if (newLanguage != null) {
+			for (int i = 0; i < languages.length && !found; i++) {
+				final Language.LanguageItem lang = languages[i];
+				if (newLanguage.equals(lang.getName())) {
+					language = newLanguage;
+					found = true;
+				}
 			}
 		}
 		if (!found) {
@@ -447,11 +449,10 @@ public final class RainbowConfig {
 		SimpleDateFormat formatter = new SimpleDateFormat(
 				"E yyyy.MM.dd 'at' hh:mm:ss a zzz");
 
-		try {
+		try (PrintWriter printout = new PrintWriter(new BufferedWriter(
+				new OutputStreamWriter(new FileOutputStream(xmlFile),
+						java.nio.charset.StandardCharsets.UTF_8)))) {
 			// saving
-			FileWriter fileout = new FileWriter(xmlFile);
-			BufferedWriter filebuf = new BufferedWriter(fileout);
-			PrintWriter printout = new PrintWriter(filebuf);
 
 			// the xml configuration file of Rainbow
 			printout.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
@@ -500,8 +501,6 @@ public final class RainbowConfig {
 			printout.println("</configuration>");
 			printout.println("");
 			printout.println("<!-- end config.xml -->");
-
-			printout.close();
 
 		} catch (IOException e) {
 			System.out
@@ -745,6 +744,9 @@ public final class RainbowConfig {
 	public static SchedulingPolicy getSchedulingPolicy(
 			Configuration configuration) {
 		SchedulingPolicy sched = new FIFO();
+		if (configuration == null || configuration.getSchedulingPolicy() == null) {
+			return sched;
+		}
 
 		String pol = configuration.getSchedulingPolicy();
 
@@ -815,6 +817,9 @@ public final class RainbowConfig {
 	public static AssignmentPolicy getAssignmentPolicy(
 			Configuration configuration) {
 		AssignmentPolicy assign = new FIFOAssign();
+		if (configuration == null || configuration.getAssignmentPolicy() == null) {
+			return assign;
+		}
 		String pol = configuration.getAssignmentPolicy();
 		if (pol.equals("First In First Out")) {
 			assign = new FIFOAssign();

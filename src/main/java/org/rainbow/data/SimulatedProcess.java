@@ -101,6 +101,9 @@ public class SimulatedProcess implements Serializable {
 	 */
 	public boolean addNewAccessRequest(Resource resource, int requestTime,
 			int duration) {
+		if (resource == null) {
+			return false;
+		}
 		boolean added = false, error = false;
 		Access readAccess = null;
 		Access access = new Access(resource, requestTime, duration);
@@ -202,6 +205,9 @@ public class SimulatedProcess implements Serializable {
 	 * @return true if it removes the old request, false otherwise.
 	 */
 	public boolean removeRequest(Resource resource) {
+		if (resource == null) {
+			return false;
+		}
 		boolean removed = false;
 		for (int i = 0; i < accessesList.size(); i++) {
 			System.out.println("resource " + resource + " - accessesList "
@@ -303,13 +309,16 @@ public class SimulatedProcess implements Serializable {
 	 * @return true if they are the same id, false otherwise.
 	 */
 	public boolean equals(Object process) {
-		SimulatedProcess proc;
 		if (process instanceof SimulatedProcess) {
-			proc = (SimulatedProcess) process;
-			if (this.id == proc.getId())
-				return true;
+			SimulatedProcess proc = (SimulatedProcess) process;
+			return Objects.equals(this.id, proc.getId());
 		}
 		return false;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hashCode(this.id);
 	}
 
 	/**

@@ -206,4 +206,27 @@ class SimulationAndStatisticsTest {
 		}
 		assertTrue(sawPriorityInversion);
 	}
+
+	@Test
+	void statisticsHandleEmptyTimelineAndNullStateFieldsGracefully() {
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 2, 1);
+		ProcessStatistics psEmpty = new ProcessStatistics(p1, new LinkedList<SimulatedProcess>());
+		assertEquals(0.0, psEmpty.getCPUUsagePercent(), 0.001);
+		assertEquals(0, psEmpty.getCPUUsage());
+		assertEquals(-1, psEmpty.getResponseTime());
+		assertEquals(-1, psEmpty.getTurnAround());
+
+		ProcessStatistics psNull = new ProcessStatistics(p1, null);
+		assertEquals(0.0, psNull.getCPUUsagePercent(), 0.001);
+
+		Statistics nullStats = new Statistics(null, null);
+		assertEquals(0.0, nullStats.getThroughput(), 0.001);
+		assertEquals(0.0, nullStats.getWaitingTimeAV(), 0.001);
+		assertTrue(nullStats.getProcessesStatistics().isEmpty());
+
+		State bareState = new State(1);
+		Statistics bareStats = new Statistics(bareState, new LinkedList<SimulatedProcess>());
+		assertEquals(0.0, bareStats.getThroughput(), 0.001);
+		assertTrue(bareStats.getProcessesStatistics().isEmpty());
+	}
 }

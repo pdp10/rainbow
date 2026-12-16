@@ -137,29 +137,23 @@ public class FileManager {
 				String newFile = new String(saveFile.getAbsolutePath() + ".xml");
 				saveFile = new File(newFile);
 			}
-			Writer output = null;
 			// saving in the FS
-			try {
-				if (saveFile.exists()) {
-					int result = JOptionPane.showConfirmDialog(frame,
-							"The name of the file already exists. Overwrite?",
-							"Save the configuration",
-							JOptionPane.OK_CANCEL_OPTION);
-					if (result == JOptionPane.CANCEL_OPTION)
-						return false;
-				}
-				gui.setStatusMessage("Saving file.xml ...");
-				Calendar calendar = Calendar.getInstance();
-				ArrayList<SimulatedProcess> processes = configuration
-						.getProcesses();
-				ArrayList<Resource> resources = configuration.getResources();
-
-				// declared here only to make visible to finally clause; generic
-				// reference
-				output = new BufferedWriter(new FileWriter(saveFile));
-				;
-				// use buffering
-				// FileWriter always assumes default encoding is OK!
+			if (saveFile.exists()) {
+				int result = JOptionPane.showConfirmDialog(frame,
+						"The name of the file already exists. Overwrite?",
+						"Save the configuration",
+						JOptionPane.OK_CANCEL_OPTION);
+				if (result == JOptionPane.CANCEL_OPTION)
+					return false;
+			}
+			gui.setStatusMessage("Saving file.xml ...");
+			Calendar calendar = Calendar.getInstance();
+			ArrayList<SimulatedProcess> processes = configuration
+					.getProcesses();
+			ArrayList<Resource> resources = configuration.getResources();
+			try (Writer output = new BufferedWriter(new OutputStreamWriter(
+					new FileOutputStream(saveFile),
+					java.nio.charset.StandardCharsets.UTF_8))) {
 
 				output.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
 				output.write("\n");
@@ -270,7 +264,6 @@ public class FileManager {
 				output.write("  </accesses>\n");
 				output.write("</configuration>\n");
 				output.write("\n\n<!-- end file -->\n");
-				output.close();
 				gui.setStatusMessage("Configuration file exported!");
 				return true;
 			} catch (IOException e) {
@@ -797,29 +790,23 @@ public class FileManager {
 						+ ".html");
 				saveFile = new File(newFile);
 			}
-			Writer output = null;
 			// saving in the FS
-			try {
-				if (saveFile.exists()) {
-					int result = JOptionPane.showConfirmDialog(frame,
-							"The name of the file already exists. Overwrite?",
-							"Save the configuration",
-							JOptionPane.OK_CANCEL_OPTION);
-					if (result == JOptionPane.CANCEL_OPTION)
-						return false;
-				}
-				gui.setStatusMessage("Saving file.html ...");
-				Calendar calendar = Calendar.getInstance();
-				ArrayList<SimulatedProcess> processes = configuration
-						.getProcesses();
-				ArrayList<Resource> resources = configuration.getResources();
-
-				// declared here only to make visible to finally clause; generic
-				// reference
-				output = new BufferedWriter(new FileWriter(saveFile));
-				;
-				// use buffering
-				// FileWriter always assumes default encoding is OK!
+			if (saveFile.exists()) {
+				int result = JOptionPane.showConfirmDialog(frame,
+						"The name of the file already exists. Overwrite?",
+						"Save the configuration",
+						JOptionPane.OK_CANCEL_OPTION);
+				if (result == JOptionPane.CANCEL_OPTION)
+					return false;
+			}
+			gui.setStatusMessage("Saving file.html ...");
+			Calendar calendar = Calendar.getInstance();
+			ArrayList<SimulatedProcess> processes = configuration
+					.getProcesses();
+			ArrayList<Resource> resources = configuration.getResources();
+			try (Writer output = new BufferedWriter(new OutputStreamWriter(
+					new FileOutputStream(saveFile),
+					java.nio.charset.StandardCharsets.UTF_8))) {
 
 				output.write("<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0 Transitional//EN\">");
 				output.write("");
@@ -1047,7 +1034,6 @@ public class FileManager {
 
 				output.write("</BODY>");
 				output.write("</HTML>");
-				output.close();
 				gui.setStatusMessage("Configuration file exported!");
 				return true;
 			} catch (IOException e) {

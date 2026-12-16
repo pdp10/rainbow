@@ -301,11 +301,13 @@ public final class Language {
 
 		/* selection of the language (default = english). */
 		boolean found = false;
-		for (int i = 0; i < languageContainer.length && !found; i++) {
-			LanguageItem lang = languageContainer[i];
-			if (newLanguage.equals(lang.getName())) {
-				xmlFile = path + lang.getName().toLowerCase() + ".xml";
-				found = true;
+		if (newLanguage != null) {
+			for (int i = 0; i < languageContainer.length && !found; i++) {
+				LanguageItem lang = languageContainer[i];
+				if (newLanguage.equals(lang.getName())) {
+					xmlFile = path + lang.getName().toLowerCase() + ".xml";
+					found = true;
+				}
 			}
 		}
 		if (!found) {

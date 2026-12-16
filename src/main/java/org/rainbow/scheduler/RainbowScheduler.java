@@ -302,6 +302,9 @@ public class RainbowScheduler extends Scheduler {
 	protected void process_extraction_event() {
 		if (pcbCurrent == null) {
 			pcbCurrent = schedulingPolicy.extract();
+			if (pcbCurrent == null) {
+				return;
+			}
 			LinkedList<Resource> prStack = pcbCurrent.getPreemptiveResources();
 			if (prStack != null) {
 				Resource r = null;
@@ -315,7 +318,9 @@ public class RainbowScheduler extends Scheduler {
 		}
 		if (eventTable[REQUEST_RESOURCE] == 0) {
 			Resource resource = pcbCurrent.getResource();
-			if (allocate(resource)) {
+			if (resource == null) {
+				eventTable[REQUEST_RESOURCE] = -1;
+			} else if (allocate(resource)) {
 				// the resource is available. Update of the following event.
 				eventTable[REQUEST_RESOURCE] = pcbCurrent.nextRequestTime();
 			} else {

@@ -206,4 +206,32 @@ class SchedulerAndICPPTest {
 		// t=3: High (prio 3) arrives -> preempts Low (now prio 1); extract() picks Med (prio 5) then High (prio 3), then Low finishes!
 		assertEquals(java.util.List.of("Low", "Low", "Low", "Med", "High", "Low", "Low"), timeline);
 	}
+
+	@Test
+	void schedulerHandlesNullConfigEmptyProcessesAndNonPositiveQuantumSafely() {
+		assertThrows(IllegalArgumentException.class, () -> new RainbowScheduler(null));
+
+		Configuration empty = new Configuration(
+				"First In First Out", "First In First Out",
+				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
+		LinkedList<State> emptyStates = new RainbowScheduler(empty).run();
+		assertEquals(1, emptyStates.size());
+		assertFalse(emptyStates.getFirst().getDeadlock());
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(new SimulatedProcess("P1", 0, 2, 1));
+		procs.add(new SimulatedProcess("P2", 0, 2, 1));
+		Configuration zeroQuantum = new Configuration(
+				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 0);
+		LinkedList<State> rrStates = new RainbowScheduler(zeroQuantum).run();
+		ArrayList<String> timeline = new ArrayList<>();
+		for (State s : rrStates) {
+			for (int i = 0; i < s.getDuration(); i++) {
+				if (s.getRunning() != null) {
+					timeline.add(s.getRunning().getName());
+				}
+			}
+		}
+		assertEquals(java.util.List.of("P1", "P2", "P1", "P2"), timeline);
+	}
 }
