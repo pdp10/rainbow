@@ -7,7 +7,9 @@ import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.rainbow.data.AccessMode;
 import org.rainbow.data.Id;
+import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PCB;
 import org.rainbow.data.Request;
 import org.rainbow.data.SimulatedProcess;
@@ -116,5 +118,69 @@ class AssignmentPoliciesTest {
 		assertEquals(0, fifo.size());
 		assertEquals(0, hpf.size());
 		assertEquals(0, rnd.size());
+	}
+
+	@Test
+	void cfsAssignWakesLowestExecutedAndVirtualRuntimeFirst() {
+		CFSAssign cfs = new CFSAssign();
+		PCB busy = new PCB(new SimulatedProcess("Busy", 0, 10, 0));
+		busy.increaseExecutedTime(6);
+		busy.setVirtualRuntime(6000L);
+
+		PCB light = new PCB(new SimulatedProcess("Light", 0, 10, 0));
+		light.increaseExecutedTime(1);
+		light.setVirtualRuntime(1000L);
+
+		cfs.insert(new Request(busy));
+		cfs.insert(new Request(light));
+		assertEquals(light.getSimulatedProcess().getId(), cfs.extract().getId());
+		assertEquals(busy.getSimulatedProcess().getId(), cfs.extract().getId());
+	}
+
+	@Test
+	void srtfAssignWakesShortestRemainingTimeFirst() {
+		SRTFAssign srtf = new SRTFAssign();
+		PCB longJob = new PCB(new SimulatedProcess("Long", 0, 10, 10));
+		PCB shortJob = new PCB(new SimulatedProcess("Short", 0, 2, 1));
+
+		srtf.insert(new Request(longJob));
+		srtf.insert(new Request(shortJob));
+		assertEquals(shortJob.getSimulatedProcess().getId(), srtf.extract().getId());
+		assertEquals(longJob.getSimulatedProcess().getId(), srtf.extract().getId());
+	}
+
+	@Test
+	void rwPoliciesDistinguishReaderAndWriterStarvationPrevention() {
+		NoPreemptiveResource res = new NoPreemptiveResource("RWLock", 1, 10);
+		SimulatedProcess r1 = new SimulatedProcess("Reader1", 0, 5, 1);
+		r1.addNewAccessRequest(res, 0, 3, AccessMode.SHARED);
+		SimulatedProcess r2 = new SimulatedProcess("Reader2", 0, 5, 1);
+		r2.addNewAccessRequest(res, 0, 3, AccessMode.SHARED);
+		SimulatedProcess w1 = new SimulatedProcess("Writer1", 0, 5, 5);
+		w1.addNewAccessRequest(res, 0, 2, AccessMode.EXCLUSIVE);
+
+		PCB pcbR1 = new PCB(r1);
+		pcbR1.getResource();
+		PCB pcbR2 = new PCB(r2);
+		pcbR2.getResource();
+		PCB pcbW1 = new PCB(w1);
+		pcbW1.getResource();
+
+		ReaderPreferringRWAssign rp = new ReaderPreferringRWAssign();
+		rp.insert(new Request(pcbW1));
+		rp.insert(new Request(pcbR1));
+		assertTrue(rp.canAcquireShared(1, 0), "Reader-preferring allows readers even when writer is queued");
+		assertEquals(2, rp.extractOnRelease(0, 0).size() + (rp.extract() != null ? 1 : 0));
+
+		WriterPreferringRWAssign wp = new WriterPreferringRWAssign();
+		wp.insert(new Request(pcbR1));
+		wp.insert(new Request(pcbW1));
+		assertFalse(wp.canAcquireShared(1, 0), "Writer-preferring blocks incoming readers while writer waits");
+		var firstWake = wp.extractOnRelease(0, 0);
+		assertEquals(1, firstWake.size());
+		assertEquals(pcbW1.getSimulatedProcess().getId(), firstWake.get(0).getId());
+		wp.insert(new Request(pcbR2));
+		var readersWake = wp.extractOnRelease(0, 0);
+		assertEquals(2, readersWake.size());
 	}
 }

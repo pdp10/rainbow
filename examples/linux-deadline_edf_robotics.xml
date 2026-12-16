@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration version="2.0">
+  <metadata>
+      <title>Linux SCHED_DEADLINE Robotics / Avionics EDF Schedule</title>
+      <category>Linux Real-Time / Real-World</category>
+      <description>Earliest Deadline First (EDF) across autonomous drone subsystems: urgent FlightCtrl (deadline 7) preempts PathPlanner (deadline 22), with ICPP protecting the IMU bus mutex and Statistics checking deadline compliance.</description>
+  </metadata>
+      <schedulingPolicy>Linux SCHED_DEADLINE (EDF)</schedulingPolicy>
+      <assignmentPolicy>Highest Priority First</assignmentPolicy>
+      <timeSlice>1</timeSlice>
+      <concurrencyProtocol>ICPP</concurrencyProtocol>
+      <icpp>true</icpp>
+  <processes>
+      <process>
+          <name>PathPlanner</name>
+          <activationTime>0</activationTime>
+          <executionTime>8</executionTime>
+          <basePriority>5</basePriority>
+          <schedulingClass>SCHED_DEADLINE</schedulingClass>
+          <deadline>22</deadline>
+          <period>25</period>
+          <runtime>8</runtime>
+      </process>
+      <process>
+          <name>LidarScan</name>
+          <activationTime>1</activationTime>
+          <executionTime>4</executionTime>
+          <basePriority>15</basePriority>
+          <schedulingClass>SCHED_DEADLINE</schedulingClass>
+          <deadline>11</deadline>
+          <period>15</period>
+          <runtime>4</runtime>
+      </process>
+      <process>
+          <name>FlightCtrl</name>
+          <activationTime>3</activationTime>
+          <executionTime>3</executionTime>
+          <basePriority>25</basePriority>
+          <schedulingClass>SCHED_DEADLINE</schedulingClass>
+          <deadline>6</deadline>
+          <period>10</period>
+          <runtime>3</runtime>
+      </process>
+      <process>
+          <name>MapCheckpointer</name>
+          <activationTime>2</activationTime>
+          <executionTime>4</executionTime>
+          <basePriority>1</basePriority>
+          <schedulingClass>SCHED_DEADLINE</schedulingClass>
+          <deadline>28</deadline>
+          <period>30</period>
+          <runtime>4</runtime>
+      </process>
+  </processes>
+  <resources>
+      <resource>
+          <name>IMUBus</name>
+          <preemptive>false</preemptive>
+          <multiplicity>1</multiplicity>
+          <ceilingPriority>30</ceilingPriority>
+      </resource>
+  </resources>
+  <accesses>
+      <access>
+          <processName>LidarScan</processName>
+          <resourceName>IMUBus</resourceName>
+          <requestTime>1</requestTime>
+          <requestDuration>2</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+      <access>
+          <processName>FlightCtrl</processName>
+          <resourceName>IMUBus</resourceName>
+          <requestTime>1</requestTime>
+          <requestDuration>1</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+  </accesses>
+</configuration>

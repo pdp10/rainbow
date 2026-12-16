@@ -76,7 +76,13 @@ public final class RainbowConfig {
 			"Multilevel Feedback",
 			"Preemptive Multilevel Feedback",
 			"Multilevel Feedback Dynamic Quantum",
-			"Preemptive Multilevel Feedback Dynamic Quantum"
+			"Preemptive Multilevel Feedback Dynamic Quantum",
+			"Linux CFS (SCHED_OTHER)",
+			"Linux EEVDF (SCHED_OTHER 6.6+)",
+			"Linux SCHED_FIFO (Real-Time)",
+			"Linux SCHED_RR (Real-Time)",
+			"Linux SCHED_DEADLINE (EDF)",
+			"Linux Unified (RT + CFS)"
 	};
 
 	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
@@ -86,13 +92,21 @@ public final class RainbowConfig {
 			"Preemptive on Priority Round Robin",
 			"Highest Priority First",
 			"Preemptive Highest Priority First",
-			"Highest Remaining Ratio First"
+			"Highest Remaining Ratio First",
+			"Linux SCHED_FIFO (Real-Time)",
+			"Linux SCHED_RR (Real-Time)",
+			"Linux SCHED_DEADLINE (EDF)",
+			"Linux Unified (RT + CFS)"
 	};
 
 	private static final String[] ASSIGNMENT_POLICIES = new String[] {
 			"First In First Out",
 			"Random",
-			"Highest Priority First"
+			"Highest Priority First",
+			"CFS Fair (Lowest Executed Time)",
+			"Shortest Remaining Time First",
+			"Reader-Preferring RW",
+			"Writer-Preferring RW"
 	};
 
 	private RainbowConfig() {

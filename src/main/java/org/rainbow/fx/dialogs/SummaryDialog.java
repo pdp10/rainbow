@@ -21,6 +21,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
+import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.language.Language;
 
@@ -46,12 +47,21 @@ public class SummaryDialog extends Dialog<Void> {
 		GridPane header = new GridPane();
 		header.setHgap(16);
 		header.setVgap(6);
-		header.addRow(0, boldLabel(Language.getSchedulingPolicy() + ":"), new Label(conf.getSchedulingPolicy()));
-		header.addRow(1, boldLabel(Language.getAssignmentPolicy() + ":"), new Label(conf.getAssignmentPolicy()));
-		header.addRow(2, boldLabel(Language.getQuantum() + ":"),
+		int row = 0;
+		if (!conf.getTitle().isEmpty()) {
+			header.addRow(row++, boldLabel("Scenario:"), new Label(conf.getTitle()));
+		}
+		if (!conf.getDescription().isEmpty()) {
+			Label desc = new Label(conf.getDescription());
+			desc.setWrapText(true);
+			header.addRow(row++, boldLabel("Description:"), desc);
+		}
+		header.addRow(row++, boldLabel(Language.getSchedulingPolicy() + ":"), new Label(conf.getSchedulingPolicy()));
+		header.addRow(row++, boldLabel(Language.getAssignmentPolicy() + ":"), new Label(conf.getAssignmentPolicy()));
+		header.addRow(row++, boldLabel(Language.getQuantum() + ":"),
 				new Label(conf.getTimeSlice() > 0 ? String.valueOf(conf.getTimeSlice()) : "--"));
-		header.addRow(3, boldLabel(Language.getICPP() + ":"),
-				new Label(conf.isICPP() ? Language.getYes() : Language.getNo()));
+		header.addRow(row++, boldLabel("Lock Protocol:"),
+				new Label(conf.getConcurrencyProtocol().getDisplayName()));
 
 		TableView<SimulatedProcess> procTable = new TableView<SimulatedProcess>(
 				FXCollections.observableArrayList(conf.getProcesses()));
@@ -63,7 +73,17 @@ public class SummaryDialog extends Dialog<Void> {
 		pExec.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getExecutionTime())));
 		TableColumn<SimulatedProcess, String> pPrio = new TableColumn<SimulatedProcess, String>(Language.getBasePriority());
 		pPrio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getInitialPriority())));
-		procTable.getColumns().addAll(pName, pAct, pExec, pPrio);
+		TableColumn<SimulatedProcess, String> pClass = new TableColumn<SimulatedProcess, String>("Class");
+		pClass.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getSchedulingClass() != SchedulingClass.AUTO
+						? c.getValue().getSchedulingClass().getDisplayName()
+						: "--"));
+		TableColumn<SimulatedProcess, String> pDeadline = new TableColumn<SimulatedProcess, String>("Deadline");
+		pDeadline.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().hasExplicitDeadline()
+						? String.valueOf(c.getValue().getRelativeDeadline())
+						: "--"));
+		procTable.getColumns().addAll(pName, pAct, pExec, pPrio, pClass, pDeadline);
 		procTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TableView<Resource> resTable = new TableView<Resource>(
@@ -90,7 +110,8 @@ public class SummaryDialog extends Dialog<Void> {
 						p.getName(),
 						a.getResource().getName(),
 						String.valueOf(a.getRequestTime()),
-						String.valueOf(a.getDuration())
+						String.valueOf(a.getDuration()),
+						a.getMode().getXmlToken()
 				});
 			}
 		}
@@ -103,7 +124,9 @@ public class SummaryDialog extends Dialog<Void> {
 		aReq.setCellValueFactory(c -> new SimpleStringProperty(c.getValue()[2]));
 		TableColumn<String[], String> aDur = new TableColumn<String[], String>(Language.getRequestDuration());
 		aDur.setCellValueFactory(c -> new SimpleStringProperty(c.getValue()[3]));
-		accTable.getColumns().addAll(aProc, aRes, aReq, aDur);
+		TableColumn<String[], String> aMode = new TableColumn<String[], String>("Mode");
+		aMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue()[4]));
+		accTable.getColumns().addAll(aProc, aRes, aReq, aDur, aMode);
 		accTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TabPane tabs = new TabPane(

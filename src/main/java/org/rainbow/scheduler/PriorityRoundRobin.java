@@ -147,6 +147,28 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		return null;
 	}
 
+	@Override
+	public PCB peekReady() {
+		for (int key = maxPriority; key >= minPriority; key--) {
+			LinkedList<PCB> queue = readyQueue.get(key);
+			if (queue != null && !queue.isEmpty()) {
+				return queue.getFirst();
+			}
+		}
+		return null;
+	}
+
+	@Override
+	public void refreshPriority(PCB pcb, int oldPriority) {
+		if (pcb == null || oldPriority == pcb.getActivePriority()) {
+			return;
+		}
+		LinkedList<PCB> oldQueue = readyQueue.get(oldPriority);
+		if (oldQueue != null && oldQueue.remove(pcb)) {
+			queueForPriority(pcb.getActivePriority()).addLast(pcb);
+		}
+	}
+
 	/**
 	 * It runs the process in execution at most for a time passed as parameter.
 	 * It is possible that the time slice is minor than the time value. In this

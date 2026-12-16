@@ -29,9 +29,10 @@
  */
 package org.rainbow.scheduler.assignment;
 
-import java.util.ArrayList;
 import java.io.Serializable;
-
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import org.rainbow.data.*;
 
 /**
@@ -71,5 +72,41 @@ public interface AssignmentPolicy extends Serializable {
 	 * @return the size of the structure.
 	 */
 	public int size();
+
+	/**
+	 * Checks whether a shared ({@link AccessMode#SHARED} / read) acquisition is permitted immediately
+	 * given the number of active readers and writers holding the resource.
+	 *
+	 * @param activeReaders number of concurrent shared holders currently holding the resource
+	 * @param activeWriters number of exclusive holders currently holding the resource
+	 * @return {@code true} if the shared request can be granted immediately
+	 */
+	public default boolean canAcquireShared(int activeReaders, int activeWriters) {
+		return activeWriters == 0;
+	}
+
+	/**
+	 * Extracts all eligible waiting requests to wake up when a resource holder releases its lock.
+	 *
+	 * @param activeReaders remaining active shared holders after release
+	 * @param activeWriters remaining active exclusive holders after release
+	 * @return ordered list of woken requests (empty if none are eligible)
+	 */
+	public default List<Request> extractOnRelease(int activeReaders, int activeWriters) {
+		if (activeReaders > 0 || activeWriters > 0) {
+			return Collections.emptyList();
+		}
+		Request next = extract();
+		return (next != null) ? List.of(next) : Collections.emptyList();
+	}
+
+	/**
+	 * Updates a queued request's priority when Priority Inheritance elevates the blocked owner.
+	 *
+	 * @param processId   process identifier matching {@link Request#getId()}
+	 * @param newPriority updated active priority
+	 */
+	public default void refreshPriority(Integer processId, int newPriority) {
+	}
 
 }

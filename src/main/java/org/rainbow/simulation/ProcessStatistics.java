@@ -72,6 +72,18 @@ public class ProcessStatistics {
 	 */
 	private int turnAround = -1;
 
+	/** Tick index at which execution completed, or {@code -1} if still running/incomplete. */
+	private int completionTick = -1;
+
+	/** Effective absolute deadline tick for deadline-constrained processes. */
+	private final int absoluteDeadline;
+
+	/** Whether the process specifies an explicit deadline constraint. */
+	private final boolean deadlineConfigured;
+
+	/** Whether a completed process finished on or before its deadline. */
+	private boolean deadlineMet = false;
+
 	/**
 	 * Computes execution, waiting, response, and turnaround metrics for a single process
 	 * in a single {@code O(n)} linear pass over the timeline.
@@ -101,10 +113,14 @@ public class ProcessStatistics {
 		cpuUsagePercent = totalTicks == 0
 				? 0.0
 				: (double) 100 * cpuUsage / totalTicks;
+		this.deadlineConfigured = this.process.hasExplicitDeadline();
+		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
 		if (cpuUsage == this.process.getExecutionTime() && lastTick >= 0) {
 			int endExecution = lastTick + 1;
+			completionTick = endExecution;
 			waitingTime = endExecution - this.process.getActivationTime() - cpuUsage;
 			turnAround = endExecution - this.process.getActivationTime();
+			deadlineMet = endExecution <= this.absoluteDeadline;
 		} else {
 			waitingTime = totalTicks - this.process.getActivationTime() - cpuUsage;
 		}
@@ -157,6 +173,42 @@ public class ProcessStatistics {
 	 */
 	public int getResponseTime() {
 		return responseTime;
+	}
+
+	/**
+	 * Returns completion tick ({@code lastTick + 1}) or {@code -1} if not yet terminated.
+	 *
+	 * @return completion tick or {@code -1}
+	 */
+	public int getCompletionTick() {
+		return completionTick;
+	}
+
+	/**
+	 * Returns whether an explicit deadline constraint was configured on this process.
+	 *
+	 * @return {@code true} if an explicit relative deadline is set
+	 */
+	public boolean isDeadlineConfigured() {
+		return deadlineConfigured;
+	}
+
+	/**
+	 * Returns the effective absolute deadline tick ({@code activationTime + relativeDeadline}).
+	 *
+	 * @return effective absolute deadline tick
+	 */
+	public int getAbsoluteDeadline() {
+		return absoluteDeadline;
+	}
+
+	/**
+	 * Returns {@code true} when the process completed on or before {@link #getAbsoluteDeadline()}.
+	 *
+	 * @return {@code true} if completed within deadline
+	 */
+	public boolean isDeadlineMet() {
+		return deadlineMet;
 	}
 
 	/**

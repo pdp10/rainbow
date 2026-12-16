@@ -85,12 +85,26 @@ public class Access implements Serializable {
 	private Resource resource;
 
 	/**
+	 * Lock acquisition mode (exclusive write or shared read).
+	 */
+	private AccessMode mode = AccessMode.EXCLUSIVE;
+
+	/**
 	 * It returns the resource that the process want to access.
 	 * 
 	 * @return the resource that the process want to access.
 	 */
 	public Resource getResource() {
 		return resource;
+	}
+
+	/**
+	 * Returns the access mode (exclusive write or shared read).
+	 *
+	 * @return lock acquisition mode (never {@code null})
+	 */
+	public AccessMode getMode() {
+		return mode != null ? mode : AccessMode.EXCLUSIVE;
 	}
 
 	/**
@@ -105,8 +119,21 @@ public class Access implements Serializable {
 	 *            The duration of the process request.
 	 */
 	public Access(Resource resource, int requestTime, int duration) {
+		this(resource, requestTime, duration, AccessMode.EXCLUSIVE);
+	}
+
+	/**
+	 * Creates a resource access request with explicit lock acquisition mode.
+	 *
+	 * @param resource    target resource
+	 * @param requestTime relative execution tick when the request is issued
+	 * @param duration    hold duration in execution ticks
+	 * @param mode        exclusive write or shared read acquisition mode
+	 */
+	public Access(Resource resource, int requestTime, int duration, AccessMode mode) {
 		this.resource = resource;
 		this.requestTime = requestTime;
 		this.duration = duration;
+		this.mode = (mode != null) ? mode : AccessMode.EXCLUSIVE;
 	}
 }

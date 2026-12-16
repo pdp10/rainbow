@@ -223,11 +223,20 @@ public class RainbowScheduler extends Scheduler {
 			} else if (allocate(resource)) {
 				eventTable[EVENT_REQUEST_RESOURCE] = currentPcb.nextRequestTime();
 			} else {
-				assignment.get(resource).insert(new Request(currentPcb));
-				currentPcb = null;
-				resetProcessEvents();
+				blockCurrentPcb(resource);
 			}
 		}
+	}
+
+	/**
+	 * Blocks {@link #currentPcb} onto {@code resource}'s assignment queue and clears the CPU slot.
+	 *
+	 * @param resource contended non-preemptive resource
+	 */
+	protected void blockCurrentPcb(Resource resource) {
+		assignment.get(resource).insert(new Request(currentPcb));
+		currentPcb = null;
+		resetProcessEvents();
 	}
 
 	/**

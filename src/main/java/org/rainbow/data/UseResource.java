@@ -50,6 +50,11 @@ public class UseResource {
 	private int remainingTime;
 
 	/**
+	 * Active lock mode held on this resource.
+	 */
+	private final AccessMode mode;
+
+	/**
 	 * It returns the resource.
 	 * 
 	 * @return the resource.
@@ -84,6 +89,15 @@ public class UseResource {
 	}
 
 	/**
+	 * Returns the lock acquisition mode for this active resource hold.
+	 *
+	 * @return acquisition mode (exclusive write or shared read)
+	 */
+	public AccessMode getMode() {
+		return mode;
+	}
+
+	/**
 	 * It creates an instance that mantains all values about the dynamic use of
 	 * a resource by a process.
 	 * 
@@ -93,7 +107,19 @@ public class UseResource {
 	 *            The duration of the access to the resource.
 	 */
 	public UseResource(Resource resource, int duration) {
+		this(resource, duration, AccessMode.EXCLUSIVE);
+	}
+
+	/**
+	 * Creates a dynamic resource-use entry with explicit lock acquisition mode.
+	 *
+	 * @param resource target resource
+	 * @param duration remaining hold duration in ticks
+	 * @param mode     exclusive write or shared read mode
+	 */
+	public UseResource(Resource resource, int duration, AccessMode mode) {
 		this.resource = resource;
 		this.remainingTime = duration;
+		this.mode = (mode != null) ? mode : AccessMode.EXCLUSIVE;
 	}
 }

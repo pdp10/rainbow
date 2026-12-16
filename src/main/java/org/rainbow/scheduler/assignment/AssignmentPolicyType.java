@@ -38,6 +38,34 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new HPFAssign();
 		}
+	},
+	/** CFS-fair wakeup prioritizing lowest executed CPU time and virtual runtime. */
+	CFS_FAIR("CFS Fair (Lowest Executed Time)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new CFSAssign();
+		}
+	},
+	/** Shortest-Remaining-Time-First wakeup mitigating lock convoys. */
+	SRTF("Shortest Remaining Time First") {
+		@Override
+		public AssignmentPolicy create() {
+			return new SRTFAssign();
+		}
+	},
+	/** Reader-preferring concurrent-read / exclusive-write policy. */
+	READER_PREFERRING_RW("Reader-Preferring RW") {
+		@Override
+		public AssignmentPolicy create() {
+			return new ReaderPreferringRWAssign();
+		}
+	},
+	/** Linux rw_semaphore writer-preferring policy preventing writer starvation. */
+	WRITER_PREFERRING_RW("Writer-Preferring RW") {
+		@Override
+		public AssignmentPolicy create() {
+			return new WriterPreferringRWAssign();
+		}
 	};
 
 	private static final Map<String, AssignmentPolicyType> BY_NAME = new LinkedHashMap<>();

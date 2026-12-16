@@ -14,11 +14,14 @@ import java.util.Calendar;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.rainbow.data.Access;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
+import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.config.InputControl;
 import org.rainbow.language.Language;
@@ -69,7 +72,20 @@ public class ConfigurationFileService {
 				throw new IOException("Time slice is not valid: " + tsStr);
 			}
 			int timeSlice = Integer.parseInt(tsStr);
-			boolean icpp = Boolean.parseBoolean(textOf(doc, "icpp"));
+			String protocolStr = optionalTextOf(doc, "concurrencyProtocol");
+			String icppStr = optionalTextOf(doc, "icpp");
+			ConcurrencyProtocol protocol;
+			if (protocolStr != null && !protocolStr.isBlank()) {
+				protocol = ConcurrencyProtocol.fromName(protocolStr);
+			} else {
+				protocol = Boolean.parseBoolean(icppStr)
+						? ConcurrencyProtocol.ICPP
+						: ConcurrencyProtocol.NONE;
+			}
+
+			String metaTitle = optionalSectionText(doc, "metadata", "title");
+			String metaCategory = optionalSectionText(doc, "metadata", "category");
+			String metaDescription = optionalSectionText(doc, "metadata", "description");
 
 			ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
 			int nextProcessId = 1;
@@ -93,8 +109,26 @@ public class ConfigurationFileService {
 				if (InputControl.isProcessWrong(at, et, prio)) {
 					throw new IOException("Invalid process parameters for: " + name);
 				}
-				processes.add(new SimulatedProcess(
-						nextProcessId++, name, Integer.parseInt(at), Integer.parseInt(et), Integer.parseInt(prio)));
+				SimulatedProcess proc = new SimulatedProcess(
+						nextProcessId++, name, Integer.parseInt(at), Integer.parseInt(et), Integer.parseInt(prio));
+				String schedClassStr = optionalChildText(el, "schedulingClass");
+				if (schedClassStr != null) {
+					proc.setSchedulingClass(SchedulingClass.fromName(schedClassStr));
+				}
+				String deadlineStr = optionalChildText(el, "deadline");
+				if (deadlineStr != null) {
+					int dl = parseNonNegativeInt(deadlineStr, "deadline for " + name);
+					proc.setRelativeDeadline(dl);
+				}
+				String periodStr = optionalChildText(el, "period");
+				if (periodStr != null) {
+					proc.setPeriod(parseNonNegativeInt(periodStr, "period for " + name));
+				}
+				String runtimeStr = optionalChildText(el, "runtime");
+				if (runtimeStr != null) {
+					proc.setRuntimeBudget(parseNonNegativeInt(runtimeStr, "runtime for " + name));
+				}
+				processes.add(proc);
 			}
 
 			ArrayList<Resource> resources = new ArrayList<Resource>();
@@ -142,6 +176,8 @@ public class ConfigurationFileService {
 				String rName = childText(el, "resourceName");
 				String reqTime = childText(el, "requestTime");
 				String reqDur = childText(el, "requestDuration");
+				String modeStr = optionalChildText(el, "mode");
+				AccessMode mode = AccessMode.fromName(modeStr);
 
 				SimulatedProcess targetProc = null;
 				for (SimulatedProcess p : processes) {
@@ -168,14 +204,17 @@ public class ConfigurationFileService {
 					throw new IOException("Invalid access timing for " + pName + " -> " + rName);
 				}
 				if (!targetProc.addNewAccessRequest(
-						targetRes, Integer.parseInt(reqTime), Integer.parseInt(reqDur))) {
+						targetRes, Integer.parseInt(reqTime), Integer.parseInt(reqDur), mode)) {
 					throw new IOException("Conflicting access for " + pName + " -> " + rName);
 				}
 			}
 
 			Configuration conf = new Configuration(
 					assignmentPolicy, schedulingPolicy, processes, resources, timeSlice);
-			conf.setICPP(icpp);
+			conf.setConcurrencyProtocol(protocol);
+			conf.setTitle(metaTitle);
+			conf.setCategory(metaCategory);
+			conf.setDescription(metaDescription);
 			return conf;
 		} catch (IOException e) {
 			throw e;
@@ -206,12 +245,29 @@ public class ConfigurationFileService {
 			output.write("  Created on: " + Calendar.getInstance().getTime().toString() + "\n");
 			output.write("-->\n\n\n");
 
-			output.write("<configuration>\n");
+			output.write("<configuration version=\"2.0\">\n");
+			if (!configuration.getTitle().isEmpty()
+					|| !configuration.getCategory().isEmpty()
+					|| !configuration.getDescription().isEmpty()) {
+				output.write("  <metadata>\n");
+				if (!configuration.getTitle().isEmpty()) {
+					output.write("      <title>" + escapeXml(configuration.getTitle()) + "</title>\n");
+				}
+				if (!configuration.getCategory().isEmpty()) {
+					output.write("      <category>" + escapeXml(configuration.getCategory()) + "</category>\n");
+				}
+				if (!configuration.getDescription().isEmpty()) {
+					output.write("      <description>" + escapeXml(configuration.getDescription()) + "</description>\n");
+				}
+				output.write("  </metadata>\n");
+			}
 			output.write("      <schedulingPolicy>" + escapeXml(configuration.getSchedulingPolicy())
 					+ "</schedulingPolicy>\n");
 			output.write("      <assignmentPolicy>" + escapeXml(configuration.getAssignmentPolicy())
 					+ "</assignmentPolicy>\n");
 			output.write("      <timeSlice>" + configuration.getTimeSlice() + "</timeSlice>\n");
+			output.write("      <concurrencyProtocol>" + configuration.getConcurrencyProtocol().name()
+					+ "</concurrencyProtocol>\n");
 			output.write("      <icpp>" + configuration.isICPP() + "</icpp>\n");
 			output.write("  <processes>\n");
 			for (SimulatedProcess p : processes) {
@@ -220,6 +276,19 @@ public class ConfigurationFileService {
 				output.write("          <activationTime>" + p.getActivationTime() + "</activationTime>\n");
 				output.write("          <executionTime>" + p.getExecutionTime() + "</executionTime>\n");
 				output.write("          <basePriority>" + p.getInitialPriority() + "</basePriority>\n");
+				if (p.getSchedulingClass() != SchedulingClass.AUTO) {
+					output.write("          <schedulingClass>" + p.getSchedulingClass().getDisplayName()
+							+ "</schedulingClass>\n");
+				}
+				if (p.hasExplicitDeadline()) {
+					output.write("          <deadline>" + p.getRelativeDeadline() + "</deadline>\n");
+				}
+				if (p.getPeriod() > 0) {
+					output.write("          <period>" + p.getPeriod() + "</period>\n");
+				}
+				if (p.getRuntimeBudget() > 0) {
+					output.write("          <runtime>" + p.getRuntimeBudget() + "</runtime>\n");
+				}
 				output.write("      </process>\n");
 			}
 			output.write("  </processes>\n");
@@ -250,6 +319,9 @@ public class ConfigurationFileService {
 					output.write("          <requestTime>" + access.getRequestTime() + "</requestTime>\n");
 					output.write("          <requestDuration>" + access.getDuration()
 							+ "</requestDuration>\n");
+					if (access.getMode() != AccessMode.EXCLUSIVE) {
+						output.write("          <mode>" + access.getMode().getXmlToken() + "</mode>\n");
+					}
 					output.write("      </access>\n");
 				}
 			}
@@ -280,6 +352,12 @@ public class ConfigurationFileService {
 					+ "table{border-collapse:collapse;width:100%;margin-bottom:24px;background:#fff;}"
 					+ "th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left;}"
 					+ "th{background:#e2e8f0;}</style></head><body>");
+			if (!configuration.getTitle().isEmpty()) {
+				output.write("<h1>" + escapeXml(configuration.getTitle()) + "</h1>");
+			}
+			if (!configuration.getDescription().isEmpty()) {
+				output.write("<p>" + escapeXml(configuration.getDescription()) + "</p>");
+			}
 			output.write("<h2>" + escapeXml(Language.getPolicies()) + "</h2><ul>");
 			output.write("<li><b>" + escapeXml(Language.getSchedulingPolicy()) + ":</b> "
 					+ escapeXml(configuration.getSchedulingPolicy()) + "</li>");
@@ -287,19 +365,22 @@ public class ConfigurationFileService {
 					+ escapeXml(configuration.getAssignmentPolicy()) + "</li>");
 			output.write("<li><b>" + escapeXml(Language.getQuantum()) + ":</b> "
 					+ configuration.getTimeSlice() + "</li>");
-			output.write("<li><b>" + escapeXml(Language.getICPPTT()) + ":</b> "
-					+ configuration.isICPP() + "</li></ul>");
+			output.write("<li><b>Protocol:</b> "
+					+ escapeXml(configuration.getConcurrencyProtocol().getDisplayName()) + "</li></ul>");
 
 			output.write("<h3>" + escapeXml(Language.getProcessParameters()) + "</h3><table><tr><th>"
 					+ escapeXml(Language.getName()) + "</th><th>"
 					+ escapeXml(Language.getActivationTime()) + "</th><th>"
 					+ escapeXml(Language.getExecutionTime()) + "</th><th>"
-					+ escapeXml(Language.getBasePriority()) + "</th></tr>");
+					+ escapeXml(Language.getBasePriority()) + "</th><th>Class</th><th>Deadline</th></tr>");
 			for (SimulatedProcess p : processes) {
+				String dl = p.hasExplicitDeadline() ? String.valueOf(p.getRelativeDeadline()) : "--";
 				output.write("<tr><td>" + escapeXml(p.getName()) + "</td><td>"
 						+ p.getActivationTime() + "</td><td>"
 						+ p.getExecutionTime() + "</td><td>"
-						+ p.getInitialPriority() + "</td></tr>");
+						+ p.getInitialPriority() + "</td><td>"
+						+ escapeXml(p.getSchedulingClass().getDisplayName()) + "</td><td>"
+						+ dl + "</td></tr>");
 			}
 			output.write("</table>");
 
@@ -324,13 +405,14 @@ public class ConfigurationFileService {
 					+ escapeXml(Language.getProcess()) + "</th><th>"
 					+ escapeXml(Language.getResource()) + "</th><th>"
 					+ escapeXml(Language.getRequestTime()) + "</th><th>"
-					+ escapeXml(Language.getRequestDuration()) + "</th></tr>");
+					+ escapeXml(Language.getRequestDuration()) + "</th><th>Mode</th></tr>");
 			for (SimulatedProcess p : processes) {
 				for (Access a : p.getAccessesList()) {
 					output.write("<tr><td>" + escapeXml(p.getName()) + "</td><td>"
 							+ escapeXml(a.getResource().getName()) + "</td><td>"
 							+ a.getRequestTime() + "</td><td>"
-							+ a.getDuration() + "</td></tr>");
+							+ a.getDuration() + "</td><td>"
+							+ escapeXml(a.getMode().getXmlToken()) + "</td></tr>");
 				}
 			}
 			output.write("</table></body></html>");
@@ -369,6 +451,45 @@ public class ConfigurationFileService {
 			throw new IOException("Missing XML element: " + tagName);
 		}
 		return nodes.item(0).getFirstChild().getNodeValue();
+	}
+
+	private static String optionalTextOf(Document doc, String tagName) {
+		NodeList nodes = doc.getElementsByTagName(tagName);
+		if (nodes.getLength() == 0) {
+			return null;
+		}
+		String text = nodes.item(0).getTextContent();
+		return (text != null) ? text.trim() : null;
+	}
+
+	private static String optionalChildText(Element parent, String tagName) {
+		NodeList nodes = parent.getElementsByTagName(tagName);
+		if (nodes.getLength() == 0) {
+			return null;
+		}
+		String text = nodes.item(0).getTextContent();
+		return (text != null && !text.isBlank()) ? text.trim() : null;
+	}
+
+	private static String optionalSectionText(Document doc, String sectionTag, String childTag) {
+		NodeList sections = doc.getElementsByTagName(sectionTag);
+		if (sections.getLength() == 0 || sections.item(0).getNodeType() != Node.ELEMENT_NODE) {
+			return "";
+		}
+		String text = optionalChildText((Element) sections.item(0), childTag);
+		return text != null ? text : "";
+	}
+
+	private static int parseNonNegativeInt(String raw, String fieldLabel) throws IOException {
+		try {
+			int value = Integer.parseInt(raw.trim());
+			if (value < 0) {
+				throw new IOException("Negative value in " + fieldLabel + ": " + raw);
+			}
+			return value;
+		} catch (NumberFormatException e) {
+			throw new IOException("Invalid integer in " + fieldLabel + ": " + raw, e);
+		}
 	}
 
 	private static String escapeXml(String s) {

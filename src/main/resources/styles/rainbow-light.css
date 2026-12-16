@@ -111,6 +111,11 @@
     -fx-text-fill: #991b1b;
 }
 
+.status-pill-warn {
+    -fx-background-color: #fef3c7;
+    -fx-text-fill: #92400e;
+}
+
 .table-view {
     -fx-background-color: #ffffff;
     -fx-border-color: #e2e8f0;

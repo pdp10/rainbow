@@ -91,7 +91,20 @@ public class StatisticsPane extends BorderPane {
 		colCpuPct.setCellValueFactory(c -> new SimpleStringProperty(
 				FMT.format(c.getValue().getCPUUsagePercent()) + "%"));
 
-		table.getColumns().addAll(colName, colResp, colWait, colTurn, colCpu, colCpuPct);
+		TableColumn<ProcessStatistics, String> colDeadline = new TableColumn<ProcessStatistics, String>("Deadline");
+		colDeadline.setCellValueFactory(c -> {
+			ProcessStatistics ps = c.getValue();
+			if (!ps.isDeadlineConfigured()) {
+				return new SimpleStringProperty("--");
+			}
+			if (ps.getCompletionTick() < 0) {
+				return new SimpleStringProperty("D=" + ps.getAbsoluteDeadline() + " (...)");
+			}
+			String mark = ps.isDeadlineMet() ? "Met" : "Missed";
+			return new SimpleStringProperty(mark + " (" + ps.getCompletionTick() + "/" + ps.getAbsoluteDeadline() + ")");
+		});
+
+		table.getColumns().addAll(colName, colResp, colWait, colTurn, colCpu, colCpuPct, colDeadline);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		SplitPane split = new SplitPane(table, barChart);

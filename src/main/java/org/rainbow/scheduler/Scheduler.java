@@ -267,13 +267,31 @@ public abstract class Scheduler {
 	protected boolean allocate(Resource resource) {
 		boolean allocated = false;
 		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
-		if (resource.getMultiplicity() > attributedPcbs.size()) {
-			attributedPcbs.addFirst(currentPcb);
-			allocated = true;
-		} else if (resource instanceof PreemptiveResource) {
-			attributedPcbs.removeFirst();
-			attributedPcbs.addFirst(currentPcb);
-			allocated = true;
+		if (resource instanceof PreemptiveResource) {
+			if (resource.getMultiplicity() > attributedPcbs.size()) {
+				attributedPcbs.addFirst(currentPcb);
+				allocated = true;
+			} else {
+				attributedPcbs.removeFirst();
+				attributedPcbs.addFirst(currentPcb);
+				allocated = true;
+			}
+		} else {
+			int[] counts = countHoldersByMode(resource, attributedPcbs);
+			AccessMode reqMode = currentPcb.getPendingAccessMode();
+			if (reqMode == AccessMode.SHARED) {
+				AssignmentPolicy policy = assignment.get(resource);
+				boolean allowShared = (policy == null)
+						? (counts[1] == 0)
+						: policy.canAcquireShared(counts[0], counts[1]);
+				if (allowShared) {
+					attributedPcbs.addFirst(currentPcb);
+					allocated = true;
+				}
+			} else if (counts[0] == 0 && resource.getMultiplicity() > attributedPcbs.size()) {
+				attributedPcbs.addFirst(currentPcb);
+				allocated = true;
+			}
 		}
 		if (allocated) {
 			currentPcb.markResourceAttributed();
@@ -286,6 +304,37 @@ public abstract class Scheduler {
 			return true;
 		}
 		return false;
+	}
+
+	/** Counts active shared readers ([0]) and exclusive writers ([1]) currently holding {@code resource}. */
+	private int[] countHoldersByMode(Resource resource, LinkedList<PCB> attributedPcbs) {
+		int readers = 0;
+		int writers = 0;
+		if (attributedPcbs != null) {
+			for (PCB holder : attributedPcbs) {
+				AccessMode heldMode = AccessMode.EXCLUSIVE;
+				for (UseResource use : holder.getActiveResourceUses()) {
+					if (resource.equals(use.getResource())) {
+						heldMode = use.getMode();
+						break;
+					}
+				}
+				if (heldMode == AccessMode.SHARED) {
+					readers++;
+				} else {
+					writers++;
+				}
+			}
+		}
+		return new int[] { readers, writers };
+	}
+
+	/**
+	 * Hook invoked immediately before a unblocked process is re-inserted into the ready queue.
+	 *
+	 * @param woken unblocked process control block
+	 */
+	protected void onProcessWoken(PCB woken) {
 	}
 
 	/**
@@ -316,10 +365,15 @@ public abstract class Scheduler {
 			return;
 		}
 		AssignmentPolicy policy = assignment.get(resource);
-		Request nextRequest = (policy != null) ? policy.extract() : null;
-		if (nextRequest != null) {
+		if (policy == null) {
+			return;
+		}
+		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
+		int[] counts = countHoldersByMode(resource, attributedPcbs);
+		for (Request nextRequest : policy.extractOnRelease(counts[0], counts[1])) {
 			PCB waiting = pcbTable.get(nextRequest.getId());
 			if (waiting != null) {
+				onProcessWoken(waiting);
 				schedulingPolicy.insert(waiting);
 			}
 		}

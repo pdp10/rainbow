@@ -123,6 +123,48 @@ public enum SchedulingPolicyType {
 		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
 			return new PreemptiveMFDQ(timeSlice, mfLevels);
 		}
+	},
+	/** Linux Completely Fair Scheduler (SCHED_OTHER). */
+	LINUX_CFS("Linux CFS (SCHED_OTHER)", false, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LinuxCFSScheduling(timeSlice);
+		}
+	},
+	/** Linux Earliest Eligible Virtual Deadline First scheduler (SCHED_OTHER 6.6+). */
+	LINUX_EEVDF("Linux EEVDF (SCHED_OTHER 6.6+)", false, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LinuxEEVDFScheduling(timeSlice);
+		}
+	},
+	/** Linux Real-Time FIFO fixed-priority preemptive scheduler (SCHED_FIFO). */
+	LINUX_RT_FIFO("Linux SCHED_FIFO (Real-Time)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LinuxRealTimeFIFO(minPrio, maxPrio);
+		}
+	},
+	/** Linux Real-Time Round-Robin fixed-priority preemptive scheduler (SCHED_RR). */
+	LINUX_RT_RR("Linux SCHED_RR (Real-Time)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LinuxRealTimeRR(timeSlice, minPrio, maxPrio);
+		}
+	},
+	/** Linux Earliest Deadline First scheduler (SCHED_DEADLINE). */
+	LINUX_DEADLINE("Linux SCHED_DEADLINE (EDF)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LinuxDeadlineScheduling();
+		}
+	},
+	/** Unified multi-band Linux kernel scheduler (DEADLINE > RT > CFS Fair > IDLE). */
+	LINUX_UNIFIED("Linux Unified (RT + CFS)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LinuxUnifiedScheduling(timeSlice);
+		}
 	};
 
 	private static final Map<String, SchedulingPolicyType> BY_NAME = new LinkedHashMap<>();

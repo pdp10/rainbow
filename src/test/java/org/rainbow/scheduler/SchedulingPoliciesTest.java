@@ -13,6 +13,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
 import org.rainbow.data.PCB;
 import org.rainbow.data.Resource;
+import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 
@@ -335,6 +336,82 @@ class SchedulingPoliciesTest {
 		unix.insert(normal);
 		assertSame(normal, unix.extract());
 		assertSame(cpuHog, unix.extract());
+	}
+
+	@Test
+	void linuxCfsGrantsHigherWeightMoreCpuWithoutStarvingLowerWeight() {
+		SimulatedProcess hi = new SimulatedProcess("HighWeight", 0, 6, 6);
+		SimulatedProcess lo = new SimulatedProcess("LowWeight", 0, 6, -6);
+		List<String> timeline = runTimeline("Linux CFS (SCHED_OTHER)", 2, hi, lo);
+
+		assertEquals(12, timeline.size());
+		// First 6 ticks should favor HighWeight noticeably while still advancing LowWeight fairly
+		int firstHalfHi = 0;
+		for (int t = 0; t < 6; t++) {
+			if ("HighWeight".equals(timeline.get(t))) {
+				firstHalfHi++;
+			}
+		}
+		assertTrue(firstHalfHi >= 4, "Higher CFS weight must receive more early CPU share: " + timeline);
+		assertTrue(timeline.contains("LowWeight"));
+	}
+
+	@Test
+	void linuxEevdfPrioritizesEligibleShortSliceVirtualDeadlines() {
+		SimulatedProcess batch1 = new SimulatedProcess("Batch1", 0, 6, 0);
+		batch1.setRuntimeBudget(4);
+		SimulatedProcess batch2 = new SimulatedProcess("Batch2", 0, 6, 0);
+		batch2.setRuntimeBudget(4);
+		SimulatedProcess shortProbe = new SimulatedProcess("Probe", 1, 2, 0);
+		shortProbe.setRuntimeBudget(1);
+
+		List<String> timeline = runTimeline("Linux EEVDF (SCHED_OTHER 6.6+)", 4, batch1, batch2, shortProbe);
+		assertEquals(14, timeline.size());
+		assertEquals("Probe", timeline.get(1),
+				"Short-slice eligible Probe should immediately preempt Batch1 on arrival: " + timeline);
+		int probeLastTick = timeline.lastIndexOf("Probe");
+		assertTrue(probeLastTick < timeline.lastIndexOf("Batch1")
+				&& probeLastTick < timeline.lastIndexOf("Batch2"),
+				"Short-slice RPC probe should finish ahead of both long Batch workers: " + timeline);
+	}
+
+	@Test
+	void linuxRealTimeFifoAndRrRespectPriorityPreemptionAndQuantum() {
+		SimulatedProcess lo = new SimulatedProcess("Low", 0, 4, 1);
+		SimulatedProcess rt1 = new SimulatedProcess("RT1", 1, 4, 30);
+		SimulatedProcess rt2 = new SimulatedProcess("RT2", 1, 4, 30);
+
+		List<String> fifoTimeline = runTimeline("Linux SCHED_FIFO (Real-Time)", 2, lo, rt1, rt2);
+		assertEquals(List.of("Low", "RT1", "RT1", "RT1", "RT1", "RT2", "RT2", "RT2", "RT2", "Low", "Low", "Low"),
+				fifoTimeline);
+
+		List<String> rrTimeline = runTimeline("Linux SCHED_RR (Real-Time)", 2, lo, rt1, rt2);
+		assertEquals(List.of("Low", "RT1", "RT1", "RT2", "RT2", "RT1", "RT1", "RT2", "RT2", "Low", "Low", "Low"),
+				rrTimeline);
+	}
+
+	@Test
+	void linuxDeadlineEdfSchedulesEarliestDeadlineFirstWithPreemption() {
+		SimulatedProcess late = new SimulatedProcess("Late", 0, 5, 5);
+		late.setRelativeDeadline(20);
+		SimulatedProcess urgent = new SimulatedProcess("Urgent", 1, 2, 1);
+		urgent.setRelativeDeadline(4);
+
+		List<String> timeline = runTimeline("Linux SCHED_DEADLINE (EDF)", 1, late, urgent);
+		assertEquals(List.of("Late", "Urgent", "Urgent", "Late", "Late", "Late", "Late"), timeline);
+	}
+
+	@Test
+	void linuxUnifiedEnforcesBandHierarchy() {
+		SimulatedProcess idleJob = new SimulatedProcess("IdleJob", 0, 2, -40);
+		idleJob.setSchedulingClass(SchedulingClass.IDLE);
+		SimulatedProcess cfsJob = new SimulatedProcess("CfsJob", 0, 3, 0);
+		cfsJob.setSchedulingClass(SchedulingClass.OTHER);
+		SimulatedProcess rtJob = new SimulatedProcess("RtJob", 1, 2, 30);
+		rtJob.setSchedulingClass(SchedulingClass.FIFO);
+
+		List<String> timeline = runTimeline("Linux Unified (RT + CFS)", 2, idleJob, cfsJob, rtJob);
+		assertEquals(List.of("CfsJob", "RtJob", "RtJob", "CfsJob", "CfsJob", "IdleJob", "IdleJob"), timeline);
 	}
 
 	private static final class StubDispatcher implements ProcessDispatcherInterface {

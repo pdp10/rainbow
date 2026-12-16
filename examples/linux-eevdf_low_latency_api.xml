@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration version="2.0">
+  <metadata>
+      <title>Linux EEVDF Low-Latency Service vs Batch ETL</title>
+      <category>Linux EEVDF / Real-World</category>
+      <description>Demonstrates Linux 6.6+ EEVDF virtual deadlines: short-slice health/auth RPC requests (runtime slice 1) earn earlier virtual deadlines and preempt longer-slice batch ETL workers when eligible.</description>
+  </metadata>
+      <schedulingPolicy>Linux EEVDF (SCHED_OTHER 6.6+)</schedulingPolicy>
+      <assignmentPolicy>First In First Out</assignmentPolicy>
+      <timeSlice>4</timeSlice>
+      <concurrencyProtocol>NONE</concurrencyProtocol>
+      <icpp>false</icpp>
+  <processes>
+      <process>
+          <name>BatchETL1</name>
+          <activationTime>0</activationTime>
+          <executionTime>14</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+          <runtime>4</runtime>
+      </process>
+      <process>
+          <name>BatchETL2</name>
+          <activationTime>0</activationTime>
+          <executionTime>12</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+          <runtime>4</runtime>
+      </process>
+      <process>
+          <name>HealthProbe</name>
+          <activationTime>2</activationTime>
+          <executionTime>3</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+          <runtime>1</runtime>
+      </process>
+      <process>
+          <name>AuthTokenRPC</name>
+          <activationTime>5</activationTime>
+          <executionTime>4</executionTime>
+          <basePriority>2</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+          <runtime>1</runtime>
+      </process>
+  </processes>
+  <resources/>
+  <accesses/>
+</configuration>

@@ -115,6 +115,7 @@ public class PCB {
 		this.process = process;
 		remainingTime = process.getExecutionTime();
 		activePriority = process.getInitialPriority();
+		schedulingClass = process.getSchedulingClass();
 	}
 
 	/**
@@ -126,6 +127,18 @@ public class PCB {
 	 * It store the access duration to the above resource.
 	 */
 	private Integer accessDuration = null;
+
+	/** Lock acquisition mode for the next requested resource. */
+	private AccessMode accessMode = AccessMode.EXCLUSIVE;
+
+	/** Scaled virtual runtime for Linux CFS / EEVDF scheduling. */
+	private long virtualRuntime = 0L;
+
+	/** Virtual deadline used by Linux EEVDF scheduling. */
+	private long virtualDeadline = 0L;
+
+	/** Effective scheduling class resolved for this PCB. */
+	private SchedulingClass schedulingClass = SchedulingClass.AUTO;
 
 	/**
 	 * A list of dynamic uses of resources wanted.
@@ -173,6 +186,7 @@ public class PCB {
 			Access access = accessesList.get(nextRequest);
 			resource = access.getResource();
 			accessDuration = Integer.valueOf(access.getDuration());
+			accessMode = access.getMode();
 			return resource;
 		}
 		/* No next request */
@@ -180,14 +194,41 @@ public class PCB {
 	}
 
 	/**
+	 * Returns the lock acquisition mode ({@link AccessMode#SHARED} or {@link AccessMode#EXCLUSIVE})
+	 * for the resource currently being requested by this process.
+	 *
+	 * @return pending request access mode
+	 */
+	public AccessMode getPendingAccessMode() {
+		if (resource != null) {
+			return accessMode != null ? accessMode : AccessMode.EXCLUSIVE;
+		}
+		ArrayList<Access> accessesList = process.getAccessesList();
+		if (nextRequest < accessesList.size()) {
+			return accessesList.get(nextRequest).getMode();
+		}
+		return AccessMode.EXCLUSIVE;
+	}
+
+	/**
+	 * Returns active {@link UseResource} entries currently held by this process.
+	 *
+	 * @return snapshot list of active resource uses
+	 */
+	public List<UseResource> getActiveResourceUses() {
+		return new ArrayList<UseResource>(usedResources);
+	}
+
+	/**
 	 * Signal to the PCB that the resource is given to the process.
 	 */
 	public void markResourceAttributed() {
 		if (resource != null && accessDuration != null) {
-			usedResources.add(new UseResource(resource, accessDuration.intValue()));
+			usedResources.add(new UseResource(resource, accessDuration.intValue(), accessMode));
 		}
 		resource = null;
 		accessDuration = null;
+		accessMode = AccessMode.EXCLUSIVE;
 		nextRequest++;
 	}
 
@@ -307,6 +348,62 @@ public class PCB {
 	 */
 	public void setActivePriority(int priority) {
 		activePriority = priority;
+	}
+
+	/**
+	 * Returns accumulated scaled virtual runtime used by Linux CFS / EEVDF policies.
+	 *
+	 * @return virtual runtime in scaled ticks
+	 */
+	public long getVirtualRuntime() {
+		return virtualRuntime;
+	}
+
+	/**
+	 * Sets accumulated scaled virtual runtime.
+	 *
+	 * @param virtualRuntime updated virtual runtime
+	 */
+	public void setVirtualRuntime(long virtualRuntime) {
+		this.virtualRuntime = Math.max(0L, virtualRuntime);
+	}
+
+	/**
+	 * Increments virtual runtime by {@code delta}.
+	 *
+	 * @param delta positive virtual runtime increment
+	 */
+	public void addVirtualRuntime(long delta) {
+		if (delta > 0L) {
+			this.virtualRuntime += delta;
+		}
+	}
+
+	/**
+	 * Returns current virtual deadline for Linux EEVDF scheduling.
+	 *
+	 * @return virtual deadline in scaled ticks
+	 */
+	public long getVirtualDeadline() {
+		return virtualDeadline;
+	}
+
+	/**
+	 * Sets current virtual deadline for Linux EEVDF scheduling.
+	 *
+	 * @param virtualDeadline virtual deadline in scaled ticks
+	 */
+	public void setVirtualDeadline(long virtualDeadline) {
+		this.virtualDeadline = virtualDeadline;
+	}
+
+	/**
+	 * Returns the Linux scheduling class attached to this PCB.
+	 *
+	 * @return scheduling class
+	 */
+	public SchedulingClass getSchedulingClass() {
+		return schedulingClass != null ? schedulingClass : SchedulingClass.AUTO;
 	}
 
 }

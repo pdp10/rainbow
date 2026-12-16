@@ -113,6 +113,25 @@ public class HPFAssign implements AssignmentPolicy {
 		return requests;
 	}
 
+	@Override
+	public void refreshPriority(Integer processId, int newPriority) {
+		if (processId == null) {
+			return;
+		}
+		Request target = null;
+		for (Request req : requestsQueue) {
+			if (processId.equals(req.getId())) {
+				target = req;
+				break;
+			}
+		}
+		if (target != null) {
+			requestsQueue.remove(target);
+			target.setPriority(newPriority);
+			insert(target);
+		}
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */

@@ -84,6 +84,24 @@ public class FIFOAssign implements AssignmentPolicy {
 		return null;
 	}
 
+	@Override
+	public List<Request> extractOnRelease(int activeReaders, int activeWriters) {
+		if (activeWriters > 0 || requestsQueue.isEmpty()) {
+			return Collections.emptyList();
+		}
+		if (activeReaders == 0 && requestsQueue.getFirst().getMode() == AccessMode.EXCLUSIVE) {
+			return List.of(requestsQueue.removeFirst());
+		}
+		if (requestsQueue.getFirst().getMode() == AccessMode.SHARED) {
+			List<Request> woken = new ArrayList<Request>();
+			while (!requestsQueue.isEmpty() && requestsQueue.getFirst().getMode() == AccessMode.SHARED) {
+				woken.add(requestsQueue.removeFirst());
+			}
+			return woken;
+		}
+		return Collections.emptyList();
+	}
+
 	/**
 	 * {@inheritDoc}
 	 */

@@ -90,4 +90,24 @@ public interface SchedulingPolicy extends Serializable {
 	 */
 	public int size();
 
+	/**
+	 * Peeks the next ready {@link PCB} that {@link #extract()} would dispatch without removing it,
+	 * or returns {@code null} if empty or unsupported.
+	 *
+	 * @return highest-priority ready PCB, or {@code null}
+	 */
+	public default PCB peekReady() {
+		return null;
+	}
+
+	/**
+	 * Notifies the ready queue that {@code pcb}'s active priority changed from {@code oldPriority}
+	 * (for instance under ICPP or Priority Inheritance), allowing bucketed queues to reposition it.
+	 *
+	 * @param pcb         ready process whose priority changed
+	 * @param oldPriority prior active priority value
+	 */
+	public default void refreshPriority(PCB pcb, int oldPriority) {
+	}
+
 }

@@ -10,9 +10,11 @@
 package org.rainbow.simulation;
 
 import java.util.LinkedList;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.State;
 import org.rainbow.scheduler.RainbowICPPScheduler;
+import org.rainbow.scheduler.RainbowPIScheduler;
 import org.rainbow.scheduler.RainbowScheduler;
 import org.rainbow.scheduler.Scheduler;
 
@@ -37,9 +39,11 @@ public class Evolution {
 	 * @param configuration validated simulation configuration
 	 */
 	public Evolution(Configuration configuration) {
-		Scheduler scheduler = configuration.isICPP()
-				? new RainbowICPPScheduler(configuration)
-				: new RainbowScheduler(configuration);
+		Scheduler scheduler = switch (configuration.getConcurrencyProtocol()) {
+		case ICPP -> new RainbowICPPScheduler(configuration);
+		case PRIORITY_INHERITANCE -> new RainbowPIScheduler(configuration);
+		case NONE -> new RainbowScheduler(configuration);
+		};
 
 		LinkedList<State> compressedHistory = scheduler.run();
 		int count = compressedHistory.size();

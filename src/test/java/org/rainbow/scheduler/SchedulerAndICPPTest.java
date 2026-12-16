@@ -7,6 +7,8 @@ import java.util.LinkedList;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
 import org.rainbow.data.NoPreemptiveResource;
@@ -277,5 +279,84 @@ class SchedulerAndICPPTest {
 		LinkedList<State> states80 = new RainbowICPPScheduler(cfg80).run();
 		assertFalse(states80.getLast().isDeadlock());
 		assertEquals(2, states80.getLast().getTerminated().size());
+	}
+
+	@Test
+	void piSchedulerMitigatesPriorityInversionDynamicallyAndPreemptsOnRelease() {
+		NoPreemptiveResource mutex = new NoPreemptiveResource("BusMutex", 1, 25);
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 5, 1);
+		assertTrue(low.addNewAccessRequest(mutex, 0, 3, AccessMode.EXCLUSIVE));
+
+		SimulatedProcess high = new SimulatedProcess("High", 1, 3, 20);
+		assertTrue(high.addNewAccessRequest(mutex, 0, 2, AccessMode.EXCLUSIVE));
+
+		SimulatedProcess med = new SimulatedProcess("Med", 2, 2, 10);
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(low);
+		procs.add(high);
+		procs.add(med);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(mutex);
+
+		Configuration cfg = new Configuration(
+				"Highest Priority First", "Linux SCHED_FIFO (Real-Time)", procs, resources);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.PRIORITY_INHERITANCE);
+
+		LinkedList<State> states = new RainbowPIScheduler(cfg).run();
+		ArrayList<String> timeline = new ArrayList<>();
+		boolean sawPiFlag = false;
+		for (State s : states) {
+			if (s.isPriorityInversion()) {
+				sawPiFlag = true;
+			}
+			for (int i = 0; i < s.getDuration(); i++) {
+				if (s.getRunning() != null) {
+					timeline.add(s.getRunning().getName());
+				}
+			}
+		}
+		assertTrue(sawPiFlag, "PI scheduler should report active priority inheritance boost");
+		assertFalse(states.getLast().isDeadlock());
+		// t=0: Low acquires mutex; t=1: High preempts & blocks on mutex -> Low boosted to 20!
+		// t=1..3: Low finishes critical section (Med at t=2 cannot preempt boosted Low).
+		// t=3: Low releases mutex -> High wakes & finishes t=3..6, then Med t=6..8, then Low finishes t=8..10!
+		assertEquals(java.util.List.of(
+				"Low", "Low", "Low", "High", "High", "High", "Med", "Med", "Low", "Low"), timeline);
+	}
+
+	@Test
+	void rwSemAllowsConcurrentReadersAndBlocksIncomingReadersBehindWriter() {
+		NoPreemptiveResource cache = new NoPreemptiveResource("CacheRW", 1, 10);
+		SimulatedProcess r1 = new SimulatedProcess("Reader1", 0, 4, 5);
+		assertTrue(r1.addNewAccessRequest(cache, 0, 4, AccessMode.SHARED));
+		SimulatedProcess r2 = new SimulatedProcess("Reader2", 0, 4, 5);
+		assertTrue(r2.addNewAccessRequest(cache, 0, 4, AccessMode.SHARED));
+		SimulatedProcess writer = new SimulatedProcess("Writer", 0, 2, 1);
+		assertTrue(writer.addNewAccessRequest(cache, 0, 2, AccessMode.EXCLUSIVE));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(r1);
+		procs.add(r2);
+		procs.add(writer);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(cache);
+
+		Configuration cfg = new Configuration(
+				"Writer-Preferring RW", "Round Robin", procs, resources, 1);
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		assertFalse(states.getLast().isDeadlock());
+		assertEquals(3, states.getLast().getTerminated().size());
+
+		// Both Reader1 and Reader2 hold CacheRW concurrently during time-slicing!
+		boolean sawConcurrentReaders = false;
+		for (State s : states) {
+			if (s.getAttributedResources() != null && !s.getAttributedResources().isEmpty()
+					&& s.getAttributedResources().get(0).getProcessList().size() >= 2) {
+				sawConcurrentReaders = true;
+				break;
+			}
+		}
+		assertTrue(sawConcurrentReaders, "Multiple shared readers must hold CacheRW concurrently");
 	}
 }

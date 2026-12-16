@@ -583,6 +583,16 @@ public class RainbowFXApp extends Application implements SimulationListener {
 					Language.getDeadlockSimulationTerminated(),
 					"-fx-text-fill: #dc2626; -fx-font-weight: bold;");
 			setStatus(Language.getDeadlockSimulationTerminated(), "status-pill-danger", Language.getDeadlock());
+		} else if (state != null && state.isCeilingPriorityViolation()) {
+			runningGraphPane.setStatusText(
+					"ICPP ceiling priority violation",
+					"-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
+					"status-pill-danger", "ICPP Violation");
+		} else if (state != null && state.isPriorityInversion()) {
+			runningGraphPane.setStatusText("", null);
+			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
+					"status-pill-warn", "Priority Boosted");
 		} else {
 			runningGraphPane.setStatusText("", null);
 			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",

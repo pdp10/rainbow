@@ -28,11 +28,14 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import org.rainbow.data.Access;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
+import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.config.InputControl;
 import org.rainbow.config.RainbowConfig;
@@ -53,12 +56,14 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		Resource resource;
 		int requestTime;
 		int duration;
+		AccessMode mode;
 
-		AccessEntry(SimulatedProcess process, Resource resource, int requestTime, int duration) {
+		AccessEntry(SimulatedProcess process, Resource resource, int requestTime, int duration, AccessMode mode) {
 			this.process = process;
 			this.resource = resource;
 			this.requestTime = requestTime;
 			this.duration = duration;
+			this.mode = (mode != null) ? mode : AccessMode.EXCLUSIVE;
 		}
 	}
 
@@ -69,11 +74,14 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private final ComboBox<String> schedCombo = new ComboBox<String>();
 	private final ComboBox<String> assignCombo = new ComboBox<String>();
 	private final Spinner<Integer> quantumSpinner = new Spinner<Integer>(1, RainbowConfig.getMaxQuantum(), 2);
-	private final CheckBox icppCheck = new CheckBox(Language.getICPP());
+	private final ComboBox<ConcurrencyProtocol> protocolCombo = new ComboBox<ConcurrencyProtocol>();
+	private final TextField titleField = new TextField();
+	private final TextField descriptionField = new TextField();
 	private final Label errorLabel = new Label();
 
 	private int processCounter = 0;
 	private int resourceCounter = 0;
+	private String existingCategory = "";
 
 	/**
 	 * Creates a configuration editor dialog pre-populated with {@code existing}, if non-null.
@@ -88,9 +96,11 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		getDialogPane().setPrefSize(780, 560);
 
 		Id.resetCounter();
+		protocolCombo.getItems().setAll(ConcurrencyProtocol.values());
 		if (existing != null) {
 			loadExisting(existing);
 		} else {
+			protocolCombo.setValue(ConcurrencyProtocol.NONE);
 			schedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
 			schedCombo.getSelectionModel().selectFirst();
 			assignCombo.getItems().setAll(RainbowConfig.getAssignmentPolicies());
@@ -127,8 +137,12 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	}
 
 	private void loadExisting(Configuration existing) {
-		icppCheck.setSelected(existing.isICPP());
-		String[] policies = existing.isICPP()
+		ConcurrencyProtocol proto = existing.getConcurrencyProtocol();
+		protocolCombo.setValue(proto);
+		titleField.setText(existing.getTitle());
+		descriptionField.setText(existing.getDescription());
+		existingCategory = existing.getCategory();
+		String[] policies = (proto == ConcurrencyProtocol.ICPP)
 				? RainbowConfig.getSchedulingPoliciesICPP()
 				: RainbowConfig.getSchedulingPolicies();
 		schedCombo.getItems().setAll(policies);
@@ -148,6 +162,10 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		for (SimulatedProcess p : existing.getProcesses()) {
 			SimulatedProcess copy = new SimulatedProcess(
 					p.getName(), p.getActivationTime(), p.getExecutionTime(), p.getInitialPriority());
+			copy.setSchedulingClass(p.getSchedulingClass());
+			copy.setRelativeDeadline(p.getRelativeDeadline());
+			copy.setPeriod(p.getPeriod());
+			copy.setRuntimeBudget(p.getRuntimeBudget());
 			copiedProcs.add(copy);
 			processCounter++;
 		}
@@ -167,7 +185,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			for (Access a : orig.getAccessesList()) {
 				Resource copyRes = findResourceByName(copiedRes, a.getResource().getName());
 				if (copyRes != null) {
-					accessList.add(new AccessEntry(copyProc, copyRes, a.getRequestTime(), a.getDuration()));
+					accessList.add(new AccessEntry(copyProc, copyRes, a.getRequestTime(), a.getDuration(), a.getMode()));
 				}
 			}
 		}
@@ -193,18 +211,23 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 
 		schedCombo.setMaxWidth(Double.MAX_VALUE);
 		assignCombo.setMaxWidth(Double.MAX_VALUE);
+		protocolCombo.setMaxWidth(Double.MAX_VALUE);
+		titleField.setPromptText("Optional scenario title");
+		descriptionField.setPromptText("Optional workload description");
 		quantumSpinner.setEditable(true);
 		quantumSpinner.setTooltip(new Tooltip(Language.getOnlyForTimeSharingPoliciesTT()));
-		icppCheck.setTooltip(new Tooltip(Language.getICPPTT()));
+		protocolCombo.setTooltip(new Tooltip(Language.getICPPTT()));
 
 		grid.addRow(0, new Label(Language.getSchedulingPolicy()), schedCombo);
 		grid.addRow(1, new Label(Language.getAssignmentPolicy()), assignCombo);
 		grid.addRow(2, new Label(Language.getQuantum()), quantumSpinner);
-		grid.addRow(3, new Label(Language.getICPPTT()), icppCheck);
+		grid.addRow(3, new Label("Lock Protocol"), protocolCombo);
+		grid.addRow(4, new Label("Scenario Title"), titleField);
+		grid.addRow(5, new Label("Description"), descriptionField);
 
-		icppCheck.selectedProperty().addListener((obs, o, isIcpp) -> {
+		protocolCombo.valueProperty().addListener((obs, o, proto) -> {
 			String prev = schedCombo.getValue();
-			String[] items = isIcpp
+			String[] items = (proto == ConcurrencyProtocol.ICPP)
 					? RainbowConfig.getSchedulingPoliciesICPP()
 					: RainbowConfig.getSchedulingPolicies();
 			schedCombo.getItems().setAll(items);
@@ -235,13 +258,22 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		cExec.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getExecutionTime())));
 		TableColumn<SimulatedProcess, String> cPrio = new TableColumn<SimulatedProcess, String>(Language.getBasePriority());
 		cPrio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getInitialPriority())));
-		table.getColumns().addAll(cName, cAct, cExec, cPrio);
+		TableColumn<SimulatedProcess, String> cClass = new TableColumn<SimulatedProcess, String>("Class");
+		cClass.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSchedulingClass().getDisplayName()));
+		TableColumn<SimulatedProcess, String> cDeadline = new TableColumn<SimulatedProcess, String>("Deadline");
+		cDeadline.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().hasExplicitDeadline() ? String.valueOf(c.getValue().getRelativeDeadline()) : "--"));
+		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass, cDeadline);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TextField nameField = new TextField("P" + processCounter);
 		TextField actField = new TextField("0");
 		TextField execField = new TextField("5");
 		TextField prioField = new TextField("0");
+		ComboBox<SchedulingClass> classCombo = new ComboBox<SchedulingClass>();
+		classCombo.getItems().setAll(SchedulingClass.values());
+		classCombo.setValue(SchedulingClass.AUTO);
+		TextField deadlineField = new TextField("0");
 
 		Button addBtn = new Button(Language.getAdd());
 		Button updateBtn = new Button(Language.getModify());
@@ -253,6 +285,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				actField.setText(String.valueOf(sel.getActivationTime()));
 				execField.setText(String.valueOf(sel.getExecutionTime()));
 				prioField.setText(String.valueOf(sel.getInitialPriority()));
+				classCombo.setValue(sel.getSchedulingClass());
+				deadlineField.setText(String.valueOf(sel.getRelativeDeadline()));
 			}
 		});
 
@@ -270,11 +304,19 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				errorLabel.setText(Language.getER004() + " / " + Language.getER005());
 				return;
 			}
-			processList.add(new SimulatedProcess(
+			Integer dl = parseNonNegative(deadlineField.getText().trim());
+			if (dl == null) {
+				errorLabel.setText("Deadline must be a non-negative integer.");
+				return;
+			}
+			SimulatedProcess added = new SimulatedProcess(
 					name,
 					Integer.parseInt(actField.getText().trim()),
 					Integer.parseInt(execField.getText().trim()),
-					Integer.parseInt(prioField.getText().trim())));
+					Integer.parseInt(prioField.getText().trim()));
+			added.setSchedulingClass(classCombo.getValue());
+			added.setRelativeDeadline(dl);
+			processList.add(added);
 			processCounter++;
 			nameField.setText("P" + processCounter);
 			errorLabel.setText("");
@@ -294,10 +336,17 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				errorLabel.setText(Language.getER004() + " / " + Language.getER005());
 				return;
 			}
+			Integer dl = parseNonNegative(deadlineField.getText().trim());
+			if (dl == null) {
+				errorLabel.setText("Deadline must be a non-negative integer.");
+				return;
+			}
 			sel.setName(name);
 			sel.setActivationTime(Integer.parseInt(actField.getText().trim()));
 			sel.setExecutionTime(Integer.parseInt(execField.getText().trim()));
 			sel.setInitialPriority(Integer.parseInt(prioField.getText().trim()));
+			sel.setSchedulingClass(classCombo.getValue());
+			sel.setRelativeDeadline(dl);
 			table.refresh();
 			errorLabel.setText("");
 		});
@@ -316,6 +365,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		form.setVgap(8);
 		form.addRow(0, new Label(Language.getName()), nameField, new Label(Language.getActivationTime()), actField);
 		form.addRow(1, new Label(Language.getExecutionTime()), execField, new Label(Language.getBasePriority()), prioField);
+		form.addRow(2, new Label("Class"), classCombo, new Label("Deadline (0=none)"), deadlineField);
 		HBox actions = new HBox(8, addBtn, updateBtn, removeBtn);
 		VBox box = new VBox(10, table, form, actions);
 		VBox.setVgrow(table, Priority.ALWAYS);
@@ -415,13 +465,18 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		cReq.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().requestTime)));
 		TableColumn<AccessEntry, String> cDur = new TableColumn<AccessEntry, String>(Language.getRequestDuration());
 		cDur.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().duration)));
-		table.getColumns().addAll(cProc, cRes, cReq, cDur);
+		TableColumn<AccessEntry, String> cMode = new TableColumn<AccessEntry, String>("Mode");
+		cMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().mode.getXmlToken()));
+		table.getColumns().addAll(cProc, cRes, cReq, cDur, cMode);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		ComboBox<SimulatedProcess> procCombo = new ComboBox<SimulatedProcess>(processList);
 		ComboBox<Resource> resCombo = new ComboBox<Resource>(resourceList);
 		TextField reqField = new TextField("0");
 		TextField durField = new TextField("1");
+		ComboBox<AccessMode> modeCombo = new ComboBox<AccessMode>();
+		modeCombo.getItems().setAll(AccessMode.values());
+		modeCombo.setValue(AccessMode.EXCLUSIVE);
 
 		Button addBtn = new Button(Language.getAdd());
 		Button removeBtn = new Button(Language.getRemove());
@@ -452,11 +507,11 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 					probe.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration);
 				}
 			}
-			if (!probe.addNewAccessRequest(res, rt, dur)) {
+			if (!probe.addNewAccessRequest(res, rt, dur, modeCombo.getValue())) {
 				errorLabel.setText(Language.getER010());
 				return;
 			}
-			accessList.add(new AccessEntry(proc, res, rt, dur));
+			accessList.add(new AccessEntry(proc, res, rt, dur, modeCombo.getValue()));
 			errorLabel.setText("");
 		});
 
@@ -473,6 +528,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		form.setVgap(8);
 		form.addRow(0, new Label(Language.getProcess()), procCombo, new Label(Language.getResource()), resCombo);
 		form.addRow(1, new Label(Language.getRequestTime()), reqField, new Label(Language.getRequestDuration()), durField);
+		form.addRow(2, new Label("Mode"), modeCombo);
 		HBox actions = new HBox(8, addBtn, removeBtn);
 		VBox box = new VBox(10, table, form, actions);
 		VBox.setVgrow(table, Priority.ALWAYS);
@@ -486,7 +542,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			p.getAccessesList().clear();
 		}
 		for (AccessEntry entry : accessList) {
-			entry.process.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration);
+			entry.process.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration, entry.mode);
 		}
 		ArrayList<Resource> finalRes = new ArrayList<Resource>(resourceList);
 		int quantum = quantumSpinner.getValue() != null ? quantumSpinner.getValue() : 1;
@@ -496,8 +552,23 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				finalProcs,
 				finalRes,
 				quantum);
-		cfg.setICPP(icppCheck.isSelected());
+		cfg.setConcurrencyProtocol(protocolCombo.getValue());
+		cfg.setTitle(titleField.getText());
+		cfg.setCategory(existingCategory);
+		cfg.setDescription(descriptionField.getText());
 		return cfg;
+	}
+
+	private static Integer parseNonNegative(String text) {
+		if (text == null || text.isEmpty()) {
+			return Integer.valueOf(0);
+		}
+		try {
+			int parsed = Integer.parseInt(text);
+			return parsed >= 0 ? Integer.valueOf(parsed) : null;
+		} catch (NumberFormatException e) {
+			return null;
+		}
 	}
 
 	/**

@@ -100,7 +100,7 @@ Unlike batch-only simulation scripts, Rainbow allows you to create deterministic
   \item \textbf{Modern Java Compatibility:} Targets Java 25+ (OpenJDK 25).
   \item \textbf{Pure-JavaFX 27 User Interface:} Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, process bar charts, and instant \textbf{Light} and \textbf{Dark} themes.
   \item \textbf{Flexible Dockable Workspace:} Seven independent views can be dragged across four quadrants, minimized to the taskbar, maximized, detached into floating windows, or switched between \emph{Default layout} and \emph{Maximum layout}.
-  \item \textbf{Scheduling \& ICPP Improvements:} Verified behavior across all 13 CPU scheduling policies, 3 resource assignment policies, and ICPP ceiling blocking/wakeups backed by automated JUnit 6 tests.
+  \item \textbf{Scheduling, Linux Policies \& Lock Protocols:} Verified behavior across 19 CPU scheduling policies (including Linux CFS, EEVDF, \texttt{SCHED\_FIFO}, \texttt{SCHED\_RR}, \texttt{SCHED\_DEADLINE}, and Unified Linux), 7 resource assignment policies (including CFS-Fair, SRTF, and Reader/Writer locks), ICPP, and Linux \texttt{rt\_mutex} Priority Inheritance backed by automated JUnit 6 tests.
   \item \textbf{24 Languages:} Full XML-based localization with persistent user preference.
 \end{itemize}
 
@@ -328,22 +328,30 @@ Rainbow 4.0.0 supports 13 CPU scheduling algorithms across batch and interactive
   \item[Preemptive Multilevel Feedback:] MF variant where an arrival in $Q_i$ preempts a running process originating from $Q_j$ when $i < j$.
   \item[Multilevel Feedback Dynamic Quantum (MFDQ):] MF variant where queue level $i$ uses quantum $\text{timeSlice} \times 2^i$.
   \item[Preemptive MFDQ:] Preemptive variant of Multilevel Feedback with Dynamic Quantum.
+  \item[Linux CFS (\texttt{SCHED\_OTHER}):] Completely Fair Scheduler mapping process priority to Linux exponential CPU weights ($\approx 1.25^{\text{prio}}$) and dispatching the runnable process with lowest accumulated \texttt{vruntime}.
+  \item[Linux EEVDF (\texttt{SCHED\_OTHER 6.6+}):] Earliest Eligible Virtual Deadline First scheduler restricting dispatch to lag-eligible tasks ($\text{vruntime} \le \bar{V}$) ordered by earliest virtual deadline $v_d = v_i + \text{slice}/w_i$.
+  \item[Linux \texttt{SCHED\_FIFO} (Real-Time):] Preemptive fixed-priority real-time scheduler running without time slicing; preempted processes return to the head of their priority queue.
+  \item[Linux \texttt{SCHED\_RR} (Real-Time):] Preemptive fixed-priority real-time scheduler rotating equal-priority tasks every configured time slice.
+  \item[Linux \texttt{SCHED\_DEADLINE} (EDF):] Preemptive Earliest Deadline First scheduler dispatching tasks by earliest effective absolute deadline (\texttt{activationTime + deadline}).
+  \item[Linux Unified (RT + CFS):] Hierarchical multi-class Linux scheduler enforcing strict band precedence: \texttt{SCHED\_DEADLINE} $>$ Real-Time (\texttt{FIFO}/\texttt{RR} and boosted lock holders) $>$ Fair (\texttt{OTHER}/\texttt{BATCH}) $>$ \texttt{SCHED\_IDLE}.
 \end{description}
 
 \subsection{Resource Assignment Policies}
-When a non-preemptive resource is released and multiple processes wait in its blocked queue, Rainbow wakes one according to the configured assignment policy:
+When a non-preemptive resource is released and multiple processes wait in its blocked queue, Rainbow wakes eligible waiter(s) according to the configured assignment policy:
 \begin{description}
-  \item[First In First Out:] Wakes the longest-waiting process first.
+  \item[First In First Out:] Wakes the longest-waiting process first (waking consecutive leading \texttt{READ} waiters concurrently).
   \item[Highest Priority First:] Wakes the waiting process with the highest active dynamic priority (FIFO on ties).
+  \item[CFS Fair (Lowest Executed Time):] Wakes the waiting process with the lowest accumulated \texttt{vruntime} and CPU execution time.
+  \item[Shortest Remaining Time First:] Wakes the blocked process closest to completion, mitigating lock convoys.
+  \item[Reader-Preferring RW:] Permits concurrent \texttt{READ} accesses whenever no exclusive writer holds the lock, waking all queued readers together.
+  \item[Writer-Preferring RW:] Models Linux \texttt{rw\_semaphore} semantics by blocking incoming \texttt{READ} acquisitions while an exclusive \texttt{WRITE} waiter is queued.
   \item[Random:] Selects a waiting process uniformly at random.
 \end{description}
 
-\subsection{Immediate Ceiling Priority Protocol (ICPP)}
-When \textbf{ICPP} is enabled (supported on \emph{FIFO}, \emph{SJF}, \emph{Priority Round Robin}, \emph{Preemptive on Priority Round Robin}, \emph{HPF}, \emph{Preemptive HPF}, and \emph{HRRN}), each non-preemptive resource $R$ carries a static \emph{ceiling priority} $C(R)$:
+\subsection{Lock Protocols: ICPP and Linux Priority Inheritance (\texttt{rt\_mutex})}
 \begin{itemize}
-  \item When a running process $P$ acquires a non-preemptive resource $R$ and its active priority $p(P) \le C(R)$, $P$'s active priority is temporarily elevated to $C(R)$ (\emph{ceiling elevation}), bounding priority inversion.
-  \item If $p(P) > C(R)$, Rainbow flags a \emph{ceiling priority violation}.
-  \item Upon releasing $R$, $P$'s active priority is recalculated as the maximum of its base priority and the ceiling priorities of any non-preemptive resources it still holds.
+  \item \textbf{Immediate Ceiling Priority Protocol (ICPP):} When enabled (supported on \emph{FIFO}, \emph{SJF}, \emph{Priority Round Robin}, \emph{Preemptive on Priority Round Robin}, \emph{HPF}, \emph{Preemptive HPF}, \emph{HRRN}, \emph{Linux SCHED\_FIFO}, \emph{Linux SCHED\_RR}, \emph{Linux SCHED\_DEADLINE}, and \emph{Linux Unified}), acquiring a non-preemptive resource $R$ immediately elevates active priority up to ceiling $C(R)$ (flagging a ceiling violation if $p(P) > C(R)$) and restores priority on release.
+  \item \textbf{Linux Priority Inheritance (\texttt{PRIORITY\_INHERITANCE}):} Models \texttt{rt\_mutex} / \texttt{FUTEX\_LOCK\_PI}; a resource holder inherits higher active priority dynamically and transitively only while higher-priority processes are blocked waiting on locks it holds, dropping back upon release.
 \end{itemize}
 
 % ------------------------------------------------------------------

@@ -14,6 +14,7 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
+import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
@@ -33,14 +34,16 @@ public class SimulationTables {
 		final String activationTime;
 		final String executionTime;
 		final String priority;
+		final String schedClass;
 		final String state;
 
 		ProcessRow(String name, String activationTime, String executionTime,
-				String priority, String state) {
+				String priority, String schedClass, String state) {
 			this.name = name;
 			this.activationTime = activationTime;
 			this.executionTime = executionTime;
 			this.priority = priority;
+			this.schedClass = schedClass;
 			this.state = state;
 		}
 	}
@@ -219,11 +222,15 @@ public class SimulationTables {
 	}
 
 	private static ProcessRow toProcessRow(SimulatedProcess p, String state) {
+		String cls = (p.getSchedulingClass() != SchedulingClass.AUTO)
+				? p.getSchedulingClass().getDisplayName()
+				: "--";
 		return new ProcessRow(
 				p.getName(),
 				String.valueOf(p.getActivationTime()),
 				String.valueOf(p.getExecutionTime()),
 				String.valueOf(p.getInitialPriority()),
+				cls,
 				state);
 	}
 
@@ -245,7 +252,10 @@ public class SimulationTables {
 		I18n.bind(cPrio.textProperty(), Language::getBasePriority);
 		cPrio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().priority));
 
-		table.getColumns().addAll(cName, cAct, cExec, cPrio);
+		TableColumn<ProcessRow, String> cClass = new TableColumn<ProcessRow, String>("Class");
+		cClass.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().schedClass));
+
+		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass);
 
 		if (includeState) {
 			TableColumn<ProcessRow, String> cState = new TableColumn<ProcessRow, String>();

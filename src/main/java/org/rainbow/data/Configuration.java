@@ -68,6 +68,18 @@ public class Configuration implements Serializable {
 	 */
 	private boolean icpp = false;
 
+	/** Resource synchronization protocol (None, ICPP, or Linux Priority Inheritance). */
+	private ConcurrencyProtocol concurrencyProtocol = ConcurrencyProtocol.NONE;
+
+	/** Optional scenario title metadata. */
+	private String title = "";
+
+	/** Optional scenario category metadata. */
+	private String category = "";
+
+	/** Optional scenario description explaining the workload and expected behavior. */
+	private String description = "";
+
 	/**
 	 * A list of processes.
 	 */
@@ -140,7 +152,7 @@ public class Configuration implements Serializable {
 	 * @return true if ICPP is enabled.
 	 */
 	public boolean isICPP() {
-		return icpp;
+		return concurrencyProtocol == ConcurrencyProtocol.ICPP || icpp;
 	}
 
 	/**
@@ -150,6 +162,88 @@ public class Configuration implements Serializable {
 	 */
 	public void setICPP(boolean icpp) {
 		this.icpp = icpp;
+		if (icpp) {
+			this.concurrencyProtocol = ConcurrencyProtocol.ICPP;
+		} else if (this.concurrencyProtocol == ConcurrencyProtocol.ICPP) {
+			this.concurrencyProtocol = ConcurrencyProtocol.NONE;
+		}
+	}
+
+	/**
+	 * Returns the resource synchronization protocol configured for this simulation.
+	 *
+	 * @return concurrency protocol (never {@code null})
+	 */
+	public ConcurrencyProtocol getConcurrencyProtocol() {
+		if (concurrencyProtocol != null) {
+			return concurrencyProtocol;
+		}
+		return icpp ? ConcurrencyProtocol.ICPP : ConcurrencyProtocol.NONE;
+	}
+
+	/**
+	 * Sets the resource synchronization protocol ({@link ConcurrencyProtocol#NONE},
+	 * {@link ConcurrencyProtocol#ICPP}, or {@link ConcurrencyProtocol#PRIORITY_INHERITANCE}).
+	 *
+	 * @param protocol lock synchronization protocol
+	 */
+	public void setConcurrencyProtocol(ConcurrencyProtocol protocol) {
+		this.concurrencyProtocol = (protocol != null) ? protocol : ConcurrencyProtocol.NONE;
+		this.icpp = (this.concurrencyProtocol == ConcurrencyProtocol.ICPP);
+	}
+
+	/**
+	 * Returns the optional scenario title metadata.
+	 *
+	 * @return scenario title (empty if unset)
+	 */
+	public String getTitle() {
+		return title != null ? title : "";
+	}
+
+	/**
+	 * Sets the optional scenario title metadata.
+	 *
+	 * @param title scenario title
+	 */
+	public void setTitle(String title) {
+		this.title = (title != null) ? title.trim() : "";
+	}
+
+	/**
+	 * Returns the optional scenario category metadata.
+	 *
+	 * @return scenario category (empty if unset)
+	 */
+	public String getCategory() {
+		return category != null ? category : "";
+	}
+
+	/**
+	 * Sets the optional scenario category metadata.
+	 *
+	 * @param category scenario category
+	 */
+	public void setCategory(String category) {
+		this.category = (category != null) ? category.trim() : "";
+	}
+
+	/**
+	 * Returns the optional scenario description metadata.
+	 *
+	 * @return scenario description (empty if unset)
+	 */
+	public String getDescription() {
+		return description != null ? description : "";
+	}
+
+	/**
+	 * Sets the optional scenario description metadata.
+	 *
+	 * @param description scenario description
+	 */
+	public void setDescription(String description) {
+		this.description = (description != null) ? description.trim() : "";
 	}
 
 	/**

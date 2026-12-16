@@ -109,6 +109,17 @@ public class HPF implements Interactive {
 	 */
 	public void insert(PCB ready) {
 		int prio = ready.getActivePriority();
+		queueForPriority(prio).addLast(ready);
+	}
+
+	/**
+	 * Returns the FIFO queue for {@code prio}, expanding tracked bounds when an elevated
+	 * priority falls outside the initial range.
+	 *
+	 * @param prio priority bucket key
+	 * @return ready queue for {@code prio}
+	 */
+	protected LinkedList<PCB> queueForPriority(int prio) {
 		LinkedList<PCB> queue = readyQueue.get(prio);
 		if (queue == null) {
 			queue = new LinkedList<PCB>();
@@ -120,7 +131,7 @@ public class HPF implements Interactive {
 				maxPriority = prio;
 			}
 		}
-		queue.addLast(ready);
+		return queue;
 	}
 
 	/**
@@ -136,6 +147,28 @@ public class HPF implements Interactive {
 			}
 		}
 		return null;
+	}
+
+	@Override
+	public PCB peekReady() {
+		for (int key = maxPriority; key >= minPriority; key--) {
+			LinkedList<PCB> queue = readyQueue.get(key);
+			if (queue != null && !queue.isEmpty()) {
+				return queue.getFirst();
+			}
+		}
+		return null;
+	}
+
+	@Override
+	public void refreshPriority(PCB pcb, int oldPriority) {
+		if (pcb == null || oldPriority == pcb.getActivePriority()) {
+			return;
+		}
+		LinkedList<PCB> oldQueue = readyQueue.get(oldPriority);
+		if (oldQueue != null && oldQueue.remove(pcb)) {
+			insert(pcb);
+		}
 	}
 
 	/**

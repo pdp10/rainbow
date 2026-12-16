@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<configuration version="2.0">
+  <metadata>
+      <title>Linux Real-Time Round-Robin Multi-Axis Control Loop</title>
+      <category>Linux Real-Time / Real-World</category>
+      <description>Three equal-priority SCHED_RR real-time control loops share the CPU via timeSlice 2 while an urgent SafetyWatchdog preempts them, and low-priority Diagnostics waits until RT clears.</description>
+  </metadata>
+      <schedulingPolicy>Linux SCHED_RR (Real-Time)</schedulingPolicy>
+      <assignmentPolicy>Highest Priority First</assignmentPolicy>
+      <timeSlice>2</timeSlice>
+      <concurrencyProtocol>PRIORITY_INHERITANCE</concurrencyProtocol>
+      <icpp>false</icpp>
+  <processes>
+      <process>
+          <name>Diagnostics</name>
+          <activationTime>0</activationTime>
+          <executionTime>6</executionTime>
+          <basePriority>0</basePriority>
+          <schedulingClass>SCHED_OTHER</schedulingClass>
+      </process>
+      <process>
+          <name>MotorCtrlX</name>
+          <activationTime>1</activationTime>
+          <executionTime>5</executionTime>
+          <basePriority>30</basePriority>
+          <schedulingClass>SCHED_RR</schedulingClass>
+      </process>
+      <process>
+          <name>MotorCtrlY</name>
+          <activationTime>1</activationTime>
+          <executionTime>5</executionTime>
+          <basePriority>30</basePriority>
+          <schedulingClass>SCHED_RR</schedulingClass>
+      </process>
+      <process>
+          <name>SafetyWatchdog</name>
+          <activationTime>4</activationTime>
+          <executionTime>3</executionTime>
+          <basePriority>45</basePriority>
+          <schedulingClass>SCHED_FIFO</schedulingClass>
+          <deadline>8</deadline>
+      </process>
+  </processes>
+  <resources>
+      <resource>
+          <name>CanBusMutex</name>
+          <preemptive>false</preemptive>
+          <multiplicity>1</multiplicity>
+          <ceilingPriority>45</ceilingPriority>
+      </resource>
+  </resources>
+  <accesses>
+      <access>
+          <processName>MotorCtrlX</processName>
+          <resourceName>CanBusMutex</resourceName>
+          <requestTime>1</requestTime>
+          <requestDuration>2</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+      <access>
+          <processName>SafetyWatchdog</processName>
+          <resourceName>CanBusMutex</resourceName>
+          <requestTime>0</requestTime>
+          <requestDuration>2</requestDuration>
+          <mode>WRITE</mode>
+      </access>
+  </accesses>
+</configuration>

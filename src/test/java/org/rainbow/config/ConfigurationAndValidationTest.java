@@ -7,9 +7,14 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
+import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.Resource;
+import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.simulation.Evolution;
 import org.rainbow.language.Language;
 import org.rainbow.scheduler.*;
 import org.rainbow.scheduler.assignment.*;
@@ -44,9 +49,9 @@ class ConfigurationAndValidationTest {
 		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
 		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
 		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
-		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 13);
-		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 7);
-		assertEquals(3, RainbowConfig.getAssignmentPolicies().length);
+		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 19);
+		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 11);
+		assertEquals(7, RainbowConfig.getAssignmentPolicies().length);
 	}
 
 	@Test
@@ -72,9 +77,17 @@ class ConfigurationAndValidationTest {
 		assertInstanceOf(MFDQ.class, withSched(cfg, "Multilevel Feedback Dynamic Quantum"));
 		assertInstanceOf(PreemptiveMFDQ.class,
 				withSched(cfg, "Preemptive Multilevel Feedback Dynamic Quantum"));
+		assertInstanceOf(LinuxCFSScheduling.class, withSched(cfg, "Linux CFS (SCHED_OTHER)"));
+		assertInstanceOf(LinuxEEVDFScheduling.class, withSched(cfg, "Linux EEVDF (SCHED_OTHER 6.6+)"));
+		assertInstanceOf(LinuxRealTimeFIFO.class, withSched(cfg, "Linux SCHED_FIFO (Real-Time)"));
+		assertInstanceOf(LinuxRealTimeRR.class, withSched(cfg, "Linux SCHED_RR (Real-Time)"));
+		assertInstanceOf(LinuxDeadlineScheduling.class, withSched(cfg, "Linux SCHED_DEADLINE (EDF)"));
+		assertInstanceOf(LinuxUnifiedScheduling.class, withSched(cfg, "Linux Unified (RT + CFS)"));
 		assertInstanceOf(FIFO.class, withSched(cfg, "Unknown Policy"));
 
 		assertTrue(PolicyFactory.isTimeSharing("Round Robin"));
+		assertTrue(PolicyFactory.isTimeSharing("Linux CFS (SCHED_OTHER)"));
+		assertFalse(PolicyFactory.isTimeSharing("Linux SCHED_FIFO (Real-Time)"));
 		assertFalse(PolicyFactory.isTimeSharing("First In First Out"));
 
 		cfg.setAssignmentPolicy("First In First Out");
@@ -83,6 +96,14 @@ class ConfigurationAndValidationTest {
 		assertInstanceOf(RandomAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Highest Priority First");
 		assertInstanceOf(HPFAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("CFS Fair (Lowest Executed Time)");
+		assertInstanceOf(CFSAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Shortest Remaining Time First");
+		assertInstanceOf(SRTFAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Reader-Preferring RW");
+		assertInstanceOf(ReaderPreferringRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Writer-Preferring RW");
+		assertInstanceOf(WriterPreferringRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Unknown");
 		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 	}
@@ -251,5 +272,77 @@ class ConfigurationAndValidationTest {
 		SystemBounds bad = new SystemBounds(0, 100, 100, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000);
 		assertEquals("max_number_processes", bad.findFirstInvalidField());
 		assertNull(SystemBounds.defaults().findFirstInvalidField());
+	}
+
+	@Test
+	void schemaV2MetadataProtocolClassDeadlineAndAccessModeRoundTrip() throws Exception {
+		NoPreemptiveResource res = new NoPreemptiveResource("Lock", 1, 20);
+		SimulatedProcess p = new SimulatedProcess("Worker", 0, 6, 15);
+		p.setSchedulingClass(SchedulingClass.FIFO);
+		p.setRelativeDeadline(10);
+		p.setPeriod(20);
+		p.setRuntimeBudget(4);
+		assertTrue(p.addNewAccessRequest(res, 1, 2, AccessMode.SHARED));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(p);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(res);
+
+		Configuration cfg = new Configuration(
+				"Writer-Preferring RW", "Linux Unified (RT + CFS)", procs, resources, 2);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.PRIORITY_INHERITANCE);
+		cfg.setTitle("Schema v2 Test");
+		cfg.setCategory("Verification");
+		cfg.setDescription("Round-trip test for Linux v2.0 schema fields");
+
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.nio.file.Path tmpXml = java.nio.file.Files.createTempFile("rainbow-v2-", ".xml");
+		try {
+			svc.saveXml(cfg, tmpXml.toFile());
+			Configuration reloaded = svc.loadXml(tmpXml.toFile());
+			assertEquals(ConcurrencyProtocol.PRIORITY_INHERITANCE, reloaded.getConcurrencyProtocol());
+			assertFalse(reloaded.isICPP());
+			assertEquals("Schema v2 Test", reloaded.getTitle());
+			assertEquals("Verification", reloaded.getCategory());
+			assertEquals("Round-trip test for Linux v2.0 schema fields", reloaded.getDescription());
+
+			SimulatedProcess rp = reloaded.getProcesses().get(0);
+			assertEquals(SchedulingClass.FIFO, rp.getSchedulingClass());
+			assertEquals(10, rp.getRelativeDeadline());
+			assertEquals(20, rp.getPeriod());
+			assertEquals(4, rp.getRuntimeBudget());
+			assertEquals(AccessMode.SHARED, rp.getAccessesList().get(0).getMode());
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpXml);
+		}
+	}
+
+	@Test
+	void allNewLinuxRealWorldExamplesExecuteCleanlyWithoutDeadlock() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.io.File examplesDir = new java.io.File("examples");
+		java.io.File[] linuxFiles = examplesDir.listFiles((d, n) -> n.startsWith("linux-") && n.endsWith(".xml"));
+		assertNotNull(linuxFiles);
+		assertEquals(8, linuxFiles.length);
+
+		for (java.io.File f : linuxFiles) {
+			Configuration cfg = svc.loadXml(f);
+			Evolution evo = new Evolution(cfg);
+			assertTrue(evo.getDuration() > 0, "Expected non-zero duration for " + f.getName());
+			evo.start();
+			org.rainbow.data.State last = null;
+			while (true) {
+				org.rainbow.data.State next = evo.forward();
+				if (next == null) {
+					break;
+				}
+				last = next;
+			}
+			assertNotNull(last, "No states produced for " + f.getName());
+			assertFalse(last.isDeadlock(), "Unexpected deadlock in " + f.getName());
+			assertEquals(cfg.getProcesses().size(), last.getTerminated().size(),
+					"Not all processes terminated in " + f.getName());
+		}
 	}
 }

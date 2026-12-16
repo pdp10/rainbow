@@ -113,6 +113,11 @@
     -fx-text-fill: #fecaca;
 }
 
+.status-pill-warn {
+    -fx-background-color: #78350f;
+    -fx-text-fill: #fde68a;
+}
+
 .table-view {
     -fx-background-color: #1e293b;
     -fx-border-color: #334155;

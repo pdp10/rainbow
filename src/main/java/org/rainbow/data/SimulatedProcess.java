@@ -101,12 +101,27 @@ public class SimulatedProcess implements Serializable {
 	 */
 	public boolean addNewAccessRequest(Resource resource, int requestTime,
 			int duration) {
+		return addNewAccessRequest(resource, requestTime, duration, AccessMode.EXCLUSIVE);
+	}
+
+	/**
+	 * Adds a new access request with explicit lock acquisition mode while keeping the
+	 * access list ordered by increasing request time.
+	 *
+	 * @param resource    target resource
+	 * @param requestTime relative execution tick when the request is issued
+	 * @param duration    hold duration in execution ticks
+	 * @param mode        exclusive or shared acquisition mode
+	 * @return {@code true} if the request is non-conflicting and was inserted
+	 */
+	public boolean addNewAccessRequest(Resource resource, int requestTime,
+			int duration, AccessMode mode) {
 		if (resource == null) {
 			return false;
 		}
 		boolean added = false, error = false;
 		Access readAccess = null;
-		Access access = new Access(resource, requestTime, duration);
+		Access access = new Access(resource, requestTime, duration, mode);
 
 		// It checks releases.
 		for (int i = 0; i < accessesList.size() && !error; i++) {
@@ -279,6 +294,18 @@ public class SimulatedProcess implements Serializable {
 		return initialPriority;
 	}
 
+	/** Optional Linux scheduling class metadata (defaults to {@link SchedulingClass#AUTO}). */
+	private SchedulingClass schedulingClass = SchedulingClass.AUTO;
+
+	/** Optional relative deadline in ticks for EDF/DEADLINE policies ({@code 0} when unspecified). */
+	private int relativeDeadline = 0;
+
+	/** Optional activation period in ticks for periodic real-time workloads ({@code 0} when sporadic). */
+	private int period = 0;
+
+	/** Optional CPU runtime budget per period ({@code 0} when equal to {@code executionTime}). */
+	private int runtimeBudget = 0;
+
 	/**
 	 * Creates a process allocating a sequential identifier from {@link Id#nextId()}.
 	 *
@@ -379,5 +406,99 @@ public class SimulatedProcess implements Serializable {
 	 */
 	public void setName(String name) {
 		this.name = name;
+	}
+
+	/**
+	 * Returns the Linux scheduling class hint for this process.
+	 *
+	 * @return scheduling class (never {@code null})
+	 */
+	public SchedulingClass getSchedulingClass() {
+		return schedulingClass != null ? schedulingClass : SchedulingClass.AUTO;
+	}
+
+	/**
+	 * Sets the Linux scheduling class hint for this process.
+	 *
+	 * @param schedulingClass scheduling class (defaults to {@link SchedulingClass#AUTO} if {@code null})
+	 */
+	public void setSchedulingClass(SchedulingClass schedulingClass) {
+		this.schedulingClass = (schedulingClass != null) ? schedulingClass : SchedulingClass.AUTO;
+	}
+
+	/**
+	 * Returns the configured relative deadline in ticks ({@code 0} if unspecified).
+	 *
+	 * @return relative deadline in ticks
+	 */
+	public int getRelativeDeadline() {
+		return Math.max(0, relativeDeadline);
+	}
+
+	/**
+	 * Sets the relative deadline in ticks ({@code 0} clears explicit deadline).
+	 *
+	 * @param relativeDeadline relative deadline in ticks
+	 */
+	public void setRelativeDeadline(int relativeDeadline) {
+		this.relativeDeadline = Math.max(0, relativeDeadline);
+	}
+
+	/**
+	 * Indicates whether an explicit positive relative deadline was configured.
+	 *
+	 * @return {@code true} if {@link #getRelativeDeadline()} &gt; 0
+	 */
+	public boolean hasExplicitDeadline() {
+		return relativeDeadline > 0;
+	}
+
+	/**
+	 * Returns the effective absolute deadline tick, using {@code activationTime + relativeDeadline}
+	 * when explicitly specified or deriving a priority-ordered heuristic deadline otherwise.
+	 *
+	 * @return effective absolute deadline tick
+	 */
+	public int getEffectiveAbsoluteDeadline() {
+		if (relativeDeadline > 0) {
+			return activationTime + relativeDeadline;
+		}
+		return activationTime + executionTime + Math.max(0, 50 - initialPriority);
+	}
+
+	/**
+	 * Returns the optional period in ticks ({@code 0} for one-shot/aperiodic tasks).
+	 *
+	 * @return period in ticks
+	 */
+	public int getPeriod() {
+		return Math.max(0, period);
+	}
+
+	/**
+	 * Sets the optional period in ticks.
+	 *
+	 * @param period period in ticks
+	 */
+	public void setPeriod(int period) {
+		this.period = Math.max(0, period);
+	}
+
+	/**
+	 * Returns the reserved CPU runtime budget in ticks ({@code 0} when matching {@link #getExecutionTime()}).
+	 *
+	 * @return runtime budget in ticks
+	 */
+	public int getRuntimeBudget() {
+		return Math.max(0, runtimeBudget);
+	}
+
+	/**
+	 * Sets the reserved CPU runtime budget in ticks.
+	 *
+	 * @param runtimeBudget runtime budget in ticks
+	 */
+	public void setRuntimeBudget(int runtimeBudget) {
+		this.runtimeBudget = Math.max(0, runtimeBudget);
 	}
 }
