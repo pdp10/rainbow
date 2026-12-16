@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - main
       - develop
       - java-25-support
       - "feature/**"
@@ -11,7 +11,7 @@ on:
       - "hotfix/**"
   pull_request:
     branches:
-      - master
+      - main
       - develop
   workflow_dispatch:
 
