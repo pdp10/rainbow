@@ -16,8 +16,7 @@ rem You should have received a copy of the GNU General Public License along
 rem with this program; if not, write to the Free Software Foundation, Inc.,
 rem 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
-@echo on
-
-java -cp "lib/*;target/rainbow-devel-jar-with-dependencies.jar" org.rainbow.main.Rainbow
-
-rem java -jar target\rainbow-*-with-dependencies.jar 
+@echo off
+pushd "%~dp0"
+java -jar target\rainbow-devel-jar-with-dependencies.jar %*
+popd

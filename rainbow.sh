@@ -20,7 +20,7 @@
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR" || exit 1
 
-exec java -cp "lib/*:target/rainbow-devel-jar-with-dependencies.jar" org.rainbow.main.Rainbow "$@"
+exec java --enable-native-access=ALL-UNNAMED -jar target/rainbow-devel-jar-with-dependencies.jar "$@"
 
 
 # java -jar target/rainbow-*-with-dependencies.jar 

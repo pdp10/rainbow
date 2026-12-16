@@ -5,6 +5,7 @@
   <artifactId>rainbow</artifactId>
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <javafx.version>21.0.6</javafx.version>
   </properties>
   <!-- Output to jar format -->
   <packaging>jar</packaging>
@@ -40,66 +41,30 @@
     <system>github</system>
     <url>https://github.com/pdp10/rainbow/issues</url>
   </issueManagement>
-  
- 
-<!-- 
-THIS IS NOT USED YET, but it's the way to go.
-use this for my local jar files which are not in Maven repository:
-http://randomizedsort.blogspot.co.uk/2011/10/configuring-maven-to-use-local-library.html
--->
-<repositories>
-	<repository>
-    	<id>lib</id>
-    	<url>file:///${project.basedir}/lib</url>
-	</repository>  
-</repositories>
-  
-  <dependencies>    
 
-<!-- LOCAL DEPENDENCIES WHICH ARE NOT IN MAVEN REPOSITORY -->
-<dependency>
-    <groupId>net.infonode</groupId>
-    <artifactId>idw-gpl</artifactId>
-    <version>1.6.1</version>
-    <scope>system</scope>
-    <systemPath>${project.basedir}/lib/idw-gpl-1.6.1.jar</systemPath>
-</dependency>
-<dependency>
-    <groupId>org.jdesktop.layout</groupId>
-    <artifactId>swing-layout</artifactId>
-    <version>1.0</version>
-    <scope>system</scope>
-    <systemPath>${project.basedir}/lib/swing-layout-1.0.jar</systemPath>
-</dependency>
+  <dependencies>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.11.4</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
 
-
-<!-- DEPENDENCIES IN MAVEN REPOSITORY -->
-<!-- https://mvnrepository.com/artifact/javax.help/javahelp -->
-<dependency>
-   	<groupId>javax.help</groupId>
-   	<artifactId>javahelp</artifactId>
-   	<version>2.0.05</version>
-</dependency>
-<!-- https://mvnrepository.com/artifact/com.jgoodies/looks -->
-<dependency>
-    <groupId>com.jgoodies</groupId>
-    <artifactId>looks</artifactId>
-    <version>2.2.2</version>
-</dependency>
-<dependency>
-    <groupId>org.junit.jupiter</groupId>
-    <artifactId>junit-jupiter</artifactId>
-    <version>5.11.4</version>
-    <scope>test</scope>
-</dependency>
-
-	
-	
-  </dependencies>  
-  
   <build>
-    <plugins>   
+    <plugins>
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-assembly-plugin</artifactId>
         <version>3.7.0</version>
         <executions>
@@ -116,9 +81,6 @@ http://randomizedsort.blogspot.co.uk/2011/10/configuring-maven-to-use-local-libr
               <addClasspath>true</addClasspath>
               <mainClass>org.rainbow.main.Rainbow</mainClass>
             </manifest>
-            <manifestEntries>
-              <Class-Path>../lib/idw-gpl-1.6.1.jar ../lib/swing-layout-1.0.jar</Class-Path>
-            </manifestEntries>
           </archive>
           <descriptorRefs>
             <descriptorRef>jar-with-dependencies</descriptorRef>
@@ -142,7 +104,14 @@ http://randomizedsort.blogspot.co.uk/2011/10/configuring-maven-to-use-local-libr
           <argLine>-Djava.awt.headless=true</argLine>
         </configuration>
       </plugin>
-	
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
+        <configuration>
+          <mainClass>org.rainbow.main.Rainbow</mainClass>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 </project>

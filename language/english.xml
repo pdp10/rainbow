@@ -58,7 +58,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
     <word statisticsOfProcesses = "Process statistics"/>
     <word statisticsOfTheSimulation = "Simulation statistics"/>
     <word terminated = "Terminated"/>
-    <word throughput = "Troughput"/>
+    <word throughput = "Throughput"/>
     <word turnAround = "Turn around"/>
     <word waitingTime = "Waiting time"/>
     <word blockedState = "Blocked"/>

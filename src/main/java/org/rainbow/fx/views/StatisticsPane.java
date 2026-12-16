@@ -1,0 +1,145 @@
+package org.rainbow.fx.views;
+
+import java.text.DecimalFormat;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Label;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import org.rainbow.gui.language.Language;
+import org.rainbow.simulation.ProcessStatistics;
+import org.rainbow.simulation.Statistics;
+
+/**
+ * Modern analytics panel displaying summary KPI cards, a per-process bar chart,
+ * and a detailed statistics table.
+ */
+public class StatisticsPane extends BorderPane {
+
+	private static final DecimalFormat FMT = new DecimalFormat("0.00");
+
+	private final Label throughputVal = new Label("0.00%");
+	private final Label avgWaitVal = new Label("0.00");
+	private final Label avgRespVal = new Label("0.00");
+	private final Label avgTurnVal = new Label("0.00");
+
+	private final CategoryAxis xAxis = new CategoryAxis();
+	private final NumberAxis yAxis = new NumberAxis();
+	private final BarChart<String, Number> barChart = new BarChart<String, Number>(xAxis, yAxis);
+
+	private final TableView<ProcessStatistics> table = new TableView<ProcessStatistics>();
+
+	@SuppressWarnings("unchecked")
+	public StatisticsPane() {
+		setPadding(new Insets(8));
+
+		HBox kpis = new HBox(10,
+				kpiCard(Language.getThroughput(), throughputVal),
+				kpiCard(Language.getAverageWaitingTime(), avgWaitVal),
+				kpiCard(Language.getAverageResponseTime(), avgRespVal),
+				kpiCard(Language.getAverageTurnAround(), avgTurnVal));
+		kpis.setPadding(new Insets(0, 0, 10, 0));
+		setTop(kpis);
+
+		barChart.setAnimated(false);
+		barChart.setLegendVisible(true);
+		barChart.setTitle(Language.getStatisticsOfProcesses());
+		xAxis.setLabel(Language.getProcess());
+		yAxis.setLabel("Ticks");
+
+		TableColumn<ProcessStatistics, String> colName = new TableColumn<ProcessStatistics, String>(
+				Language.getName());
+		colName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getProcess().getName()));
+
+		TableColumn<ProcessStatistics, String> colResp = new TableColumn<ProcessStatistics, String>(
+				Language.getResponseTime());
+		colResp.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getResponseTime() < 0 ? "--" : String.valueOf(c.getValue().getResponseTime())));
+
+		TableColumn<ProcessStatistics, String> colWait = new TableColumn<ProcessStatistics, String>(
+				Language.getWaitingTime());
+		colWait.setCellValueFactory(c -> new SimpleStringProperty(
+				String.valueOf(c.getValue().getWaitingTime())));
+
+		TableColumn<ProcessStatistics, String> colTurn = new TableColumn<ProcessStatistics, String>(
+				Language.getTurnAround());
+		colTurn.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getTurnAround() < 0 ? "--" : String.valueOf(c.getValue().getTurnAround())));
+
+		TableColumn<ProcessStatistics, String> colCpu = new TableColumn<ProcessStatistics, String>(
+				Language.getCpuUsage());
+		colCpu.setCellValueFactory(c -> new SimpleStringProperty(
+				String.valueOf(c.getValue().getCPUUsage())));
+
+		TableColumn<ProcessStatistics, String> colCpuPct = new TableColumn<ProcessStatistics, String>(
+				Language.getCpuUsagePercentage());
+		colCpuPct.setCellValueFactory(c -> new SimpleStringProperty(
+				FMT.format(c.getValue().getCPUUsagePercent()) + "%"));
+
+		table.getColumns().addAll(colName, colResp, colWait, colTurn, colCpu, colCpuPct);
+		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+
+		SplitPane split = new SplitPane(table, barChart);
+		split.setDividerPositions(0.55);
+		setCenter(split);
+	}
+
+	private static VBox kpiCard(String titleText, Label valueLabel) {
+		Label title = new Label(titleText);
+		title.getStyleClass().add("kpi-title");
+		valueLabel.getStyleClass().add("kpi-value");
+		VBox card = new VBox(4, title, valueLabel);
+		card.getStyleClass().add("kpi-card");
+		HBox.setHgrow(card, Priority.ALWAYS);
+		card.setMaxWidth(Double.MAX_VALUE);
+		return card;
+	}
+
+	public void clear() {
+		throughputVal.setText("0.00%");
+		avgWaitVal.setText("0.00");
+		avgRespVal.setText("0.00");
+		avgTurnVal.setText("0.00");
+		table.getItems().clear();
+		barChart.getData().clear();
+	}
+
+	@SuppressWarnings("unchecked")
+	public void updateStatistics(Statistics stats) {
+		if (stats == null) {
+			clear();
+			return;
+		}
+		throughputVal.setText(FMT.format(stats.getThroughput()) + "%");
+		avgWaitVal.setText(FMT.format(stats.getWaitingTimeAV()));
+		avgRespVal.setText(FMT.format(stats.getResponseTimeAV()));
+		avgTurnVal.setText(FMT.format(stats.getTurnAroundAV()));
+
+		table.setItems(FXCollections.observableArrayList(stats.getProcessesStatistics()));
+
+		XYChart.Series<String, Number> waitSeries = new XYChart.Series<String, Number>();
+		waitSeries.setName(Language.getWaitingTime());
+		XYChart.Series<String, Number> respSeries = new XYChart.Series<String, Number>();
+		respSeries.setName(Language.getResponseTime());
+		XYChart.Series<String, Number> turnSeries = new XYChart.Series<String, Number>();
+		turnSeries.setName(Language.getTurnAround());
+
+		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
+			String name = ps.getProcess().getName();
+			waitSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getWaitingTime())));
+			respSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getResponseTime())));
+			turnSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getTurnAround())));
+		}
+		barChart.getData().setAll(waitSeries, respSeries, turnSeries);
+	}
+}

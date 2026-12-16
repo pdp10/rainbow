@@ -89,7 +89,7 @@ public final class RainbowConfig {
 
 	private static String language = Language.getLanguages()[0].getName(); // English
 
-	private static String theme = "Soft Blue Ice Theme";
+	private static String theme = "Light";
 
 	private static String laf = "InfoNode";
 
@@ -331,23 +331,25 @@ public final class RainbowConfig {
 	 *         In this case it loads the default theme "Soft Blue Ice Theme".
 	 */
 	private static boolean setTheme() {
-		if (theme.equals("Default Theme"))
+		if (theme == null) {
+			theme = "Light";
+			return false;
+		}
+		if (theme.equals("Light") || theme.equals("Dark")) {
 			return true;
-		if (theme.equals("Look and Feel Theme"))
+		}
+		if (theme.equals("Default Theme")
+				|| theme.equals("Look and Feel Theme")
+				|| theme.equals("Blue Highlight Theme")
+				|| theme.equals("Slim Flat Theme")
+				|| theme.equals("Gradient Theme")
+				|| theme.equals("Shaped Gradient Theme")
+				|| theme.equals("Soft Blue Ice Theme")
+				|| theme.equals("Classic Theme")) {
+			theme = "Light";
 			return true;
-		if (theme.equals("Blue Highlight Theme"))
-			return true;
-		if (theme.equals("Slim Flat Theme"))
-			return true;
-		if (theme.equals("Gradient Theme"))
-			return true;
-		if (theme.equals("Shaped Gradient Theme"))
-			return true;
-		if (theme.equals("Soft Blue Ice Theme"))
-			return true;
-		if (theme.equals("Classic Theme"))
-			return true;
-		theme = "Soft Blue Ice Theme";
+		}
+		theme = "Light";
 		return false;
 	}
 
@@ -426,6 +428,9 @@ public final class RainbowConfig {
 				final Language.LanguageItem lang = languages[i];
 				if (newLanguage.equals(lang.getName())) {
 					language = newLanguage;
+					found = true;
+				} else if (newLanguage.equalsIgnoreCase(lang.getDisplayName())) {
+					language = lang.getName();
 					found = true;
 				}
 			}

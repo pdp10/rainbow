@@ -1,0 +1,70 @@
+package org.rainbow.fx.dialogs;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import org.rainbow.fx.FxIcons;
+import org.rainbow.gui.input.RainbowConfig;
+import org.rainbow.gui.language.Language;
+
+/**
+ * About dialog displaying application info, contributors, and GPLv2 license notice.
+ */
+public class AboutDialog extends Dialog<Void> {
+
+	public AboutDialog(Window owner) {
+		initOwner(owner);
+		setTitle(Language.getAbout());
+		setResizable(true);
+		getDialogPane().setPrefSize(520, 380);
+		getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+		ImageView logo = FxIcons.general("logo2", 64);
+		Label title = new Label(RainbowConfig.getApplicationName());
+		title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+		Label subtitle = new Label("An open-source operating system scheduling & resource simulator\nLicense: GNU General Public License v2");
+		VBox titleBox = new VBox(4, title, subtitle);
+		titleBox.setAlignment(Pos.CENTER_LEFT);
+
+		HBox header = new HBox(14);
+		if (logo != null) {
+			header.getChildren().add(logo);
+		}
+		header.getChildren().add(titleBox);
+		header.setAlignment(Pos.CENTER_LEFT);
+
+		TextArea details = new TextArea(loadContributorsText());
+		details.setEditable(false);
+		details.setWrapText(true);
+		details.setPrefRowCount(10);
+
+		VBox root = new VBox(12, header, details);
+		root.setPadding(new Insets(14));
+		getDialogPane().setContent(root);
+	}
+
+	private static String loadContributorsText() {
+		String base = "Rainbow - A simulator of processes and resources in a multitasking computer.\n"
+				+ "Author: Piero Dalle Pezze (piero.dallepezze@gmail.com)\n"
+				+ "Repository: https://github.com/pdp10/rainbow\n\n";
+		Path contrib = Paths.get("contributors.txt");
+		if (Files.isRegularFile(contrib)) {
+			try {
+				return base + "Contributors:\n" + Files.readString(contrib, StandardCharsets.UTF_8);
+			} catch (Exception ignored) {
+			}
+		}
+		return base;
+	}
+}

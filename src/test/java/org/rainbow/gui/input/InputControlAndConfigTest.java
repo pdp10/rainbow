@@ -175,22 +175,61 @@ class InputControlAndConfigTest {
 	}
 
 	@Test
-	void languageLoadsTranslationsAndFallsBackGracefully() {
+	void languageLoadsAll24TranslationsAndFallsBackGracefully() {
 		Language.LanguageItem[] languages = Language.getLanguages();
-		assertTrue(languages.length >= 20);
+		assertEquals(24, languages.length);
 
-		assertTrue(Language.setLanguage("English"));
-		assertNotNull(Language.getFile());
-		assertFalse(Language.getFile().isEmpty());
-
-		assertTrue(Language.setLanguage("Italian"));
-		assertNotNull(Language.getFile());
-		assertFalse(Language.getFile().isEmpty());
+		for (Language.LanguageItem item : languages) {
+			assertTrue(Language.setLanguage(item.getName()),
+					"Failed to load language: " + item.getName() + " -> " + item.getFileName());
+			assertNotNull(Language.getFile());
+			assertFalse(Language.getFile().isEmpty());
+			assertNotNull(Language.getThroughput());
+			assertFalse(Language.getThroughput().isEmpty());
+			assertNotNull(
+					InputControlAndConfigTest.class.getResource("/icons/flags/" + item.getIconID() + ".png"),
+					"Missing flag icon for " + item.getName() + ": " + item.getIconID());
+		}
 
 		// Unknown or null language falls back to default (index 0) and returns false
 		assertFalse(Language.setLanguage("NonExistentLanguage"));
 		assertFalse(Language.setLanguage(null));
 		assertNotNull(Language.getFile());
+		assertEquals("Throughput", Language.getThroughput());
+	}
+
+	@Test
+	void configurationFileServiceLoadsAllExamplesAndRoundTripsXml() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.io.File examplesDir = new java.io.File("examples");
+		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".xml"));
+		assertNotNull(files);
+		assertTrue(files.length >= 40);
+
+		for (java.io.File f : files) {
+			Configuration loaded = svc.loadXml(f);
+			assertNotNull(loaded, "Loaded null for " + f.getName());
+			assertFalse(loaded.getProcesses().isEmpty(), "No processes in " + f.getName());
+		}
+
+		Configuration sample = svc.loadXml(new java.io.File(examplesDir, "maxi-simulation.xml"));
+		java.nio.file.Path tmpXml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".xml");
+		java.nio.file.Path tmpHtml = java.nio.file.Files.createTempFile("rainbow-export", ".html");
+		try {
+			svc.saveXml(sample, tmpXml.toFile());
+			Configuration reloaded = svc.loadXml(tmpXml.toFile());
+			assertEquals(sample.getSchedulingPolicy(), reloaded.getSchedulingPolicy());
+			assertEquals(sample.getAssignmentPolicy(), reloaded.getAssignmentPolicy());
+			assertEquals(sample.getProcesses().size(), reloaded.getProcesses().size());
+			assertEquals(sample.getResources().size(), reloaded.getResources().size());
+
+			svc.exportHtml(sample, tmpHtml.toFile());
+			String html = java.nio.file.Files.readString(tmpHtml);
+			assertTrue(html.contains(sample.getSchedulingPolicy()));
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpXml);
+			java.nio.file.Files.deleteIfExists(tmpHtml);
+		}
 	}
 
 	@Test

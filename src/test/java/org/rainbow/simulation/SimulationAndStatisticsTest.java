@@ -229,4 +229,44 @@ class SimulationAndStatisticsTest {
 		assertEquals(0.0, bareStats.getThroughput(), 0.001);
 		assertTrue(bareStats.getProcessesStatistics().isEmpty());
 	}
+
+	@Test
+	void simulationNotifiesListenerThroughLifecycle() {
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(new SimulatedProcess("P1", 0, 2, 1));
+		procs.add(new SimulatedProcess("P2", 0, 2, 1));
+		Configuration cfg = new Configuration(
+				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 1);
+
+		final int[] counts = new int[5]; // reset, state, timeline, stats, terminated
+		SimulationListener listener = new SimulationListener() {
+			@Override
+			public void onSimulationReset() { counts[0]++; }
+			@Override
+			public void onStateChanged(State state) { counts[1]++; }
+			@Override
+			public void onRunningTimelineUpdated(LinkedList<SimulatedProcess> executed) { counts[2]++; }
+			@Override
+			public void onStatisticsUpdated(Statistics statistics) { counts[3]++; }
+			@Override
+			public void onSimulationTerminated() { counts[4]++; }
+		};
+
+		Simulation sim = new Simulation(cfg, listener);
+		assertEquals(5, sim.getDuration());
+		sim.forward();
+		assertEquals(1, sim.getCurrentTick());
+		sim.statistics();
+		assertTrue(counts[1] >= 1);
+		assertTrue(counts[2] >= 1);
+		assertEquals(1, counts[3]);
+
+		sim.end();
+		assertEquals(5, sim.getCurrentTick());
+		assertTrue(counts[4] >= 1);
+
+		sim.start();
+		assertEquals(0, sim.getCurrentTick());
+		assertEquals(1, counts[0]);
+	}
 }

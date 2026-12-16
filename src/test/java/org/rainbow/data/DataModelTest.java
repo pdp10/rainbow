@@ -257,4 +257,15 @@ class DataModelTest {
 		assertFalse(p1.addNewAccessRequest(null, 0, 1));
 		assertFalse(p1.removeRequest(null));
 	}
+
+	@Test
+	void randomConfigurationGeneratorProducesValidConfigurations() {
+		Configuration cfg = RandomConfigurationGenerator.generate(new java.util.Random(42L));
+		assertNotNull(cfg);
+		assertTrue(cfg.getProcesses().size() >= 2);
+		assertTrue(cfg.getResources().size() >= 1);
+		assertNotNull(cfg.getSchedulingPolicy());
+		assertNotNull(cfg.getAssignmentPolicy());
+		assertTrue(cfg.getTimeslice() >= 1);
+	}
 }

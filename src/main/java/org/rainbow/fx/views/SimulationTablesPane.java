@@ -1,0 +1,261 @@
+package org.rainbow.fx.views;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.PreemptiveResource;
+import org.rainbow.data.Resource;
+import org.rainbow.data.ResourceAttribution;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.gui.language.Language;
+import org.rainbow.simulation.State;
+
+/**
+ * Tabbed inspector displaying live Processes, Ready Queue, Resources, and Terminated tables.
+ */
+public class SimulationTablesPane extends TabPane {
+
+	public static final class ProcessRow {
+		final String name;
+		final String activationTime;
+		final String executionTime;
+		final String priority;
+		final String state;
+
+		ProcessRow(String name, String activationTime, String executionTime,
+				String priority, String state) {
+			this.name = name;
+			this.activationTime = activationTime;
+			this.executionTime = executionTime;
+			this.priority = priority;
+			this.state = state;
+		}
+	}
+
+	public static final class ResourceRow {
+		final String name;
+		final String preemptive;
+		final String multiplicity;
+		final String ceiling;
+		final String attributed;
+		final String blocked;
+
+		ResourceRow(String name, String preemptive, String multiplicity, String ceiling,
+				String attributed, String blocked) {
+			this.name = name;
+			this.preemptive = preemptive;
+			this.multiplicity = multiplicity;
+			this.ceiling = ceiling;
+			this.attributed = attributed;
+			this.blocked = blocked;
+		}
+	}
+
+	private final TableView<ProcessRow> processesTable = new TableView<ProcessRow>();
+	private final TableView<ProcessRow> readyTable = new TableView<ProcessRow>();
+	private final TableView<ResourceRow> resourcesTable = new TableView<ResourceRow>();
+	private final TableView<ProcessRow> terminatedTable = new TableView<ProcessRow>();
+
+	private final Tab processesTab;
+	private final Tab readyTab;
+	private final Tab resourcesTab;
+	private final Tab terminatedTab;
+
+	private List<SimulatedProcess> configuredProcesses = new ArrayList<SimulatedProcess>();
+	private List<Resource> configuredResources = new ArrayList<Resource>();
+
+	public SimulationTablesPane() {
+		setTabClosingPolicy(TabClosingPolicy.UNAVAILABLE);
+		setupProcessTable(processesTable, true);
+		setupProcessTable(readyTable, false);
+		setupProcessTable(terminatedTable, false);
+		setupResourcesTable();
+
+		processesTab = new Tab(Language.getProcesses(), processesTable);
+		readyTab = new Tab(Language.getReadyQueue(), readyTable);
+		resourcesTab = new Tab(Language.getResources(), resourcesTable);
+		terminatedTab = new Tab(Language.getTerminated(), terminatedTable);
+
+		getTabs().addAll(processesTab, readyTab, resourcesTab, terminatedTab);
+	}
+
+	public void selectTab(int index) {
+		if (index >= 0 && index < getTabs().size()) {
+			getSelectionModel().select(index);
+		}
+	}
+
+	public void initialize(List<SimulatedProcess> processes, List<Resource> resources) {
+		this.configuredProcesses = (processes == null)
+				? new ArrayList<SimulatedProcess>()
+				: new ArrayList<SimulatedProcess>(processes);
+		this.configuredResources = (resources == null)
+				? new ArrayList<Resource>()
+				: new ArrayList<Resource>(resources);
+		updateState(null);
+	}
+
+	public void updateState(State state) {
+		Map<Integer, String> stateMap = new HashMap<Integer, String>();
+		List<ProcessRow> readyRows = new ArrayList<ProcessRow>();
+		List<ProcessRow> termRows = new ArrayList<ProcessRow>();
+		Map<String, String> attrMap = new HashMap<String, String>();
+		Map<String, String> blockedMap = new HashMap<String, String>();
+
+		if (state != null) {
+			if (state.getRunning() != null) {
+				stateMap.put(state.getRunning().getId(), Language.getExecutingState());
+			}
+			if (state.getReady() != null) {
+				for (SimulatedProcess p : state.getReady()) {
+					if (p.getActivationTime() != -1) {
+						stateMap.put(p.getId(), Language.getReadyState());
+						readyRows.add(toProcessRow(p, Language.getReadyState()));
+					}
+				}
+			}
+			if (state.getBlockedQueues() != null) {
+				for (ResourceAttribution ra : state.getBlockedQueues()) {
+					if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
+						continue;
+					}
+					String names = ra.getProcessList().stream()
+							.map(SimulatedProcess::getName)
+							.collect(Collectors.joining(", "));
+					blockedMap.put(ra.getResource().getName(), names);
+					for (SimulatedProcess p : ra.getProcessList()) {
+						stateMap.put(p.getId(), Language.getBlockedState());
+					}
+				}
+			}
+			if (state.getAttributedResources() != null) {
+				for (ResourceAttribution ra : state.getAttributedResources()) {
+					if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
+						continue;
+					}
+					String names = ra.getProcessList().stream()
+							.map(SimulatedProcess::getName)
+							.collect(Collectors.joining(", "));
+					attrMap.put(ra.getResource().getName(), names);
+				}
+			}
+			if (state.getTerminated() != null) {
+				for (SimulatedProcess p : state.getTerminated()) {
+					stateMap.put(p.getId(), Language.getTerminatedState());
+					termRows.add(toProcessRow(p, Language.getTerminatedState()));
+				}
+			}
+		}
+
+		List<ProcessRow> allProcRows = new ArrayList<ProcessRow>(configuredProcesses.size());
+		for (SimulatedProcess p : configuredProcesses) {
+			String st = stateMap.getOrDefault(p.getId(), Language.getToActivateState());
+			allProcRows.add(toProcessRow(p, st));
+		}
+		processesTable.setItems(FXCollections.observableArrayList(allProcRows));
+		readyTable.setItems(FXCollections.observableArrayList(readyRows));
+		terminatedTable.setItems(FXCollections.observableArrayList(termRows));
+
+		List<ResourceRow> resRows = new ArrayList<ResourceRow>(configuredResources.size());
+		for (Resource r : configuredResources) {
+			boolean pre = r instanceof PreemptiveResource;
+			String ceil = pre ? "--" : String.valueOf(((NoPreemptiveResource) r).getCeilingPriority());
+			resRows.add(new ResourceRow(
+					r.getName(),
+					pre ? Language.getYes() : Language.getNo(),
+					String.valueOf(r.getMultiplicity()),
+					ceil,
+					attrMap.getOrDefault(r.getName(), ""),
+					blockedMap.getOrDefault(r.getName(), "")));
+		}
+		resourcesTable.setItems(FXCollections.observableArrayList(resRows));
+	}
+
+	private static ProcessRow toProcessRow(SimulatedProcess p, String state) {
+		return new ProcessRow(
+				p.getName(),
+				String.valueOf(p.getActivationTime()),
+				String.valueOf(p.getExecutionTime()),
+				String.valueOf(p.getInitialPriority()),
+				state);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void setupProcessTable(TableView<ProcessRow> table, boolean includeState) {
+		TableColumn<ProcessRow, String> cName = new TableColumn<ProcessRow, String>(Language.getName());
+		cName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name));
+
+		TableColumn<ProcessRow, String> cAct = new TableColumn<ProcessRow, String>(Language.getActivationTime());
+		cAct.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().activationTime));
+
+		TableColumn<ProcessRow, String> cExec = new TableColumn<ProcessRow, String>(Language.getExecutionTime());
+		cExec.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().executionTime));
+
+		TableColumn<ProcessRow, String> cPrio = new TableColumn<ProcessRow, String>(Language.getBasePriority());
+		cPrio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().priority));
+
+		table.getColumns().addAll(cName, cAct, cExec, cPrio);
+
+		if (includeState) {
+			TableColumn<ProcessRow, String> cState = new TableColumn<ProcessRow, String>(Language.getState());
+			cState.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().state));
+			cState.setCellFactory(col -> new TableCell<ProcessRow, String>() {
+				@Override
+				protected void updateItem(String item, boolean empty) {
+					super.updateItem(item, empty);
+					if (empty || item == null) {
+						setText(null);
+						setStyle("");
+						return;
+					}
+					setText(item);
+					if (item.equals(Language.getExecutingState())) {
+						setStyle("-fx-text-fill: #16a34a; -fx-font-weight: bold;");
+					} else if (item.equals(Language.getBlockedState())) {
+						setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+					} else if (item.equals(Language.getReadyState())) {
+						setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold;");
+					} else {
+						setStyle("-fx-text-fill: #64748b;");
+					}
+				}
+			});
+			table.getColumns().add(cState);
+		}
+		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void setupResourcesTable() {
+		TableColumn<ResourceRow, String> cName = new TableColumn<ResourceRow, String>(Language.getName());
+		cName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name));
+
+		TableColumn<ResourceRow, String> cPre = new TableColumn<ResourceRow, String>(Language.getPreemptive());
+		cPre.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().preemptive));
+
+		TableColumn<ResourceRow, String> cMult = new TableColumn<ResourceRow, String>(Language.getMultiplicity());
+		cMult.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().multiplicity));
+
+		TableColumn<ResourceRow, String> cCeil = new TableColumn<ResourceRow, String>(Language.getCeilingPriority());
+		cCeil.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().ceiling));
+
+		TableColumn<ResourceRow, String> cAttr = new TableColumn<ResourceRow, String>(Language.getAssignment());
+		cAttr.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().attributed));
+
+		TableColumn<ResourceRow, String> cBlock = new TableColumn<ResourceRow, String>(Language.getBlockedProcesses());
+		cBlock.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().blocked));
+
+		resourcesTable.getColumns().addAll(cName, cPre, cMult, cCeil, cAttr, cBlock);
+		resourcesTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+	}
+}

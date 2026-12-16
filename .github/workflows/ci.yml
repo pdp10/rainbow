@@ -67,6 +67,5 @@ jobs:
           name: rainbow-jar-java-25
           path: |
             target/rainbow-*-jar-with-dependencies.jar
-            lib/*.jar
             rainbow.sh
             rainbow.bat

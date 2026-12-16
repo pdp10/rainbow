@@ -15,66 +15,18 @@
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: Rainbow.java
- * Package: main
- * Author: Dalle Pezze Piero
- * Date: 31/01/2007
- * Version: 1.1
- *
- * Modifies:
- * v.1.1 (30/05/2007): Look 'n' feel improvements.
- * v.1.0 (31/01/2007): Documentation and codify.
  */
-
 package org.rainbow.main;
 
-import org.rainbow.gui.*;
-import org.rainbow.gui.input.*;
-import javax.swing.*;
+import org.rainbow.fx.RainbowFXApp;
 
 /**
- * It starts the Rainbow application.
+ * Starts the Rainbow JavaFX application.
  *
  * @author Dalle Pezze Piero
- * @version 1.1
  */
-
 public class Rainbow {
-	public static void main(String[] args) { // throws Exception {
-
-		System.setProperty("awt.useSystemAAFontSettings", "on");
-		System.setProperty("swing.aatext", "true");
-
-		RainbowConfig.setRainbowConfig();
-		String savedLAF = RainbowConfig.getLookAndFeel();
-
-		try {
-			if (savedLAF.equals("System")) {
-				// Set the system Look and Feel
-				UIManager.setLookAndFeel(UIManager
-						.getSystemLookAndFeelClassName());
-			} else {
-				// DEFAULT
-				System.out.println("Look And Feel " + savedLAF
-						+ " doesn't exists!\nDefault look and feel: System");
-				// Set InfoNode Look and Feel
-				RainbowConfig.saveLookAndFeel("System");
-				UIManager.setLookAndFeel(UIManager
-						.getSystemLookAndFeelClassName());
-			}
-		} catch (Exception e) {
-			System.out.println("Look And Feel is not available!");
-			e.printStackTrace();
-		}
-
-		// Docking windows should be run in the Swing thread
-		SwingUtilities.invokeLater(new Runnable() {
-			public void run() {
-				new RainbowMainGUI();
-			}
-		});
-
+	public static void main(String[] args) {
+		RainbowFXApp.launchApp(args);
 	}
 }
