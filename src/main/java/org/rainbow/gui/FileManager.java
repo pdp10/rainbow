@@ -207,13 +207,13 @@ public class FileManager {
 					output.write("      <process>\n");
 					output.write("          <name>" + p.getName() + "</name>\n");
 					output.write("          <activationTime>"
-							+ (new Integer(p.getActivationTime())).toString()
+							+ Integer.toString(p.getActivationTime())
 							+ "</activationTime>\n");
 					output.write("          <executionTime>"
-							+ (new Integer(p.getExecutionTime())).toString()
+							+ Integer.toString(p.getExecutionTime())
 							+ "</executionTime>\n");
 					output.write("          <basePriority>"
-							+ (new Integer(p.getInitialPriority())).toString()
+							+ Integer.toString(p.getInitialPriority())
 							+ "</basePriority>\n");
 					output.write("      </process>\n");
 				}
@@ -226,17 +226,17 @@ public class FileManager {
 					output.write("      <resource>\n");
 					output.write("          <name>" + r.getName() + "</name>\n");
 					output.write("          <preemptive>"
-							+ (new Boolean(b)).toString() + "</preemptive>\n");
+							+ Boolean.toString(b) + "</preemptive>\n");
 					output.write("          <multiplicity>"
-							+ (new Integer(r.getMultiplicity())).toString()
+							+ Integer.toString(r.getMultiplicity())
 							+ "</multiplicity>\n");
 					if (b) {
 						output.write("          <ceilingPriority>--</ceilingPriority>\n");
 					} else {
 						NoPreemptiveResource npr = (NoPreemptiveResource) r;
 						output.write("          <ceilingPriority>"
-								+ (new Integer(npr.getCeilingPriority()))
-										.toString() + "</ceilingPriority>\n");
+								+ Integer.toString(npr.getCeilingPriority())
+								+ "</ceilingPriority>\n");
 					}
 					output.write("      </resource>\n");
 				}
@@ -258,11 +258,10 @@ public class FileManager {
 									+ access.getResource().getName()
 									+ "</resourceName>\n");
 							output.write("          <requestTime>"
-									+ (new Integer(access.getRequestTime()))
-											.toString() + "</requestTime>\n");
+									+ Integer.toString(access.getRequestTime())
+									+ "</requestTime>\n");
 							output.write("          <requestDuration>"
-									+ (new Integer(access.getDuration()))
-											.toString()
+									+ Integer.toString(access.getDuration())
 									+ "</requestDuration>\n");
 							output.write("      </access>\n");
 						}
@@ -917,15 +916,13 @@ public class FileManager {
 					output.write(p.getName());
 					output.write("</TD>");
 					output.write("<TD WIDTH=232 ALIGN=RIGHT>");
-					output.write((new Integer(p.getActivationTime()))
-							.toString());
+					output.write(Integer.toString(p.getActivationTime()));
 					output.write("</TD>");
 					output.write("<TD WIDTH=232 ALIGN=RIGHT>");
-					output.write((new Integer(p.getExecutionTime())).toString());
+					output.write(Integer.toString(p.getExecutionTime()));
 					output.write("</TD>");
 					output.write("<TD WIDTH=231 ALIGN=RIGHT>");
-					output.write((new Integer(p.getInitialPriority()))
-							.toString());
+					output.write(Integer.toString(p.getInitialPriority()));
 					output.write("</TD>");
 					output.write("</TR>");
 				}
@@ -970,18 +967,17 @@ public class FileManager {
 					output.write(r.getName());
 					output.write("</TD>");
 					output.write("<TD WIDTH=232 ALIGN=RIGHT>");
-					output.write((new Boolean(b)).toString());
+					output.write(Boolean.toString(b));
 					output.write("</TD>");
 					output.write("<TD WIDTH=232 ALIGN=RIGHT>");
-					output.write((new Integer(r.getMultiplicity())).toString());
+					output.write(Integer.toString(r.getMultiplicity()));
 					output.write("</TD>");
 					output.write("<TD WIDTH=231 ALIGN=RIGHT>");
 					if (b) {
 						output.write("--");
 					} else {
 						NoPreemptiveResource npr = (NoPreemptiveResource) r;
-						output.write((new Integer(npr.getCeilingPriority()))
-								.toString());
+						output.write(Integer.toString(npr.getCeilingPriority()));
 					}
 					output.write("</TD>");
 					output.write("</TR>");
@@ -1036,12 +1032,10 @@ public class FileManager {
 							output.write(access.getResource().getName());
 							output.write("</TD>");
 							output.write("<TD WIDTH=232 ALIGN=RIGHT>");
-							output.write((new Integer(access.getRequestTime()))
-									.toString());
+							output.write(Integer.toString(access.getRequestTime()));
 							output.write("</TD>");
 							output.write("<TD WIDTH=231 ALIGN=RIGHT>");
-							output.write((new Integer(access.getDuration()))
-									.toString());
+							output.write(Integer.toString(access.getDuration()));
 							output.write("</TD>");
 							output.write("</TR>");
 						}

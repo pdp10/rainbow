@@ -161,8 +161,7 @@ public class ViewResourcesGraph extends JScrollPane {
 
 				// It writes the multiplicity
 				String mult = "M: "
-						+ new Integer(resources.get(i - 1).getMultiplicity())
-								.toString();
+						+ Integer.toString(resources.get(i - 1).getMultiplicity());
 				label = new TextLayout(mult, this.getFont(),
 						g2.getFontRenderContext());
 

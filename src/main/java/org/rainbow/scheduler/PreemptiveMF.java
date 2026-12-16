@@ -89,7 +89,7 @@ public class PreemptiveMF extends MF implements Preemptive {
 			// ready is just actived. This is the first time that it becomes
 			// ready.
 			// initialize its readyCNT
-			readyCNT.put(ready.getSimulatedProcess().getId(), new Integer(0));
+			readyCNT.put(ready.getSimulatedProcess().getId(), Integer.valueOf(0));
 		} else {
 			// This is at least the second times that ready become ready again.
 			// It adds ready in the ready queue of the correct level. (It was
@@ -138,13 +138,13 @@ public class PreemptiveMF extends MF implements Preemptive {
 				vectorQueues.add(new LinkedList<PCB>());
 				/* Setting of the NEW index of queue for ready */
 				readyCNT.remove(readyId);
-				readyCNT.put(readyId, new Integer(indexQueue));
+				readyCNT.put(readyId, Integer.valueOf(indexQueue));
 			} // else do nothing! it keeps the same index of queue
 		} else {
 			/* Setting of the NEW index of queue for ready */
 			indexQueue = indexQueue + 1;
 			readyCNT.remove(readyId);
-			readyCNT.put(readyId, new Integer(indexQueue));
+			readyCNT.put(readyId, Integer.valueOf(indexQueue));
 		}
 	}
 

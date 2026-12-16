@@ -179,11 +179,9 @@ public abstract class Scheduler {
 				// Create a new instance of type AssignmentPolicy
 				try {
 					assignment.put(resource, assignmentPolicy.getClass()
-							.newInstance());
-				} catch (InstantiationException e) {
+							.getDeclaredConstructor().newInstance());
+				} catch (ReflectiveOperationException e) {
 					System.out.println("The policy cannot be instanced.");
-				} catch (IllegalAccessException e) {
-					System.out.println("IllegalAccessException");
 				}
 
 			}

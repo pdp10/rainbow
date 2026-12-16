@@ -172,7 +172,7 @@ public class PCB {
 				&& (accessesList.get(nextRequest)).getRequestTime() == executedTime) {
 			Access access = accessesList.get(nextRequest);
 			resource = access.getResource();
-			accessDuration = new Integer(access.getDuration());
+			accessDuration = Integer.valueOf(access.getDuration());
 			return resource;
 		}
 		/* No next request */

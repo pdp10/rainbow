@@ -100,7 +100,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		readyQueue = new HashMap<Integer, LinkedList<PCB>>(maxPriority
 				- minPriority + 1);
 		for (int i = minPriority; i <= maxPriority; i++) {
-			readyQueue.put(new Integer(i), new LinkedList<PCB>());
+			readyQueue.put(Integer.valueOf(i), new LinkedList<PCB>());
 		}
 	}
 

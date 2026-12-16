@@ -271,10 +271,8 @@ public class ConfigurationSummary extends JDialog {
 						Vector<String> newRow = new Vector<String>();
 						newRow.add(simulatedProcess.getName());
 						newRow.add(access.getResource().getName());
-						newRow.add((new Integer(access.getRequestTime()))
-								.toString());
-						newRow.add((new Integer(access.getDuration()))
-								.toString());
+						newRow.add(Integer.toString(access.getRequestTime()));
+						newRow.add(Integer.toString(access.getDuration()));
 						values.add(newRow);
 					}
 				}
@@ -317,16 +315,14 @@ public class ConfigurationSummary extends JDialog {
 				newRow.add(resourceTemp.getName());
 				if (resourceTemp instanceof PreemptiveResource) {
 					newRow.add(Language.getYes());
-					newRow.add((new Integer(resourceTemp.getMultiplicity()))
-							.toString());
+					newRow.add(Integer.toString(resourceTemp.getMultiplicity()));
 					newRow.add("--");
 				} else {
 					newRow.add(Language.getNo());
-					newRow.add((new Integer(resourceTemp.getMultiplicity()))
-							.toString());
-					newRow.add((new Integer(
+					newRow.add(Integer.toString(resourceTemp.getMultiplicity()));
+					newRow.add(Integer.toString(
 							((NoPreemptiveResource) resourceTemp)
-									.getCeilingPriority())).toString());
+									.getCeilingPriority()));
 				}
 				values.add(newRow);
 			}
@@ -366,12 +362,9 @@ public class ConfigurationSummary extends JDialog {
 				simulatedProcess = process.get(i);
 				Vector<String> newRow = new Vector<String>();
 				newRow.add(simulatedProcess.getName());
-				newRow.add((new Integer(simulatedProcess.getActivationTime()))
-						.toString());
-				newRow.add((new Integer(simulatedProcess.getExecutionTime()))
-						.toString());
-				newRow.add((new Integer(simulatedProcess.getInitialPriority()))
-						.toString());
+				newRow.add(Integer.toString(simulatedProcess.getActivationTime()));
+				newRow.add(Integer.toString(simulatedProcess.getExecutionTime()));
+				newRow.add(Integer.toString(simulatedProcess.getInitialPriority()));
 				values.add(newRow);
 			}
 			processTable = new JTable(values, columns);

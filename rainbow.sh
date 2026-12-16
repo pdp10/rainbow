@@ -17,7 +17,10 @@
 # 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
-java -cp "lib/*:target/rainbow-devel-jar-with-dependencies.jar" org.rainbow.main.Rainbow
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR" || exit 1
+
+exec java -cp "lib/*:target/rainbow-devel-jar-with-dependencies.jar" org.rainbow.main.Rainbow "$@"
 
 
 # java -jar target/rainbow-*-with-dependencies.jar 

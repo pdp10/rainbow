@@ -106,7 +106,7 @@ public class ViewRunningGraph extends JPanel {
 		public void drawGraph(int[] processID) {
 			instants = new ArrayList<Integer>();
 			for (int i = 0; i < processID.length; i++) {
-				instants.add(new Integer(processID[i]));
+				instants.add(Integer.valueOf(processID[i]));
 			}
 			// It updates the graph.
 			repaint();
@@ -218,7 +218,7 @@ public class ViewRunningGraph extends JPanel {
 			/*
 			 * It sets the number of chars of the greatest instant.
 			 */
-			int maxInstantDigits = (new Integer(instants.size())).toString()
+			int maxInstantDigits = Integer.toString(instants.size())
 					.length();
 
 			oldXGrid = gridX;

@@ -288,7 +288,7 @@ public class SimulatedProcess implements Serializable {
 	 */
 	public SimulatedProcess(String name, int activationTime, int executionTime,
 			int initialPriority) {
-		id = new Integer(Id.returnNewId()); // get the new id (unique)
+		id = Integer.valueOf(Id.returnNewId()); // get the new id (unique)
 		this.name = name;
 		this.activationTime = activationTime;
 		this.executionTime = executionTime;
