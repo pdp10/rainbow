@@ -16,7 +16,7 @@ digraph PackageArchitecture {
   }
 
   subgraph cluster_ui {
-    label="Presentation Layer (JavaFX 21)";
+    label="Presentation Layer (JavaFX 27)";
     style=rounded; color="#3B82F6"; bgcolor="#EFF6FF";
     fx [label="org.rainbow.fx\n(RainbowFXApp, FxIcons, Palette)", fillcolor="#DBEAFE", color="#1D4ED8"];
     fx_dock [label="org.rainbow.fx.dock\n(DockWorkspace, DockZone, DockableView)", fillcolor="#DBEAFE", color="#1D4ED8"];

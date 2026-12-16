@@ -1,4 +1,4 @@
 /**
- * Primary JavaFX 21 desktop shell, theming, color palette, and icon utilities.
+ * Primary JavaFX 27 desktop shell, theming, color palette, and icon utilities.
  */
 package org.rainbow.fx;

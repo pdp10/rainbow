@@ -41,7 +41,7 @@ public class AboutDialog extends Dialog<Void> {
 		Label subtitle = new Label(
 				"Version " + RainbowConfig.getApplicationVersion()
 				+ " \u2022 Open-source OS scheduling & resource allocation simulator\n"
-				+ "License: GNU General Public License v2 \u2022 JavaFX 21 UI");
+				+ "License: GNU General Public License v2 \u2022 JavaFX 27 UI");
 		VBox titleBox = new VBox(4, title, subtitle);
 		titleBox.setAlignment(Pos.CENTER_LEFT);
 

@@ -49,7 +49,7 @@
   \begin{tabular}{@{}ll@{}}
     \toprule
     \textbf{Document Version} & 4.0.0 \\
-    \textbf{Software Release} & Rainbow 4.0.0 (JavaFX 21 Edition) \\
+    \textbf{Software Release} & Rainbow 4.0.0 (JavaFX 27 Edition) \\
     \textbf{Release Date}     & December 16, 2026 \\
     \textbf{Primary Author}   & Piero Dalle Pezze (\url{piero.dallepezze@gmail.com}) \\
     \textbf{Repository}       & \url{https://github.com/pdp10/rainbow} \\
@@ -75,7 +75,7 @@
     \toprule
     \textbf{Version} & \textbf{Date} & \textbf{Author} & \textbf{Summary of Changes} \\
     \midrule
-    4.0.0 & 2026-12-16 & Rainbow Team & Updated for Java 17+, JavaFX 21 UI, dockable workspace, themes, ICPP fixes, and v4.0.0 release. \\
+    4.0.0 & 2026-12-16 & Rainbow Team & Updated for Java 25+, JavaFX 27 UI, dockable workspace, themes, ICPP fixes, and v4.0.0 release. \\
     3.2.2 & 2016-05-01 & Piero Dalle Pezze & Legacy Swing / InfoNode manual edition. \\
     \bottomrule
   \end{tabular}
@@ -97,10 +97,10 @@ Unlike batch-only simulation scripts, Rainbow allows you to create deterministic
 
 \subsection*{What Is New in Rainbow 4.0.0}
 \begin{itemize}
-  \item \textbf{Modern Java Compatibility:} Targets Java 17+ and verified across OpenJDK 17, 21, and 25.
-  \item \textbf{Pure-JavaFX 21 User Interface:} Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, process bar charts, and instant \textbf{Light} and \textbf{Dark} themes.
+  \item \textbf{Modern Java Compatibility:} Targets Java 25+ (OpenJDK 25).
+  \item \textbf{Pure-JavaFX 27 User Interface:} Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, process bar charts, and instant \textbf{Light} and \textbf{Dark} themes.
   \item \textbf{Flexible Dockable Workspace:} Seven independent views can be dragged across four quadrants, minimized to the taskbar, maximized, detached into floating windows, or switched between \emph{Default layout} and \emph{Maximum layout}.
-  \item \textbf{Scheduling \& ICPP Improvements:} Verified behavior across all 13 CPU scheduling policies, 3 resource assignment policies, and ICPP ceiling blocking/wakeups backed by automated JUnit 5 tests.
+  \item \textbf{Scheduling \& ICPP Improvements:} Verified behavior across all 13 CPU scheduling policies, 3 resource assignment policies, and ICPP ceiling blocking/wakeups backed by automated JUnit 6 tests.
   \item \textbf{24 Languages:} Full XML-based localization with persistent user preference.
 \end{itemize}
 
@@ -119,8 +119,8 @@ Rainbow is written in Java and runs on Linux, macOS, and Windows desktops.
     \toprule
     \textbf{Component} & \textbf{Requirement} \\
     \midrule
-    Java Runtime       & OpenJDK / JDK 17 or newer (tested on Java 17, 21, and 25) \\
-    UI Libraries       & JavaFX 21.0.6 (shaded in the runnable distribution JAR) \\
+    Java Runtime       & OpenJDK / JDK 25 or newer \\
+    UI Libraries       & JavaFX 27.0.1.1 (shaded in the runnable distribution JAR) \\
     Build Tools (source) & Apache Maven 3.8+ \\
     Processor          & Dual-core 1.0 GHz or faster \\
     Memory (RAM)       & 512 MB minimum \\
@@ -388,7 +388,7 @@ Bug reports and feature requests are tracked on GitHub at \url{https://github.co
 \end{description}
 
 \section{Architecture and UML Overview}
-Rainbow 4.0.0 separates the UI-independent discrete-event scheduler and simulation core from the JavaFX 21 presentation and dockable workspace layers (Figure~\ref{fig:uml_pkg} and Figure~\ref{fig:uml_seq}). Full UML class diagrams for every package are maintained under \texttt{doc/uml\_class\_diagrams/}.
+Rainbow 4.0.0 separates the UI-independent discrete-event scheduler and simulation core from the JavaFX 27 presentation and dockable workspace layers (Figure~\ref{fig:uml_pkg} and Figure~\ref{fig:uml_seq}). Full UML class diagrams for every package are maintained under \texttt{doc/uml\_class\_diagrams/}.
 
 \begin{figure}[H]
   \centering
