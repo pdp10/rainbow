@@ -80,6 +80,12 @@ public class Configuration implements Serializable {
 	/** Optional scenario description explaining the workload and expected behavior. */
 	private String description = "";
 
+	/** Number of symmetric CPU execution cores (defaults to {@code 1}). */
+	private int cpuCores = 1;
+
+	/** Optional periodic release horizon in ticks ({@code 0} = single shot activations). */
+	private int periodicHorizon = 0;
+
 	/**
 	 * A list of processes.
 	 */
@@ -244,6 +250,69 @@ public class Configuration implements Serializable {
 	 */
 	public void setDescription(String description) {
 		this.description = (description != null) ? description.trim() : "";
+	}
+
+	/**
+	 * Returns the configured symmetric CPU core count ({@code 1}..{@code 16}).
+	 *
+	 * @return number of CPU cores
+	 */
+	public int getCpuCores() {
+		return Math.max(1, cpuCores);
+	}
+
+	/**
+	 * Sets the configured symmetric CPU core count (clamped to {@code [1, 16]}).
+	 *
+	 * @param cpuCores desired CPU core count
+	 */
+	public void setCpuCores(int cpuCores) {
+		this.cpuCores = Math.max(1, Math.min(16, cpuCores));
+	}
+
+	/**
+	 * Returns the periodic job release horizon in ticks ({@code 0} disables periodic expansion).
+	 *
+	 * @return periodic release horizon in ticks
+	 */
+	public int getPeriodicHorizon() {
+		return Math.max(0, periodicHorizon);
+	}
+
+	/**
+	 * Sets the periodic job release horizon in ticks ({@code 0} disables periodic expansion).
+	 *
+	 * @param periodicHorizon horizon in ticks
+	 */
+	public void setPeriodicHorizon(int periodicHorizon) {
+		this.periodicHorizon = Math.max(0, periodicHorizon);
+	}
+
+	/**
+	 * Creates a copy of this configuration with overridden scheduling policy, assignment policy,
+	 * lock protocol, and CPU core count for safe policy switching and side-by-side comparison.
+	 *
+	 * @param newSchedulingPolicy scheduling policy display name
+	 * @param newAssignmentPolicy assignment policy display name
+	 * @param newProtocol         lock protocol
+	 * @param newCpuCores         CPU core count
+	 * @return shallowly cloned configuration preserving processes and resources
+	 */
+	public Configuration copyWith(String newSchedulingPolicy, String newAssignmentPolicy,
+			ConcurrencyProtocol newProtocol, int newCpuCores) {
+		Configuration copy = new Configuration(
+				newAssignmentPolicy,
+				newSchedulingPolicy,
+				new ArrayList<SimulatedProcess>(processes),
+				new ArrayList<Resource>(resources),
+				timeSlice);
+		copy.setConcurrencyProtocol(newProtocol);
+		copy.setCpuCores(newCpuCores);
+		copy.setPeriodicHorizon(periodicHorizon);
+		copy.setTitle(title);
+		copy.setCategory(category);
+		copy.setDescription(description);
+		return copy;
 	}
 
 	/**

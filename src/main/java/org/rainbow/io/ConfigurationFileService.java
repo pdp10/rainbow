@@ -86,6 +86,10 @@ public class ConfigurationFileService {
 			String metaTitle = optionalSectionText(doc, "metadata", "title");
 			String metaCategory = optionalSectionText(doc, "metadata", "category");
 			String metaDescription = optionalSectionText(doc, "metadata", "description");
+			String coresStr = optionalTextOf(doc, "cpuCores");
+			int cpuCores = (coresStr != null) ? Math.max(1, Math.min(16, parseNonNegativeInt(coresStr, "cpuCores"))) : 1;
+			String horizonStr = optionalTextOf(doc, "periodicHorizon");
+			int periodicHorizon = (horizonStr != null) ? parseNonNegativeInt(horizonStr, "periodicHorizon") : 0;
 
 			ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
 			int nextProcessId = 1;
@@ -212,6 +216,8 @@ public class ConfigurationFileService {
 			Configuration conf = new Configuration(
 					assignmentPolicy, schedulingPolicy, processes, resources, timeSlice);
 			conf.setConcurrencyProtocol(protocol);
+			conf.setCpuCores(cpuCores);
+			conf.setPeriodicHorizon(periodicHorizon);
 			conf.setTitle(metaTitle);
 			conf.setCategory(metaCategory);
 			conf.setDescription(metaDescription);
@@ -269,6 +275,12 @@ public class ConfigurationFileService {
 			output.write("      <concurrencyProtocol>" + configuration.getConcurrencyProtocol().name()
 					+ "</concurrencyProtocol>\n");
 			output.write("      <icpp>" + configuration.isICPP() + "</icpp>\n");
+			if (configuration.getCpuCores() > 1) {
+				output.write("      <cpuCores>" + configuration.getCpuCores() + "</cpuCores>\n");
+			}
+			if (configuration.getPeriodicHorizon() > 0) {
+				output.write("      <periodicHorizon>" + configuration.getPeriodicHorizon() + "</periodicHorizon>\n");
+			}
 			output.write("  <processes>\n");
 			for (SimulatedProcess p : processes) {
 				output.write("      <process>\n");
@@ -366,7 +378,8 @@ public class ConfigurationFileService {
 			output.write("<li><b>" + escapeXml(Language.getQuantum()) + ":</b> "
 					+ configuration.getTimeSlice() + "</li>");
 			output.write("<li><b>Protocol:</b> "
-					+ escapeXml(configuration.getConcurrencyProtocol().getDisplayName()) + "</li></ul>");
+					+ escapeXml(configuration.getConcurrencyProtocol().getDisplayName()) + "</li>");
+			output.write("<li><b>CPU Cores:</b> " + configuration.getCpuCores() + "</li></ul>");
 
 			output.write("<h3>" + escapeXml(Language.getProcessParameters()) + "</h3><table><tr><th>"
 					+ escapeXml(Language.getName()) + "</th><th>"

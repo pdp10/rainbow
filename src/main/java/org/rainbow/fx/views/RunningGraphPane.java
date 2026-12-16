@@ -49,6 +49,8 @@ public class RunningGraphPane extends BorderPane {
 	private List<String> processNames = new ArrayList<String>();
 	private Map<Integer, Integer> idToRow = new HashMap<Integer, Integer>();
 	private int[] timeline = new int[0];
+	private List<int[]> multiCoreRows = new ArrayList<int[]>();
+	private int configuredCores = 1;
 	private boolean darkMode = false;
 	private boolean updatingScrollBars = false;
 
@@ -170,6 +172,8 @@ public class RunningGraphPane extends BorderPane {
 			}
 		}
 		timeline = new int[0];
+		multiCoreRows = new ArrayList<int[]>();
+		configuredCores = 1;
 		updatingScrollBars = true;
 		hScroll.setValue(0);
 		vScroll.setValue(0);
@@ -198,6 +202,45 @@ public class RunningGraphPane extends BorderPane {
 			}
 			timeline = next;
 		}
+		if (configuredCores <= 1) {
+			multiCoreRows.clear();
+		}
+		redraw();
+		if (hScroll.isVisible()) {
+			hScroll.setValue(hScroll.getMax());
+		}
+	}
+
+	/**
+	 * Redraws the Gantt chart from multi-core SMP execution traces where multiple
+	 * processes run simultaneously on distinct CPU cores.
+	 *
+	 * @param perTickRunning tick-ordered list of active processes per core
+	 */
+	public void updateMultiCoreTimeline(List<List<SimulatedProcess>> perTickRunning) {
+		if (perTickRunning == null || perTickRunning.isEmpty()) {
+			multiCoreRows = new ArrayList<int[]>();
+			configuredCores = 1;
+			return;
+		}
+		int maxCores = 1;
+		List<int[]> rowsPerTick = new ArrayList<int[]>(perTickRunning.size());
+		for (List<SimulatedProcess> slot : perTickRunning) {
+			if (slot == null || slot.isEmpty()) {
+				rowsPerTick.add(new int[0]);
+				continue;
+			}
+			maxCores = Math.max(maxCores, slot.size());
+			int[] rowIdx = new int[slot.size()];
+			for (int c = 0; c < slot.size(); c++) {
+				SimulatedProcess p = slot.get(c);
+				Integer row = (p != null) ? idToRow.get(p.getId()) : null;
+				rowIdx[c] = (row != null) ? row : -1;
+			}
+			rowsPerTick.add(rowIdx);
+		}
+		this.configuredCores = maxCores;
+		this.multiCoreRows = rowsPerTick;
 		redraw();
 		if (hScroll.isVisible()) {
 			hScroll.setValue(hScroll.getMax());
@@ -230,7 +273,10 @@ public class RunningGraphPane extends BorderPane {
 		}
 
 		int rows = Math.max(1, processNames.size());
-		int ticks = Math.max(12, timeline.length + 2);
+		int totalTicks = (configuredCores > 1 && !multiCoreRows.isEmpty())
+				? multiCoreRows.size()
+				: timeline.length;
+		int ticks = Math.max(12, totalTicks + 2);
 		double plotW = Math.max(40, canvasW - leftMargin);
 		double plotH = Math.max(40, canvasH - topMargin - bottomMargin);
 		double contentW = ticks * tickWidth + 32;
@@ -286,37 +332,40 @@ public class RunningGraphPane extends BorderPane {
 		}
 
 		// Merge contiguous ticks for smooth execution blocks within visible range
-		int i = 0;
-		while (i < timeline.length) {
-			int row = timeline[i];
-			if (row < 0 || row >= processNames.size()) {
-				i++;
-				continue;
+		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
+			for (int r = 0; r < processNames.size(); r++) {
+				int i = 0;
+				while (i < multiCoreRows.size()) {
+					int core = coreForRowAtTick(r, i);
+					if (core < 0) {
+						i++;
+						continue;
+					}
+					int start = i;
+					while (i < multiCoreRows.size() && coreForRowAtTick(r, i) == core) {
+						i++;
+					}
+					int end = i;
+					drawExecutionBlock(gc, r, rows, start, end, firstTick, lastTick,
+							scrollX, scrollY, plotBottom, "C" + core);
+				}
 			}
-			int start = i;
-			while (i < timeline.length && timeline[i] == row) {
-				i++;
+		} else {
+			int i = 0;
+			while (i < timeline.length) {
+				int row = timeline[i];
+				if (row < 0 || row >= processNames.size()) {
+					i++;
+					continue;
+				}
+				int start = i;
+				while (i < timeline.length && timeline[i] == row) {
+					i++;
+				}
+				int end = i;
+				drawExecutionBlock(gc, row, rows, start, end, firstTick, lastTick,
+						scrollX, scrollY, plotBottom, null);
 			}
-			int end = i;
-			if (end < firstTick || start > lastTick) {
-				continue;
-			}
-
-			double y = topMargin + (rows - 1 - row) * rowHeight - scrollY + 3;
-			double h = Math.max(8, rowHeight - 6);
-			if (y + h < topMargin || y > plotBottom) {
-				continue;
-			}
-			double x = leftMargin + start * tickWidth - scrollX + 1;
-			double w = (end - start) * tickWidth - 2;
-
-			Color barColor = ProcessColorPalette.colorForIndex(row, processNames.size());
-			gc.setFill(barColor);
-			gc.fillRoundRect(x, y, Math.max(4, w), h, 6, 6);
-
-			gc.setStroke(barColor.darker());
-			gc.setLineWidth(1);
-			gc.strokeRoundRect(x, y, Math.max(4, w), h, 6, 6);
 		}
 		gc.restore();
 
@@ -359,6 +408,46 @@ public class RunningGraphPane extends BorderPane {
 		gc.setLineWidth(1.6);
 		gc.strokeLine(leftMargin, topMargin, leftMargin, plotBottom);
 		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
+	}
+
+	private int coreForRowAtTick(int row, int tick) {
+		if (tick < 0 || tick >= multiCoreRows.size()) {
+			return -1;
+		}
+		int[] slots = multiCoreRows.get(tick);
+		for (int c = 0; c < slots.length; c++) {
+			if (slots[c] == row) {
+				return c;
+			}
+		}
+		return -1;
+	}
+
+	private void drawExecutionBlock(GraphicsContext gc, int row, int totalRows, int start, int end,
+			int firstTick, int lastTick, double scrollX, double scrollY, double plotBottom, String tag) {
+		if (end < firstTick || start > lastTick) {
+			return;
+		}
+		double y = topMargin + (totalRows - 1 - row) * rowHeight - scrollY + 3;
+		double h = Math.max(8, rowHeight - 6);
+		if (y + h < topMargin || y > plotBottom) {
+			return;
+		}
+		double x = leftMargin + start * tickWidth - scrollX + 1;
+		double w = (end - start) * tickWidth - 2;
+
+		Color barColor = ProcessColorPalette.colorForIndex(row, processNames.size());
+		gc.setFill(barColor);
+		gc.fillRoundRect(x, y, Math.max(4, w), h, 6, 6);
+		gc.setStroke(barColor.darker());
+		gc.setLineWidth(1);
+		gc.strokeRoundRect(x, y, Math.max(4, w), h, 6, 6);
+
+		if (tag != null && w >= 20 && h >= 14) {
+			gc.setFill(Color.WHITE);
+			gc.setFont(Font.font("SansSerif", FontWeight.BOLD, 10));
+			gc.fillText(tag, x + 4, y + h * 0.72);
+		}
 	}
 
 	private void updateScrollBarRanges(double plotW, double contentW, double plotH, double contentH) {
@@ -405,8 +494,21 @@ public class RunningGraphPane extends BorderPane {
 		int rows = processNames.size();
 		int visualRow = (int) ((my - topMargin + scrollY) / rowHeight);
 		int procRow = rows - 1 - visualRow;
-		if (tick < 0 || tick >= timeline.length || procRow < 0 || procRow >= rows) {
+		int totalTicks = (configuredCores > 1 && !multiCoreRows.isEmpty())
+				? multiCoreRows.size()
+				: timeline.length;
+		if (tick < 0 || tick >= totalTicks || procRow < 0 || procRow >= rows) {
 			hoverTooltip.hide();
+			return;
+		}
+		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
+			int core = coreForRowAtTick(procRow, tick);
+			if (core >= 0) {
+				hoverTooltip.setText(processNames.get(procRow) + "  •  Tick " + tick
+						+ "  •  Core " + core + " (" + Language.getExecutingState() + ")");
+			} else {
+				hoverTooltip.setText("Tick " + tick + "  •  " + processNames.get(procRow) + " (idle/waiting)");
+			}
 			return;
 		}
 		int runningRow = timeline[tick];

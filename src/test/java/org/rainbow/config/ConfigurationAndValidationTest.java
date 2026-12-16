@@ -292,6 +292,8 @@ class ConfigurationAndValidationTest {
 		Configuration cfg = new Configuration(
 				"Writer-Preferring RW", "Linux Unified (RT + CFS)", procs, resources, 2);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.PRIORITY_INHERITANCE);
+		cfg.setCpuCores(4);
+		cfg.setPeriodicHorizon(30);
 		cfg.setTitle("Schema v2 Test");
 		cfg.setCategory("Verification");
 		cfg.setDescription("Round-trip test for Linux v2.0 schema fields");
@@ -302,6 +304,8 @@ class ConfigurationAndValidationTest {
 			svc.saveXml(cfg, tmpXml.toFile());
 			Configuration reloaded = svc.loadXml(tmpXml.toFile());
 			assertEquals(ConcurrencyProtocol.PRIORITY_INHERITANCE, reloaded.getConcurrencyProtocol());
+			assertEquals(4, reloaded.getCpuCores());
+			assertEquals(30, reloaded.getPeriodicHorizon());
 			assertFalse(reloaded.isICPP());
 			assertEquals("Schema v2 Test", reloaded.getTitle());
 			assertEquals("Verification", reloaded.getCategory());
@@ -319,12 +323,12 @@ class ConfigurationAndValidationTest {
 	}
 
 	@Test
-	void allNewLinuxRealWorldExamplesExecuteCleanlyWithoutDeadlock() throws Exception {
+	void allNewLinuxRealWorldExamplesExecuteCleanlyWithoutDeadlockAndCompareVariants() throws Exception {
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] linuxFiles = examplesDir.listFiles((d, n) -> n.startsWith("linux-") && n.endsWith(".xml"));
 		assertNotNull(linuxFiles);
-		assertEquals(8, linuxFiles.length);
+		assertEquals(10, linuxFiles.length);
 
 		for (java.io.File f : linuxFiles) {
 			Configuration cfg = svc.loadXml(f);
@@ -341,8 +345,16 @@ class ConfigurationAndValidationTest {
 			}
 			assertNotNull(last, "No states produced for " + f.getName());
 			assertFalse(last.isDeadlock(), "Unexpected deadlock in " + f.getName());
-			assertEquals(cfg.getProcesses().size(), last.getTerminated().size(),
+			assertEquals(evo.getEffectiveConfiguration().getProcesses().size(), last.getTerminated().size(),
 					"Not all processes terminated in " + f.getName());
 		}
+
+		Configuration piExample = svc.loadXml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.xml"));
+		var smpRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
+				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING);
+		assertEquals(4, smpRows.size());
+		var protoRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
+				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.LOCK_PROTOCOLS);
+		assertEquals(3, protoRows.size());
 	}
 }

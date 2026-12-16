@@ -17,6 +17,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Polygon;
+import org.rainbow.data.AccessMode;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
@@ -166,10 +167,23 @@ public class ResourcesGraphPane extends BorderPane {
 			title.setStyle("-fx-font-weight: bold;");
 			node.getChildren().add(title);
 
+			int basePrio = p.getInitialPriority();
+			Integer activePrio = (currentState != null)
+					? currentState.getActivePriorities().get(p.getId())
+					: null;
+			if (activePrio != null && activePrio.intValue() != basePrio) {
+				Label prioTag = new Label("P: " + basePrio + " \u2192 " + activePrio + " \u2191");
+				prioTag.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #d97706;");
+				node.getChildren().add(prioTag);
+			}
+
+			String prioDesc = (activePrio != null && activePrio.intValue() != basePrio)
+					? basePrio + " -> " + activePrio
+					: String.valueOf(basePrio);
 			Tooltip.install(node, new Tooltip(
 					p.getName() + "\n" + Language.getActivationTime() + ": " + p.getActivationTime()
 							+ "\n" + Language.getExecutionTime() + ": " + p.getExecutionTime()
-							+ "\n" + Language.getBasePriority() + ": " + p.getInitialPriority()));
+							+ "\n" + Language.getBasePriority() + ": " + prioDesc));
 
 			graphCanvas.getChildren().add(node);
 			procAnchors.put(p.getName(), new double[] { x + procWidth / 2.0, bottomY });
@@ -178,6 +192,7 @@ public class ResourcesGraphPane extends BorderPane {
 		Group arrowsLayer = new Group();
 		if (currentState != null) {
 			Color allocColor = darkMode ? Color.web("#60a5fa") : Color.web("#2563eb");
+			Color sharedColor = darkMode ? Color.web("#2dd4bf") : Color.web("#0d9488");
 			Color reqColor = darkMode ? Color.web("#fbbf24") : Color.web("#d97706");
 
 			if (currentState.getAttributedResources() != null) {
@@ -189,12 +204,17 @@ public class ResourcesGraphPane extends BorderPane {
 					if (rPt == null) {
 						continue;
 					}
-					for (SimulatedProcess p : ra.getProcessList()) {
+					List<SimulatedProcess> held = ra.getProcessList();
+					for (int idx = 0; idx < held.size(); idx++) {
+						SimulatedProcess p = held.get(idx);
 						double[] pPt = procAnchors.get(p.getName());
 						if (pPt != null) {
-							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2, allocColor, false);
+							AccessMode mode = ra.getModeAt(idx);
+							Color edgeColor = (mode == AccessMode.SHARED) ? sharedColor : allocColor;
+							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2, edgeColor, false);
 							Tooltip.install(arrow, new Tooltip(
-									ra.getResource().getName() + " → " + p.getName()));
+									ra.getResource().getName() + " \u2192 " + p.getName()
+											+ " (" + mode.getXmlToken() + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
 					}
@@ -210,13 +230,16 @@ public class ResourcesGraphPane extends BorderPane {
 					if (rPt == null) {
 						continue;
 					}
-					for (SimulatedProcess p : ra.getProcessList()) {
+					List<SimulatedProcess> blocked = ra.getProcessList();
+					for (int idx = 0; idx < blocked.size(); idx++) {
+						SimulatedProcess p = blocked.get(idx);
 						double[] pPt = procAnchors.get(p.getName());
 						if (pPt != null) {
+							AccessMode mode = ra.getModeAt(idx);
 							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2, reqColor, true);
 							Tooltip.install(arrow, new Tooltip(
-									p.getName() + " → " + ra.getResource().getName()
-											+ " (" + Language.getBlockedState() + ")"));
+									p.getName() + " \u2192 " + ra.getResource().getName()
+											+ " (" + mode.getXmlToken() + ", " + Language.getBlockedState() + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
 					}

@@ -91,7 +91,8 @@ public class StatisticsPane extends BorderPane {
 		colCpuPct.setCellValueFactory(c -> new SimpleStringProperty(
 				FMT.format(c.getValue().getCPUUsagePercent()) + "%"));
 
-		TableColumn<ProcessStatistics, String> colDeadline = new TableColumn<ProcessStatistics, String>("Deadline");
+		TableColumn<ProcessStatistics, String> colDeadline = new TableColumn<ProcessStatistics, String>();
+		I18n.bind(colDeadline.textProperty(), Language::getDeadline);
 		colDeadline.setCellValueFactory(c -> {
 			ProcessStatistics ps = c.getValue();
 			if (!ps.isDeadlineConfigured()) {

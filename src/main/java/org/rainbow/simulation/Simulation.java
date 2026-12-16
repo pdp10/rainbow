@@ -26,6 +26,7 @@ import org.rainbow.data.State;
 public class Simulation {
 
 	private final ArrayList<SimulatedProcess> executingProcesses;
+	private final ArrayList<List<SimulatedProcess>> multiCoreTimeline;
 	private State currentState;
 	private final SimulationListener listener;
 	private final Evolution evolution;
@@ -42,7 +43,17 @@ public class Simulation {
 		this.listener = listener;
 		this.currentState = null;
 		this.executingProcesses = new ArrayList<SimulatedProcess>();
+		this.multiCoreTimeline = new ArrayList<List<SimulatedProcess>>();
 		this.evolution = new Evolution(configuration);
+	}
+
+	/**
+	 * Returns the effective configuration simulated (with periodic job expansion applied when configured).
+	 *
+	 * @return effective simulation configuration
+	 */
+	public Configuration getEffectiveConfiguration() {
+		return evolution.getEffectiveConfiguration();
 	}
 
 	/**
@@ -79,8 +90,10 @@ public class Simulation {
 				canContinue = false;
 			} else {
 				executingProcesses.add(nextState.getRunning());
+				multiCoreTimeline.add(nextState.getRunningProcesses());
 				if (listener != null) {
 					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+					listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
 				}
 				if (currentState != nextState) {
 					currentState = nextState;
@@ -111,12 +124,17 @@ public class Simulation {
 			State previousState = evolution.backward();
 			if (previousState == null) {
 				executingProcesses.clear();
+				multiCoreTimeline.clear();
 				currentState = null;
 				canContinue = false;
 			} else {
 				executingProcesses.remove(executingProcesses.size() - 1);
+				if (!multiCoreTimeline.isEmpty()) {
+					multiCoreTimeline.remove(multiCoreTimeline.size() - 1);
+				}
 				if (listener != null) {
 					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+					listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
 				}
 				if (currentState != previousState) {
 					currentState = previousState;
@@ -135,6 +153,7 @@ public class Simulation {
 	public void start() {
 		evolution.start();
 		executingProcesses.clear();
+		multiCoreTimeline.clear();
 		currentState = null;
 		if (listener != null) {
 			listener.onSimulationReset();
@@ -149,6 +168,7 @@ public class Simulation {
 		State nextState = evolution.forward();
 		while (nextState != null) {
 			executingProcesses.add(nextState.getRunning());
+			multiCoreTimeline.add(nextState.getRunningProcesses());
 			lastState = nextState;
 			nextState = evolution.forward();
 		}
@@ -157,6 +177,7 @@ public class Simulation {
 			if (listener != null) {
 				listener.onStateChanged(lastState);
 				listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+				listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
 			}
 		}
 		if (listener != null) {
@@ -168,17 +189,27 @@ public class Simulation {
 	 * Computes statistics up to the current tick and notifies the registered listener.
 	 */
 	public void statistics() {
-		if (listener == null) {
+		if (listener == null || executingProcesses.isEmpty()) {
 			return;
 		}
-		if (executingProcesses.size() == evolution.getDuration()
-				&& !executingProcesses.isEmpty()) {
-			List<SimulatedProcess> activeTimeline = executingProcesses.subList(
-					0, executingProcesses.size() - 1);
-			listener.onStatisticsUpdated(new Statistics(currentState, activeTimeline));
-		} else if (!executingProcesses.isEmpty()) {
-			listener.onStatisticsUpdated(new Statistics(currentState, executingProcesses));
+		listener.onStatisticsUpdated(computeStatistics());
+	}
+
+	/**
+	 * Computes and returns statistics up to the current execution point without requiring a UI listener.
+	 *
+	 * @return computed {@link Statistics}, or an empty statistics snapshot before tick 0
+	 */
+	public Statistics computeStatistics() {
+		boolean atEnd = executingProcesses.size() == evolution.getDuration() && !executingProcesses.isEmpty();
+		int activeEnd = atEnd ? executingProcesses.size() - 1 : executingProcesses.size();
+		if (activeEnd == 0) {
+			return new Statistics(currentState, Collections.emptyList());
 		}
+		if (evolution.getEffectiveConfiguration().getCpuCores() > 1) {
+			return Statistics.fromMultiCoreTimeline(currentState, multiCoreTimeline.subList(0, activeEnd));
+		}
+		return new Statistics(currentState, executingProcesses.subList(0, activeEnd));
 	}
 
 	/**

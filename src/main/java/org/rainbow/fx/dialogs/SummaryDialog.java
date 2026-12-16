@@ -60,8 +60,14 @@ public class SummaryDialog extends Dialog<Void> {
 		header.addRow(row++, boldLabel(Language.getAssignmentPolicy() + ":"), new Label(conf.getAssignmentPolicy()));
 		header.addRow(row++, boldLabel(Language.getQuantum() + ":"),
 				new Label(conf.getTimeSlice() > 0 ? String.valueOf(conf.getTimeSlice()) : "--"));
-		header.addRow(row++, boldLabel("Lock Protocol:"),
+		header.addRow(row++, boldLabel(Language.getLockProtocol() + ":"),
 				new Label(conf.getConcurrencyProtocol().getDisplayName()));
+		header.addRow(row++, boldLabel(Language.getCpuCores() + ":"),
+				new Label(String.valueOf(conf.getCpuCores())));
+		if (conf.getPeriodicHorizon() > 0) {
+			header.addRow(row++, boldLabel(Language.getPeriodicHorizon() + ":"),
+					new Label(conf.getPeriodicHorizon() + " ticks"));
+		}
 
 		TableView<SimulatedProcess> procTable = new TableView<SimulatedProcess>(
 				FXCollections.observableArrayList(conf.getProcesses()));
@@ -73,17 +79,22 @@ public class SummaryDialog extends Dialog<Void> {
 		pExec.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getExecutionTime())));
 		TableColumn<SimulatedProcess, String> pPrio = new TableColumn<SimulatedProcess, String>(Language.getBasePriority());
 		pPrio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getInitialPriority())));
-		TableColumn<SimulatedProcess, String> pClass = new TableColumn<SimulatedProcess, String>("Class");
+		TableColumn<SimulatedProcess, String> pClass = new TableColumn<SimulatedProcess, String>(Language.getSchedulingClass());
 		pClass.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getSchedulingClass() != SchedulingClass.AUTO
 						? c.getValue().getSchedulingClass().getDisplayName()
 						: "--"));
-		TableColumn<SimulatedProcess, String> pDeadline = new TableColumn<SimulatedProcess, String>("Deadline");
+		TableColumn<SimulatedProcess, String> pDeadline = new TableColumn<SimulatedProcess, String>(Language.getDeadline());
 		pDeadline.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().hasExplicitDeadline()
 						? String.valueOf(c.getValue().getRelativeDeadline())
 						: "--"));
-		procTable.getColumns().addAll(pName, pAct, pExec, pPrio, pClass, pDeadline);
+		TableColumn<SimulatedProcess, String> pPeriod = new TableColumn<SimulatedProcess, String>(Language.getPeriod());
+		pPeriod.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getPeriod() > 0
+						? String.valueOf(c.getValue().getPeriod())
+						: "--"));
+		procTable.getColumns().addAll(pName, pAct, pExec, pPrio, pClass, pDeadline, pPeriod);
 		procTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TableView<Resource> resTable = new TableView<Resource>(
@@ -124,7 +135,7 @@ public class SummaryDialog extends Dialog<Void> {
 		aReq.setCellValueFactory(c -> new SimpleStringProperty(c.getValue()[2]));
 		TableColumn<String[], String> aDur = new TableColumn<String[], String>(Language.getRequestDuration());
 		aDur.setCellValueFactory(c -> new SimpleStringProperty(c.getValue()[3]));
-		TableColumn<String[], String> aMode = new TableColumn<String[], String>("Mode");
+		TableColumn<String[], String> aMode = new TableColumn<String[], String>(Language.getAccessMode());
 		aMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue()[4]));
 		accTable.getColumns().addAll(aProc, aRes, aReq, aDur, aMode);
 		accTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);

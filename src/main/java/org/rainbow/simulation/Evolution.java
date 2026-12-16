@@ -10,12 +10,13 @@
 package org.rainbow.simulation;
 
 import java.util.LinkedList;
-import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
+import org.rainbow.data.PeriodicWorkloadExpander;
 import org.rainbow.data.State;
 import org.rainbow.scheduler.RainbowICPPScheduler;
 import org.rainbow.scheduler.RainbowPIScheduler;
 import org.rainbow.scheduler.RainbowScheduler;
+import org.rainbow.scheduler.RainbowSmpScheduler;
 import org.rainbow.scheduler.Scheduler;
 
 /**
@@ -32,18 +33,23 @@ public class Evolution {
 	private final int totalDuration;
 	private final int[] intervalEndTicks;
 	private final State[] intervalStates;
+	private final Configuration effectiveConfiguration;
 
 	/**
-	 * Precomputes the complete simulation intervals for the supplied configuration.
+	 * Precomputes the complete simulation intervals for the supplied configuration,
+	 * expanding periodic job templates when configured and selecting single-core or SMP execution.
 	 *
 	 * @param configuration validated simulation configuration
 	 */
 	public Evolution(Configuration configuration) {
-		Scheduler scheduler = switch (configuration.getConcurrencyProtocol()) {
-		case ICPP -> new RainbowICPPScheduler(configuration);
-		case PRIORITY_INHERITANCE -> new RainbowPIScheduler(configuration);
-		case NONE -> new RainbowScheduler(configuration);
-		};
+		this.effectiveConfiguration = PeriodicWorkloadExpander.expandIfPeriodic(configuration);
+		Scheduler scheduler = (effectiveConfiguration.getCpuCores() > 1)
+				? new RainbowSmpScheduler(effectiveConfiguration)
+				: switch (effectiveConfiguration.getConcurrencyProtocol()) {
+					case ICPP -> new RainbowICPPScheduler(effectiveConfiguration);
+					case PRIORITY_INHERITANCE -> new RainbowPIScheduler(effectiveConfiguration);
+					case NONE -> new RainbowScheduler(effectiveConfiguration);
+				};
 
 		LinkedList<State> compressedHistory = scheduler.run();
 		int count = compressedHistory.size();
@@ -59,6 +65,15 @@ public class Evolution {
 			idx++;
 		}
 		this.totalDuration = cumulative;
+	}
+
+	/**
+	 * Returns the effective configuration simulated (with periodic expansion applied if enabled).
+	 *
+	 * @return effective simulation configuration
+	 */
+	public Configuration getEffectiveConfiguration() {
+		return effectiveConfiguration;
 	}
 
 	/**

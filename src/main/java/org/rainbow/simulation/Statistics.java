@@ -46,39 +46,79 @@ public class Statistics {
 		List<SimulatedProcess> timeline = (executed != null)
 				? executed
 				: Collections.emptyList();
-		if (currentState != null) {
-			SimulatedProcess running = currentState.getRunning();
-			ArrayList<SimulatedProcess> ready = currentState.getReady();
-			ArrayList<ResourceAttribution> blocked = currentState.getBlockedQueues();
-			ArrayList<SimulatedProcess> terminated = currentState.getTerminated();
+		for (SimulatedProcess proc : collectActiveAndCompletedProcesses(currentState)) {
+			processStatistics.add(new ProcessStatistics(proc, timeline));
+		}
+		computeAggregates(timeline.size());
+	}
 
-			if (running != null) {
-				processStatistics.add(new ProcessStatistics(running, timeline));
+	private Statistics(State currentState, List<List<SimulatedProcess>> perTickRunning, boolean smp) {
+		processStatistics = new ArrayList<ProcessStatistics>();
+		List<List<SimulatedProcess>> timeline = (perTickRunning != null)
+				? perTickRunning
+				: Collections.emptyList();
+		for (SimulatedProcess proc : collectActiveAndCompletedProcesses(currentState)) {
+			processStatistics.add(new ProcessStatistics(proc, timeline, true));
+		}
+		computeAggregates(timeline.size());
+	}
+
+	/**
+	 * Computes aggregate and per-process statistics from a multi-core SMP timeline.
+	 *
+	 * @param currentState   current simulation state snapshot, or {@code null}
+	 * @param perTickRunning tick-by-tick list of per-core running processes
+	 * @return computed {@link Statistics}
+	 */
+	public static Statistics fromMultiCoreTimeline(State currentState,
+			List<List<SimulatedProcess>> perTickRunning) {
+		return new Statistics(currentState, perTickRunning, true);
+	}
+
+	private static List<SimulatedProcess> collectActiveAndCompletedProcesses(State currentState) {
+		if (currentState == null) {
+			return Collections.emptyList();
+		}
+		List<SimulatedProcess> ordered = new ArrayList<SimulatedProcess>();
+		Set<Integer> seenIds = new HashSet<Integer>();
+		for (SimulatedProcess running : currentState.getRunningProcesses()) {
+			if (running != null && seenIds.add(running.getId())) {
+				ordered.add(running);
 			}
-			if (ready != null) {
-				for (SimulatedProcess process : ready) {
-					if (process.getActivationTime() != -1) {
-						processStatistics.add(new ProcessStatistics(process, timeline));
-					}
+		}
+		ArrayList<SimulatedProcess> ready = currentState.getReady();
+		if (ready != null) {
+			for (SimulatedProcess process : ready) {
+				if (process.getActivationTime() != -1 && seenIds.add(process.getId())) {
+					ordered.add(process);
 				}
 			}
-			if (blocked != null) {
-				for (ResourceAttribution ra : blocked) {
-					ArrayList<SimulatedProcess> blockedQueue = ra.getProcessList();
-					if (blockedQueue != null) {
-						for (SimulatedProcess process : blockedQueue) {
-							processStatistics.add(new ProcessStatistics(process, timeline));
+		}
+		ArrayList<ResourceAttribution> blocked = currentState.getBlockedQueues();
+		if (blocked != null) {
+			for (ResourceAttribution ra : blocked) {
+				ArrayList<SimulatedProcess> blockedQueue = ra.getProcessList();
+				if (blockedQueue != null) {
+					for (SimulatedProcess process : blockedQueue) {
+						if (seenIds.add(process.getId())) {
+							ordered.add(process);
 						}
 					}
 				}
 			}
-			if (terminated != null) {
-				for (SimulatedProcess process : terminated) {
-					processStatistics.add(new ProcessStatistics(process, timeline));
+		}
+		ArrayList<SimulatedProcess> terminated = currentState.getTerminated();
+		if (terminated != null) {
+			for (SimulatedProcess process : terminated) {
+				if (seenIds.add(process.getId())) {
+					ordered.add(process);
 				}
 			}
 		}
+		return ordered;
+	}
 
+	private void computeAggregates(int totalTicks) {
 		int completed = 0;
 		int started = 0;
 		int totalWaiting = 0;
@@ -104,9 +144,9 @@ public class Statistics {
 		if (started != 0) {
 			averageResponseTime = (double) totalResponse / started;
 		}
-		throughput = timeline.isEmpty()
+		throughput = totalTicks == 0
 				? 0.0
-				: (double) 100 * completed / timeline.size();
+				: (double) 100 * completed / totalTicks;
 	}
 
 	/**

@@ -30,6 +30,14 @@ public interface SimulationListener {
 	void onRunningTimelineUpdated(List<SimulatedProcess> executed);
 
 	/**
+	 * Optional multi-core callback delivering per-tick lists of processes executing across all cores.
+	 *
+	 * @param perTickRunning tick-ordered list of per-core running process lists
+	 */
+	default void onMultiCoreTimelineUpdated(List<List<SimulatedProcess>> perTickRunning) {
+	}
+
+	/**
 	 * Called when statistics are computed for the current point in the simulation.
 	 *
 	 * @param statistics computed simulation and per-process statistics

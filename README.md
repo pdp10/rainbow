@@ -11,13 +11,12 @@
 
 ## Key Features
 
-- **13 CPU Scheduling Policies**: FIFO, SJF, SRTF, Round Robin, Priority Round Robin, Preemptive Priority Round Robin, HPF, Preemptive HPF, HRRN, Multilevel Feedback (MF), Preemptive MF, Multilevel Feedback Dynamic Quantum (MFDQ), and Preemptive MFDQ.
-- **3 Resource Assignment Policies**: First In First Out (FIFO), Highest Priority First (HPF), and Random.
-- **Immediate Ceiling Priority Protocol (ICPP)**: Configurable priority ceiling checks, ceiling elevation, and violation/priority-inversion detection across non-preemptive resources.
+- **19 CPU Scheduling Policies**: FIFO, SJF, SRTF, Round Robin, Priority Round Robin, Preemptive Priority Round Robin, HPF, Preemptive HPF, HRRN, MF, Preemptive MF, MFDQ, Preemptive MFDQ, plus **Linux CFS (`SCHED_OTHER`)**, **Linux EEVDF (`SCHED_OTHER 6.6+`)**, **Linux `SCHED_FIFO`**, **Linux `SCHED_RR`**, **Linux `SCHED_DEADLINE` (EDF)**, and **Linux Unified (`DEADLINE > RT > CFS > IDLE`)**.
+- **7 Resource Assignment & Reader/Writer Policies**: First In First Out (FIFO), Highest Priority First (HPF), Random, **CFS Fair (Lowest Executed Time)**, **Shortest Remaining Time First**, **Reader-Preferring RW**, and **Writer-Preferring RW (`rw_semaphore`)**.
+- **Synchronization Protocols & SMP Multi-Core**: Supports **ICPP**, **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**, **`1..16` symmetric CPU cores**, optional **periodic job horizons**, side-by-side **Compare Policies** benchmarking, and real-world scenarios under [`examples/`](examples/).
 - **Modern Dockable JavaFX 27 Workspace**:
   - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
-  - Drag-and-drop tabs between quadrants, maximize/restore, minimize to taskbar, undock to floating windows, close/reopen from the *Views* menu, plus *Default Layout* and *Maximum Layout* presets.
-- **24 Languages & Light/Dark Themes**: Immediate runtime switching persisted to [`config/config.xml`](config/config.xml).
+  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
 - **Import & Export**: Load/save `.xml` configurations, import legacy `.fcs` files, and export formatted `.html` summaries.
 
 ---
@@ -34,7 +33,7 @@
 ### Build and Run Tests
 
 ```bash
-# Compile, run the JUnit 6 test suite (53 tests), and package the runnable JAR
+# Compile, run the JUnit 6 test suite (68 tests), and package the runnable JAR
 mvn package
 
 # Generate strict Javadoc HTML documentation (-Xdoclint:all)

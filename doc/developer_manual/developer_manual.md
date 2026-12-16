@@ -58,17 +58,17 @@ Rainbow uses **GitHub Actions**:
 | --- | --- |
 | `org.rainbow.main` | Entry point (`Rainbow`) delegating startup to `RainbowFXApp`. |
 | `org.rainbow.config` | Immutable system limits record (`SystemBounds`), user/classpath config management (`RainbowConfig`), and validator (`InputControl`). |
-| `org.rainbow.data` | Domain entities (`SimulatedProcess`, `PCB`, `Resource`, `Access`, `Request`, `State`, `Configuration`, `RandomConfigurationGenerator`). |
-| `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and CPU scheduling policies. |
-| `org.rainbow.scheduler.assignment` | Resource blocked-queue assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`). |
-| `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`). |
-| `org.rainbow.io` | XML load/save, HTML export, and legacy `.fcs` import (`ConfigurationFileService`). |
+| `org.rainbow.data` | Domain entities (`SimulatedProcess`, `PCB`, `Resource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`, `RandomConfigurationGenerator`). |
+| `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 19 CPU scheduling policies (including Linux CFS, EEVDF, RT FIFO/RR, EDF Deadline, Unified). |
+| `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
+| `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
+| `org.rainbow.io` | XML v1/v2 load/save, HTML export, and legacy `.fcs` import (`ConfigurationFileService`). |
 | `org.rainbow.language` | Multi-language XML bundle loader and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
-| `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`) and Light/Dark CSS themes. |
+| `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
-| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `SummaryDialog`, `AboutDialog`). |
+| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `AboutDialog`). |
 
 All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
 

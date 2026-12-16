@@ -25,6 +25,10 @@
 package org.rainbow.data;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Immutable-duration discrete scheduler state snapshot holding the executing process,
@@ -39,6 +43,8 @@ public class State {
 	private boolean deadlock;
 	private ArrayList<ResourceAttribution> attributedResources;
 	private SimulatedProcess running = null;
+	private List<SimulatedProcess> runningProcesses = Collections.emptyList();
+	private Map<Integer, Integer> activePriorities = Collections.emptyMap();
 	private boolean priorityInversion = false;
 	private boolean ceilingPriority = false;
 	private ArrayList<SimulatedProcess> readyQueue;
@@ -142,6 +148,68 @@ public class State {
 	 */
 	public void setRunning(SimulatedProcess running) {
 		this.running = running;
+		this.runningProcesses = (running != null)
+				? Collections.singletonList(running)
+				: Collections.emptyList();
+	}
+
+	/**
+	 * Returns all processes executing concurrently across CPU cores during this state interval.
+	 * Slot index corresponds to CPU core id ({@code null} slots omitted in uniprocessor mode or
+	 * represented cleanly per core when multi-core SMP is enabled).
+	 *
+	 * @return list of executing processes (never {@code null})
+	 */
+	public List<SimulatedProcess> getRunningProcesses() {
+		if (runningProcesses != null && !runningProcesses.isEmpty()) {
+			return runningProcesses;
+		}
+		return (running != null) ? Collections.singletonList(running) : Collections.emptyList();
+	}
+
+	/**
+	 * Sets per-core executing processes for SMP intervals while maintaining {@link #getRunning()}.
+	 *
+	 * @param runningProcesses per-core executing process list (may contain {@code null} idle cores)
+	 */
+	public void setRunningProcesses(List<SimulatedProcess> runningProcesses) {
+		if (runningProcesses == null || runningProcesses.isEmpty()) {
+			this.runningProcesses = Collections.emptyList();
+			this.running = null;
+			return;
+		}
+		this.runningProcesses = Collections.unmodifiableList(new ArrayList<SimulatedProcess>(runningProcesses));
+		SimulatedProcess firstActive = null;
+		for (SimulatedProcess p : this.runningProcesses) {
+			if (p != null) {
+				firstActive = p;
+				break;
+			}
+		}
+		this.running = firstActive;
+	}
+
+	/**
+	 * Returns an unmodifiable map of process identifier to live active priority during this state
+	 * (reflecting ICPP or Priority Inheritance elevation when active).
+	 *
+	 * @return map of process ID to active priority
+	 */
+	public Map<Integer, Integer> getActivePriorities() {
+		return activePriorities != null ? activePriorities : Collections.emptyMap();
+	}
+
+	/**
+	 * Stores live active priorities per process ID for this state interval.
+	 *
+	 * @param activePriorities process ID to active priority mapping
+	 */
+	public void setActivePriorities(Map<Integer, Integer> activePriorities) {
+		if (activePriorities == null || activePriorities.isEmpty()) {
+			this.activePriorities = Collections.emptyMap();
+		} else {
+			this.activePriorities = Collections.unmodifiableMap(new HashMap<Integer, Integer>(activePriorities));
+		}
 	}
 
 	/**

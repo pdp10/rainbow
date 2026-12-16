@@ -359,4 +359,40 @@ class SchedulerAndICPPTest {
 		}
 		assertTrue(sawConcurrentReaders, "Multiple shared readers must hold CacheRW concurrently");
 	}
+
+	@Test
+	void smpSchedulerExecutesConcurrentlyAcrossCoresWithPiAndRwLocks() {
+		NoPreemptiveResource cache = new NoPreemptiveResource("ConfigCache", 1, 30);
+		SimulatedProcess rA = new SimulatedProcess("ReaderA", 0, 4, 5);
+		assertTrue(rA.addNewAccessRequest(cache, 0, 3, AccessMode.SHARED));
+		SimulatedProcess rB = new SimulatedProcess("ReaderB", 0, 4, 5);
+		assertTrue(rB.addNewAccessRequest(cache, 0, 3, AccessMode.SHARED));
+		SimulatedProcess writer = new SimulatedProcess("Writer", 1, 3, 25);
+		assertTrue(writer.addNewAccessRequest(cache, 0, 2, AccessMode.EXCLUSIVE));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(rA);
+		procs.add(rB);
+		procs.add(writer);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(cache);
+
+		Configuration cfg = new Configuration(
+				"Writer-Preferring RW", "Linux SCHED_FIFO (Real-Time)", procs, resources, 2);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.PRIORITY_INHERITANCE);
+		cfg.setCpuCores(2);
+
+		org.rainbow.simulation.Simulation sim = new org.rainbow.simulation.Simulation(cfg, null);
+		sim.end();
+		State last = sim.getCurrentState();
+		assertNotNull(last);
+		assertFalse(last.isDeadlock());
+		assertEquals(3, last.getTerminated().size());
+		// 2-core SMP completes 4+4+3=11 ticks of CPU work in significantly fewer wall-clock ticks
+		assertTrue(sim.getDuration() <= 8,
+				"Expected dual-core SMP parallelism to finish within 8 intervals, got " + sim.getDuration());
+		org.rainbow.simulation.Statistics stats = sim.computeStatistics();
+		assertEquals(3, stats.getProcessesStatistics().size());
+		assertTrue(stats.getThroughput() > 0);
+	}
 }

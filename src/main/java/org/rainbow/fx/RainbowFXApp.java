@@ -4,13 +4,17 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
+import org.rainbow.data.ConcurrencyProtocol;
+import org.rainbow.fx.dialogs.ComparePoliciesDialog;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
+import org.rainbow.scheduler.SchedulingPolicyType;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -21,6 +25,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckMenuItem;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
@@ -104,10 +109,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private MenuItem mniExportHtml;
 	private MenuItem mniModify;
 	private MenuItem mniSummary;
+	private MenuItem mniCompare;
 	private MenuItem mniStart;
 	private MenuItem mniBack;
 	private MenuItem mniForward;
 	private MenuItem mniEnd;
+
+	private ComboBox<String> quickSchedCombo;
+	private ComboBox<String> quickAssignCombo;
+	private ComboBox<ConcurrencyProtocol> quickProtocolCombo;
+	private Spinner<Integer> quickCoresSpinner;
+	private boolean syncingQuickControls = false;
 
 	private Configuration configuration;
 	private Simulation simulation;
@@ -214,6 +226,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu fileMenu = boundMenu(Language::getFile);
 		MenuItem mniNew = boundMenuItem(Language::getNewConfiguration, FxIcons.general("new_16", 16), e -> createConfiguration());
 		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.general("open_16", 16), e -> openConfigurationFile());
+		Menu mniExamples = buildExamplesMenu();
 		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
 		mniExportHtml = boundMenuItem(Language::getExportHTML, FxIcons.general("html_16", 16), e -> exportHtml());
 		MenuItem mniImportFcs = new MenuItem("Import (*.fcs)");
@@ -228,7 +241,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				Platform.exit();
 			}
 		});
-		fileMenu.getItems().addAll(mniNew, mniOpen, mniSave,
+		fileMenu.getItems().addAll(mniNew, mniOpen, mniExamples, mniSave,
 				new SeparatorMenuItem(), mniExportHtml, mniImportFcs, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
@@ -236,11 +249,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		MenuItem mniRandom = new MenuItem("Random", FxIcons.general("reload", 16));
 		mniRandom.setOnAction(e -> createRandomConfiguration());
 		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.general("edit_16", 16), e -> modifyConfiguration());
+		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.panel("statistics", 16), e -> showCompareDialog());
 		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.navigation("begin_16", 16), e -> simStart());
 		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.navigation("backward_16", 16), e -> simBackward());
 		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.navigation("forward_16", 16), e -> simForward());
 		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.navigation("end_16", 16), e -> simEnd());
-		simMenu.getItems().addAll(mniRandom, mniModify, new SeparatorMenuItem(),
+		simMenu.getItems().addAll(mniRandom, mniModify, mniCompare, new SeparatorMenuItem(),
 				mniStart, mniBack, mniForward, mniEnd);
 
 		Menu viewsMenu = boundMenu(Language::getViews);
@@ -308,6 +322,32 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		stepSpinner.setEditable(true);
 		stepSpinner.setTooltip(I18n.tooltip(Language::getSetDelaySimulationTT));
 
+		quickSchedCombo = new ComboBox<String>();
+		quickSchedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
+		quickSchedCombo.setPrefWidth(210);
+		quickSchedCombo.setTooltip(I18n.tooltip(Language::getSchedulingPolicy));
+		quickSchedCombo.setOnAction(e -> applyQuickToolbarOverride());
+
+		quickAssignCombo = new ComboBox<String>();
+		quickAssignCombo.getItems().setAll(RainbowConfig.getAssignmentPolicies());
+		quickAssignCombo.setPrefWidth(175);
+		quickAssignCombo.setTooltip(I18n.tooltip(Language::getAssignmentPolicy));
+		quickAssignCombo.setOnAction(e -> applyQuickToolbarOverride());
+
+		quickProtocolCombo = new ComboBox<ConcurrencyProtocol>();
+		quickProtocolCombo.getItems().setAll(ConcurrencyProtocol.values());
+		quickProtocolCombo.setPrefWidth(155);
+		quickProtocolCombo.setTooltip(I18n.tooltip(Language::getLockProtocol));
+		quickProtocolCombo.setOnAction(e -> applyQuickToolbarOverride());
+
+		quickCoresSpinner = new Spinner<Integer>(1, 16, 1);
+		quickCoresSpinner.setPrefWidth(62);
+		quickCoresSpinner.setTooltip(I18n.tooltip(Language::getCpuCores));
+		quickCoresSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
+
+		Label coresLbl = new Label();
+		I18n.bind(coresLbl.textProperty(), () -> Language.getCpuCores() + ":");
+
 		Button btnHelp = iconButton("help", "help", Language::getOpenHelpWindowTT, e -> openHelp());
 		Button btnAbout = iconButton("general", "logo2",
 				() -> Language.getAbout() + RainbowConfig.getApplicationName(),
@@ -328,8 +368,74 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				new Separator(),
 				btnStart, btnBack, btnForward, btnEnd,
 				new Label("Step:"), stepSpinner,
+				new Separator(),
+				quickSchedCombo, quickAssignCombo, quickProtocolCombo, coresLbl, quickCoresSpinner,
 				spacer,
 				btnTheme, btnHelp, btnAbout);
+	}
+
+	private Menu buildExamplesMenu() {
+		Menu examplesMenu = boundMenu(Language::getOpenExample);
+		Menu linuxMenu = new Menu("Linux Real-World");
+		Menu classicMenu = new Menu("Classic & ICPP");
+		File dir = new File("examples");
+		File[] xmlFiles = dir.listFiles((d, n) -> n.endsWith(".xml"));
+		if (xmlFiles != null) {
+			Arrays.sort(xmlFiles, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+			for (File f : xmlFiles) {
+				MenuItem item = new MenuItem(f.getName());
+				item.setOnAction(e -> loadExampleFile(f));
+				if (f.getName().startsWith("linux-")) {
+					linuxMenu.getItems().add(item);
+				} else {
+					classicMenu.getItems().add(item);
+				}
+			}
+		}
+		examplesMenu.getItems().addAll(linuxMenu, classicMenu);
+		return examplesMenu;
+	}
+
+	private void loadExampleFile(File file) {
+		if (!confirmSaveIfDirty()) {
+			return;
+		}
+		try {
+			Configuration cfg = fileService.loadXml(file);
+			loadSimulation(cfg, true);
+		} catch (IOException ex) {
+			showError(Language.getER001(), ex.getMessage());
+		}
+	}
+
+	private void showCompareDialog() {
+		if (configuration != null) {
+			new ComparePoliciesDialog(primaryStage, configuration).showAndWait();
+		}
+	}
+
+	private void applyQuickToolbarOverride() {
+		if (syncingQuickControls || configuration == null) {
+			return;
+		}
+		String sched = quickSchedCombo.getValue();
+		String assign = quickAssignCombo.getValue();
+		ConcurrencyProtocol proto = quickProtocolCombo.getValue();
+		int cores = quickCoresSpinner.getValue() != null ? quickCoresSpinner.getValue() : 1;
+		if (sched == null || assign == null || proto == null) {
+			return;
+		}
+		if (proto == ConcurrencyProtocol.ICPP && !SchedulingPolicyType.fromName(sched).isIcppSupported()) {
+			proto = ConcurrencyProtocol.NONE;
+			syncingQuickControls = true;
+			try {
+				quickProtocolCombo.setValue(proto);
+			} finally {
+				syncingQuickControls = false;
+			}
+		}
+		Configuration updated = configuration.copyWith(sched, assign, proto, cores);
+		loadSimulation(updated, false);
 	}
 
 	private static Menu boundMenu(Supplier<String> textSupplier) {
@@ -494,15 +600,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void loadSimulation(Configuration cfg, boolean saved) {
-		int totalDur = 0;
-		for (SimulatedProcess p : cfg.getProcesses()) {
-			totalDur += p.getActivationTime() + p.getExecutionTime();
-		}
-		if (totalDur > RainbowConfig.getMaxLengthSimulation()) {
+		Simulation sim = new Simulation(cfg, this);
+		if (sim.getEffectiveConfiguration().getProcesses().size() == 0 && cfg.getProcesses().size() > 0) {
 			showError(Language.getError(), Language.getER003());
 			return;
 		}
-		Simulation sim = new Simulation(cfg, this);
 		if (sim.getDuration() >= RainbowConfig.getMaxLengthSimulation()) {
 			showError(Language.getError(), Language.getER003());
 			return;
@@ -510,7 +612,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.configuration = cfg;
 		this.simulation = sim;
 		this.configurationSaved = saved;
-		initViewsForConfiguration(cfg);
+		initViewsForConfiguration(sim.getEffectiveConfiguration());
 		onSimulationReset();
 		updateControlsState();
 	}
@@ -562,8 +664,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	@Override
 	public void onSimulationReset() {
-		if (configuration != null) {
-			runningGraphPane.initialize(configuration.getProcesses());
+		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
+		if (viewCfg != null) {
+			runningGraphPane.initialize(viewCfg.getProcesses());
 			resourcesGraphPane.updateState(null);
 			simulationTables.updateState(null);
 		}
@@ -585,14 +688,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			setStatus(Language.getDeadlockSimulationTerminated(), "status-pill-danger", Language.getDeadlock());
 		} else if (state != null && state.isCeilingPriorityViolation()) {
 			runningGraphPane.setStatusText(
-					"ICPP ceiling priority violation",
+					Language.getIcppViolation(),
 					"-fx-text-fill: #dc2626; -fx-font-weight: bold;");
 			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
-					"status-pill-danger", "ICPP Violation");
+					"status-pill-danger", Language.getIcppViolation());
 		} else if (state != null && state.isPriorityInversion()) {
 			runningGraphPane.setStatusText("", null);
 			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
-					"status-pill-warn", "Priority Boosted");
+					"status-pill-warn", Language.getPriorityBoosted());
 		} else {
 			runningGraphPane.setStatusText("", null);
 			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
@@ -604,6 +707,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onRunningTimelineUpdated(List<SimulatedProcess> executed) {
 		runningGraphPane.updateTimeline(executed);
+		updateTickLabel();
+	}
+
+	@Override
+	public void onMultiCoreTimelineUpdated(List<List<SimulatedProcess>> perTickRunning) {
+		runningGraphPane.updateMultiCoreTimeline(perTickRunning);
 		updateTickLabel();
 	}
 
@@ -652,6 +761,26 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniExportHtml.setDisable(!hasConf);
 		mniModify.setDisable(!hasConf);
 		mniSummary.setDisable(!hasConf);
+		if (mniCompare != null) {
+			mniCompare.setDisable(!hasConf);
+		}
+		if (quickSchedCombo != null) {
+			syncingQuickControls = true;
+			try {
+				quickSchedCombo.setDisable(!hasConf);
+				quickAssignCombo.setDisable(!hasConf);
+				quickProtocolCombo.setDisable(!hasConf);
+				quickCoresSpinner.setDisable(!hasConf);
+				if (hasConf) {
+					quickSchedCombo.setValue(configuration.getSchedulingPolicy());
+					quickAssignCombo.setValue(configuration.getAssignmentPolicy());
+					quickProtocolCombo.setValue(configuration.getConcurrencyProtocol());
+					quickCoresSpinner.getValueFactory().setValue(configuration.getCpuCores());
+				}
+			} finally {
+				syncingQuickControls = false;
+			}
+		}
 
 		btnStart.setDisable(atStart);
 		btnBack.setDisable(atStart);

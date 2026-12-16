@@ -228,27 +228,45 @@ public abstract class Scheduler {
 		state.setRunning(runningProcess);
 		state.setReady(schedulingPolicy.getReadyQueue());
 		state.setTerminated(new ArrayList<SimulatedProcess>(terminatedProcesses));
+		if (pcbTable != null && !pcbTable.isEmpty()) {
+			Map<Integer, Integer> prioMap = new HashMap<Integer, Integer>(pcbTable.size());
+			for (Map.Entry<Integer, PCB> e : pcbTable.entrySet()) {
+				prioMap.put(e.getKey(), Integer.valueOf(e.getValue().getActivePriority()));
+			}
+			state.setActivePriorities(prioMap);
+		}
 		ArrayList<ResourceAttribution> attribution = new ArrayList<ResourceAttribution>();
 		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<ResourceAttribution>();
 		if (availableResources != null) {
 			for (Resource resource : availableResources) {
 				LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
 				ArrayList<SimulatedProcess> processQueue = new ArrayList<SimulatedProcess>(attributedPcbs.size());
+				ArrayList<AccessMode> heldModes = new ArrayList<AccessMode>(attributedPcbs.size());
 				for (PCB attributed : attributedPcbs) {
 					processQueue.add(attributed.getSimulatedProcess());
+					AccessMode mode = AccessMode.EXCLUSIVE;
+					for (UseResource use : attributed.getActiveResourceUses()) {
+						if (resource.equals(use.getResource())) {
+							mode = use.getMode();
+							break;
+						}
+					}
+					heldModes.add(mode);
 				}
-				attribution.add(new ResourceAttribution(resource, processQueue));
+				attribution.add(new ResourceAttribution(resource, processQueue, heldModes));
 				if (resource instanceof NoPreemptiveResource) {
 					AssignmentPolicy policy = assignment.get(resource);
 					ArrayList<Request> requests = policy.getRequestsQueue();
 					ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<SimulatedProcess>(requests.size());
+					ArrayList<AccessMode> blockedModes = new ArrayList<AccessMode>(requests.size());
 					for (Request req : requests) {
 						PCB waiting = pcbTable.get(req.getId());
 						if (waiting != null) {
 							waitingProcesses.add(waiting.getSimulatedProcess());
+							blockedModes.add(req.getMode());
 						}
 					}
-					blockedQueues.add(new ResourceAttribution(resource, waitingProcesses));
+					blockedQueues.add(new ResourceAttribution(resource, waitingProcesses, blockedModes));
 				}
 			}
 		}

@@ -93,6 +93,8 @@ public class ProcessStatistics {
 	 */
 	public ProcessStatistics(SimulatedProcess process, List<SimulatedProcess> executed) {
 		this.process = process;
+		this.deadlineConfigured = this.process.hasExplicitDeadline();
+		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
 		List<SimulatedProcess> timeline = (executed != null)
 				? executed
 				: Collections.emptyList();
@@ -109,16 +111,53 @@ public class ProcessStatistics {
 			}
 			tick++;
 		}
-		int totalTicks = timeline.size();
+		finalizeMetrics(timeline.size(), firstTick, lastTick);
+	}
+
+	/**
+	 * Creates metrics for a single process across a multi-core SMP timeline where each
+	 * tick holds the list of processes concurrently executing across CPU cores.
+	 *
+	 * @param process    simulated process to analyze
+	 * @param perTickRun per-tick lists of running processes across cores
+	 * @param smpMarker  marker flag distinguishing the multi-core overload
+	 */
+	public ProcessStatistics(SimulatedProcess process, List<List<SimulatedProcess>> perTickRun,
+			boolean smpMarker) {
+		this.process = process;
+		this.deadlineConfigured = this.process.hasExplicitDeadline();
+		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
+		List<List<SimulatedProcess>> ticks = (perTickRun != null)
+				? perTickRun
+				: Collections.emptyList();
+		int firstTick = -1;
+		int lastTick = -1;
+		int tick = 0;
+		for (List<SimulatedProcess> runningOnCores : ticks) {
+			if (runningOnCores != null) {
+				for (SimulatedProcess scheduled : runningOnCores) {
+					if (scheduled != null && scheduled.equals(this.process)) {
+						cpuUsage++;
+						if (firstTick < 0) {
+							firstTick = tick;
+						}
+						lastTick = tick;
+					}
+				}
+			}
+			tick++;
+		}
+		finalizeMetrics(ticks.size(), firstTick, lastTick);
+	}
+
+	private void finalizeMetrics(int totalTicks, int firstTick, int lastTick) {
 		cpuUsagePercent = totalTicks == 0
 				? 0.0
 				: (double) 100 * cpuUsage / totalTicks;
-		this.deadlineConfigured = this.process.hasExplicitDeadline();
-		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
 		if (cpuUsage == this.process.getExecutionTime() && lastTick >= 0) {
 			int endExecution = lastTick + 1;
 			completionTick = endExecution;
-			waitingTime = endExecution - this.process.getActivationTime() - cpuUsage;
+			waitingTime = Math.max(0, endExecution - this.process.getActivationTime() - cpuUsage);
 			turnAround = endExecution - this.process.getActivationTime();
 			deadlineMet = endExecution <= this.absoluteDeadline;
 		} else {

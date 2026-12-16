@@ -351,6 +351,20 @@ public final class Language {
 		words.put("requestBlocked", "Request (Blocked)");
 		words.put("cpuIdle", "CPU Idle");
 		words.put("noContentConfigured", "No resources or processes configured.");
+		words.put("lockProtocol", "Lock protocol");
+		words.put("scenarioTitle", "Scenario title");
+		words.put("scenarioDescription", "Description");
+		words.put("schedClass", "Class");
+		words.put("deadline", "Deadline");
+		words.put("period", "Period");
+		words.put("runtimeBudget", "Runtime");
+		words.put("accessMode", "Mode");
+		words.put("cpuCores", "CPU cores");
+		words.put("periodicHorizon", "Periodic horizon");
+		words.put("priorityBoosted", "Priority Boosted");
+		words.put("icppViolation", "ICPP Violation");
+		words.put("comparePolicies", "Compare policies...");
+		words.put("openExample", "Open example");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -719,4 +733,46 @@ public final class Language {
 	/** Returns localized empty-graph message.
 	 * @return localized text */
 	public static String getNoContentConfigured() { return word("noContentConfigured"); }
+	/** Returns localized lock protocol label.
+	 * @return localized text */
+	public static String getLockProtocol() { return word("lockProtocol"); }
+	/** Returns localized scenario title label.
+	 * @return localized text */
+	public static String getScenarioTitle() { return word("scenarioTitle"); }
+	/** Returns localized scenario description label.
+	 * @return localized text */
+	public static String getScenarioDescription() { return word("scenarioDescription"); }
+	/** Returns localized process scheduling class label.
+	 * @return localized text */
+	public static String getSchedulingClass() { return word("schedClass"); }
+	/** Returns localized relative deadline label.
+	 * @return localized text */
+	public static String getDeadline() { return word("deadline"); }
+	/** Returns localized periodic activation interval label.
+	 * @return localized text */
+	public static String getPeriod() { return word("period"); }
+	/** Returns localized CPU runtime budget label.
+	 * @return localized text */
+	public static String getRuntimeBudget() { return word("runtimeBudget"); }
+	/** Returns localized resource lock acquisition mode label.
+	 * @return localized text */
+	public static String getAccessMode() { return word("accessMode"); }
+	/** Returns localized CPU core count label.
+	 * @return localized text */
+	public static String getCpuCores() { return word("cpuCores"); }
+	/** Returns localized periodic horizon label.
+	 * @return localized text */
+	public static String getPeriodicHorizon() { return word("periodicHorizon"); }
+	/** Returns localized priority-boost status label.
+	 * @return localized text */
+	public static String getPriorityBoosted() { return word("priorityBoosted"); }
+	/** Returns localized ICPP violation status label.
+	 * @return localized text */
+	public static String getIcppViolation() { return word("icppViolation"); }
+	/** Returns localized policy-comparison menu label.
+	 * @return localized text */
+	public static String getComparePolicies() { return word("comparePolicies"); }
+	/** Returns localized open-example menu label.
+	 * @return localized text */
+	public static String getOpenExample() { return word("openExample"); }
 }

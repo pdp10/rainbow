@@ -41,6 +41,9 @@ jobs:
       - name: Build and run unit tests
         run: mvn -B package
 
+      - name: Verify strict Javadoc (-Xdoclint:all)
+        run: mvn -B javadoc:javadoc
+
       - name: Verify packaged JAR and launcher
         run: |
           test -f target/rainbow-4.0.0-jar-with-dependencies.jar

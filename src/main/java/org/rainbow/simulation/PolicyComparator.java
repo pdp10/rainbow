@@ -1,0 +1,188 @@
+package org.rainbow.simulation;
+
+import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.List;
+import org.rainbow.data.ConcurrencyProtocol;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.State;
+import org.rainbow.scheduler.SchedulingPolicyType;
+import org.rainbow.scheduler.assignment.AssignmentPolicyType;
+
+/**
+ * Headless benchmark engine evaluating a {@link Configuration} across CPU scheduling
+ * policies, blocked-queue assignment policies, lock protocols, or SMP core counts.
+ */
+public final class PolicyComparator {
+
+	private static final DecimalFormat FMT = new DecimalFormat("0.00");
+
+	/** Comparison dimension selector. */
+	public enum ComparisonMode {
+		/** Compares all user-selectable CPU scheduling policies using current assignment and cores. */
+		CPU_POLICIES("Compare CPU Scheduling Policies"),
+		/** Compares all resource assignment policies using current CPU scheduler and protocol. */
+		ASSIGNMENT_POLICIES("Compare Resource Assignment Policies"),
+		/** Compares None vs ICPP vs Linux Priority Inheritance (rt_mutex). */
+		LOCK_PROTOCOLS("Compare Lock Protocols (None vs ICPP vs PI)"),
+		/** Compares SMP scaling across 1, 2, 4, and 8 CPU cores. */
+		SMP_SCALING("Compare Multi-Core Scaling (1, 2, 4, 8 Cores)");
+
+		private final String label;
+
+		ComparisonMode(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String toString() {
+			return label;
+		}
+	}
+
+	/**
+	 * Immutable benchmark summary record for one policy or SMP variant.
+	 *
+	 * @param variant             display label for the evaluated policy/protocol/core count
+	 * @param ticks               active simulation ticks executed
+	 * @param deadlock            {@code true} if the simulation ended in deadlock
+	 * @param throughputPercent   percentage of processes completing per tick
+	 * @param averageWaitingTime  mean waiting time across processes
+	 * @param averageResponseTime mean response time across started processes
+	 * @param averageTurnAround   mean turnaround time across completed processes
+	 * @param deadlinesMet        number of explicit-deadline processes meeting deadline
+	 * @param deadlinesTotal      total explicit-deadline processes configured
+	 */
+	public record ComparisonResult(
+			String variant,
+			int ticks,
+			boolean deadlock,
+			double throughputPercent,
+			double averageWaitingTime,
+			double averageResponseTime,
+			double averageTurnAround,
+			int deadlinesMet,
+			int deadlinesTotal) {
+
+		/** Returns formatted throughput string (e.g. {@code "18.50%"}).
+		 * @return formatted throughput */
+		public String formattedThroughput() {
+			return FMT.format(throughputPercent) + "%";
+		}
+
+		/** Returns formatted average waiting time.
+		 * @return formatted average waiting time */
+		public String formattedAvgWait() {
+			return FMT.format(averageWaitingTime);
+		}
+
+		/** Returns formatted average response time.
+		 * @return formatted average response time */
+		public String formattedAvgResponse() {
+			return FMT.format(averageResponseTime);
+		}
+
+		/** Returns formatted average turnaround time.
+		 * @return formatted average turnaround time */
+		public String formattedAvgTurnAround() {
+			return FMT.format(averageTurnAround);
+		}
+
+		/** Returns deadline compliance summary ({@code "met / total Met"} or {@code "--"}).
+		 * @return formatted deadline summary */
+		public String formattedDeadlines() {
+			return (deadlinesTotal == 0) ? "--" : (deadlinesMet + " / " + deadlinesTotal + " Met");
+		}
+	}
+
+	private PolicyComparator() {
+	}
+
+	/**
+	 * Evaluates every variant defined by {@code mode} against {@code base} without mutating {@code base}.
+	 *
+	 * @param base baseline configuration
+	 * @param mode benchmark dimension
+	 * @return ordered list of benchmark results
+	 */
+	public static List<ComparisonResult> evaluateVariants(Configuration base, ComparisonMode mode) {
+		List<ComparisonResult> results = new ArrayList<ComparisonResult>();
+		if (base == null || mode == null) {
+			return results;
+		}
+		switch (mode) {
+		case CPU_POLICIES -> {
+			for (SchedulingPolicyType type : SchedulingPolicyType.values()) {
+				if (!type.isUserSelectable()) {
+					continue;
+				}
+				ConcurrencyProtocol proto = base.getConcurrencyProtocol();
+				if (proto == ConcurrencyProtocol.ICPP && !type.isIcppSupported()) {
+					proto = ConcurrencyProtocol.NONE;
+				}
+				Configuration candidate = base.copyWith(
+						type.getDisplayName(), base.getAssignmentPolicy(), proto, base.getCpuCores());
+				results.add(runVariant(type.getDisplayName(), candidate));
+			}
+		}
+		case ASSIGNMENT_POLICIES -> {
+			for (AssignmentPolicyType type : AssignmentPolicyType.values()) {
+				Configuration candidate = base.copyWith(
+						base.getSchedulingPolicy(), type.getDisplayName(),
+						base.getConcurrencyProtocol(), base.getCpuCores());
+				results.add(runVariant(type.getDisplayName(), candidate));
+			}
+		}
+		case LOCK_PROTOCOLS -> {
+			SchedulingPolicyType schedType = SchedulingPolicyType.fromName(base.getSchedulingPolicy());
+			for (ConcurrencyProtocol proto : ConcurrencyProtocol.values()) {
+				if (proto == ConcurrencyProtocol.ICPP && !schedType.isIcppSupported()) {
+					continue;
+				}
+				Configuration candidate = base.copyWith(
+						base.getSchedulingPolicy(), base.getAssignmentPolicy(), proto, base.getCpuCores());
+				results.add(runVariant(proto.getDisplayName(), candidate));
+			}
+		}
+		case SMP_SCALING -> {
+			for (int cores : new int[] { 1, 2, 4, 8 }) {
+				Configuration candidate = base.copyWith(
+						base.getSchedulingPolicy(), base.getAssignmentPolicy(),
+						base.getConcurrencyProtocol(), cores);
+				results.add(runVariant(cores + (cores == 1 ? " Core" : " Cores"), candidate));
+			}
+		}
+		}
+		return results;
+	}
+
+	private static ComparisonResult runVariant(String label, Configuration cfg) {
+		Simulation sim = new Simulation(cfg, null);
+		sim.end();
+		State last = sim.getCurrentState();
+		boolean deadlock = (last != null && last.isDeadlock());
+		Statistics stats = sim.computeStatistics();
+
+		int dlTotal = 0;
+		int dlMet = 0;
+		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
+			if (ps.isDeadlineConfigured()) {
+				dlTotal++;
+				if (ps.isDeadlineMet()) {
+					dlMet++;
+				}
+			}
+		}
+		int ticks = Math.max(0, sim.getDuration() - 1);
+		return new ComparisonResult(
+				label,
+				ticks,
+				deadlock,
+				stats.getThroughput(),
+				stats.getAverageWaitingTime(),
+				stats.getAverageResponseTime(),
+				stats.getAverageTurnAround(),
+				dlMet,
+				dlTotal);
+	}
+}

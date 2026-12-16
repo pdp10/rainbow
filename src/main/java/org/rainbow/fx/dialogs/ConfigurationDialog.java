@@ -74,6 +74,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private final ComboBox<String> schedCombo = new ComboBox<String>();
 	private final ComboBox<String> assignCombo = new ComboBox<String>();
 	private final Spinner<Integer> quantumSpinner = new Spinner<Integer>(1, RainbowConfig.getMaxQuantum(), 2);
+	private final Spinner<Integer> coresSpinner = new Spinner<Integer>(1, 16, 1);
+	private final TextField horizonField = new TextField("0");
 	private final ComboBox<ConcurrencyProtocol> protocolCombo = new ComboBox<ConcurrencyProtocol>();
 	private final TextField titleField = new TextField();
 	private final TextField descriptionField = new TextField();
@@ -157,6 +159,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		}
 		int ts = Math.max(1, existing.getTimeSlice());
 		quantumSpinner.getValueFactory().setValue(Math.min(ts, RainbowConfig.getMaxQuantum()));
+		coresSpinner.getValueFactory().setValue(Math.max(1, Math.min(16, existing.getCpuCores())));
+		horizonField.setText(String.valueOf(existing.getPeriodicHorizon()));
 
 		ArrayList<SimulatedProcess> copiedProcs = new ArrayList<SimulatedProcess>();
 		for (SimulatedProcess p : existing.getProcesses()) {
@@ -215,15 +219,18 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		titleField.setPromptText("Optional scenario title");
 		descriptionField.setPromptText("Optional workload description");
 		quantumSpinner.setEditable(true);
+		coresSpinner.setEditable(true);
 		quantumSpinner.setTooltip(new Tooltip(Language.getOnlyForTimeSharingPoliciesTT()));
 		protocolCombo.setTooltip(new Tooltip(Language.getICPPTT()));
 
 		grid.addRow(0, new Label(Language.getSchedulingPolicy()), schedCombo);
 		grid.addRow(1, new Label(Language.getAssignmentPolicy()), assignCombo);
 		grid.addRow(2, new Label(Language.getQuantum()), quantumSpinner);
-		grid.addRow(3, new Label("Lock Protocol"), protocolCombo);
-		grid.addRow(4, new Label("Scenario Title"), titleField);
-		grid.addRow(5, new Label("Description"), descriptionField);
+		grid.addRow(3, new Label(Language.getLockProtocol()), protocolCombo);
+		grid.addRow(4, new Label(Language.getCpuCores()), coresSpinner);
+		grid.addRow(5, new Label(Language.getPeriodicHorizon()), horizonField);
+		grid.addRow(6, new Label(Language.getScenarioTitle()), titleField);
+		grid.addRow(7, new Label(Language.getScenarioDescription()), descriptionField);
 
 		protocolCombo.valueProperty().addListener((obs, o, proto) -> {
 			String prev = schedCombo.getValue();
@@ -258,12 +265,18 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		cExec.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getExecutionTime())));
 		TableColumn<SimulatedProcess, String> cPrio = new TableColumn<SimulatedProcess, String>(Language.getBasePriority());
 		cPrio.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getInitialPriority())));
-		TableColumn<SimulatedProcess, String> cClass = new TableColumn<SimulatedProcess, String>("Class");
+		TableColumn<SimulatedProcess, String> cClass = new TableColumn<SimulatedProcess, String>(Language.getSchedulingClass());
 		cClass.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSchedulingClass().getDisplayName()));
-		TableColumn<SimulatedProcess, String> cDeadline = new TableColumn<SimulatedProcess, String>("Deadline");
+		TableColumn<SimulatedProcess, String> cDeadline = new TableColumn<SimulatedProcess, String>(Language.getDeadline());
 		cDeadline.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().hasExplicitDeadline() ? String.valueOf(c.getValue().getRelativeDeadline()) : "--"));
-		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass, cDeadline);
+		TableColumn<SimulatedProcess, String> cPeriod = new TableColumn<SimulatedProcess, String>(Language.getPeriod());
+		cPeriod.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getPeriod() > 0 ? String.valueOf(c.getValue().getPeriod()) : "--"));
+		TableColumn<SimulatedProcess, String> cRuntime = new TableColumn<SimulatedProcess, String>(Language.getRuntimeBudget());
+		cRuntime.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getRuntimeBudget() > 0 ? String.valueOf(c.getValue().getRuntimeBudget()) : "--"));
+		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass, cDeadline, cPeriod, cRuntime);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TextField nameField = new TextField("P" + processCounter);
@@ -274,6 +287,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		classCombo.getItems().setAll(SchedulingClass.values());
 		classCombo.setValue(SchedulingClass.AUTO);
 		TextField deadlineField = new TextField("0");
+		TextField periodField = new TextField("0");
+		TextField runtimeField = new TextField("0");
 
 		Button addBtn = new Button(Language.getAdd());
 		Button updateBtn = new Button(Language.getModify());
@@ -287,6 +302,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				prioField.setText(String.valueOf(sel.getInitialPriority()));
 				classCombo.setValue(sel.getSchedulingClass());
 				deadlineField.setText(String.valueOf(sel.getRelativeDeadline()));
+				periodField.setText(String.valueOf(sel.getPeriod()));
+				runtimeField.setText(String.valueOf(sel.getRuntimeBudget()));
 			}
 		});
 
@@ -295,27 +312,11 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				errorLabel.setText("Max processes limit reached.");
 				return;
 			}
-			String name = nameField.getText().trim();
-			if (name.isEmpty() || processList.stream().anyMatch(p -> p.getName().equals(name))) {
-				errorLabel.setText("Process name must be unique and non-empty.");
+			SimulatedProcess added = buildValidatedProcess(null, nameField, actField, execField,
+					prioField, classCombo, deadlineField, periodField, runtimeField);
+			if (added == null) {
 				return;
 			}
-			if (InputControl.isProcessWrong(actField.getText().trim(), execField.getText().trim(), prioField.getText().trim())) {
-				errorLabel.setText(Language.getER004() + " / " + Language.getER005());
-				return;
-			}
-			Integer dl = parseNonNegative(deadlineField.getText().trim());
-			if (dl == null) {
-				errorLabel.setText("Deadline must be a non-negative integer.");
-				return;
-			}
-			SimulatedProcess added = new SimulatedProcess(
-					name,
-					Integer.parseInt(actField.getText().trim()),
-					Integer.parseInt(execField.getText().trim()),
-					Integer.parseInt(prioField.getText().trim()));
-			added.setSchedulingClass(classCombo.getValue());
-			added.setRelativeDeadline(dl);
 			processList.add(added);
 			processCounter++;
 			nameField.setText("P" + processCounter);
@@ -327,26 +328,19 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			if (sel == null) {
 				return;
 			}
-			String name = nameField.getText().trim();
-			if (name.isEmpty() || processList.stream().anyMatch(p -> p != sel && p.getName().equals(name))) {
-				errorLabel.setText("Process name must be unique and non-empty.");
+			SimulatedProcess probe = buildValidatedProcess(sel, nameField, actField, execField,
+					prioField, classCombo, deadlineField, periodField, runtimeField);
+			if (probe == null) {
 				return;
 			}
-			if (InputControl.isProcessWrong(actField.getText().trim(), execField.getText().trim(), prioField.getText().trim())) {
-				errorLabel.setText(Language.getER004() + " / " + Language.getER005());
-				return;
-			}
-			Integer dl = parseNonNegative(deadlineField.getText().trim());
-			if (dl == null) {
-				errorLabel.setText("Deadline must be a non-negative integer.");
-				return;
-			}
-			sel.setName(name);
-			sel.setActivationTime(Integer.parseInt(actField.getText().trim()));
-			sel.setExecutionTime(Integer.parseInt(execField.getText().trim()));
-			sel.setInitialPriority(Integer.parseInt(prioField.getText().trim()));
-			sel.setSchedulingClass(classCombo.getValue());
-			sel.setRelativeDeadline(dl);
+			sel.setName(probe.getName());
+			sel.setActivationTime(probe.getActivationTime());
+			sel.setExecutionTime(probe.getExecutionTime());
+			sel.setInitialPriority(probe.getInitialPriority());
+			sel.setSchedulingClass(probe.getSchedulingClass());
+			sel.setRelativeDeadline(probe.getRelativeDeadline());
+			sel.setPeriod(probe.getPeriod());
+			sel.setRuntimeBudget(probe.getRuntimeBudget());
 			table.refresh();
 			errorLabel.setText("");
 		});
@@ -365,7 +359,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		form.setVgap(8);
 		form.addRow(0, new Label(Language.getName()), nameField, new Label(Language.getActivationTime()), actField);
 		form.addRow(1, new Label(Language.getExecutionTime()), execField, new Label(Language.getBasePriority()), prioField);
-		form.addRow(2, new Label("Class"), classCombo, new Label("Deadline (0=none)"), deadlineField);
+		form.addRow(2, new Label(Language.getSchedulingClass()), classCombo, new Label(Language.getDeadline() + " (0=none)"), deadlineField);
+		form.addRow(3, new Label(Language.getPeriod() + " (0=none)"), periodField, new Label(Language.getRuntimeBudget() + " (0=auto)"), runtimeField);
 		HBox actions = new HBox(8, addBtn, updateBtn, removeBtn);
 		VBox box = new VBox(10, table, form, actions);
 		VBox.setVgrow(table, Priority.ALWAYS);
@@ -398,37 +393,51 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		preemptiveBox.selectedProperty().addListener((obs, o, isPre) -> ceilField.setDisable(isPre));
 
 		Button addBtn = new Button(Language.getAdd());
+		Button updateBtn = new Button(Language.getModify());
 		Button removeBtn = new Button(Language.getRemove());
+
+		table.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
+			if (sel != null) {
+				nameField.setText(sel.getName());
+				preemptiveBox.setSelected(sel instanceof PreemptiveResource);
+				multField.setText(String.valueOf(sel.getMultiplicity()));
+				ceilField.setText(sel instanceof NoPreemptiveResource npr
+						? String.valueOf(npr.getCeilingPriority())
+						: "0");
+			}
+		});
 
 		addBtn.setOnAction(e -> {
 			if (resourceList.size() >= RainbowConfig.getMaxResourcesNumber()) {
 				errorLabel.setText("Max resources limit reached.");
 				return;
 			}
-			String name = nameField.getText().trim();
-			if (name.isEmpty() || resourceList.stream().anyMatch(r -> r.getName().equals(name))) {
-				errorLabel.setText("Resource name must be unique and non-empty.");
+			Resource created = buildValidatedResource(null, nameField, preemptiveBox, multField, ceilField);
+			if (created == null) {
 				return;
 			}
-			boolean pre = preemptiveBox.isSelected();
-			if (pre) {
-				if (InputControl.isPreemptiveResourceWrong(multField.getText().trim())) {
-					errorLabel.setText(Language.getER007());
-					return;
-				}
-				resourceList.add(new PreemptiveResource(name, Integer.parseInt(multField.getText().trim())));
-			} else {
-				if (InputControl.isNoPreemptiveResourceWrong(multField.getText().trim(), ceilField.getText().trim())) {
-					errorLabel.setText(Language.getER007() + " / " + Language.getER008());
-					return;
-				}
-				resourceList.add(new NoPreemptiveResource(
-						name,
-						Integer.parseInt(multField.getText().trim()),
-						Integer.parseInt(ceilField.getText().trim())));
-			}
+			resourceList.add(created);
 			resourceCounter++;
 			nameField.setText("R" + resourceCounter);
+			errorLabel.setText("");
+		});
+
+		updateBtn.setOnAction(e -> {
+			int idx = table.getSelectionModel().getSelectedIndex();
+			if (idx < 0) {
+				return;
+			}
+			Resource sel = resourceList.get(idx);
+			Resource replacement = buildValidatedResource(sel, nameField, preemptiveBox, multField, ceilField);
+			if (replacement == null) {
+				return;
+			}
+			resourceList.set(idx, replacement);
+			for (AccessEntry entry : accessList) {
+				if (entry.resource == sel) {
+					entry.resource = replacement;
+				}
+			}
 			errorLabel.setText("");
 		});
 
@@ -447,7 +456,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		form.addRow(0, new Label(Language.getName()), nameField, preemptiveBox);
 		form.addRow(1, new Label(Language.getMultiplicity()), multField,
 				new Label(Language.getCeilingPriority()), ceilField);
-		HBox actions = new HBox(8, addBtn, removeBtn);
+		HBox actions = new HBox(8, addBtn, updateBtn, removeBtn);
 		VBox box = new VBox(10, table, form, actions);
 		VBox.setVgrow(table, Priority.ALWAYS);
 		box.setPadding(new Insets(10));
@@ -465,7 +474,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		cReq.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().requestTime)));
 		TableColumn<AccessEntry, String> cDur = new TableColumn<AccessEntry, String>(Language.getRequestDuration());
 		cDur.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().duration)));
-		TableColumn<AccessEntry, String> cMode = new TableColumn<AccessEntry, String>("Mode");
+		TableColumn<AccessEntry, String> cMode = new TableColumn<AccessEntry, String>(Language.getAccessMode());
 		cMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().mode.getXmlToken()));
 		table.getColumns().addAll(cProc, cRes, cReq, cDur, cMode);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -479,39 +488,41 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		modeCombo.setValue(AccessMode.EXCLUSIVE);
 
 		Button addBtn = new Button(Language.getAdd());
+		Button updateBtn = new Button(Language.getModify());
 		Button removeBtn = new Button(Language.getRemove());
 
-		addBtn.setOnAction(e -> {
-			SimulatedProcess proc = procCombo.getValue();
-			Resource res = resCombo.getValue();
-			if (proc == null || res == null) {
-				errorLabel.setText("Select both a process and a resource.");
-				return;
+		table.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
+			if (sel != null) {
+				procCombo.setValue(sel.process);
+				resCombo.setValue(sel.resource);
+				reqField.setText(String.valueOf(sel.requestTime));
+				durField.setText(String.valueOf(sel.duration));
+				modeCombo.setValue(sel.mode);
 			}
-			if (InputControl.isAccessWrong(
-					String.valueOf(proc.getActivationTime()),
-					String.valueOf(proc.getExecutionTime()),
-					reqField.getText().trim(),
-					durField.getText().trim())) {
-				errorLabel.setText(Language.getER006() + " / " + Language.getER009());
-				return;
-			}
-			int rt = Integer.parseInt(reqField.getText().trim());
-			int dur = Integer.parseInt(durField.getText().trim());
+		});
 
-			// Validate against existing accesses for this process using SimulatedProcess rules
-			SimulatedProcess probe = new SimulatedProcess(
-					proc.getName(), proc.getActivationTime(), proc.getExecutionTime(), proc.getInitialPriority());
-			for (AccessEntry entry : accessList) {
-				if (entry.process == proc) {
-					probe.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration);
-				}
-			}
-			if (!probe.addNewAccessRequest(res, rt, dur, modeCombo.getValue())) {
-				errorLabel.setText(Language.getER010());
+		addBtn.setOnAction(e -> {
+			AccessEntry entry = validateAccessEntry(null, procCombo.getValue(), resCombo.getValue(),
+					reqField.getText().trim(), durField.getText().trim(), modeCombo.getValue());
+			if (entry == null) {
 				return;
 			}
-			accessList.add(new AccessEntry(proc, res, rt, dur, modeCombo.getValue()));
+			accessList.add(entry);
+			errorLabel.setText("");
+		});
+
+		updateBtn.setOnAction(e -> {
+			int idx = table.getSelectionModel().getSelectedIndex();
+			if (idx < 0) {
+				return;
+			}
+			AccessEntry sel = accessList.get(idx);
+			AccessEntry updated = validateAccessEntry(sel, procCombo.getValue(), resCombo.getValue(),
+					reqField.getText().trim(), durField.getText().trim(), modeCombo.getValue());
+			if (updated == null) {
+				return;
+			}
+			accessList.set(idx, updated);
 			errorLabel.setText("");
 		});
 
@@ -528,8 +539,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		form.setVgap(8);
 		form.addRow(0, new Label(Language.getProcess()), procCombo, new Label(Language.getResource()), resCombo);
 		form.addRow(1, new Label(Language.getRequestTime()), reqField, new Label(Language.getRequestDuration()), durField);
-		form.addRow(2, new Label("Mode"), modeCombo);
-		HBox actions = new HBox(8, addBtn, removeBtn);
+		form.addRow(2, new Label(Language.getAccessMode()), modeCombo);
+		HBox actions = new HBox(8, addBtn, updateBtn, removeBtn);
 		VBox box = new VBox(10, table, form, actions);
 		VBox.setVgrow(table, Priority.ALWAYS);
 		box.setPadding(new Insets(10));
@@ -553,10 +564,98 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				finalRes,
 				quantum);
 		cfg.setConcurrencyProtocol(protocolCombo.getValue());
+		cfg.setCpuCores(coresSpinner.getValue() != null ? coresSpinner.getValue() : 1);
+		Integer horizon = parseNonNegative(horizonField.getText().trim());
+		cfg.setPeriodicHorizon(horizon != null ? horizon : 0);
 		cfg.setTitle(titleField.getText());
 		cfg.setCategory(existingCategory);
 		cfg.setDescription(descriptionField.getText());
 		return cfg;
+	}
+
+	private SimulatedProcess buildValidatedProcess(SimulatedProcess ignoreSelf, TextField nameField,
+			TextField actField, TextField execField, TextField prioField,
+			ComboBox<SchedulingClass> classCombo, TextField deadlineField,
+			TextField periodField, TextField runtimeField) {
+		String name = nameField.getText().trim();
+		if (name.isEmpty() || processList.stream().anyMatch(p -> p != ignoreSelf && p.getName().equals(name))) {
+			errorLabel.setText("Process name must be unique and non-empty.");
+			return null;
+		}
+		if (InputControl.isProcessWrong(actField.getText().trim(), execField.getText().trim(), prioField.getText().trim())) {
+			errorLabel.setText(Language.getER004() + " / " + Language.getER005());
+			return null;
+		}
+		Integer dl = parseNonNegative(deadlineField.getText().trim());
+		Integer period = parseNonNegative(periodField.getText().trim());
+		Integer runtime = parseNonNegative(runtimeField.getText().trim());
+		if (dl == null || period == null || runtime == null) {
+			errorLabel.setText("Deadline, period, and runtime must be non-negative integers.");
+			return null;
+		}
+		SimulatedProcess proc = new SimulatedProcess(
+				name,
+				Integer.parseInt(actField.getText().trim()),
+				Integer.parseInt(execField.getText().trim()),
+				Integer.parseInt(prioField.getText().trim()));
+		proc.setSchedulingClass(classCombo.getValue());
+		proc.setRelativeDeadline(dl);
+		proc.setPeriod(period);
+		proc.setRuntimeBudget(runtime);
+		return proc;
+	}
+
+	private Resource buildValidatedResource(Resource ignoreSelf, TextField nameField,
+			CheckBox preemptiveBox, TextField multField, TextField ceilField) {
+		String name = nameField.getText().trim();
+		if (name.isEmpty() || resourceList.stream().anyMatch(r -> r != ignoreSelf && r.getName().equals(name))) {
+			errorLabel.setText("Resource name must be unique and non-empty.");
+			return null;
+		}
+		if (preemptiveBox.isSelected()) {
+			if (InputControl.isPreemptiveResourceWrong(multField.getText().trim())) {
+				errorLabel.setText(Language.getER007());
+				return null;
+			}
+			return new PreemptiveResource(name, Integer.parseInt(multField.getText().trim()));
+		}
+		if (InputControl.isNoPreemptiveResourceWrong(multField.getText().trim(), ceilField.getText().trim())) {
+			errorLabel.setText(Language.getER007() + " / " + Language.getER008());
+			return null;
+		}
+		return new NoPreemptiveResource(
+				name,
+				Integer.parseInt(multField.getText().trim()),
+				Integer.parseInt(ceilField.getText().trim()));
+	}
+
+	private AccessEntry validateAccessEntry(AccessEntry ignoreSelf, SimulatedProcess proc, Resource res,
+			String reqText, String durText, AccessMode mode) {
+		if (proc == null || res == null) {
+			errorLabel.setText("Select both a process and a resource.");
+			return null;
+		}
+		if (InputControl.isAccessWrong(
+				String.valueOf(proc.getActivationTime()),
+				String.valueOf(proc.getExecutionTime()),
+				reqText, durText)) {
+			errorLabel.setText(Language.getER006() + " / " + Language.getER009());
+			return null;
+		}
+		int rt = Integer.parseInt(reqText);
+		int dur = Integer.parseInt(durText);
+		SimulatedProcess probe = new SimulatedProcess(
+				proc.getName(), proc.getActivationTime(), proc.getExecutionTime(), proc.getInitialPriority());
+		for (AccessEntry entry : accessList) {
+			if (entry != ignoreSelf && entry.process == proc) {
+				probe.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration, entry.mode);
+			}
+		}
+		if (!probe.addNewAccessRequest(res, rt, dur, mode)) {
+			errorLabel.setText(Language.getER010());
+			return null;
+		}
+		return new AccessEntry(proc, res, rt, dur, mode);
 	}
 
 	private static Integer parseNonNegative(String text) {

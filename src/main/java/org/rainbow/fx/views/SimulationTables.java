@@ -153,14 +153,16 @@ public class SimulationTables {
 		Map<String, String> blockedMap = new HashMap<String, String>();
 
 		if (state != null) {
-			if (state.getRunning() != null) {
-				stateMap.put(state.getRunning().getId(), Language.getExecutingState());
+			for (SimulatedProcess running : state.getRunningProcesses()) {
+				if (running != null) {
+					stateMap.put(running.getId(), Language.getExecutingState());
+				}
 			}
 			if (state.getReady() != null) {
 				for (SimulatedProcess p : state.getReady()) {
 					if (p.getActivationTime() != -1) {
 						stateMap.put(p.getId(), Language.getReadyState());
-						readyRows.add(toProcessRow(p, Language.getReadyState()));
+						readyRows.add(toProcessRow(p, Language.getReadyState(), state));
 					}
 				}
 			}
@@ -192,7 +194,7 @@ public class SimulationTables {
 			if (state.getTerminated() != null) {
 				for (SimulatedProcess p : state.getTerminated()) {
 					stateMap.put(p.getId(), Language.getTerminatedState());
-					termRows.add(toProcessRow(p, Language.getTerminatedState()));
+					termRows.add(toProcessRow(p, Language.getTerminatedState(), state));
 				}
 			}
 		}
@@ -200,7 +202,7 @@ public class SimulationTables {
 		List<ProcessRow> allProcRows = new ArrayList<ProcessRow>(configuredProcesses.size());
 		for (SimulatedProcess p : configuredProcesses) {
 			String st = stateMap.getOrDefault(p.getId(), Language.getToActivateState());
-			allProcRows.add(toProcessRow(p, st));
+			allProcRows.add(toProcessRow(p, st, state));
 		}
 		processesTable.setItems(FXCollections.observableArrayList(allProcRows));
 		readyTable.setItems(FXCollections.observableArrayList(readyRows));
@@ -221,17 +223,22 @@ public class SimulationTables {
 		resourcesTable.setItems(FXCollections.observableArrayList(resRows));
 	}
 
-	private static ProcessRow toProcessRow(SimulatedProcess p, String state) {
+	private static ProcessRow toProcessRow(SimulatedProcess p, String stateLabel, State simState) {
 		String cls = (p.getSchedulingClass() != SchedulingClass.AUTO)
 				? p.getSchedulingClass().getDisplayName()
 				: "--";
+		int basePrio = p.getInitialPriority();
+		Integer active = (simState != null) ? simState.getActivePriorities().get(p.getId()) : null;
+		String prioText = (active != null && active.intValue() != basePrio)
+				? basePrio + " \u2192 " + active + " \u2191"
+				: String.valueOf(basePrio);
 		return new ProcessRow(
 				p.getName(),
 				String.valueOf(p.getActivationTime()),
 				String.valueOf(p.getExecutionTime()),
-				String.valueOf(p.getInitialPriority()),
+				prioText,
 				cls,
-				state);
+				stateLabel);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -252,7 +259,8 @@ public class SimulationTables {
 		I18n.bind(cPrio.textProperty(), Language::getBasePriority);
 		cPrio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().priority));
 
-		TableColumn<ProcessRow, String> cClass = new TableColumn<ProcessRow, String>("Class");
+		TableColumn<ProcessRow, String> cClass = new TableColumn<ProcessRow, String>();
+		I18n.bind(cClass.textProperty(), Language::getSchedulingClass);
 		cClass.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().schedClass));
 
 		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass);
