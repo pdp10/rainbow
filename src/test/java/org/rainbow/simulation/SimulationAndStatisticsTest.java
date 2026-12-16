@@ -1,0 +1,209 @@
+package org.rainbow.simulation;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.LinkedList;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.Id;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.Resource;
+import org.rainbow.data.ResourceAttribution;
+import org.rainbow.data.SimulatedProcess;
+
+/**
+ * Unit tests for {@code org.rainbow.simulation} ({@link State}, {@link Evolution},
+ * {@link ProcessStatistics}, and {@link Statistics}).
+ */
+class SimulationAndStatisticsTest {
+
+	@BeforeEach
+	void resetIds() {
+		Id.resetCounter();
+	}
+
+	@Test
+	void stateClampsDurationAndStoresCollectionsAndFlags() {
+		State zero = new State(0);
+		assertEquals(1, zero.getDuration());
+		State neg = new State(-5);
+		assertEquals(1, neg.getDuration());
+
+		State state = new State(4);
+		assertEquals(4, state.getDuration());
+
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 4, 1);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 1, 3, 2);
+		ArrayList<SimulatedProcess> ready = new ArrayList<>();
+		ready.add(p2);
+		ArrayList<SimulatedProcess> terminated = new ArrayList<>();
+		ArrayList<ResourceAttribution> attributed = new ArrayList<>();
+		ArrayList<ResourceAttribution> blocked = new ArrayList<>();
+
+		state.setRunning(p1);
+		state.setReady(ready);
+		state.setTerminated(terminated);
+		state.setAttributedResources(attributed);
+		state.setBlocked(blocked);
+		state.setDeadlock(true);
+		state.setPriorityInversion(true);
+		state.setCeilingPriorityViolation(true);
+
+		assertSame(p1, state.getRunning());
+		assertSame(ready, state.getReady());
+		assertSame(terminated, state.getTerminated());
+		assertSame(attributed, state.getAttributedResources());
+		assertSame(blocked, state.getBlockedQueues());
+		assertTrue(state.getDeadlock());
+		assertTrue(state.getPriorityInversion());
+		assertTrue(state.getCeilingPriorityViolation());
+	}
+
+	@Test
+	void evolutionSupportsForwardBackwardAndStartNavigation() {
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(new SimulatedProcess("P1", 0, 2, 1));
+		procs.add(new SimulatedProcess("P2", 0, 2, 1));
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "First In First Out",
+				procs, new ArrayList<Resource>());
+
+		Evolution evo = new Evolution(cfg);
+		// P1 (2 ticks) + P2 (2 ticks) + final terminated state (1 tick) = 5 ticks
+		assertEquals(5, evo.getDuration());
+		assertNull(evo.backward());
+
+		State s0 = evo.forward();
+		State s1 = evo.forward();
+		assertNotNull(s0);
+		assertSame(s0, s1);
+		assertEquals("P1", s0.getRunning().getName());
+
+		State s2 = evo.forward();
+		State s3 = evo.forward();
+		assertEquals("P2", s2.getRunning().getName());
+		assertEquals("P2", s3.getRunning().getName());
+
+		State s4 = evo.forward();
+		assertNull(s4.getRunning());
+		assertEquals(2, s4.getTerminated().size());
+		assertNull(evo.forward());
+
+		// Step backward
+		assertSame(s3, evo.backward());
+		assertSame(s2, evo.backward());
+		assertSame(s1, evo.backward());
+		assertSame(s0, evo.backward());
+		assertNull(evo.backward());
+
+		// Forward again then reset with start()
+		assertSame(s0, evo.forward());
+		evo.start();
+		assertSame(s0, evo.forward());
+	}
+
+	@Test
+	void processStatisticsComputesMetricsForCompletedAndPartialProcesses() {
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 2, 1);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 1, 3, 1);
+		SimulatedProcess p3 = new SimulatedProcess("P3", 2, 2, 1);
+
+		// Timeline: [P1, P1, P2, P2] (len = 4)
+		// P1: executed 2 (completed at t=2), activation=0 => waiting=0, response=0, turnaround=2, cpu%=50
+		// P2: executed 2 of 3 (not completed), activation=1 => waiting=4-1-2=1, response=2-1=1, turnaround=-1
+		// P3: executed 0 of 2 (not started), activation=2 => waiting=4-2-0=2, response=-1, turnaround=-1
+		LinkedList<SimulatedProcess> executed = new LinkedList<>();
+		executed.add(p1);
+		executed.add(p1);
+		executed.add(p2);
+		executed.add(p2);
+
+		ProcessStatistics ps1 = new ProcessStatistics(p1, executed);
+		assertSame(p1, ps1.getProcess());
+		assertEquals(2, ps1.getCPUUsage());
+		assertEquals(50.0, ps1.getCPUUsagePercent(), 0.001);
+		assertEquals(0, ps1.getWaitingTime());
+		assertEquals(0, ps1.getResponseTime());
+		assertEquals(2, ps1.getTurnAround());
+
+		ProcessStatistics ps2 = new ProcessStatistics(p2, executed);
+		assertEquals(2, ps2.getCPUUsage());
+		assertEquals(50.0, ps2.getCPUUsagePercent(), 0.001);
+		assertEquals(1, ps2.getWaitingTime());
+		assertEquals(1, ps2.getResponseTime());
+		assertEquals(-1, ps2.getTurnAround());
+
+		ProcessStatistics ps3 = new ProcessStatistics(p3, executed);
+		assertEquals(0, ps3.getCPUUsage());
+		assertEquals(0.0, ps3.getCPUUsagePercent(), 0.001);
+		assertEquals(2, ps3.getWaitingTime());
+		assertEquals(-1, ps3.getResponseTime());
+		assertEquals(-1, ps3.getTurnAround());
+	}
+
+	@Test
+	void statisticsAggregatesCompletedSimulationAndIgnoresDummyReadyEntries() {
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 2, 1);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 4, 1);
+		SimulatedProcess dummy = new SimulatedProcess("dummy", -1, 1, 0);
+
+		LinkedList<SimulatedProcess> executed = new LinkedList<>();
+		executed.add(p1);
+		executed.add(p1);
+		executed.add(p2);
+		executed.add(p2);
+		executed.add(p2);
+		executed.add(p2);
+
+		State finalState = new State(1);
+		ArrayList<SimulatedProcess> ready = new ArrayList<>();
+		ready.add(dummy);
+		ArrayList<SimulatedProcess> terminated = new ArrayList<>();
+		terminated.add(p1);
+		terminated.add(p2);
+		finalState.setReady(ready);
+		finalState.setBlocked(new ArrayList<ResourceAttribution>());
+		finalState.setTerminated(terminated);
+
+		Statistics stats = new Statistics(finalState, executed);
+		assertEquals(2, stats.getProcessesStatistics().size());
+		// P1: wait=0, resp=0, ta=2; P2: wait=2, resp=2, ta=6
+		assertEquals(1.0, stats.getWaitingTimeAV(), 0.001);
+		assertEquals(1.0, stats.getResponseTimeAV(), 0.001);
+		assertEquals(4.0, stats.getTurnAroundAV(), 0.001);
+		assertEquals(100.0 * 2 / 6, stats.getThroughput(), 0.001);
+	}
+
+	@Test
+	void evolutionUsesIcppSchedulerWhenEnabled() {
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 4, 1);
+		SimulatedProcess high = new SimulatedProcess("High", 1, 2, 5);
+		NoPreemptiveResource res = new NoPreemptiveResource("R1", 1, 8);
+		assertTrue(low.addNewAccessRequest(res, 0, 3));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(low);
+		procs.add(high);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(res);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First",
+				procs, resources);
+		cfg.setICPP(true);
+
+		Evolution evo = new Evolution(cfg);
+		boolean sawPriorityInversion = false;
+		State s;
+		while ((s = evo.forward()) != null) {
+			if (s.getPriorityInversion()) {
+				sawPriorityInversion = true;
+			}
+		}
+		assertTrue(sawPriorityInversion);
+	}
+}

@@ -1,0 +1,209 @@
+package org.rainbow.scheduler;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+import java.util.LinkedList;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.Id;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.PreemptiveResource;
+import org.rainbow.data.Resource;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.simulation.State;
+
+/**
+ * Tests for {@link RainbowScheduler} and {@link RainbowICPPScheduler} covering
+ * idle intervals, resource contention, deadlock detection, and ICPP semantics.
+ */
+class SchedulerAndICPPTest {
+
+	@BeforeEach
+	void resetIds() {
+		Id.resetCounter();
+	}
+
+	@Test
+	void schedulerProducesIdleStatesBeforeActivationAndBetweenGaps() {
+		SimulatedProcess p1 = new SimulatedProcess("P1", 2, 2, 1);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 6, 1, 1);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(p1);
+		procs.add(p2);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "First In First Out",
+				procs, new ArrayList<Resource>());
+
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		int totalTicks = 0;
+		int idleTicks = 0;
+		int p1Ticks = 0;
+		int p2Ticks = 0;
+		for (State s : states) {
+			totalTicks += s.getDuration();
+			if (s.getRunning() == null) {
+				idleTicks += s.getDuration();
+			} else if ("P1".equals(s.getRunning().getName())) {
+				p1Ticks += s.getDuration();
+			} else if ("P2".equals(s.getRunning().getName())) {
+				p2Ticks += s.getDuration();
+			}
+		}
+		// t=0..2 idle (2), t=2..4 P1 (2), t=4..6 idle (2), t=6..7 P2 (1), t=7..8 final terminated state (1)
+		assertEquals(8, totalTicks);
+		assertEquals(5, idleTicks);
+		assertEquals(2, p1Ticks);
+		assertEquals(1, p2Ticks);
+	}
+
+	@Test
+	void schedulerDetectsDeadlockOnCircularNonPreemptiveRequests() {
+		NoPreemptiveResource r1 = new NoPreemptiveResource("R1", 1, 10);
+		NoPreemptiveResource r2 = new NoPreemptiveResource("R2", 1, 10);
+
+		// P1 holds R1 at t=0..4 and requests R2 at t=1..3
+		// P2 holds R2 at t=0..4 and requests R1 at t=1..3
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 5, 1);
+		assertTrue(p1.addNewAccessRequest(r1, 0, 4));
+		assertTrue(p1.addNewAccessRequest(r2, 1, 2));
+
+		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 5, 1);
+		assertTrue(p2.addNewAccessRequest(r2, 0, 4));
+		assertTrue(p2.addNewAccessRequest(r1, 1, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(p1);
+		procs.add(p2);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(r1);
+		resources.add(r2);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Round Robin", procs, resources, 1);
+
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		assertFalse(states.isEmpty());
+		assertTrue(states.getLast().getDeadlock(), "Final state should flag deadlock");
+	}
+
+	@Test
+	void schedulerAllowsSharedPreemptiveResourceWithPreemption() {
+		PreemptiveResource shared = new PreemptiveResource("Bus", 1);
+
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 4, 1);
+		assertTrue(low.addNewAccessRequest(shared, 0, 3));
+
+		SimulatedProcess high = new SimulatedProcess("High", 1, 2, 10);
+		assertTrue(high.addNewAccessRequest(shared, 0, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(low);
+		procs.add(high);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(shared);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, resources);
+
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		State last = states.getLast();
+		assertFalse(last.getDeadlock());
+		assertEquals(2, last.getTerminated().size());
+	}
+
+	@Test
+	void schedulerUsesHpfAssignWhenConfigured() {
+		NoPreemptiveResource res = new NoPreemptiveResource("Printer", 1, 10);
+
+		SimulatedProcess holder = new SimulatedProcess("Holder", 0, 4, 10);
+		assertTrue(holder.addNewAccessRequest(res, 0, 3));
+
+		SimulatedProcess lowWaiter = new SimulatedProcess("LowWaiter", 0, 3, 1);
+		assertTrue(lowWaiter.addNewAccessRequest(res, 1, 2));
+
+		SimulatedProcess midWaiter = new SimulatedProcess("MidWaiter", 0, 3, 5);
+		assertTrue(midWaiter.addNewAccessRequest(res, 1, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(holder);
+		procs.add(lowWaiter);
+		procs.add(midWaiter);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(res);
+
+		Configuration cfg = new Configuration(
+				"Highest Priority First", "Round Robin", procs, resources, 1);
+
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		State last = states.getLast();
+		assertFalse(last.getDeadlock());
+		assertEquals(3, last.getTerminated().size());
+		// MidWaiter has higher priority than LowWaiter so it finishes before LowWaiter
+		assertEquals("MidWaiter", last.getTerminated().get(1).getName());
+		assertEquals("LowWaiter", last.getTerminated().get(2).getName());
+	}
+
+	@Test
+	void icppSchedulerFlagsCeilingPriorityViolationWhenProcessPriorityExceedsCeiling() {
+		NoPreemptiveResource res = new NoPreemptiveResource("R1", 1, 3);
+		SimulatedProcess high = new SimulatedProcess("High", 0, 3, 10);
+		assertTrue(high.addNewAccessRequest(res, 0, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(high);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(res);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, resources);
+		cfg.setICPP(true);
+
+		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
+		boolean sawViolation = false;
+		for (State s : states) {
+			if (s.getCeilingPriorityViolation()) {
+				sawViolation = true;
+			}
+		}
+		assertTrue(sawViolation);
+	}
+
+	@Test
+	void icppSchedulerPreventsPreemptionWhileHoldingCeilingResourceAndRestoresPriority() {
+		NoPreemptiveResource res = new NoPreemptiveResource("R1", 1, 10);
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 5, 1);
+		assertTrue(low.addNewAccessRequest(res, 0, 2));
+
+		SimulatedProcess med = new SimulatedProcess("Med", 1, 1, 5);
+		SimulatedProcess high = new SimulatedProcess("High", 3, 1, 3);
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(low);
+		procs.add(med);
+		procs.add(high);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(res);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, resources);
+		cfg.setICPP(true);
+
+		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
+		ArrayList<String> timeline = new ArrayList<>();
+		for (State s : states) {
+			for (int i = 0; i < s.getDuration(); i++) {
+				if (s.getRunning() != null) {
+					timeline.add(s.getRunning().getName());
+				}
+			}
+		}
+		// t=0..2: Low holds R1 with ceiling 10 -> Med (prio 5) arriving at t=1 cannot preempt Low.
+		// t=2: Low releases R1 -> priority drops back to 1.
+		// t=3: High (prio 3) arrives -> preempts Low (now prio 1); extract() picks Med (prio 5) then High (prio 3), then Low finishes!
+		assertEquals(java.util.List.of("Low", "Low", "Low", "Med", "High", "Low", "Low"), timeline);
+	}
+}

@@ -1,0 +1,194 @@
+package org.rainbow.gui.input;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayList;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.Resource;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.gui.language.Language;
+import org.rainbow.scheduler.*;
+import org.rainbow.scheduler.assignpolicies.*;
+
+/**
+ * Unit tests for {@link InputControl}, {@link RainbowConfig}, and {@link Language}.
+ */
+class InputControlAndConfigTest {
+
+	@BeforeAll
+	static void loadConfig() {
+		RainbowConfig.setRainbowConfig();
+		Language.setLanguage("English");
+	}
+
+	@AfterEach
+	void restoreEnglish() {
+		Language.setLanguage("English");
+	}
+
+	@Test
+	void configLoadsExpectedRangesAndDefaults() {
+		assertTrue(RainbowConfig.getApplicationName().startsWith("Rainbow"));
+		assertTrue(RainbowConfig.getMaxProcessesNumber() >= 1);
+		assertTrue(RainbowConfig.getMaxResourcesNumber() >= 1);
+		assertTrue(RainbowConfig.getMaxAccessesNumber() >= 1);
+		assertTrue(RainbowConfig.getMaxActivationTime() >= 1);
+		assertTrue(RainbowConfig.getMaxExecutionTime() >= 1);
+		assertTrue(RainbowConfig.getMinPriority() <= RainbowConfig.getMaxPriority());
+		assertTrue(RainbowConfig.getMinCeilingPriority() <= RainbowConfig.getMaxCeilingPriority());
+		assertTrue(RainbowConfig.getMaxMultiplicity() >= 1);
+		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
+		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
+		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
+		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 13);
+		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 7);
+		assertEquals(3, RainbowConfig.getAssignmentPolicies().length);
+	}
+
+	@Test
+	void configFactoryInstantiatesAllSchedulingAndAssignmentPolicies() {
+		Configuration cfg = new Configuration(
+				"First In First Out", "First In First Out",
+				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>(), 2);
+
+		assertInstanceOf(FIFO.class, withSched(cfg, "First In First Out"));
+		assertInstanceOf(SJF.class, withSched(cfg, "Shortest Job First"));
+		assertInstanceOf(SRTF.class, withSched(cfg, "Shortest Remaining Time First"));
+		assertInstanceOf(RoundRobin.class, withSched(cfg, "Round Robin"));
+		assertInstanceOf(PriorityRoundRobin.class, withSched(cfg, "Priority Round Robin"));
+		assertInstanceOf(PreemptiveOnPriorityRoundRobin.class,
+				withSched(cfg, "Preemptive on Priority Round Robin"));
+		assertInstanceOf(LinuxScheduling.class, withSched(cfg, "Linux"));
+		assertInstanceOf(UNIXScheduling.class, withSched(cfg, "UNIX"));
+		assertInstanceOf(HPF.class, withSched(cfg, "Highest Priority First"));
+		assertInstanceOf(PreemptiveHPF.class, withSched(cfg, "Preemptive Highest Priority First"));
+		assertInstanceOf(HRRN.class, withSched(cfg, "Highest Remaining Ratio First"));
+		assertInstanceOf(MF.class, withSched(cfg, "Multilevel Feedback"));
+		assertInstanceOf(PreemptiveMF.class, withSched(cfg, "Preemptive Multilevel Feedback"));
+		assertInstanceOf(MFDQ.class, withSched(cfg, "Multilevel Feedback Dynamic Quantum"));
+		assertInstanceOf(PreemptiveMFDQ.class,
+				withSched(cfg, "Preemptive Multilevel Feedback Dynamic Quantum"));
+		assertInstanceOf(FIFO.class, withSched(cfg, "Unknown Policy"));
+
+		cfg.setAssignmentPolicy("First In First Out");
+		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Random");
+		assertInstanceOf(RandomAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Highest Priority First");
+		assertInstanceOf(HPFAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Unknown");
+		assertInstanceOf(FIFOAssign.class, RainbowConfig.getAssignmentPolicy(cfg));
+	}
+
+	private static SchedulingPolicy withSched(Configuration cfg, String policyName) {
+		cfg.setSchedulingPolicy(policyName);
+		return RainbowConfig.getSchedulingPolicy(cfg);
+	}
+
+	@Test
+	void inputControlValidatesProcessBoundsAndInvalidNumbers() {
+		String maxAct = String.valueOf(RainbowConfig.getMaxActivationTime());
+		String maxExec = String.valueOf(RainbowConfig.getMaxExecutionTime());
+		String minPrio = String.valueOf(RainbowConfig.getMinPriority());
+		String maxPrio = String.valueOf(RainbowConfig.getMaxPriority());
+
+		assertFalse(InputControl.isProcessWrong("0", "1", minPrio));
+		assertFalse(InputControl.isProcessWrong(maxAct, maxExec, maxPrio));
+
+		assertTrue(InputControl.isProcessWrong("-1", "1", "0"));
+		assertTrue(InputControl.isProcessWrong(
+				String.valueOf(RainbowConfig.getMaxActivationTime() + 1), "1", "0"));
+		assertTrue(InputControl.isProcessWrong("0", "0", "0"));
+		assertTrue(InputControl.isProcessWrong("0",
+				String.valueOf(RainbowConfig.getMaxExecutionTime() + 1), "0"));
+		assertTrue(InputControl.isProcessWrong("0", "1",
+				String.valueOf(RainbowConfig.getMinPriority() - 1)));
+		assertTrue(InputControl.isProcessWrong("0", "1",
+				String.valueOf(RainbowConfig.getMaxPriority() + 1)));
+		assertTrue(InputControl.isProcessWrong("abc", "1", "0"));
+	}
+
+	@Test
+	void inputControlValidatesResourcesAndAccesses() {
+		String maxMult = String.valueOf(RainbowConfig.getMaxMultiplicity());
+		String minCeil = String.valueOf(RainbowConfig.getMinCeilingPriority());
+		String maxCeil = String.valueOf(RainbowConfig.getMaxCeilingPriority());
+
+		assertFalse(InputControl.isPreemptiveResourceWrong("1"));
+		assertFalse(InputControl.isPreemptiveResourceWrong(maxMult));
+		assertTrue(InputControl.isPreemptiveResourceWrong("0"));
+		assertTrue(InputControl.isPreemptiveResourceWrong(
+				String.valueOf(RainbowConfig.getMaxMultiplicity() + 1)));
+		assertTrue(InputControl.isPreemptiveResourceWrong("NaN"));
+
+		assertFalse(InputControl.isNoPreemptiveResourceWrong("1", minCeil));
+		assertFalse(InputControl.isNoPreemptiveResourceWrong(maxMult, maxCeil));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("0", minCeil));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("1",
+				String.valueOf(RainbowConfig.getMinCeilingPriority() - 1)));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("1",
+				String.valueOf(RainbowConfig.getMaxCeilingPriority() + 1)));
+		assertTrue(InputControl.isNoPreemptiveResourceWrong("1", "bad"));
+
+		assertFalse(InputControl.isAccessWrong("0", "10", "0", "10"));
+		assertFalse(InputControl.isAccessWrong("0", "10", "9", "1"));
+		assertTrue(InputControl.isAccessWrong("-1", "10", "0", "1"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "10", "1"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "5", "6"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "5", "0"));
+		assertTrue(InputControl.isAccessWrong("0", "10", "x", "1"));
+
+		assertFalse(InputControl.isRequestTimeWrong("10", "0"));
+		assertFalse(InputControl.isRequestTimeWrong("10", "9"));
+		assertTrue(InputControl.isRequestTimeWrong("10", "-1"));
+		assertTrue(InputControl.isRequestTimeWrong("10", "10"));
+		assertTrue(InputControl.isRequestTimeWrong("0", "0"));
+		assertTrue(InputControl.isRequestTimeWrong("x", "0"));
+
+		assertFalse(InputControl.isRequestDurationWrong("10", "3", "7"));
+		assertTrue(InputControl.isRequestDurationWrong("10", "3", "8"));
+		assertTrue(InputControl.isRequestDurationWrong("10", "3", "0"));
+		assertTrue(InputControl.isRequestDurationWrong("10", "bad", "1"));
+	}
+
+	@Test
+	void inputControlValidatesPoliciesAndQuantum() {
+		assertFalse(InputControl.isSchedulingPolicyWrong("First In First Out"));
+		assertFalse(InputControl.isSchedulingPolicyWrong("Round Robin"));
+		assertTrue(InputControl.isSchedulingPolicyWrong("NonExistent"));
+
+		assertFalse(InputControl.isAssignmentPolicyWrong("First In First Out"));
+		assertFalse(InputControl.isAssignmentPolicyWrong("Random"));
+		assertFalse(InputControl.isAssignmentPolicyWrong("Highest Priority First"));
+		assertTrue(InputControl.isAssignmentPolicyWrong("NonExistent"));
+
+		assertFalse(InputControl.isQuantumWrong("1"));
+		assertFalse(InputControl.isQuantumWrong(String.valueOf(RainbowConfig.getMaxQuantum())));
+		assertTrue(InputControl.isQuantumWrong("0"));
+		assertTrue(InputControl.isQuantumWrong(
+				String.valueOf(RainbowConfig.getMaxQuantum() + 1)));
+		assertTrue(InputControl.isQuantumWrong("nope"));
+	}
+
+	@Test
+	void languageLoadsTranslationsAndFallsBackGracefully() {
+		Language.LanguageItem[] languages = Language.getLanguages();
+		assertTrue(languages.length >= 20);
+
+		assertTrue(Language.setLanguage("English"));
+		assertNotNull(Language.getFile());
+		assertFalse(Language.getFile().isEmpty());
+
+		assertTrue(Language.setLanguage("Italian"));
+		assertNotNull(Language.getFile());
+		assertFalse(Language.getFile().isEmpty());
+
+		// Unknown language falls back to default (index 0) and returns false
+		assertFalse(Language.setLanguage("NonExistentLanguage"));
+		assertNotNull(Language.getFile());
+	}
+}
