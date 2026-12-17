@@ -16,7 +16,7 @@ This guide is intended for contributors maintaining or extending **Rainbow 4.0.0
 
 - **Git** 2.x
 - **JDK 25+** (verified on OpenJDK 25)
-- **Apache Maven 3.8+** (automatically resolves JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3 dependencies)
+- **Bundled Maven Wrapper** (`./mvnw` / `mvnw.cmd`, resolving Apache Maven 3.9.16, JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3 automatically)
 
 ---
 
@@ -28,13 +28,13 @@ git clone https://github.com/pdp10/rainbow.git
 cd rainbow
 
 # Compile and run all JUnit 6 unit tests (headless)
-mvn test
+./mvnw test
 
 # Build the self-contained runnable assembly JAR (target/rainbow-4.0.0-jar-with-dependencies.jar)
-mvn package
+./mvnw package
 
 # Generate and validate strict Javadocs (-Xdoclint:all)
-mvn javadoc:javadoc
+./mvnw javadoc:javadoc
 
 # Launch Rainbow
 ./rainbow.sh      # Linux / macOS

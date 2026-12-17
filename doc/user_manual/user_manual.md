@@ -64,7 +64,7 @@ Rainbow runs on Linux, macOS, and Windows desktops.
 | --- | --- |
 | **Java Runtime** | OpenJDK / JDK 25 or newer |
 | **UI & YAML Libraries** | JavaFX 27.0.1.1 and SnakeYAML 2.7 (shaded into the runnable assembly JAR) |
-| **Build Tools (source)** | Apache Maven 3.8+ |
+| **Build Tools (source)** | JDK 25+ with bundled Maven Wrapper (`./mvnw` / `mvnw.cmd`) |
 | **Processor** | Dual-core 1.0 GHz or faster |
 | **Memory (RAM)** | 512 MB minimum |
 | **Display** | 1024 x 768 resolution or higher |
@@ -73,10 +73,10 @@ Rainbow runs on Linux, macOS, and Windows desktops.
 
 ```bash
 # Build, run unit tests, and create runnable JAR
-mvn package
+./mvnw package
 
 # Validate strict Javadocs
-mvn javadoc:javadoc
+./mvnw javadoc:javadoc
 
 # Launch on Linux / macOS
 ./rainbow.sh

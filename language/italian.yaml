@@ -138,3 +138,11 @@ words:
   comparePolicies: Confronta politiche...
   openExample: Apri esempio
   playSpeed: Velocità (s)
+  userManual: Manuale utente
+  openExternally: Apri esternamente
+  linuxExamples: Casi reali Linux
+  classicExamples: Classici e ICPP
+  tickWord: Tick
+  ticksUnit: Tick
+  benchmarkDimension: 'Dimensione di confronto:'
+  variantLabel: Variante

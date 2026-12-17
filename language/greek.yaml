@@ -138,3 +138,11 @@ words:
   comparePolicies: Σύγκριση πολιτικών...
   openExample: Άνοιγμα παραδείγματος
   playSpeed: Ταχύτητα (s)
+  userManual: Εγχειρίδιο χρήστη
+  openExternally: Άνοιγμα εξωτερικά
+  linuxExamples: Πραγματικά σενάρια Linux
+  classicExamples: Κλασικά & ICPP
+  tickWord: Βήμα
+  ticksUnit: Βήματα
+  benchmarkDimension: 'Διάσταση σύγκρισης:'
+  variantLabel: Παραλλαγή

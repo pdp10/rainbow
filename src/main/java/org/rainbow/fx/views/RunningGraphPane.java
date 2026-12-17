@@ -504,22 +504,23 @@ public class RunningGraphPane extends BorderPane {
 		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
 			int core = coreForRowAtTick(procRow, tick);
 			if (core >= 0) {
-				hoverTooltip.setText(processNames.get(procRow) + "  •  Tick " + tick
+				hoverTooltip.setText(processNames.get(procRow) + "  •  " + Language.getTickWord() + " " + tick
 						+ "  •  Core " + core + " (" + Language.getExecutingState() + ")");
 			} else {
-				hoverTooltip.setText("Tick " + tick + "  •  " + processNames.get(procRow) + " (idle/waiting)");
+				hoverTooltip.setText(Language.getTickWord() + " " + tick + "  •  " + processNames.get(procRow)
+						+ " (" + Language.getReadyState() + ")");
 			}
 			return;
 		}
 		int runningRow = timeline[tick];
 		if (runningRow == procRow) {
-			hoverTooltip.setText(processNames.get(procRow) + "  •  Tick " + tick
+			hoverTooltip.setText(processNames.get(procRow) + "  •  " + Language.getTickWord() + " " + tick
 					+ "  •  " + Language.getExecutingState());
 		} else if (runningRow >= 0 && runningRow < rows) {
-			hoverTooltip.setText("Tick " + tick + "  •  " + Language.getExecutingState()
+			hoverTooltip.setText(Language.getTickWord() + " " + tick + "  •  " + Language.getExecutingState()
 					+ ": " + processNames.get(runningRow));
 		} else {
-			hoverTooltip.setText("Tick " + tick + "  •  " + Language.getCpuIdle());
+			hoverTooltip.setText(Language.getTickWord() + " " + tick + "  •  " + Language.getCpuIdle());
 		}
 	}
 

@@ -138,3 +138,11 @@ words:
   comparePolicies: Jämför scheman...
   openExample: Öppna exempel
   playSpeed: Hastighet (s)
+  userManual: Användarhandbok
+  openExternally: Öppna externt
+  linuxExamples: Verkliga Linux-fall
+  classicExamples: Klassisk & ICPP
+  tickWord: Tick
+  ticksUnit: Tick
+  benchmarkDimension: 'Jämförelsedimension:'
+  variantLabel: Variant

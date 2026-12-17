@@ -138,3 +138,11 @@ words:
   comparePolicies: Vertaa käytäntöjä...
   openExample: Avaa esimerkki
   playSpeed: Nopeus (s)
+  userManual: Käyttöopas
+  openExternally: Avaa ulkoisesti
+  linuxExamples: Linux-tosielämä
+  classicExamples: Klassinen & ICPP
+  tickWord: Askel
+  ticksUnit: Askeleet
+  benchmarkDimension: 'Vertailu-ulottuvuus:'
+  variantLabel: Variantti

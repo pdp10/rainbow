@@ -138,3 +138,11 @@ words:
   comparePolicies: 对比策略...
   openExample: 打开示例
   playSpeed: 速度 (秒)
+  userManual: 用户手册
+  openExternally: 外部打开
+  linuxExamples: Linux 实际案例
+  classicExamples: 经典与 ICPP
+  tickWord: 时钟步
+  ticksUnit: 时钟步
+  benchmarkDimension: 基准维度：
+  variantLabel: 变体

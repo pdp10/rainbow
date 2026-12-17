@@ -153,7 +153,15 @@
         "icppViolation",
         "comparePolicies",
         "openExample",
-        "playSpeed"
+        "playSpeed",
+        "userManual",
+        "openExternally",
+        "linuxExamples",
+        "classicExamples",
+        "tickWord",
+        "ticksUnit",
+        "benchmarkDimension",
+        "variantLabel"
       ],
       "additionalProperties": false,
       "properties": {
@@ -702,6 +710,38 @@
           "minLength": 1
         },
         "playSpeed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "userManual": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openExternally": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linuxExamples": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classicExamples": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tickWord": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ticksUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "benchmarkDimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variantLabel": {
           "type": "string",
           "minLength": 1
         }

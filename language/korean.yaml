@@ -138,3 +138,11 @@ words:
   comparePolicies: 정책 비교...
   openExample: 예제 열기
   playSpeed: 속도 (초)
+  userManual: 사용자 매뉴얼
+  openExternally: 외부에서 열기
+  linuxExamples: Linux 실제 사례
+  classicExamples: 기존 및 ICPP
+  tickWord: 틱
+  ticksUnit: 틱
+  benchmarkDimension: '벤치마크 기준:'
+  variantLabel: 변형

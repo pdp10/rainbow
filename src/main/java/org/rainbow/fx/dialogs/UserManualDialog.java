@@ -45,7 +45,7 @@ public class UserManualDialog extends Dialog<Void> {
 	 */
 	public UserManualDialog(Window owner, Consumer<String> uriDispatcher) {
 		initOwner(owner);
-		setTitle(Language.getHelp() + " — User Manual");
+		setTitle(Language.getHelp() + " — " + Language.getUserManual());
 		setResizable(true);
 		getDialogPane().setPrefSize(940, 660);
 
@@ -78,7 +78,7 @@ public class UserManualDialog extends Dialog<Void> {
 		split.setDividerPositions(0.28);
 		VBox.setVgrow(split, Priority.ALWAYS);
 
-		Button openExternal = new Button("Open user_manual.md");
+		Button openExternal = new Button(Language.getOpenExternally());
 		openExternal.setOnAction(e -> {
 			if (uriDispatcher != null) {
 				String uri = Files.isRegularFile(MANUAL_PATH)

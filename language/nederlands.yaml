@@ -138,3 +138,11 @@ words:
   comparePolicies: Beleid vergelijken...
   openExample: Voorbeeld openen
   playSpeed: Snelheid (s)
+  userManual: Gebruikershandleiding
+  openExternally: Extern openen
+  linuxExamples: Linux-praktijkcases
+  classicExamples: Klassiek & ICPP
+  tickWord: Tik
+  ticksUnit: Tikken
+  benchmarkDimension: 'Benchmarkdimensie:'
+  variantLabel: Variant

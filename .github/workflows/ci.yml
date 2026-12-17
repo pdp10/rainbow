@@ -5,7 +5,6 @@ on:
     branches:
       - main
       - develop
-      - java-25-support
       - "feature/**"
       - "bugfix/**"
       - "hotfix/**"
@@ -19,6 +18,52 @@ permissions:
   contents: read
 
 jobs:
+  validate-schemas:
+    name: Validate YAML Configurations & Schemas
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate config, language bundles, and examples against JSON Schemas
+        run: |
+          python3 -m pip install --quiet pyyaml jsonschema
+          python3 -c '
+          import glob, json, yaml, jsonschema
+
+          with open("schemas/rainbow-system-config.schema.json", encoding="utf-8") as f:
+              sys_schema = json.load(f)
+          with open("schemas/rainbow-language-names.schema.json", encoding="utf-8") as f:
+              names_schema = json.load(f)
+          with open("schemas/rainbow-language.schema.json", encoding="utf-8") as f:
+              lang_schema = json.load(f)
+          with open("schemas/rainbow-configuration.schema.json", encoding="utf-8") as f:
+              cfg_schema = json.load(f)
+
+          with open("config/config.yaml", encoding="utf-8") as f:
+              jsonschema.validate(yaml.safe_load(f), sys_schema)
+          with open("language/languageNames.yaml", encoding="utf-8") as f:
+              jsonschema.validate(yaml.safe_load(f), names_schema)
+
+          langs = sorted(p for p in glob.glob("language/*.yaml") if not p.endswith("languageNames.yaml"))
+          assert len(langs) == 24, f"Expected 24 language bundles, found {len(langs)}"
+          for p in langs:
+              with open(p, encoding="utf-8") as f:
+                  jsonschema.validate(yaml.safe_load(f), lang_schema)
+
+          examples = sorted(glob.glob("examples/*.yaml"))
+          assert len(examples) >= 55, f"Expected at least 55 example scenarios, found {len(examples)}"
+          for p in examples:
+              with open(p, encoding="utf-8") as f:
+                  jsonschema.validate(yaml.safe_load(f), cfg_schema)
+          print(f"Validated config.yaml, {len(langs)} language bundles, and {len(examples)} examples cleanly.")
+          '
+
   build-and-test:
     name: Build & Test (Java ${{ matrix.java }})
     runs-on: ubuntu-latest
@@ -39,10 +84,10 @@ jobs:
           cache: maven
 
       - name: Build and run unit tests
-        run: mvn -B package
+        run: ./mvnw -B package
 
       - name: Verify strict Javadoc (-Xdoclint:all)
-        run: mvn -B javadoc:javadoc
+        run: ./mvnw -B javadoc:javadoc
 
       - name: Verify packaged JAR and launcher
         run: |

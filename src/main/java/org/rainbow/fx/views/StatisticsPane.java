@@ -60,7 +60,7 @@ public class StatisticsPane extends BorderPane {
 		barChart.setLegendVisible(true);
 		I18n.bind(barChart.titleProperty(), Language::getStatisticsOfProcesses);
 		I18n.bind(xAxis.labelProperty(), Language::getProcess);
-		yAxis.setLabel("Ticks");
+		I18n.bind(yAxis.labelProperty(), Language::getTicksUnit);
 
 		TableColumn<ProcessStatistics, String> colName = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colName.textProperty(), Language::getName);

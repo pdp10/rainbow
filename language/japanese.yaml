@@ -138,3 +138,11 @@ words:
   comparePolicies: ポリシーを比較...
   openExample: サンプルを開く
   playSpeed: 速度 (秒)
+  userManual: ユーザーマニュアル
+  openExternally: 外部で開く
+  linuxExamples: Linux 実例
+  classicExamples: 従来・ICPP
+  tickWord: ティック
+  ticksUnit: ティック
+  benchmarkDimension: 'ベンチマーク軸:'
+  variantLabel: バリアント

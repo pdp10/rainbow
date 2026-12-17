@@ -227,6 +227,10 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getConfigurationFile().isEmpty());
 			assertNotNull(Language.getExportMarkdown());
 			assertFalse(Language.getExportMarkdown().isEmpty());
+			assertNotNull(Language.getUserManual());
+			assertFalse(Language.getUserManual().isEmpty());
+			assertNotNull(Language.getTicksUnit());
+			assertFalse(Language.getTicksUnit().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
 				assertNotEquals("Speed (s)", Language.getPlaySpeed(),

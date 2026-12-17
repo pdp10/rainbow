@@ -138,3 +138,11 @@ words:
   comparePolicies: Sammenlign retningslinjer...
   openExample: Åpne eksempel
   playSpeed: Hastighet (s)
+  userManual: Brukerhåndbok
+  openExternally: Åpne eksternt
+  linuxExamples: Virkelige Linux-tilfeller
+  classicExamples: Klassisk og ICPP
+  tickWord: Tikk
+  ticksUnit: Tikk
+  benchmarkDimension: 'Sammenligningsdimensjon:'
+  variantLabel: Variant

@@ -138,3 +138,11 @@ words:
   comparePolicies: Ütemezők összehasonlítása...
   openExample: Példa megnyitása
   playSpeed: Sebesség (s)
+  userManual: Felhasználói kézikönyv
+  openExternally: Megnyitás külsőleg
+  linuxExamples: Valós Linux esetek
+  classicExamples: Klasszikus és ICPP
+  tickWord: Ütem
+  ticksUnit: Ütemek
+  benchmarkDimension: 'Összehasonlítási szempont:'
+  variantLabel: Változat

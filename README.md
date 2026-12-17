@@ -23,8 +23,8 @@
 
 ## Requirements
 
-- **Runtime**: Java 25 or newer (tested on OpenJDK 25). JavaFX 27.0.1.1 dependencies are shaded into the runnable assembly JAR.
-- **Build from Source**: Apache Maven 3.8+ and JDK 25+.
+- **Runtime**: Java 25 or newer (tested on OpenJDK 25). JavaFX 27.0.1.1 and SnakeYAML 2.7 dependencies are shaded into the runnable assembly JAR.
+- **Build from Source**: JDK 25+ with the bundled Maven Wrapper (`./mvnw` on Linux/macOS, `mvnw.cmd` on Windows).
 
 ---
 
@@ -34,10 +34,10 @@
 
 ```bash
 # Compile, run the JUnit 6 test suite (68 tests), and package the runnable JAR
-mvn package
+./mvnw package
 
 # Generate strict Javadoc HTML documentation (-Xdoclint:all)
-mvn javadoc:javadoc
+./mvnw javadoc:javadoc
 ```
 
 ### Launch Rainbow 4.0.0

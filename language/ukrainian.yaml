@@ -138,3 +138,11 @@ words:
   comparePolicies: Порівняти політики...
   openExample: Відкрити приклад
   playSpeed: Швидкість (с)
+  userManual: Посібник користувача
+  openExternally: Відкрити зовні
+  linuxExamples: Реальні сценарії Linux
+  classicExamples: Класика та ICPP
+  tickWord: Такт
+  ticksUnit: Такти
+  benchmarkDimension: 'Вимір порівняння:'
+  variantLabel: Варіант

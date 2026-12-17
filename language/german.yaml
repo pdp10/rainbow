@@ -138,3 +138,11 @@ words:
   comparePolicies: Verfahren vergleichen...
   openExample: Beispiel öffnen
   playSpeed: Tempo (s)
+  userManual: Benutzerhandbuch
+  openExternally: Extern öffnen
+  linuxExamples: Linux-Praxisbeispiele
+  classicExamples: Klassisch & ICPP
+  tickWord: Takt
+  ticksUnit: Takte
+  benchmarkDimension: 'Vergleichsdimension:'
+  variantLabel: Variante

@@ -230,7 +230,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			updateControlsState();
 		} else {
 			updateControlsState();
-			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", "Ready");
+			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getReadyState());
 		}
 	}
 
@@ -406,8 +406,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private Menu buildExamplesMenu() {
 		Menu examplesMenu = boundMenu(Language::getOpenExample);
-		Menu linuxMenu = new Menu("Linux Real-World");
-		Menu classicMenu = new Menu("Classic & ICPP");
+		Menu linuxMenu = boundMenu(Language::getLinuxExamples);
+		Menu classicMenu = boundMenu(Language::getClassicExamples);
 		File dir = new File("examples");
 		File[] yamlFiles = dir.listFiles((d, n) -> n.endsWith(".yaml") || n.endsWith(".yml"));
 		if (yamlFiles != null) {
@@ -492,10 +492,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private HBox buildStatusBar() {
-		statusPill = new Label("Ready");
+		statusPill = new Label(Language.getReadyState());
 		statusPill.getStyleClass().addAll("status-pill", "status-pill-neutral");
 		statusLabel = new Label();
-		tickLabel = new Label("Tick 0 / 0");
+		tickLabel = new Label(Language.getTickWord() + " 0 / 0");
 		tickLabel.setStyle("-fx-font-weight: bold;");
 
 		Region spacer = new Region();
@@ -836,9 +836,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void updateTickLabel() {
 		if (simulation == null) {
-			tickLabel.setText("Tick 0 / 0");
+			tickLabel.setText(Language.getTickWord() + " 0 / 0");
 		} else {
-			tickLabel.setText("Tick " + simulation.getCurrentTick() + " / " + simulation.getDuration());
+			tickLabel.setText(Language.getTickWord() + " " + simulation.getCurrentTick() + " / " + simulation.getDuration());
 		}
 	}
 
@@ -898,6 +898,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Language.setLanguage(languageName);
 		RainbowConfig.saveLanguage(languageName);
 		I18n.refresh();
+		updateTickLabel();
 		if (simulation != null) {
 			State current = simulation.getCurrentState();
 			if (current == null) {
@@ -910,7 +911,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				}
 			}
 		} else {
-			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", "Ready");
+			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getReadyState());
 		}
 	}
 

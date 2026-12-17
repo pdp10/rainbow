@@ -138,3 +138,11 @@ words:
   comparePolicies: مقارنة السياسات...
   openExample: فتح مثال
   playSpeed: السرعة (ث)
+  userManual: دليل المستخدم
+  openExternally: فتح خارجياً
+  linuxExamples: حالات Linux الواقعية
+  classicExamples: الكلاسيكية و ICPP
+  tickWord: نبضة
+  ticksUnit: نبضات
+  benchmarkDimension: 'بُعد المقارنة:'
+  variantLabel: المتغير

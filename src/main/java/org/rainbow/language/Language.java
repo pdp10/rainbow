@@ -378,6 +378,14 @@ public final class Language {
 		words.put("comparePolicies", "Compare policies...");
 		words.put("openExample", "Open example");
 		words.put("playSpeed", "Speed (s)");
+		words.put("userManual", "User Manual");
+		words.put("openExternally", "Open Externally");
+		words.put("linuxExamples", "Linux Real-World");
+		words.put("classicExamples", "Classic & ICPP");
+		words.put("tickWord", "Tick");
+		words.put("ticksUnit", "Ticks");
+		words.put("benchmarkDimension", "Benchmark Dimension:");
+		words.put("variantLabel", "Variant");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -791,4 +799,28 @@ public final class Language {
 	/** Returns localized auto-play interval speed label.
 	 * @return localized text */
 	public static String getPlaySpeed() { return word("playSpeed"); }
+	/** Returns localized User Manual dialog title label.
+	 * @return localized text */
+	public static String getUserManual() { return word("userManual"); }
+	/** Returns localized external-open button label.
+	 * @return localized text */
+	public static String getOpenExternally() { return word("openExternally"); }
+	/** Returns localized Linux real-world examples submenu label.
+	 * @return localized text */
+	public static String getLinuxExamples() { return word("linuxExamples"); }
+	/** Returns localized classic &amp; ICPP examples submenu label.
+	 * @return localized text */
+	public static String getClassicExamples() { return word("classicExamples"); }
+	/** Returns localized singular simulation tick label.
+	 * @return localized text */
+	public static String getTickWord() { return word("tickWord"); }
+	/** Returns localized plural simulation ticks axis/column label.
+	 * @return localized text */
+	public static String getTicksUnit() { return word("ticksUnit"); }
+	/** Returns localized benchmark comparison selector label.
+	 * @return localized text */
+	public static String getBenchmarkDimension() { return word("benchmarkDimension"); }
+	/** Returns localized policy variant column label.
+	 * @return localized text */
+	public static String getVariantLabel() { return word("variantLabel"); }
 }
