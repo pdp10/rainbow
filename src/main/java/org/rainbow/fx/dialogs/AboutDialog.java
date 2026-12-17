@@ -19,7 +19,7 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.language.Language;
 
 /**
- * About dialog displaying application info, contributors, and GPLv2 license notice.
+ * About dialog displaying application info, contributors, and GPLv3 license notice.
  */
 public class AboutDialog extends Dialog<Void> {
 
@@ -41,7 +41,7 @@ public class AboutDialog extends Dialog<Void> {
 		Label subtitle = new Label(
 				"Version " + RainbowConfig.getApplicationVersion()
 				+ " \u2022 Open-source OS scheduling & resource allocation simulator\n"
-				+ "License: GNU General Public License v2 \u2022 JavaFX 27 UI");
+				+ "License: GNU General Public License v3 \u2022 JavaFX 27 UI");
 		VBox titleBox = new VBox(4, title, subtitle);
 		titleBox.setAlignment(Pos.CENTER_LEFT);
 

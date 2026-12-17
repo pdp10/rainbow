@@ -11,7 +11,7 @@
 | **Release Date** | December 16, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
-| **Software License** | GNU General Public License v2 (`GPLv2`) |
+| **Software License** | GNU General Public License v3 (`GPLv3`) |
 | **Documentation License** | GNU Free Documentation License v1.3+ |
 
 ---

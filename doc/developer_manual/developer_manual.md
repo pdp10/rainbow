@@ -1,7 +1,7 @@
 # Rainbow 4.0.0 Developer Manual
 
 - **Author:** Piero Dalle Pezze
-- **License:** GNU General Public License v2 (`LICENSE.txt`)
+- **License:** GNU General Public License v3 (`LICENSE.txt`)
 - **Repository:** [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow)
 
 ---

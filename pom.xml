@@ -22,8 +22,8 @@
   </organization>
   <licenses>
     <license>
-      <name>GPLv2</name>
-      <url>https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html</url>
+      <name>GPLv3</name>
+      <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
       <distribution>repo</distribution>
     </license>
   </licenses>
