@@ -4,14 +4,12 @@ on:
   push:
     branches:
       - main
-      - develop
       - "feature/**"
       - "bugfix/**"
       - "hotfix/**"
   pull_request:
     branches:
       - main
-      - develop
   workflow_dispatch:
 
 permissions:
