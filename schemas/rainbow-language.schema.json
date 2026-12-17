@@ -1,0 +1,751 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-language.schema.json",
+  "title": "Rainbow 4.0.0 UI Language Bundle",
+  "description": "Schema for localized UI strings in language/*.yaml.",
+  "type": "object",
+  "required": [
+    "version",
+    "words"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "words": {
+      "type": "object",
+      "required": [
+        "assignment",
+        "averageResponseTime",
+        "averageTurnAround",
+        "averageWaitingTime",
+        "blockedProcesses",
+        "configurationFile",
+        "cpuUsage",
+        "cpuUsagePercentage",
+        "deadlock",
+        "deadlockSimulationTerminated",
+        "delay",
+        "graphOfResourcesAssignment",
+        "graphOfRunningProcesses",
+        "hideStatistics",
+        "noQueue",
+        "process",
+        "processes",
+        "readyQueue",
+        "resource",
+        "resources",
+        "responseTime",
+        "showStatistics",
+        "simulationAtInitialState",
+        "simulationCompleted",
+        "state",
+        "statistics",
+        "statisticsOfProcesses",
+        "statisticsOfTheSimulation",
+        "terminated",
+        "throughput",
+        "turnAround",
+        "waitingTime",
+        "blockedState",
+        "executingState",
+        "readyState",
+        "terminatedState",
+        "toActivateState",
+        "about",
+        "configurationSummary",
+        "defaultLayout",
+        "exit",
+        "file",
+        "help",
+        "modifyConfiguration",
+        "newConfiguration",
+        "openConfiguration",
+        "save",
+        "simulation",
+        "views",
+        "loadSavedConfigurationTT",
+        "modifyConfigurationTT",
+        "moveBackwardStepTT",
+        "moveForwardStepTT",
+        "moveToFinalStateTT",
+        "moveToInitialStateTT",
+        "openConfigurationTT",
+        "openHelpWindowTT",
+        "playAutomaticAdvancementTT",
+        "saveConfigurationTT",
+        "setDelaySimulationTT",
+        "stopAutomaticAdvancementTT",
+        "abort",
+        "no",
+        "saveQ",
+        "submit",
+        "yes",
+        "activationTime",
+        "assignmentPolicy",
+        "basePriority",
+        "ceilingPriority",
+        "chooseTheSchedulingPolicy",
+        "executionTime",
+        "multiplicity",
+        "name",
+        "processName",
+        "preemption",
+        "requestTime",
+        "schedulingPolicy",
+        "timeSlice",
+        "dataInput",
+        "accessesToResources",
+        "policies",
+        "defaultName",
+        "add",
+        "modify",
+        "remove",
+        "accept",
+        "processParameters",
+        "resourceParameters",
+        "preemptive",
+        "ICPP",
+        "accessParameters",
+        "quantum",
+        "requestDuration",
+        "addNewRowTT",
+        "removeSelectedRowTT",
+        "modifySelectedRowTT",
+        "ICPPTT",
+        "onlyForTimeSharingPoliciesTT",
+        "ER000",
+        "ER001",
+        "ER002",
+        "ER003",
+        "ER004",
+        "ER005",
+        "ER006",
+        "ER007",
+        "ER008",
+        "ER009",
+        "language",
+        "maximumLayout",
+        "ER010",
+        "error",
+        "exportMD",
+        "exportYAML",
+        "themes",
+        "lafTT",
+        "zoom",
+        "attributedHeld",
+        "requestBlocked",
+        "cpuIdle",
+        "noContentConfigured",
+        "lockProtocol",
+        "scenarioTitle",
+        "scenarioDescription",
+        "schedClass",
+        "deadline",
+        "period",
+        "runtimeBudget",
+        "accessMode",
+        "cpuCores",
+        "periodicHorizon",
+        "priorityBoosted",
+        "icppViolation",
+        "comparePolicies",
+        "openExample",
+        "playSpeed",
+        "userManual",
+        "openExternally",
+        "linuxExamples",
+        "classicExamples",
+        "tickWord",
+        "ticksUnit",
+        "benchmarkDimension",
+        "variantLabel"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "assignment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "averageResponseTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "averageTurnAround": {
+          "type": "string",
+          "minLength": 1
+        },
+        "averageWaitingTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blockedProcesses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configurationFile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpuUsage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpuUsagePercentage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadlock": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadlockSimulationTerminated": {
+          "type": "string",
+          "minLength": 1
+        },
+        "delay": {
+          "type": "string",
+          "minLength": 1
+        },
+        "graphOfResourcesAssignment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "graphOfRunningProcesses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hideStatistics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noQueue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "process": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readyQueue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resources": {
+          "type": "string",
+          "minLength": 1
+        },
+        "responseTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "showStatistics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simulationAtInitialState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simulationCompleted": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statistics": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statisticsOfProcesses": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statisticsOfTheSimulation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminated": {
+          "type": "string",
+          "minLength": 1
+        },
+        "throughput": {
+          "type": "string",
+          "minLength": 1
+        },
+        "turnAround": {
+          "type": "string",
+          "minLength": 1
+        },
+        "waitingTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blockedState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executingState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "readyState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terminatedState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toActivateState": {
+          "type": "string",
+          "minLength": 1
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configurationSummary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultLayout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modifyConfiguration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "newConfiguration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openConfiguration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "save": {
+          "type": "string",
+          "minLength": 1
+        },
+        "simulation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "views": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loadSavedConfigurationTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modifyConfigurationTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moveBackwardStepTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moveForwardStepTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moveToFinalStateTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "moveToInitialStateTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openConfigurationTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openHelpWindowTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "playAutomaticAdvancementTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "saveConfigurationTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "setDelaySimulationTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stopAutomaticAdvancementTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abort": {
+          "type": "string",
+          "minLength": 1
+        },
+        "no": {
+          "type": "string",
+          "minLength": 1
+        },
+        "saveQ": {
+          "type": "string",
+          "minLength": 1
+        },
+        "submit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "yes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "activationTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assignmentPolicy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "basePriority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ceilingPriority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chooseTheSchedulingPolicy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executionTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "multiplicity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preemption": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestTime": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schedulingPolicy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeSlice": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataInput": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessesToResources": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policies": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "add": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modify": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remove": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accept": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processParameters": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resourceParameters": {
+          "type": "string",
+          "minLength": 1
+        },
+        "preemptive": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ICPP": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessParameters": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantum": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestDuration": {
+          "type": "string",
+          "minLength": 1
+        },
+        "addNewRowTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "removeSelectedRowTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modifySelectedRowTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ICPPTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "onlyForTimeSharingPoliciesTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER000": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER001": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER002": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER003": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER004": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER005": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER006": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER007": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER008": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER009": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "maximumLayout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ER010": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportMD": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportYAML": {
+          "type": "string",
+          "minLength": 1
+        },
+        "themes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lafTT": {
+          "type": "string",
+          "minLength": 1
+        },
+        "zoom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attributedHeld": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requestBlocked": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpuIdle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "noContentConfigured": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lockProtocol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioDescription": {
+          "type": "string",
+          "minLength": 1
+        },
+        "schedClass": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 1
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runtimeBudget": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessMode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpuCores": {
+          "type": "string",
+          "minLength": 1
+        },
+        "periodicHorizon": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priorityBoosted": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icppViolation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "comparePolicies": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openExample": {
+          "type": "string",
+          "minLength": 1
+        },
+        "playSpeed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "userManual": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openExternally": {
+          "type": "string",
+          "minLength": 1
+        },
+        "linuxExamples": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classicExamples": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tickWord": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ticksUnit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "benchmarkDimension": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variantLabel": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Uppdrag
+  averageResponseTime: Medel gensvar tid
+  averageTurnAround: Average turn around
+  averageWaitingTime: Medel väntar tid
+  blockedProcesses: Blocked processer
+  configurationFile: Inställning fil (*.yaml)
+  cpuUsage: 'CPU Användande '
+  cpuUsagePercentage: CPU Användande (%)
+  deadlock: Baklås
+  deadlockSimulationTerminated: Baklås. Simulation avslutat
+  delay: Försena (tionde av sekunder)
+  graphOfResourcesAssignment: Graf av uppdrag av resurser
+  graphOfRunningProcesses: Graf av går processer
+  hideStatistics: Gömma statistik
+  noQueue: Inga köa
+  process: Processe
+  processes: Processer
+  readyQueue: Klar köa
+  resource: Resurs
+  resources: Resurser
+  responseTime: Gensvar tid
+  showStatistics: Visa statistik
+  simulationAtInitialState: Simulation vid den inledande stat
+  simulationCompleted: Simulation färdig
+  state: Stat
+  statistics: Statistik
+  statisticsOfProcesses: Statistik av processer
+  statisticsOfTheSimulation: Statistik av den simulation
+  terminated: Avslutat
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Väntar tid
+  blockedState: Blocked
+  executingState: Går
+  readyState: Klar
+  terminatedState: Avslutat
+  toActivateState: Till aktivera
+  about: Om
+  configurationSummary: Summering av den inställning
+  defaultLayout: Default layout
+  exit: Gå ur
+  file: Fil
+  help: hjälp
+  modifyConfiguration: Modifiera
+  newConfiguration: Ny
+  openConfiguration: Öppna
+  save: Spara
+  simulation: Simulation
+  views: Ser
+  loadSavedConfigurationTT: Ladda en sparad inställning
+  modifyConfigurationTT: Öppna den inställning ruta till modifiera den nuvarande inställning
+  moveBackwardStepTT: Flytta bakåt av en steg
+  moveForwardStepTT: 'Flytta framåt av en steg '
+  moveToFinalStateTT: Flytta till den slutlig stat
+  moveToInitialStateTT: Flytta till den inledande stat
+  openConfigurationTT: Öppna den inställning ruta till starta en ny simulation
+  openHelpWindowTT: Öppna den hjälp fönster
+  playAutomaticAdvancementTT: Spela den automatisk befordran
+  saveConfigurationTT: Spara den inställning
+  setDelaySimulationTT: Sätta den försena för den automatisk befordran av den simulation
+  stopAutomaticAdvancementTT: Stopp den automatisk befordran
+  abort: Avbryta
+  'no': Inga
+  saveQ: Gör du vill till spara den inställning?
+  submit: Framlägga
+  'yes': Ja
+  activationTime: Verksamhet tid
+  assignmentPolicy: Uppdrag politik
+  basePriority: Bas prioritet
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Välj den scheduling politik
+  executionTime: Verkställande tid
+  multiplicity: Mångfald
+  name: Namn
+  processName: Namn av den behandla
+  preemption: Preemption
+  requestTime: Begäran tid
+  schedulingPolicy: Scheduling politik
+  timeSlice: Time slice
+  dataInput: 'Information inmatning '
+  accessesToResources: Accesses till resurser
+  policies: Politik
+  defaultName: Huvudsaklig namn
+  add: Lägga till
+  modify: Modifiera
+  remove: Ta bort
+  accept: Acceptera
+  processParameters: Parametrar av processer
+  resourceParameters: Parametrar av resurser
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Parametrar av accesses
+  quantum: Mängd
+  requestDuration: Varaktighet av begäran
+  addNewRowTT: Lägga till ny rad
+  removeSelectedRowTT: Ta bort den vald rad
+  modifySelectedRowTT: Modifiera den vald rad
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Bara för tid delande scheduling taktik
+  ER000: Error000 - Regnbåge inställning fil inte funnen eller skadade. Initialisera huvudsaklig inställning
+  ER001: Error001 - Öppnad fil skadade
+  ER002: Error002 - Fil inte sparad
+  ER003: Error003 - Den varaktighet av den simulation är bättre än 15000 ticks
+  ER004: Error004 - Prioritet ute av omfång
+  ER005: Error005 - Verkställande tid inte positiv
+  ER006: Error006 - Begäran tid av den resurs är inte giltig
+  ER007: Error007 - Mångfald inte positiv
+  ER008: Error008 - Ceiling priority ute av omfång
+  ER009: Error009 - Varaktighet av tillgång är inte giltig
+  language: Språk
+  maximumLayout: Maximum layout
+  ER010: Error010 - Inkompatibel tillträde. Se borden
+  error: Felaktighet
+  exportMD: Exportera (md)
+  exportYAML: Exportera (yaml)
+  themes: Dem
+  lafTT: Du måste pånyttfödd till applicera den här utseende och känna
+  zoom: 'Zoom:'
+  attributedHeld: Tilldelad (Hållen)
+  requestBlocked: Begärd (Blockerad)
+  cpuIdle: CPU Inaktiv
+  noContentConfigured: Inga resurser eller processer konfigurerade.
+  lockProtocol: Låsprotokoll
+  scenarioTitle: Scenariotitel
+  scenarioDescription: Beskrivning
+  schedClass: Klass
+  deadline: Deadline
+  period: Period
+  runtimeBudget: Körtidsbudget
+  accessMode: Läge
+  cpuCores: CPU-kärnor
+  periodicHorizon: Periodisk horisont
+  priorityBoosted: Prioritet höjd
+  icppViolation: ICPP-överträdelse
+  comparePolicies: Jämför scheman...
+  openExample: Öppna exempel
+  playSpeed: Hastighet (s)
+  userManual: Användarhandbok
+  openExternally: Öppna externt
+  linuxExamples: Verkliga Linux-fall
+  classicExamples: Klassisk & ICPP
+  tickWord: Tick
+  ticksUnit: Tick
+  benchmarkDimension: 'Jämförelsedimension:'
+  variantLabel: Variant

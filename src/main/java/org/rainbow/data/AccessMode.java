@@ -22,19 +22,19 @@ public enum AccessMode {
 	/** Shared lock acquisition allowing concurrent readers when no writer holds the lock. */
 	SHARED("READ");
 
-	private final String xmlToken;
+	private final String token;
 
-	AccessMode(String xmlToken) {
-		this.xmlToken = xmlToken;
+	AccessMode(String token) {
+		this.token = token;
 	}
 
 	/**
-	 * Returns the canonical token emitted in XML files and UI tables ({@code WRITE} or {@code READ}).
+	 * Returns the canonical token emitted in configuration files and UI tables ({@code WRITE} or {@code READ}).
 	 *
-	 * @return XML/UI token
+	 * @return canonical access mode token
 	 */
-	public String getXmlToken() {
-		return xmlToken;
+	public String getToken() {
+		return token;
 	}
 
 	/**
@@ -57,6 +57,6 @@ public enum AccessMode {
 
 	@Override
 	public String toString() {
-		return xmlToken;
+		return token;
 	}
 }

@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-language-names.schema.json",
+  "title": "Rainbow 4.0.0 Language Native Names",
+  "description": "Schema for native language display labels (language/languageNames.yaml).",
+  "type": "object",
+  "required": [
+    "version",
+    "languages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "english",
+        "italian",
+        "german",
+        "french",
+        "spanish",
+        "portuguese",
+        "dutch",
+        "norwegian",
+        "swedish",
+        "finnish",
+        "danish",
+        "russian",
+        "ukrainian",
+        "polish",
+        "greek",
+        "japanese",
+        "korean",
+        "chinese_simp",
+        "chinese_trad",
+        "arabic",
+        "hungarian",
+        "indonesia",
+        "persian",
+        "esperanto"
+      ],
+      "properties": {
+        "english": { "type": "string", "minLength": 1 },
+        "italian": { "type": "string", "minLength": 1 },
+        "german": { "type": "string", "minLength": 1 },
+        "french": { "type": "string", "minLength": 1 },
+        "spanish": { "type": "string", "minLength": 1 },
+        "portuguese": { "type": "string", "minLength": 1 },
+        "dutch": { "type": "string", "minLength": 1 },
+        "norwegian": { "type": "string", "minLength": 1 },
+        "swedish": { "type": "string", "minLength": 1 },
+        "finnish": { "type": "string", "minLength": 1 },
+        "danish": { "type": "string", "minLength": 1 },
+        "russian": { "type": "string", "minLength": 1 },
+        "ukrainian": { "type": "string", "minLength": 1 },
+        "polish": { "type": "string", "minLength": 1 },
+        "greek": { "type": "string", "minLength": 1 },
+        "japanese": { "type": "string", "minLength": 1 },
+        "korean": { "type": "string", "minLength": 1 },
+        "chinese_simp": { "type": "string", "minLength": 1 },
+        "chinese_trad": { "type": "string", "minLength": 1 },
+        "arabic": { "type": "string", "minLength": 1 },
+        "hungarian": { "type": "string", "minLength": 1 },
+        "indonesia": { "type": "string", "minLength": 1 },
+        "persian": { "type": "string", "minLength": 1 },
+        "esperanto": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

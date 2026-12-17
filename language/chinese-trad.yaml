@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: 任務
+  averageResponseTime: 平均回應時間
+  averageTurnAround: 平均轉過來
+  averageWaitingTime: 平均等待時間
+  blockedProcesses: 封鎖的過程
+  configurationFile: 配置文件(*.yaml)
+  cpuUsage: CPU 用法
+  cpuUsagePercentage: CPU 用法 (%)
+  deadlock: 僵局
+  deadlockSimulationTerminated: 僵局。模仿被終止
+  delay: 延遲(第十秒鐘)
+  graphOfResourcesAssignment: 資源任務圖表
+  graphOfRunningProcesses: 連續過程圖表
+  hideStatistics: 皮統計
+  noQueue: 沒有隊列
+  process: 過程
+  processes: 過程
+  readyQueue: 準備好隊列
+  resource: 資源
+  resources: 資源
+  responseTime: 反應時間
+  showStatistics: 顯示統計
+  simulationAtInitialState: 模仿在初始狀態
+  simulationCompleted: 模仿完成了
+  state: 狀態
+  statistics: 統計
+  statisticsOfProcesses: 過程統計
+  statisticsOfTheSimulation: 模仿的統計
+  terminated: 終止
+  throughput: 低谷被投入
+  turnAround: 轉過來
+  waitingTime: 等待時間
+  blockedState: 阻攔
+  executingState: 跑
+  readyState: 準備好
+  terminatedState: 終止
+  toActivateState: 激活
+  about: '關於 '
+  configurationSummary: 配置的總結
+  defaultLayout: 缺省佈局
+  exit: 出口
+  file: 文件
+  help: 幫助
+  modifyConfiguration: 修改
+  newConfiguration: 新
+  openConfiguration: 開放
+  save: 之外
+  simulation: 模仿
+  views: 看法
+  loadSavedConfigurationTT: 裝載一種被保存的配置
+  modifyConfigurationTT: 打開配置盤區修改當前的配置
+  moveBackwardStepTT: 行動落後步
+  moveForwardStepTT: 前進步
+  moveToFinalStateTT: 行動向最終狀態
+  moveToInitialStateTT: 行動向初始狀態
+  openConfigurationTT: 打開配置盤區開始新模仿
+  openHelpWindowTT: 打開幫助窗口
+  playAutomaticAdvancementTT: 演奏自動推進
+  saveConfigurationTT: 之外配置
+  setDelaySimulationTT: 設置延遲為模仿的自動推進
+  stopAutomaticAdvancementTT: 停止自動推進
+  abort: 放棄
+  'no': 不
+  saveQ: 您想要保存配置嗎?
+  submit: 遞交
+  'yes': 是
+  activationTime: 活化作用時間
+  assignmentPolicy: 任務政策
+  basePriority: 基本的優先權
+  ceilingPriority: 天花板優先權
+  chooseTheSchedulingPolicy: 選擇預定的政策
+  executionTime: 執行時間
+  multiplicity: 多樣性
+  name: 名字
+  processName: 過程的名字
+  preemption: 先買
+  requestTime: 請求時間
+  schedulingPolicy: 預定的政策
+  timeSlice: 時間切片
+  dataInput: 資料輸入
+  accessesToResources: 對資源的通入
+  policies: 政策
+  defaultName: 缺省名
+  add: 增加
+  modify: 修改
+  remove: 去除
+  accept: 受理
+  processParameters: 處理參量
+  resourceParameters: 資源參量
+  preemptive: 先發制人
+  ICPP: ICPP
+  accessParameters: 訪問參量
+  quantum: 量子
+  requestDuration: 請求期間
+  addNewRowTT: 增加新列
+  removeSelectedRowTT: 去除選擇的列
+  modifySelectedRowTT: 修改選擇的列
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: 只為分時預定的政策
+  ER000: Error000 - 彩虹配置文件沒被發現或沒腐敗。初始化默認配置
+  ER001: Error001 - 被打開的文件腐敗
+  ER002: Error002 - 文件沒被保存
+  ER003: Error003 - 模仿期間大於15000 壁虱
+  ER004: Error004 - 優先權超出範圍
+  ER005: Error005 - 執行時間不正面
+  ER006: Error006 - 資源請求時間無效
+  ER007: Error007 - 多樣性不正面
+  ER008: Error008 - 天花板優先權超出範圍
+  ER009: Error009 - 訪問期間無效
+  language: 語言
+  maximumLayout: 最大佈局
+  ER010: Error010 - 不相容的通入。 看見桌
+  error: 錯誤
+  exportMD: 出口(md)
+  exportYAML: 出口(yaml)
+  themes: 題材
+  lafTT: 您必須重新起動申請這品質
+  zoom: '縮放:'
+  attributedHeld: 已指派 (持有)
+  requestBlocked: 請求中 (封鎖)
+  cpuIdle: CPU 閒置
+  noContentConfigured: 尚未設定資源或程序。
+  lockProtocol: 鎖定協定
+  scenarioTitle: 情境標題
+  scenarioDescription: 說明
+  schedClass: 排程類別
+  deadline: 截止期限
+  period: 週期
+  runtimeBudget: 執行預算
+  accessMode: 模式
+  cpuCores: CPU 核心數
+  periodicHorizon: 週期範圍
+  priorityBoosted: 優先權已提升
+  icppViolation: ICPP 違規
+  comparePolicies: 比較原則...
+  openExample: 開啟範例
+  playSpeed: 速度 (秒)
+  userManual: 使用手冊
+  openExternally: 外部開啟
+  linuxExamples: Linux 實際案例
+  classicExamples: 經典與 ICPP
+  tickWord: 時脈步
+  ticksUnit: 時脈步
+  benchmarkDimension: 基準維度：
+  variantLabel: 變體

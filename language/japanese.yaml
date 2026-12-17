@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: 割り当て
+  averageResponseTime: 平均応答時間
+  averageTurnAround: 平均回しなさい
+  averageWaitingTime: 平均待ち時間
+  blockedProcesses: 妨げられたプロセス
+  configurationFile: コンフィギュレーション・ファイル(*.yaml)
+  cpuUsage: CPU の使用法
+  cpuUsagePercentage: CPU の使用法 (%)
+  deadlock: 行き詰まり
+  deadlockSimulationTerminated: 行き詰まり。終わるシミュレーション
+  delay: 遅れ(秒の第10)
+  graphOfResourcesAssignment: 資源の割り当てのグラフ
+  graphOfRunningProcesses: 連続したプロセスのグラフ
+  hideStatistics: Hide の統計量
+  noQueue: 列無し
+  process: プロセス
+  processes: プロセス
+  readyQueue: 準備ができた列
+  resource: 資源
+  resources: 資源
+  responseTime: 応答時間
+  showStatistics: ショーの統計量
+  simulationAtInitialState: 初期状態のシミュレーション
+  simulationCompleted: 完了するシミュレーション
+  state: 国家
+  statistics: 統計量
+  statisticsOfProcesses: プロセスの統計量
+  statisticsOfTheSimulation: シミュレーションの統計量
+  terminated: 終えられる
+  throughput: たらいは置いた
+  turnAround: 回しなさい
+  waitingTime: 待ち時間
+  blockedState: 妨げられる
+  executingState: 動くこと
+  readyState: 準備ができた
+  terminatedState: 終えられる
+  toActivateState: 活動化するため
+  about: 'について '
+  configurationSummary: 構成の概要
+  defaultLayout: デフォルトのレイアウト
+  exit: 出口
+  file: ファイル
+  help: 助け
+  modifyConfiguration: 変更しなさい
+  newConfiguration: 新しい
+  openConfiguration: 開いた
+  save: を除けば
+  simulation: シミュレーション
+  views: 眺め
+  loadSavedConfigurationTT: 救われた構成に荷を積みなさい
+  modifyConfigurationTT: 現在の構成を変更するために構成パネルを開けなさい
+  moveBackwardStepTT: ステップの後方の移動
+  moveForwardStepTT: ステップの先の移動
+  moveToFinalStateTT: 最終状態への移動
+  moveToInitialStateTT: 初期状態への移動
+  openConfigurationTT: 新しいシミュレーションを始めるために構成パネルを開けなさい
+  openHelpWindowTT: ヘルプ・スクリーンを開けなさい
+  playAutomaticAdvancementTT: 自動進歩をしなさい
+  saveConfigurationTT: 構成を除けば
+  setDelaySimulationTT: シミュレーションの自動進歩のための遅れを置きなさい
+  stopAutomaticAdvancementTT: 自動進歩を停止しなさい
+  abort: 飛行中止
+  'no': いいえ
+  saveQ: 構成を救いたいと思うか。
+  submit: 堤出しなさい
+  'yes': はい
+  activationTime: 活発化の時間
+  assignmentPolicy: 割り当ての方針
+  basePriority: 基礎優先順位
+  ceilingPriority: 天井優先順位
+  chooseTheSchedulingPolicy: 予定の方針を選びなさい
+  executionTime: 実行時間
+  multiplicity: 多様性
+  name: 名前
+  processName: プロセスの名前
+  preemption: 先買
+  requestTime: 要求時間
+  schedulingPolicy: 予定の方針
+  timeSlice: タイムスライス
+  dataInput: データ入力
+  accessesToResources: 資源へのアクセス
+  policies: 方針
+  defaultName: 既定値の名前
+  add: 加えなさい
+  modify: 変更しなさい
+  remove: 取除きなさい
+  accept: 受容
+  processParameters: プロセスパラメータ
+  resourceParameters: 資源変数
+  preemptive: 優先
+  ICPP: ICPP
+  accessParameters: アクセス変数
+  quantum: 量
+  requestDuration: 要求持続期間
+  addNewRowTT: 新しい列を加えなさい
+  removeSelectedRowTT: 指定列を取除きなさい
+  modifySelectedRowTT: 指定列を変更しなさい
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: タイムシェアリングの予定の方針のためただ
+  ER000: Error000 - 見つけられないか、または買収されない虹のコンフィギュレーション・ファイル。デフォルト構成を初期設定しなさい
+  ER001: Error001 - 開けられたファイルは買収した
+  ER002: Error002 - 救われないファイル
+  ER003: Error003 - シミュレーションの持続期間15000 以上のカチカチ
+  ER004: Error004 - 範囲からの優先順位
+  ER005: Error005 - 肯定的でない実行時間
+  ER006: Error006 - 無効な資源の要求時間
+  ER007: Error007 - 肯定的でない多様性
+  ER008: Error008 - 範囲からの天井優先順位
+  ER009: Error009 - 無効なアクセスの持続期間
+  language: 言語
+  maximumLayout: 最高のレイアウト
+  ER010: Error010 - 相容れないアクセス。テーブルを見なさい
+  error: 間違い
+  exportMD: 輸出(md)
+  exportYAML: 輸出(yaml)
+  themes: 主題
+  lafTT: この外観や質を適用するために再起動しなければならない
+  zoom: '拡大率:'
+  attributedHeld: 割り当て済み (保持)
+  requestBlocked: 要求中 (ブロック)
+  cpuIdle: CPU アイドル
+  noContentConfigured: リソースまたはプロセスが未設定です。
+  lockProtocol: ロックプロトコル
+  scenarioTitle: シナリオ名
+  scenarioDescription: 説明
+  schedClass: クラス
+  deadline: デッドライン
+  period: 周期
+  runtimeBudget: 実行時間枠
+  accessMode: モード
+  cpuCores: CPU コア数
+  periodicHorizon: 周期範囲
+  priorityBoosted: 優先度上昇
+  icppViolation: ICPP 違反
+  comparePolicies: ポリシーを比較...
+  openExample: サンプルを開く
+  playSpeed: 速度 (秒)
+  userManual: ユーザーマニュアル
+  openExternally: 外部で開く
+  linuxExamples: Linux 実例
+  classicExamples: 従来・ICPP
+  tickWord: ティック
+  ticksUnit: ティック
+  benchmarkDimension: 'ベンチマーク軸:'
+  variantLabel: バリアント

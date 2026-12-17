@@ -16,7 +16,7 @@ This guide is intended for contributors maintaining or extending **Rainbow 4.0.0
 
 - **Git** 2.x
 - **JDK 25+** (verified on OpenJDK 25)
-- **Apache Maven 3.8+** (automatically resolves JavaFX 27.0.1.1 and JUnit 6.1.3 dependencies)
+- **Bundled Maven Wrapper** (`./mvnw` / `mvnw.cmd`, resolving Apache Maven 3.9.16, JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3 automatically)
 
 ---
 
@@ -28,13 +28,13 @@ git clone https://github.com/pdp10/rainbow.git
 cd rainbow
 
 # Compile and run all JUnit 6 unit tests (headless)
-mvn test
+./mvnw test
 
 # Build the self-contained runnable assembly JAR (target/rainbow-4.0.0-jar-with-dependencies.jar)
-mvn package
+./mvnw package
 
 # Generate and validate strict Javadocs (-Xdoclint:all)
-mvn javadoc:javadoc
+./mvnw javadoc:javadoc
 
 # Launch Rainbow
 ./rainbow.sh      # Linux / macOS
@@ -62,13 +62,13 @@ Rainbow uses **GitHub Actions**:
 | `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 19 CPU scheduling policies (including Linux CFS, EEVDF, RT FIFO/RR, EDF Deadline, Unified). |
 | `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
 | `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
-| `org.rainbow.io` | XML v1/v2 load/save, HTML export, and legacy `.fcs` import (`ConfigurationFileService`). |
-| `org.rainbow.language` | Multi-language XML bundle loader and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
+| `org.rainbow.io` | Schema-validated YAML v2.0 load/save (`schemas/rainbow-configuration.schema.json`) and Markdown export (`ConfigurationFileService`). |
+| `org.rainbow.language` | Multi-language YAML bundle loader (`schemas/rainbow-language.schema.json`) and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
-| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `AboutDialog`). |
+| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `UserManualDialog`, `AboutDialog`). |
 
 All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
 

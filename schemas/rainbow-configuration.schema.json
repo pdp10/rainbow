@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-configuration.schema.json",
+  "title": "Rainbow 4.0.0 Simulation Configuration",
+  "description": "Schema for Rainbow OS scheduling, resource allocation, SMP multi-core, and Linux real-time scenario configurations in YAML format.",
+  "type": "object",
+  "required": [
+    "version",
+    "schedulingPolicy",
+    "assignmentPolicy",
+    "timeSlice",
+    "processes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "2.0",
+      "description": "Configuration schema version."
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "schedulingPolicy": {
+      "type": "string",
+      "enum": [
+        "First In First Out",
+        "Shortest Job First",
+        "Shortest Remaining Time First",
+        "Round Robin",
+        "Priority Round Robin",
+        "Preemptive on Priority Round Robin",
+        "Linux",
+        "UNIX",
+        "Highest Priority First",
+        "Preemptive Highest Priority First",
+        "Highest Remaining Ratio First",
+        "Multilevel Feedback",
+        "Preemptive Multilevel Feedback",
+        "Multilevel Feedback Dynamic Quantum",
+        "Preemptive Multilevel Feedback Dynamic Quantum",
+        "Linux CFS (SCHED_OTHER)",
+        "Linux EEVDF (SCHED_OTHER 6.6+)",
+        "Linux SCHED_FIFO (Real-Time)",
+        "Linux SCHED_RR (Real-Time)",
+        "Linux SCHED_DEADLINE (EDF)",
+        "Linux Unified (RT + CFS)"
+      ],
+      "description": "CPU scheduling algorithm."
+    },
+    "assignmentPolicy": {
+      "type": "string",
+      "enum": [
+        "First In First Out",
+        "Random",
+        "Highest Priority First",
+        "CFS Fair (Lowest Executed Time)",
+        "Shortest Remaining Time First",
+        "Reader-Preferring RW",
+        "Writer-Preferring RW"
+      ],
+      "description": "Blocked resource wakeup assignment policy."
+    },
+    "timeSlice": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Scheduler quantum in simulation ticks."
+    },
+    "concurrencyProtocol": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "ICPP",
+        "PRIORITY_INHERITANCE"
+      ],
+      "default": "NONE",
+      "description": "Resource lock protocol."
+    },
+    "cpuCores": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "default": 1,
+      "description": "Number of symmetric CPU cores (1 for single-core, 2..16 for SMP)."
+    },
+    "periodicHorizon": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Optional horizon in ticks for expanding periodic processes (0 disables expansion)."
+    },
+    "processes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "activationTime",
+          "executionTime",
+          "basePriority"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "activationTime": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "executionTime": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "basePriority": {
+            "type": "integer"
+          },
+          "schedulingClass": {
+            "type": "string",
+            "enum": [
+              "Auto",
+              "AUTO",
+              "SCHED_OTHER",
+              "OTHER",
+              "SCHED_BATCH",
+              "BATCH",
+              "SCHED_IDLE",
+              "IDLE",
+              "SCHED_FIFO",
+              "FIFO",
+              "SCHED_RR",
+              "RR",
+              "SCHED_DEADLINE",
+              "DEADLINE"
+            ]
+          },
+          "deadline": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "period": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "runtime": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "preemptive",
+          "multiplicity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "preemptive": {
+            "type": "boolean"
+          },
+          "multiplicity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ceilingPriority": {
+            "type": "integer"
+          }
+        },
+        "if": {
+          "properties": {
+            "preemptive": {
+              "const": false
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "ceilingPriority"
+          ]
+        }
+      }
+    },
+    "accesses": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": [
+          "processName",
+          "resourceName",
+          "requestTime",
+          "requestDuration"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "processName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resourceName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requestTime": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "requestDuration": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "WRITE",
+              "READ",
+              "EXCLUSIVE",
+              "SHARED"
+            ],
+            "default": "WRITE"
+          }
+        }
+      }
+    }
+  }
+}

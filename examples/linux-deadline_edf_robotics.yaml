@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Linux SCHED_DEADLINE Robotics / Avionics EDF Schedule
+  category: Linux Real-Time / Real-World
+  description: >-
+    Earliest Deadline First (EDF) across autonomous drone subsystems: urgent FlightCtrl
+    (deadline 7) preempts PathPlanner (deadline 22), with ICPP protecting the IMU
+    bus mutex and Statistics checking deadline compliance.
+schedulingPolicy: Linux SCHED_DEADLINE (EDF)
+assignmentPolicy: Highest Priority First
+timeSlice: 1
+concurrencyProtocol: ICPP
+processes:
+- name: PathPlanner
+  activationTime: 0
+  executionTime: 8
+  basePriority: 5
+  schedulingClass: SCHED_DEADLINE
+  deadline: 22
+  period: 25
+  runtime: 8
+- name: LidarScan
+  activationTime: 1
+  executionTime: 4
+  basePriority: 15
+  schedulingClass: SCHED_DEADLINE
+  deadline: 11
+  period: 15
+  runtime: 4
+- name: FlightCtrl
+  activationTime: 3
+  executionTime: 3
+  basePriority: 25
+  schedulingClass: SCHED_DEADLINE
+  deadline: 6
+  period: 10
+  runtime: 3
+- name: MapCheckpointer
+  activationTime: 2
+  executionTime: 4
+  basePriority: 1
+  schedulingClass: SCHED_DEADLINE
+  deadline: 28
+  period: 30
+  runtime: 4
+resources:
+- name: IMUBus
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 30
+accesses:
+- processName: LidarScan
+  resourceName: IMUBus
+  requestTime: 1
+  requestDuration: 2
+- processName: FlightCtrl
+  resourceName: IMUBus
+  requestTime: 1
+  requestDuration: 1

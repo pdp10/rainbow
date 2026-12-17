@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Assignment
+  averageResponseTime: Average response time
+  averageTurnAround: Average turn around
+  averageWaitingTime: Average waiting time
+  blockedProcesses: Blocked processes
+  configurationFile: Configuration file (*.yaml, *.yml)
+  cpuUsage: CPU Usage
+  cpuUsagePercentage: CPU Usage (%)
+  deadlock: Deadlock
+  deadlockSimulationTerminated: Deadlock. Simulation terminated
+  delay: Delay (tenth of seconds)
+  graphOfResourcesAssignment: Resource assignment graph
+  graphOfRunningProcesses: Running processes graph
+  hideStatistics: Hide statistics
+  noQueue: No queue
+  process: Process
+  processes: Processes
+  readyQueue: Ready queue
+  resource: Resource
+  resources: Resources
+  responseTime: Response time
+  showStatistics: Show statistics
+  simulationAtInitialState: Simulation at the initial state
+  simulationCompleted: Simulation completed
+  state: State
+  statistics: Statistics
+  statisticsOfProcesses: Process statistics
+  statisticsOfTheSimulation: Simulation statistics
+  terminated: Terminated
+  throughput: Throughput
+  turnAround: Turn around
+  waitingTime: Waiting time
+  blockedState: Blocked
+  executingState: Running
+  readyState: Ready
+  terminatedState: Terminated
+  toActivateState: About to be active
+  about: 'About '
+  configurationSummary: Configuration summary
+  defaultLayout: Default layout
+  exit: Exit
+  file: File
+  help: Help
+  modifyConfiguration: Modify
+  newConfiguration: New
+  openConfiguration: Open
+  save: Save
+  simulation: Simulation
+  views: Views
+  loadSavedConfigurationTT: Load saved configuration
+  modifyConfigurationTT: Modify current configuration
+  moveBackwardStepTT: Move backward
+  moveForwardStepTT: Move forward
+  moveToFinalStateTT: Move to end
+  moveToInitialStateTT: Move to start
+  openConfigurationTT: Configure new simulation
+  openHelpWindowTT: Open help dialogue
+  playAutomaticAdvancementTT: Start automatic simulation
+  saveConfigurationTT: Save configuration
+  setDelaySimulationTT: Set simulation progress step
+  stopAutomaticAdvancementTT: Stop automatic simulation
+  abort: Abort
+  'no': 'No'
+  saveQ: Do you want to save this configuration?
+  submit: Submit
+  'yes': 'Yes'
+  activationTime: Activation time
+  assignmentPolicy: Assignment policy
+  basePriority: Base priority
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Choose the scheduling policy
+  executionTime: Execution time
+  multiplicity: Multiplicity
+  name: Name
+  processName: Process name
+  preemption: Preemption
+  requestTime: Request time
+  schedulingPolicy: Scheduling policy
+  timeSlice: Time slice
+  dataInput: Data input
+  accessesToResources: Resource usage
+  policies: Policies
+  defaultName: Default name
+  add: Add
+  modify: Modify
+  remove: Remove
+  accept: Accept
+  processParameters: Process parameters
+  resourceParameters: Resource parameters
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Resource usage parameters
+  quantum: Quantum
+  requestDuration: Request duration
+  addNewRowTT: Add new row
+  removeSelectedRowTT: Remove the selected row
+  modifySelectedRowTT: Modify the selected row
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Time sharing scheduling policies only
+  ER000: Error000 - Rainbow configuration file not found or corrupted.\nInitialise default configuration
+  ER001: Error001 - Opened file is corrupted
+  ER002: Error002 - File not saved
+  ER003: Error003 - The duration of the simulation is greater than 15000 ticks
+  ER004: Error004 - Priority out of range
+  ER005: Error005 - Execution time not positive
+  ER006: Error006 - Request time of resource is not valid
+  ER007: Error007 - Multiplicity not positive
+  ER008: Error008 - Ceiling priority out of range
+  ER009: Error009 - Access duration not valid
+  language: Language
+  maximumLayout: Maximum layout
+  ER010: Error010 - Incompatible access. See the table
+  error: Error
+  exportMD: Export (md)
+  exportYAML: Export (yaml)
+  themes: Themes
+  lafTT: You must reboot to apply this look and feel
+  zoom: 'Zoom:'
+  attributedHeld: Attributed (Held)
+  requestBlocked: Request (Blocked)
+  cpuIdle: CPU Idle
+  noContentConfigured: No resources or processes configured.
+  lockProtocol: Lock protocol
+  scenarioTitle: Scenario title
+  scenarioDescription: Description
+  schedClass: Class
+  deadline: Deadline
+  period: Period
+  runtimeBudget: Runtime
+  accessMode: Mode
+  cpuCores: CPU cores
+  periodicHorizon: Periodic horizon
+  priorityBoosted: Priority Boosted
+  icppViolation: ICPP Violation
+  comparePolicies: Compare policies...
+  openExample: Open example
+  playSpeed: Speed (s)
+  userManual: User Manual
+  openExternally: Open Externally
+  linuxExamples: Linux Real-World
+  classicExamples: Classic & ICPP
+  tickWord: Tick
+  ticksUnit: Ticks
+  benchmarkDimension: 'Benchmark Dimension:'
+  variantLabel: Variant

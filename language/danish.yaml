@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Hvervet
+  averageResponseTime: Gennemsnit svartid
+  averageTurnAround: Average turn around
+  averageWaitingTime: Gennemsnit ventetid
+  blockedProcesses: Spærret behandles
+  configurationFile: Konfiguration fil (*.yaml)
+  cpuUsage: CPU Skik
+  cpuUsagePercentage: CPU Skik (%)
+  deadlock: Baglås
+  deadlockSimulationTerminated: Baglås. Simulering stoppet
+  delay: Ophold (tiende i andenstemmer)
+  graphOfResourcesAssignment: Graf i hvervet i ressourcer
+  graphOfRunningProcesses: Graf i løb behandles
+  hideStatistics: Skjule statistik
+  noQueue: Ikke kø
+  process: Processen
+  processes: Behandles
+  readyQueue: Beredvillig kø
+  resource: Hjælpekilde
+  resources: Ressourcer
+  responseTime: Svartid
+  showStatistics: Røbe sig statistik
+  simulationAtInitialState: Simulering henne ved den begyndende påstå
+  simulationCompleted: Simulering færdig
+  state: Påstå
+  statistics: Statistik
+  statisticsOfProcesses: Statistik i behandles
+  statisticsOfTheSimulation: Statistik i den simulering
+  terminated: Stoppet
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Wartezeit
+  blockedState: Blokkeret
+  executingState: I effektuering
+  readyState: Beredvillig
+  terminatedState: Stoppet
+  toActivateState: Hen til aktivere
+  about: 'Omkring '
+  configurationSummary: Sammendrag i den konfiguration
+  defaultLayout: Standard layout
+  exit: Udgang
+  file: Fil
+  help: Hjælp
+  modifyConfiguration: Modificerer
+  newConfiguration: Ny
+  openConfiguration: Lukke op
+  save: Opspare
+  simulation: Simulering
+  views: Panelet
+  loadSavedConfigurationTT: Ladning en oplagt konfiguration
+  modifyConfigurationTT: Lukke op den konfiguration bedømmelseskomite hen til ændre den indeværende konfiguration
+  moveBackwardStepTT: Skridt tilbage i en skridt
+  moveForwardStepTT: Rykke frem i en skridt
+  moveToFinalStateTT: Skridt hen til den afgørende påstå
+  moveToInitialStateTT: Skridt hen til den begyndende påstå
+  openConfigurationTT: Lukke op den konfiguration bedømmelseskomite for at starte en ny simulering
+  openHelpWindowTT: Lukke op den hjælp rude
+  playAutomaticAdvancementTT: Aktivere den automatisk arveforskud
+  saveConfigurationTT: Opspare den konfiguration
+  setDelaySimulationTT: Placere den ophold nemlig den automatisk arveforskud i den simulering
+  stopAutomaticAdvancementTT: Stop den automatisk arveforskud
+  abort: Tilintetgøre
+  'no': Ikke
+  saveQ: Lave jer ville gerne opspare den konfiguration?
+  submit: Optage
+  'yes': Ja
+  activationTime: Aktivisering gang
+  assignmentPolicy: Hvervet politik
+  basePriority: Nedrig prioritet
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Gide den planlægger politik
+  executionTime: Effektuering gang
+  multiplicity: Mangfoldigheden
+  name: Benævne
+  processName: Benævne i den oparbejde
+  preemption: Forebyggende
+  requestTime: Opfordre gang
+  schedulingPolicy: Planlægger politik
+  timeSlice: Time slice
+  dataInput: Data inddata
+  accessesToResources: Tilgået hen til ressourcer
+  policies: Politiet
+  defaultName: Standard benævne
+  add: Indføje
+  modify: Modificerer
+  remove: Ophæve
+  accept: Optage
+  processParameters: Parametre i behandles
+  resourceParameters: Parametre i ressourcer
+  preemptive: Forebyggende
+  ICPP: ICPP
+  accessParameters: Parametre i tilgået
+  quantum: Kvantificere
+  requestDuration: Tidsvarighed i opfordre
+  addNewRowTT: Sammenlægge ny postyr
+  removeSelectedRowTT: Ophæve den udsøgt postyr
+  modifySelectedRowTT: Ændre den udsøgt postyr
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Bare nemlig gang deler planlægger politi
+  ER000: Error000 - Konfiguration fil ikke oprette eller ødelagt. Initialisere norm konfiguration
+  ER001: Error001 - Anlagde fil ødelagt
+  ER002: Error002 - Fil ikke oplagt
+  ER003: Error003 - Den tidsvarighed i den simulering er større end 15000 mærker
+  ER004: Error004 - Prioritet op fra omfang
+  ER005: Error005 - Effektuering gang ikke sikker
+  ER006: Error006 - Opfordre gang i den hjælpekilde er ikke lovlig
+  ER007: Error007 - Mangfoldighed ikke sikker
+  ER008: Error008 - Ceiling priority op fra omfang
+  ER009: Error009 - Tidsvarighed i adgang er ikke lovlig
+  language: Sprog
+  maximumLayout: Maximum layout
+  ER010: Error010 - Inkompatibel adgang. Se efter den bord
+  error: Fejl
+  exportMD: Eksport (md)
+  exportYAML: Eksport (yaml)
+  themes: Sig
+  lafTT: Jer skal genstarte hen til andrage indeværende lede og beføle
+  zoom: 'Zoom:'
+  attributedHeld: Tildelt (Holdt)
+  requestBlocked: Anmodet (Blokeret)
+  cpuIdle: CPU Inaktiv
+  noContentConfigured: Ingen ressourcer eller processer konfigureret.
+  lockProtocol: Låseprotokol
+  scenarioTitle: Scenarietitel
+  scenarioDescription: Beskrivelse
+  schedClass: Klasse
+  deadline: Deadline
+  period: Periode
+  runtimeBudget: Køretidsbudget
+  accessMode: Tilstand
+  cpuCores: CPU-kerner
+  periodicHorizon: Periodisk horisont
+  priorityBoosted: Prioritet hævet
+  icppViolation: ICPP-overtrædelse
+  comparePolicies: Sammenlign politikker...
+  openExample: Åbn eksempel
+  playSpeed: Hastighed (s)
+  userManual: Brugermanual
+  openExternally: Åbn eksternt
+  linuxExamples: Virkelige Linux-eksempler
+  classicExamples: Klassisk & ICPP
+  tickWord: Tik
+  ticksUnit: Tik
+  benchmarkDimension: 'Benchmark-dimension:'
+  variantLabel: Variant

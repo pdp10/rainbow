@@ -56,6 +56,7 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
 import org.rainbow.fx.dialogs.SummaryDialog;
+import org.rainbow.fx.dialogs.UserManualDialog;
 import org.rainbow.fx.dock.DockWorkspace;
 import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
 import org.rainbow.fx.views.ResourcesGraphPane;
@@ -112,7 +113,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Button btnEnd;
 
 	private MenuItem mniSave;
-	private MenuItem mniExportHtml;
+	private MenuItem mniExportMd;
 	private MenuItem mniModify;
 	private MenuItem mniSummary;
 	private MenuItem mniCompare;
@@ -229,7 +230,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			updateControlsState();
 		} else {
 			updateControlsState();
-			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", "Ready");
+			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getReadyState());
 		}
 	}
 
@@ -239,9 +240,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.general("open_16", 16), e -> openConfigurationFile());
 		Menu mniExamples = buildExamplesMenu();
 		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
-		mniExportHtml = boundMenuItem(Language::getExportHTML, FxIcons.general("html_16", 16), e -> exportHtml());
-		MenuItem mniImportFcs = new MenuItem("Import (*.fcs)");
-		mniImportFcs.setOnAction(e -> importFcs());
+		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.general("save_16", 16), e -> exportMarkdown());
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
 			if (confirmSaveIfDirty()) {
@@ -254,7 +253,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		});
 		fileMenu.getItems().addAll(mniNew, mniOpen, mniExamples, mniSave,
-				new SeparatorMenuItem(), mniExportHtml, mniImportFcs, mniSummary,
+				new SeparatorMenuItem(), mniExportMd, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -407,13 +406,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private Menu buildExamplesMenu() {
 		Menu examplesMenu = boundMenu(Language::getOpenExample);
-		Menu linuxMenu = new Menu("Linux Real-World");
-		Menu classicMenu = new Menu("Classic & ICPP");
+		Menu linuxMenu = boundMenu(Language::getLinuxExamples);
+		Menu classicMenu = boundMenu(Language::getClassicExamples);
 		File dir = new File("examples");
-		File[] xmlFiles = dir.listFiles((d, n) -> n.endsWith(".xml"));
-		if (xmlFiles != null) {
-			Arrays.sort(xmlFiles, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-			for (File f : xmlFiles) {
+		File[] yamlFiles = dir.listFiles((d, n) -> n.endsWith(".yaml") || n.endsWith(".yml"));
+		if (yamlFiles != null) {
+			Arrays.sort(yamlFiles, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+			for (File f : yamlFiles) {
 				MenuItem item = new MenuItem(f.getName());
 				item.setOnAction(e -> loadExampleFile(f));
 				if (f.getName().startsWith("linux-")) {
@@ -432,7 +431,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			return;
 		}
 		try {
-			Configuration cfg = fileService.loadXml(file);
+			Configuration cfg = fileService.loadYaml(file);
 			loadSimulation(cfg, true);
 		} catch (IOException ex) {
 			showError(Language.getER001(), ex.getMessage());
@@ -493,10 +492,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private HBox buildStatusBar() {
-		statusPill = new Label("Ready");
+		statusPill = new Label(Language.getReadyState());
 		statusPill.getStyleClass().addAll("status-pill", "status-pill-neutral");
 		statusLabel = new Label();
-		tickLabel = new Label("Tick 0 / 0");
+		tickLabel = new Label(Language.getTickWord() + " 0 / 0");
 		tickLabel.setStyle("-fx-font-weight: bold;");
 
 		Region spacer = new Region();
@@ -543,13 +542,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			chooser.setInitialDirectory(examplesDir);
 		}
 		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.xml"));
+				new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.yaml", "*.yml"));
 		File chosen = chooser.showOpenDialog(primaryStage);
 		if (chosen == null) {
 			return;
 		}
 		try {
-			Configuration loaded = fileService.loadXml(chosen);
+			Configuration loaded = fileService.loadYaml(chosen);
 			loadSimulation(loaded, true);
 			setStatus("Loaded: " + chosen.getName(), "status-pill-neutral", "Loaded");
 		} catch (IOException ex) {
@@ -564,16 +563,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		FileChooser chooser = new FileChooser();
 		chooser.setTitle(Language.getSave());
 		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportXML(), "*.xml"));
+				new FileChooser.ExtensionFilter(Language.getExportYAML(), "*.yaml", "*.yml"));
 		File chosen = chooser.showSaveDialog(primaryStage);
 		if (chosen == null) {
 			return false;
 		}
-		if (!chosen.getName().toLowerCase().endsWith(".xml")) {
-			chosen = new File(chosen.getAbsolutePath() + ".xml");
+		String lower = chosen.getName().toLowerCase();
+		if (!lower.endsWith(".yaml") && !lower.endsWith(".yml")) {
+			chosen = new File(chosen.getAbsolutePath() + ".yaml");
 		}
 		try {
-			fileService.saveXml(configuration, chosen);
+			fileService.saveYaml(configuration, chosen);
 			configurationSaved = true;
 			setStatus("Saved: " + chosen.getName(), "status-pill-ok", "Saved");
 			return true;
@@ -583,44 +583,26 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private void exportHtml() {
+	private void exportMarkdown() {
 		if (configuration == null) {
 			return;
 		}
 		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportHTML());
+		chooser.setTitle(Language.getExportMarkdown());
 		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportHTML(), "*.html"));
+				new FileChooser.ExtensionFilter(Language.getExportMarkdown(), "*.md"));
 		File chosen = chooser.showSaveDialog(primaryStage);
 		if (chosen == null) {
 			return;
 		}
-		if (!chosen.getName().toLowerCase().endsWith(".html")) {
-			chosen = new File(chosen.getAbsolutePath() + ".html");
+		if (!chosen.getName().toLowerCase().endsWith(".md")) {
+			chosen = new File(chosen.getAbsolutePath() + ".md");
 		}
 		try {
-			fileService.exportHtml(configuration, chosen);
-			setStatus("Exported HTML: " + chosen.getName(), "status-pill-ok", "Exported");
+			fileService.exportMarkdown(configuration, chosen);
+			setStatus("Exported Markdown: " + chosen.getName(), "status-pill-ok", "Exported");
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
-		}
-	}
-
-	private void importFcs() {
-		if (!confirmSaveIfDirty()) {
-			return;
-		}
-		FileChooser chooser = new FileChooser();
-		chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("FCS (*.fcs)", "*.fcs"));
-		File chosen = chooser.showOpenDialog(primaryStage);
-		if (chosen == null) {
-			return;
-		}
-		try {
-			Configuration loaded = fileService.importFcs(chosen);
-			loadSimulation(loaded, true);
-		} catch (IOException ex) {
-			showError(Language.getER001(), ex.getMessage());
 		}
 	}
 
@@ -854,9 +836,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void updateTickLabel() {
 		if (simulation == null) {
-			tickLabel.setText("Tick 0 / 0");
+			tickLabel.setText(Language.getTickWord() + " 0 / 0");
 		} else {
-			tickLabel.setText("Tick " + simulation.getCurrentTick() + " / " + simulation.getDuration());
+			tickLabel.setText(Language.getTickWord() + " " + simulation.getCurrentTick() + " / " + simulation.getDuration());
 		}
 	}
 
@@ -871,7 +853,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnModify.setDisable(!hasConf);
 		btnSummary.setDisable(!hasConf);
 		mniSave.setDisable(!hasConf);
-		mniExportHtml.setDisable(!hasConf);
+		mniExportMd.setDisable(!hasConf);
 		mniModify.setDisable(!hasConf);
 		mniSummary.setDisable(!hasConf);
 		if (mniCompare != null) {
@@ -916,6 +898,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Language.setLanguage(languageName);
 		RainbowConfig.saveLanguage(languageName);
 		I18n.refresh();
+		updateTickLabel();
 		if (simulation != null) {
 			State current = simulation.getCurrentState();
 			if (current == null) {
@@ -928,7 +911,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				}
 			}
 		} else {
-			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", "Ready");
+			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getReadyState());
 		}
 	}
 
@@ -1019,17 +1002,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void openHelp() {
-		File pdfManual = new File("doc/user_manual/rainbow_manual_4_0_0.pdf");
-		if (pdfManual.isFile()) {
-			getHostServices().showDocument(pdfManual.toURI().toString());
-			return;
-		}
-		URL htmlHelp = getClass().getResource("/help/index.html");
-		if (htmlHelp != null) {
-			getHostServices().showDocument(htmlHelp.toExternalForm());
-			return;
-		}
-		showError(Language.getHelp(), "User manual file not found.");
+		new UserManualDialog(primaryStage, uri -> getHostServices().showDocument(uri)).showAndWait();
 	}
 
 	private void showError(String title, String message) {

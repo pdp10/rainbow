@@ -5,36 +5,70 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.ObjectInputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.rainbow.config.InputControl;
 import org.rainbow.data.Access;
 import org.rainbow.data.AccessMode;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
-import org.rainbow.data.Id;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.config.InputControl;
 import org.rainbow.language.Language;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
+import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
  * UI-independent persistence service for reading and writing Rainbow
- * configurations (XML, HTML export, and legacy FCS import).
+ * configurations (YAML v2.0 conforming to {@code schemas/rainbow-configuration.schema.json}
+ * and Markdown summary export).
  */
 public class ConfigurationFileService {
+
+	private static final String SCHEMA_VERSION = "2.0";
+
+	private static final Set<String> ROOT_KEYS = Set.of(
+			"version", "metadata", "schedulingPolicy", "assignmentPolicy", "timeSlice",
+			"concurrencyProtocol", "cpuCores", "periodicHorizon",
+			"processes", "resources", "accesses");
+
+	private static final Set<String> METADATA_KEYS = Set.of("title", "category", "description");
+
+	private static final Set<String> PROCESS_KEYS = Set.of(
+			"name", "activationTime", "executionTime", "basePriority",
+			"schedulingClass", "deadline", "period", "runtime");
+
+	private static final Set<String> RESOURCE_KEYS = Set.of(
+			"name", "preemptive", "multiplicity", "ceilingPriority");
+
+	private static final Set<String> ACCESS_KEYS = Set.of(
+			"processName", "resourceName", "requestTime", "requestDuration", "mode");
+
+	private static final Set<String> PROTOCOL_TOKENS = Set.of(
+			"NONE", "ICPP", "PRIORITY_INHERITANCE");
+
+	private static final Set<String> SCHED_CLASS_TOKENS = Set.of(
+			"AUTO", "OTHER", "SCHED_OTHER", "BATCH", "SCHED_BATCH",
+			"IDLE", "SCHED_IDLE", "FIFO", "SCHED_FIFO",
+			"RR", "SCHED_RR", "DEADLINE", "SCHED_DEADLINE");
+
+	private static final Set<String> ACCESS_MODE_TOKENS = Set.of(
+			"WRITE", "EXCLUSIVE", "READ", "SHARED");
 
 	/**
 	 * Creates a new configuration persistence service.
@@ -43,175 +77,88 @@ public class ConfigurationFileService {
 	}
 
 	/**
-	 * Loads and validates a simulation configuration from an XML file.
+	 * Loads and validates a simulation configuration from a YAML file conforming to
+	 * {@code schemas/rainbow-configuration.schema.json}.
 	 *
-	 * @param file source XML configuration file
+	 * @param file source YAML configuration file
 	 * @return the parsed {@link Configuration}
-	 * @throws IOException if the file does not exist, cannot be read, or contains invalid data
+	 * @throws IOException if the file does not exist, cannot be parsed, or violates schema/domain constraints
 	 */
-	public Configuration loadXml(File file) throws IOException {
+	public Configuration loadYaml(File file) throws IOException {
 		if (file == null || !file.isFile()) {
 			throw new IOException("Configuration file does not exist.");
 		}
-		try {
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc = builder.parse(file);
-			doc.getDocumentElement().normalize();
+		try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+			LoaderOptions loaderOptions = new LoaderOptions();
+			loaderOptions.setAllowDuplicateKeys(false);
+			loaderOptions.setMaxAliasesForCollections(50);
+			Yaml yaml = new Yaml(new SafeConstructor(loaderOptions));
+			Object parsed = yaml.load(reader);
+			Map<String, Object> root = requireMap(parsed, "root document");
+			rejectUnknownKeys(root, ROOT_KEYS, "root document");
 
-			String schedulingPolicy = textOf(doc, "schedulingPolicy");
+			String version = requireString(root, "version", "root document");
+			if (!SCHEMA_VERSION.equals(version)) {
+				throw new IOException("Unsupported configuration version: " + version
+						+ " (expected " + SCHEMA_VERSION + ")");
+			}
+
+			String schedulingPolicy = requireString(root, "schedulingPolicy", "root document");
 			if (InputControl.isSchedulingPolicyWrong(schedulingPolicy)) {
 				throw new IOException("Scheduling policy is not valid: " + schedulingPolicy);
 			}
-			String assignmentPolicy = textOf(doc, "assignmentPolicy");
+			String assignmentPolicy = requireString(root, "assignmentPolicy", "root document");
 			if (InputControl.isAssignmentPolicyWrong(assignmentPolicy)) {
 				throw new IOException("Assignment policy is not valid: " + assignmentPolicy);
 			}
-			String tsStr = textOf(doc, "timeSlice");
-			if (InputControl.isQuantumWrong(tsStr)) {
-				throw new IOException("Time slice is not valid: " + tsStr);
-			}
-			int timeSlice = Integer.parseInt(tsStr);
-			String protocolStr = optionalTextOf(doc, "concurrencyProtocol");
-			String icppStr = optionalTextOf(doc, "icpp");
-			ConcurrencyProtocol protocol;
-			if (protocolStr != null && !protocolStr.isBlank()) {
-				protocol = ConcurrencyProtocol.fromName(protocolStr);
-			} else {
-				protocol = Boolean.parseBoolean(icppStr)
-						? ConcurrencyProtocol.ICPP
-						: ConcurrencyProtocol.NONE;
+			int timeSlice = requireInt(root, "timeSlice", "root document");
+			if (InputControl.isQuantumWrong(String.valueOf(timeSlice))) {
+				throw new IOException("Time slice is not valid: " + timeSlice);
 			}
 
-			String metaTitle = optionalSectionText(doc, "metadata", "title");
-			String metaCategory = optionalSectionText(doc, "metadata", "category");
-			String metaDescription = optionalSectionText(doc, "metadata", "description");
-			String coresStr = optionalTextOf(doc, "cpuCores");
-			int cpuCores = (coresStr != null) ? Math.max(1, Math.min(16, parseNonNegativeInt(coresStr, "cpuCores"))) : 1;
-			String horizonStr = optionalTextOf(doc, "periodicHorizon");
-			int periodicHorizon = (horizonStr != null) ? parseNonNegativeInt(horizonStr, "periodicHorizon") : 0;
-
-			ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
-			int nextProcessId = 1;
-			NodeList procNodes = doc.getElementsByTagName("process");
-			for (int i = 0; i < procNodes.getLength(); i++) {
-				Node node = procNodes.item(i);
-				if (node.getNodeType() != Node.ELEMENT_NODE) {
-					continue;
+			ConcurrencyProtocol protocol = ConcurrencyProtocol.NONE;
+			if (root.containsKey("concurrencyProtocol") && root.get("concurrencyProtocol") != null) {
+				String rawProto = requireString(root, "concurrencyProtocol", "root document");
+				if (!PROTOCOL_TOKENS.contains(rawProto)) {
+					throw new IOException("Invalid concurrencyProtocol: " + rawProto);
 				}
-				Element el = (Element) node;
-				String name = childText(el, "name");
-				String at = childText(el, "activationTime");
-				String et = childText(el, "executionTime");
-				String prio = childText(el, "basePriority");
-
-				for (SimulatedProcess existing : processes) {
-					if (existing.getName().equals(name)) {
-						throw new IOException("Duplicate process name: " + name);
-					}
-				}
-				if (InputControl.isProcessWrong(at, et, prio)) {
-					throw new IOException("Invalid process parameters for: " + name);
-				}
-				SimulatedProcess proc = new SimulatedProcess(
-						nextProcessId++, name, Integer.parseInt(at), Integer.parseInt(et), Integer.parseInt(prio));
-				String schedClassStr = optionalChildText(el, "schedulingClass");
-				if (schedClassStr != null) {
-					proc.setSchedulingClass(SchedulingClass.fromName(schedClassStr));
-				}
-				String deadlineStr = optionalChildText(el, "deadline");
-				if (deadlineStr != null) {
-					int dl = parseNonNegativeInt(deadlineStr, "deadline for " + name);
-					proc.setRelativeDeadline(dl);
-				}
-				String periodStr = optionalChildText(el, "period");
-				if (periodStr != null) {
-					proc.setPeriod(parseNonNegativeInt(periodStr, "period for " + name));
-				}
-				String runtimeStr = optionalChildText(el, "runtime");
-				if (runtimeStr != null) {
-					proc.setRuntimeBudget(parseNonNegativeInt(runtimeStr, "runtime for " + name));
-				}
-				processes.add(proc);
+				protocol = ConcurrencyProtocol.fromName(rawProto);
 			}
 
-			ArrayList<Resource> resources = new ArrayList<Resource>();
-			NodeList resNodes = doc.getElementsByTagName("resource");
-			for (int i = 0; i < resNodes.getLength(); i++) {
-				Node node = resNodes.item(i);
-				if (node.getNodeType() != Node.ELEMENT_NODE) {
-					continue;
-				}
-				Element el = (Element) node;
-				String name = childText(el, "name");
-				String preemptive = childText(el, "preemptive");
-				String mult = childText(el, "multiplicity");
-				String ceil = childText(el, "ceilingPriority");
-
-				for (Resource existing : resources) {
-					if (existing.getName().equals(name)) {
-						throw new IOException("Duplicate resource name: " + name);
-					}
-				}
-				if ("true".equals(preemptive)) {
-					if (InputControl.isPreemptiveResourceWrong(mult)) {
-						throw new IOException("Invalid preemptive resource: " + name);
-					}
-					resources.add(new PreemptiveResource(name, Integer.parseInt(mult)));
-				} else if ("false".equals(preemptive)) {
-					if (InputControl.isNoPreemptiveResourceWrong(mult, ceil)) {
-						throw new IOException("Invalid non-preemptive resource: " + name);
-					}
-					resources.add(new NoPreemptiveResource(
-							name, Integer.parseInt(mult), Integer.parseInt(ceil)));
-				} else {
-					throw new IOException("Invalid preemptive flag for resource: " + name);
+			int cpuCores = 1;
+			if (root.containsKey("cpuCores") && root.get("cpuCores") != null) {
+				cpuCores = requireInt(root, "cpuCores", "root document");
+				if (cpuCores < 1 || cpuCores > 16) {
+					throw new IOException("cpuCores must be between 1 and 16: " + cpuCores);
 				}
 			}
 
-			NodeList accessNodes = doc.getElementsByTagName("access");
-			for (int i = 0; i < accessNodes.getLength(); i++) {
-				Node node = accessNodes.item(i);
-				if (node.getNodeType() != Node.ELEMENT_NODE) {
-					continue;
-				}
-				Element el = (Element) node;
-				String pName = childText(el, "processName");
-				String rName = childText(el, "resourceName");
-				String reqTime = childText(el, "requestTime");
-				String reqDur = childText(el, "requestDuration");
-				String modeStr = optionalChildText(el, "mode");
-				AccessMode mode = AccessMode.fromName(modeStr);
-
-				SimulatedProcess targetProc = null;
-				for (SimulatedProcess p : processes) {
-					if (p.getName().equals(pName)) {
-						targetProc = p;
-						break;
-					}
-				}
-				Resource targetRes = null;
-				for (Resource r : resources) {
-					if (r.getName().equals(rName)) {
-						targetRes = r;
-						break;
-					}
-				}
-				if (targetProc == null || targetRes == null) {
-					throw new IOException("Access references unknown process or resource: "
-							+ pName + " -> " + rName);
-				}
-				if (InputControl.isAccessWrong(
-						String.valueOf(targetProc.getActivationTime()),
-						String.valueOf(targetProc.getExecutionTime()),
-						reqTime, reqDur)) {
-					throw new IOException("Invalid access timing for " + pName + " -> " + rName);
-				}
-				if (!targetProc.addNewAccessRequest(
-						targetRes, Integer.parseInt(reqTime), Integer.parseInt(reqDur), mode)) {
-					throw new IOException("Conflicting access for " + pName + " -> " + rName);
+			int periodicHorizon = 0;
+			if (root.containsKey("periodicHorizon") && root.get("periodicHorizon") != null) {
+				periodicHorizon = requireInt(root, "periodicHorizon", "root document");
+				if (periodicHorizon < 0) {
+					throw new IOException("periodicHorizon must be >= 0: " + periodicHorizon);
 				}
 			}
+
+			String metaTitle = "";
+			String metaCategory = "";
+			String metaDescription = "";
+			if (root.containsKey("metadata") && root.get("metadata") != null) {
+				Map<String, Object> meta = requireMap(root.get("metadata"), "metadata");
+				rejectUnknownKeys(meta, METADATA_KEYS, "metadata");
+				metaTitle = optionalString(meta, "title", "metadata");
+				metaCategory = optionalString(meta, "category", "metadata");
+				metaDescription = optionalString(meta, "description", "metadata");
+			}
+
+			List<Object> rawProcesses = requireList(root, "processes", "root document");
+			if (rawProcesses.isEmpty()) {
+				throw new IOException("Configuration must declare at least one process.");
+			}
+			ArrayList<SimulatedProcess> processes = parseProcesses(rawProcesses);
+			ArrayList<Resource> resources = parseResources(optionalList(root, "resources", "root document"));
+			parseAccesses(optionalList(root, "accesses", "root document"), processes, resources);
 
 			Configuration conf = new Configuration(
 					assignmentPolicy, schedulingPolicy, processes, resources, timeSlice);
@@ -225,132 +172,271 @@ public class ConfigurationFileService {
 		} catch (IOException e) {
 			throw e;
 		} catch (Exception e) {
-			throw new IOException("Failed to parse configuration file: " + file.getName(), e);
+			throw new IOException("Failed to parse YAML configuration file: " + file.getName(), e);
+		}
+	}
+
+	private static ArrayList<SimulatedProcess> parseProcesses(List<Object> rawProcesses) throws IOException {
+		ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
+		int nextProcessId = 1;
+		for (int i = 0; i < rawProcesses.size(); i++) {
+			String ctx = "processes[" + i + "]";
+			Map<String, Object> entry = requireMap(rawProcesses.get(i), ctx);
+			rejectUnknownKeys(entry, PROCESS_KEYS, ctx);
+
+			String name = requireString(entry, "name", ctx);
+			int at = requireInt(entry, "activationTime", ctx);
+			int et = requireInt(entry, "executionTime", ctx);
+			int prio = requireInt(entry, "basePriority", ctx);
+
+			for (SimulatedProcess existing : processes) {
+				if (existing.getName().equals(name)) {
+					throw new IOException("Duplicate process name: " + name);
+				}
+			}
+			if (InputControl.isProcessWrong(String.valueOf(at), String.valueOf(et), String.valueOf(prio))) {
+				throw new IOException("Invalid process parameters for: " + name);
+			}
+
+			SimulatedProcess proc = new SimulatedProcess(nextProcessId++, name, at, et, prio);
+			if (entry.containsKey("schedulingClass") && entry.get("schedulingClass") != null) {
+				String rawClass = requireString(entry, "schedulingClass", ctx);
+				if (!SCHED_CLASS_TOKENS.contains(rawClass.toUpperCase(Locale.ROOT))) {
+					throw new IOException("Invalid schedulingClass for " + name + ": " + rawClass);
+				}
+				proc.setSchedulingClass(SchedulingClass.fromName(rawClass));
+			}
+			if (entry.containsKey("deadline") && entry.get("deadline") != null) {
+				int dl = requireInt(entry, "deadline", ctx);
+				if (dl < 0) {
+					throw new IOException("Negative deadline for " + name + ": " + dl);
+				}
+				proc.setRelativeDeadline(dl);
+			}
+			if (entry.containsKey("period") && entry.get("period") != null) {
+				int period = requireInt(entry, "period", ctx);
+				if (period < 0) {
+					throw new IOException("Negative period for " + name + ": " + period);
+				}
+				proc.setPeriod(period);
+			}
+			if (entry.containsKey("runtime") && entry.get("runtime") != null) {
+				int runtime = requireInt(entry, "runtime", ctx);
+				if (runtime < 0) {
+					throw new IOException("Negative runtime for " + name + ": " + runtime);
+				}
+				proc.setRuntimeBudget(runtime);
+			}
+			processes.add(proc);
+		}
+		return processes;
+	}
+
+	private static ArrayList<Resource> parseResources(List<Object> rawResources) throws IOException {
+		ArrayList<Resource> resources = new ArrayList<Resource>();
+		for (int i = 0; i < rawResources.size(); i++) {
+			String ctx = "resources[" + i + "]";
+			Map<String, Object> entry = requireMap(rawResources.get(i), ctx);
+			rejectUnknownKeys(entry, RESOURCE_KEYS, ctx);
+
+			String name = requireString(entry, "name", ctx);
+			boolean preemptive = requireBoolean(entry, "preemptive", ctx);
+			int mult = requireInt(entry, "multiplicity", ctx);
+
+			for (Resource existing : resources) {
+				if (existing.getName().equals(name)) {
+					throw new IOException("Duplicate resource name: " + name);
+				}
+			}
+			if (preemptive) {
+				if (InputControl.isPreemptiveResourceWrong(String.valueOf(mult))) {
+					throw new IOException("Invalid preemptive resource: " + name);
+				}
+				resources.add(new PreemptiveResource(name, mult));
+			} else {
+				int ceil = requireInt(entry, "ceilingPriority", ctx);
+				if (InputControl.isNoPreemptiveResourceWrong(String.valueOf(mult), String.valueOf(ceil))) {
+					throw new IOException("Invalid non-preemptive resource: " + name);
+				}
+				resources.add(new NoPreemptiveResource(name, mult, ceil));
+			}
+		}
+		return resources;
+	}
+
+	private static void parseAccesses(
+			List<Object> rawAccesses,
+			List<SimulatedProcess> processes,
+			List<Resource> resources) throws IOException {
+		for (int i = 0; i < rawAccesses.size(); i++) {
+			String ctx = "accesses[" + i + "]";
+			Map<String, Object> entry = requireMap(rawAccesses.get(i), ctx);
+			rejectUnknownKeys(entry, ACCESS_KEYS, ctx);
+
+			String pName = requireString(entry, "processName", ctx);
+			String rName = requireString(entry, "resourceName", ctx);
+			int reqTime = requireInt(entry, "requestTime", ctx);
+			int reqDur = requireInt(entry, "requestDuration", ctx);
+			AccessMode mode = AccessMode.EXCLUSIVE;
+			if (entry.containsKey("mode") && entry.get("mode") != null) {
+				String rawMode = requireString(entry, "mode", ctx);
+				if (!ACCESS_MODE_TOKENS.contains(rawMode.toUpperCase(Locale.ROOT))) {
+					throw new IOException("Invalid access mode for " + pName + " -> " + rName + ": " + rawMode);
+				}
+				mode = AccessMode.fromName(rawMode);
+			}
+
+			SimulatedProcess targetProc = null;
+			for (SimulatedProcess p : processes) {
+				if (p.getName().equals(pName)) {
+					targetProc = p;
+					break;
+				}
+			}
+			Resource targetRes = null;
+			for (Resource r : resources) {
+				if (r.getName().equals(rName)) {
+					targetRes = r;
+					break;
+				}
+			}
+			if (targetProc == null || targetRes == null) {
+				throw new IOException("Access references unknown process or resource: " + pName + " -> " + rName);
+			}
+			if (InputControl.isAccessWrong(
+					String.valueOf(targetProc.getActivationTime()),
+					String.valueOf(targetProc.getExecutionTime()),
+					String.valueOf(reqTime),
+					String.valueOf(reqDur))) {
+				throw new IOException("Invalid access timing for " + pName + " -> " + rName);
+			}
+			if (!targetProc.addNewAccessRequest(targetRes, reqTime, reqDur, mode)) {
+				throw new IOException("Conflicting access for " + pName + " -> " + rName);
+			}
 		}
 	}
 
 	/**
-	 * Writes a simulation configuration to an XML file.
+	 * Writes a simulation configuration to a schema-compliant YAML file.
 	 *
 	 * @param configuration configuration to serialize
-	 * @param file          destination XML file
+	 * @param file          destination YAML file
 	 * @throws IOException              if an I/O error occurs while writing
 	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
 	 */
-	public void saveXml(Configuration configuration, File file) throws IOException {
+	public void saveYaml(Configuration configuration, File file) throws IOException {
 		if (configuration == null || file == null) {
 			throw new IllegalArgumentException("configuration and file must not be null");
 		}
-		ArrayList<SimulatedProcess> processes = configuration.getProcesses();
-		ArrayList<Resource> resources = configuration.getResources();
+		Map<String, Object> root = new LinkedHashMap<String, Object>();
+		root.put("version", SCHEMA_VERSION);
+
+		if (!configuration.getTitle().isEmpty()
+				|| !configuration.getCategory().isEmpty()
+				|| !configuration.getDescription().isEmpty()) {
+			Map<String, Object> meta = new LinkedHashMap<String, Object>();
+			if (!configuration.getTitle().isEmpty()) {
+				meta.put("title", configuration.getTitle());
+			}
+			if (!configuration.getCategory().isEmpty()) {
+				meta.put("category", configuration.getCategory());
+			}
+			if (!configuration.getDescription().isEmpty()) {
+				meta.put("description", configuration.getDescription());
+			}
+			root.put("metadata", meta);
+		}
+
+		root.put("schedulingPolicy", configuration.getSchedulingPolicy());
+		root.put("assignmentPolicy", configuration.getAssignmentPolicy());
+		root.put("timeSlice", configuration.getTimeSlice());
+		root.put("concurrencyProtocol", configuration.getConcurrencyProtocol().name());
+		if (configuration.getCpuCores() > 1) {
+			root.put("cpuCores", configuration.getCpuCores());
+		}
+		if (configuration.getPeriodicHorizon() > 0) {
+			root.put("periodicHorizon", configuration.getPeriodicHorizon());
+		}
+
+		List<Map<String, Object>> processList = new ArrayList<Map<String, Object>>();
+		for (SimulatedProcess p : configuration.getProcesses()) {
+			Map<String, Object> item = new LinkedHashMap<String, Object>();
+			item.put("name", p.getName());
+			item.put("activationTime", p.getActivationTime());
+			item.put("executionTime", p.getExecutionTime());
+			item.put("basePriority", p.getInitialPriority());
+			if (p.getSchedulingClass() != SchedulingClass.AUTO) {
+				item.put("schedulingClass", p.getSchedulingClass().getDisplayName());
+			}
+			if (p.hasExplicitDeadline()) {
+				item.put("deadline", p.getRelativeDeadline());
+			}
+			if (p.getPeriod() > 0) {
+				item.put("period", p.getPeriod());
+			}
+			if (p.getRuntimeBudget() > 0) {
+				item.put("runtime", p.getRuntimeBudget());
+			}
+			processList.add(item);
+		}
+		root.put("processes", processList);
+
+		List<Map<String, Object>> resourceList = new ArrayList<Map<String, Object>>();
+		for (Resource r : configuration.getResources()) {
+			boolean preemptive = r instanceof PreemptiveResource;
+			Map<String, Object> item = new LinkedHashMap<String, Object>();
+			item.put("name", r.getName());
+			item.put("preemptive", preemptive);
+			item.put("multiplicity", r.getMultiplicity());
+			if (!preemptive) {
+				item.put("ceilingPriority", ((NoPreemptiveResource) r).getCeilingPriority());
+			}
+			resourceList.add(item);
+		}
+		root.put("resources", resourceList);
+
+		List<Map<String, Object>> accessList = new ArrayList<Map<String, Object>>();
+		for (SimulatedProcess p : configuration.getProcesses()) {
+			for (Access access : p.getAccessesList()) {
+				Map<String, Object> item = new LinkedHashMap<String, Object>();
+				item.put("processName", p.getName());
+				item.put("resourceName", access.getResource().getName());
+				item.put("requestTime", access.getRequestTime());
+				item.put("requestDuration", access.getDuration());
+				if (access.getMode() != AccessMode.EXCLUSIVE) {
+					item.put("mode", access.getMode().getToken());
+				}
+				accessList.add(item);
+			}
+		}
+		root.put("accesses", accessList);
+
+		DumperOptions dumperOptions = new DumperOptions();
+		dumperOptions.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
+		dumperOptions.setPrettyFlow(true);
+		dumperOptions.setIndent(2);
+		dumperOptions.setIndicatorIndent(2);
+		dumperOptions.setIndentWithIndicator(true);
+		dumperOptions.setSplitLines(false);
+		Yaml yaml = new Yaml(dumperOptions);
+
 		try (Writer output = new BufferedWriter(new OutputStreamWriter(
 				new FileOutputStream(file), StandardCharsets.UTF_8))) {
-			output.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n");
-			output.write("<!--\n");
-			output.write("  This is a configuration file exported by using the software Rainbow.\n");
-			output.write("  Created on: " + Calendar.getInstance().getTime().toString() + "\n");
-			output.write("-->\n\n\n");
-
-			output.write("<configuration version=\"2.0\">\n");
-			if (!configuration.getTitle().isEmpty()
-					|| !configuration.getCategory().isEmpty()
-					|| !configuration.getDescription().isEmpty()) {
-				output.write("  <metadata>\n");
-				if (!configuration.getTitle().isEmpty()) {
-					output.write("      <title>" + escapeXml(configuration.getTitle()) + "</title>\n");
-				}
-				if (!configuration.getCategory().isEmpty()) {
-					output.write("      <category>" + escapeXml(configuration.getCategory()) + "</category>\n");
-				}
-				if (!configuration.getDescription().isEmpty()) {
-					output.write("      <description>" + escapeXml(configuration.getDescription()) + "</description>\n");
-				}
-				output.write("  </metadata>\n");
-			}
-			output.write("      <schedulingPolicy>" + escapeXml(configuration.getSchedulingPolicy())
-					+ "</schedulingPolicy>\n");
-			output.write("      <assignmentPolicy>" + escapeXml(configuration.getAssignmentPolicy())
-					+ "</assignmentPolicy>\n");
-			output.write("      <timeSlice>" + configuration.getTimeSlice() + "</timeSlice>\n");
-			output.write("      <concurrencyProtocol>" + configuration.getConcurrencyProtocol().name()
-					+ "</concurrencyProtocol>\n");
-			output.write("      <icpp>" + configuration.isICPP() + "</icpp>\n");
-			if (configuration.getCpuCores() > 1) {
-				output.write("      <cpuCores>" + configuration.getCpuCores() + "</cpuCores>\n");
-			}
-			if (configuration.getPeriodicHorizon() > 0) {
-				output.write("      <periodicHorizon>" + configuration.getPeriodicHorizon() + "</periodicHorizon>\n");
-			}
-			output.write("  <processes>\n");
-			for (SimulatedProcess p : processes) {
-				output.write("      <process>\n");
-				output.write("          <name>" + escapeXml(p.getName()) + "</name>\n");
-				output.write("          <activationTime>" + p.getActivationTime() + "</activationTime>\n");
-				output.write("          <executionTime>" + p.getExecutionTime() + "</executionTime>\n");
-				output.write("          <basePriority>" + p.getInitialPriority() + "</basePriority>\n");
-				if (p.getSchedulingClass() != SchedulingClass.AUTO) {
-					output.write("          <schedulingClass>" + p.getSchedulingClass().getDisplayName()
-							+ "</schedulingClass>\n");
-				}
-				if (p.hasExplicitDeadline()) {
-					output.write("          <deadline>" + p.getRelativeDeadline() + "</deadline>\n");
-				}
-				if (p.getPeriod() > 0) {
-					output.write("          <period>" + p.getPeriod() + "</period>\n");
-				}
-				if (p.getRuntimeBudget() > 0) {
-					output.write("          <runtime>" + p.getRuntimeBudget() + "</runtime>\n");
-				}
-				output.write("      </process>\n");
-			}
-			output.write("  </processes>\n");
-			output.write("  <resources>\n");
-			for (Resource r : resources) {
-				boolean preemptive = r instanceof PreemptiveResource;
-				output.write("      <resource>\n");
-				output.write("          <name>" + escapeXml(r.getName()) + "</name>\n");
-				output.write("          <preemptive>" + preemptive + "</preemptive>\n");
-				output.write("          <multiplicity>" + r.getMultiplicity() + "</multiplicity>\n");
-				if (preemptive) {
-					output.write("          <ceilingPriority>--</ceilingPriority>\n");
-				} else {
-					NoPreemptiveResource npr = (NoPreemptiveResource) r;
-					output.write("          <ceilingPriority>" + npr.getCeilingPriority()
-							+ "</ceilingPriority>\n");
-				}
-				output.write("      </resource>\n");
-			}
-			output.write("  </resources>\n");
-			output.write("  <accesses>\n");
-			for (SimulatedProcess p : processes) {
-				for (Access access : p.getAccessesList()) {
-					output.write("      <access>\n");
-					output.write("          <processName>" + escapeXml(p.getName()) + "</processName>\n");
-					output.write("          <resourceName>" + escapeXml(access.getResource().getName())
-							+ "</resourceName>\n");
-					output.write("          <requestTime>" + access.getRequestTime() + "</requestTime>\n");
-					output.write("          <requestDuration>" + access.getDuration()
-							+ "</requestDuration>\n");
-					if (access.getMode() != AccessMode.EXCLUSIVE) {
-						output.write("          <mode>" + access.getMode().getXmlToken() + "</mode>\n");
-					}
-					output.write("      </access>\n");
-				}
-			}
-			output.write("  </accesses>\n");
-			output.write("</configuration>\n\n\n<!-- end file -->\n");
+			output.write("# Rainbow 4.0.0 Configuration\n");
+			output.write("# Created on: " + Calendar.getInstance().getTime().toString() + "\n");
+			yaml.dump(root, output);
 		}
 	}
 
 	/**
-	 * Exports a formatted HTML summary of the simulation configuration.
+	 * Exports a formatted Markdown summary report of the simulation configuration.
 	 *
 	 * @param configuration configuration to export
-	 * @param file          destination HTML file
+	 * @param file          destination Markdown ({@code .md}) file
 	 * @throws IOException              if an I/O error occurs while writing
 	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
 	 */
-	public void exportHtml(Configuration configuration, File file) throws IOException {
+	public void exportMarkdown(Configuration configuration, File file) throws IOException {
 		if (configuration == null || file == null) {
 			throw new IllegalArgumentException("configuration and file must not be null");
 		}
@@ -358,160 +444,185 @@ public class ConfigurationFileService {
 		ArrayList<Resource> resources = configuration.getResources();
 		try (Writer output = new BufferedWriter(new OutputStreamWriter(
 				new FileOutputStream(file), StandardCharsets.UTF_8))) {
-			output.write("<!DOCTYPE html><html><head><meta charset=\"UTF-8\">");
-			output.write("<title>Rainbow Configuration Summary</title>");
-			output.write("<style>body{font-family:sans-serif;margin:24px;background:#f8fafc;color:#1e293b;}"
-					+ "table{border-collapse:collapse;width:100%;margin-bottom:24px;background:#fff;}"
-					+ "th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:left;}"
-					+ "th{background:#e2e8f0;}</style></head><body>");
-			if (!configuration.getTitle().isEmpty()) {
-				output.write("<h1>" + escapeXml(configuration.getTitle()) + "</h1>");
+			String heading = configuration.getTitle().isEmpty()
+					? "Rainbow Configuration Summary"
+					: configuration.getTitle();
+			output.write("# " + heading + "\n\n");
+			if (!configuration.getCategory().isEmpty()) {
+				output.write("**" + Language.getScenarioTitle() + " / Category:** "
+						+ configuration.getCategory() + "\n\n");
 			}
 			if (!configuration.getDescription().isEmpty()) {
-				output.write("<p>" + escapeXml(configuration.getDescription()) + "</p>");
+				output.write("> " + configuration.getDescription().replace("\n", " ") + "\n\n");
 			}
-			output.write("<h2>" + escapeXml(Language.getPolicies()) + "</h2><ul>");
-			output.write("<li><b>" + escapeXml(Language.getSchedulingPolicy()) + ":</b> "
-					+ escapeXml(configuration.getSchedulingPolicy()) + "</li>");
-			output.write("<li><b>" + escapeXml(Language.getAssignmentPolicy()) + ":</b> "
-					+ escapeXml(configuration.getAssignmentPolicy()) + "</li>");
-			output.write("<li><b>" + escapeXml(Language.getQuantum()) + ":</b> "
-					+ configuration.getTimeSlice() + "</li>");
-			output.write("<li><b>Protocol:</b> "
-					+ escapeXml(configuration.getConcurrencyProtocol().getDisplayName()) + "</li>");
-			output.write("<li><b>CPU Cores:</b> " + configuration.getCpuCores() + "</li></ul>");
 
-			output.write("<h3>" + escapeXml(Language.getProcessParameters()) + "</h3><table><tr><th>"
-					+ escapeXml(Language.getName()) + "</th><th>"
-					+ escapeXml(Language.getActivationTime()) + "</th><th>"
-					+ escapeXml(Language.getExecutionTime()) + "</th><th>"
-					+ escapeXml(Language.getBasePriority()) + "</th><th>Class</th><th>Deadline</th></tr>");
+			output.write("## " + Language.getPolicies() + "\n\n");
+			output.write("- **" + Language.getSchedulingPolicy() + ":** "
+					+ configuration.getSchedulingPolicy() + "\n");
+			output.write("- **" + Language.getAssignmentPolicy() + ":** "
+					+ configuration.getAssignmentPolicy() + "\n");
+			output.write("- **" + Language.getQuantum() + ":** "
+					+ configuration.getTimeSlice() + "\n");
+			output.write("- **" + Language.getLockProtocol() + ":** "
+					+ configuration.getConcurrencyProtocol().getDisplayName() + "\n");
+			output.write("- **" + Language.getCpuCores() + ":** "
+					+ configuration.getCpuCores() + "\n\n");
+
+			output.write("## " + Language.getProcessParameters() + "\n\n");
+			output.write("| " + escapeMd(Language.getName()) + " | "
+					+ escapeMd(Language.getActivationTime()) + " | "
+					+ escapeMd(Language.getExecutionTime()) + " | "
+					+ escapeMd(Language.getBasePriority()) + " | "
+					+ escapeMd(Language.getSchedulingClass()) + " | "
+					+ escapeMd(Language.getDeadline()) + " |\n");
+			output.write("| --- | --- | --- | --- | --- | --- |\n");
 			for (SimulatedProcess p : processes) {
 				String dl = p.hasExplicitDeadline() ? String.valueOf(p.getRelativeDeadline()) : "--";
-				output.write("<tr><td>" + escapeXml(p.getName()) + "</td><td>"
-						+ p.getActivationTime() + "</td><td>"
-						+ p.getExecutionTime() + "</td><td>"
-						+ p.getInitialPriority() + "</td><td>"
-						+ escapeXml(p.getSchedulingClass().getDisplayName()) + "</td><td>"
-						+ dl + "</td></tr>");
+				output.write("| " + escapeMd(p.getName()) + " | "
+						+ p.getActivationTime() + " | "
+						+ p.getExecutionTime() + " | "
+						+ p.getInitialPriority() + " | "
+						+ escapeMd(p.getSchedulingClass().getDisplayName()) + " | "
+						+ dl + " |\n");
 			}
-			output.write("</table>");
+			output.write("\n");
 
-			output.write("<h3>" + escapeXml(Language.getResourceParameters()) + "</h3><table><tr><th>"
-					+ escapeXml(Language.getName()) + "</th><th>"
-					+ escapeXml(Language.getPreemptive()) + "</th><th>"
-					+ escapeXml(Language.getMultiplicity()) + "</th><th>"
-					+ escapeXml(Language.getCeilingPriority()) + "</th></tr>");
+			output.write("## " + Language.getResourceParameters() + "\n\n");
+			output.write("| " + escapeMd(Language.getName()) + " | "
+					+ escapeMd(Language.getPreemptive()) + " | "
+					+ escapeMd(Language.getMultiplicity()) + " | "
+					+ escapeMd(Language.getCeilingPriority()) + " |\n");
+			output.write("| --- | --- | --- | --- |\n");
 			for (Resource r : resources) {
 				boolean preemptive = r instanceof PreemptiveResource;
 				String ceiling = preemptive
 						? "--"
 						: String.valueOf(((NoPreemptiveResource) r).getCeilingPriority());
-				output.write("<tr><td>" + escapeXml(r.getName()) + "</td><td>"
-						+ preemptive + "</td><td>"
-						+ r.getMultiplicity() + "</td><td>"
-						+ ceiling + "</td></tr>");
+				output.write("| " + escapeMd(r.getName()) + " | "
+						+ preemptive + " | "
+						+ r.getMultiplicity() + " | "
+						+ ceiling + " |\n");
 			}
-			output.write("</table>");
+			output.write("\n");
 
-			output.write("<h3>" + escapeXml(Language.getAccessParameters()) + "</h3><table><tr><th>"
-					+ escapeXml(Language.getProcess()) + "</th><th>"
-					+ escapeXml(Language.getResource()) + "</th><th>"
-					+ escapeXml(Language.getRequestTime()) + "</th><th>"
-					+ escapeXml(Language.getRequestDuration()) + "</th><th>Mode</th></tr>");
+			output.write("## " + Language.getAccessParameters() + "\n\n");
+			output.write("| " + escapeMd(Language.getProcess()) + " | "
+					+ escapeMd(Language.getResource()) + " | "
+					+ escapeMd(Language.getRequestTime()) + " | "
+					+ escapeMd(Language.getRequestDuration()) + " | "
+					+ escapeMd(Language.getAccessMode()) + " |\n");
+			output.write("| --- | --- | --- | --- | --- |\n");
 			for (SimulatedProcess p : processes) {
 				for (Access a : p.getAccessesList()) {
-					output.write("<tr><td>" + escapeXml(p.getName()) + "</td><td>"
-							+ escapeXml(a.getResource().getName()) + "</td><td>"
-							+ a.getRequestTime() + "</td><td>"
-							+ a.getDuration() + "</td><td>"
-							+ escapeXml(a.getMode().getXmlToken()) + "</td></tr>");
+					output.write("| " + escapeMd(p.getName()) + " | "
+							+ escapeMd(a.getResource().getName()) + " | "
+							+ a.getRequestTime() + " | "
+							+ a.getDuration() + " | "
+							+ escapeMd(a.getMode().getToken()) + " |\n");
 				}
 			}
-			output.write("</table></body></html>");
 		}
 	}
 
-	/**
-	 * Imports a legacy serialized binary {@code .fcs} configuration file.
-	 *
-	 * @param file source {@code .fcs} file
-	 * @return the deserialized {@link Configuration}
-	 * @throws IOException if the file does not exist or cannot be deserialized
-	 */
-	public Configuration importFcs(File file) throws IOException {
-		if (file == null || !file.isFile()) {
-			throw new IOException("FCS file does not exist.");
+	@SuppressWarnings("unchecked")
+	private static Map<String, Object> requireMap(Object raw, String context) throws IOException {
+		if (!(raw instanceof Map<?, ?> map)) {
+			throw new IOException("Expected YAML mapping in " + context);
 		}
-		try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
-			return (Configuration) in.readObject();
-		} catch (ClassNotFoundException e) {
-			throw new IOException("Corrupted FCS configuration file.", e);
+		Map<String, Object> result = new LinkedHashMap<String, Object>();
+		for (Map.Entry<?, ?> entry : map.entrySet()) {
+			if (!(entry.getKey() instanceof String key)) {
+				throw new IOException("Non-string key in " + context + ": " + entry.getKey());
+			}
+			result.put(key, entry.getValue());
+		}
+		return result;
+	}
+
+	private static void rejectUnknownKeys(Map<String, Object> map, Set<String> allowed, String context)
+			throws IOException {
+		for (String key : map.keySet()) {
+			if (!allowed.contains(key)) {
+				throw new IOException("Unknown field in " + context + ": " + key);
+			}
 		}
 	}
 
-	private static String textOf(Document doc, String tagName) throws IOException {
-		NodeList nodes = doc.getElementsByTagName(tagName);
-		if (nodes.getLength() == 0 || nodes.item(0).getFirstChild() == null) {
-			throw new IOException("Missing XML element: " + tagName);
+	private static String requireString(Map<String, Object> map, String key, String context) throws IOException {
+		if (!map.containsKey(key) || map.get(key) == null) {
+			throw new IOException("Missing required field '" + key + "' in " + context);
 		}
-		return nodes.item(0).getFirstChild().getNodeValue();
+		Object value = map.get(key);
+		if (!(value instanceof String str) || str.isBlank()) {
+			throw new IOException("Expected non-empty string for '" + key + "' in " + context);
+		}
+		return str;
 	}
 
-	private static String childText(Element parent, String tagName) throws IOException {
-		NodeList nodes = parent.getElementsByTagName(tagName);
-		if (nodes.getLength() == 0 || nodes.item(0).getFirstChild() == null) {
-			throw new IOException("Missing XML element: " + tagName);
-		}
-		return nodes.item(0).getFirstChild().getNodeValue();
-	}
-
-	private static String optionalTextOf(Document doc, String tagName) {
-		NodeList nodes = doc.getElementsByTagName(tagName);
-		if (nodes.getLength() == 0) {
-			return null;
-		}
-		String text = nodes.item(0).getTextContent();
-		return (text != null) ? text.trim() : null;
-	}
-
-	private static String optionalChildText(Element parent, String tagName) {
-		NodeList nodes = parent.getElementsByTagName(tagName);
-		if (nodes.getLength() == 0) {
-			return null;
-		}
-		String text = nodes.item(0).getTextContent();
-		return (text != null && !text.isBlank()) ? text.trim() : null;
-	}
-
-	private static String optionalSectionText(Document doc, String sectionTag, String childTag) {
-		NodeList sections = doc.getElementsByTagName(sectionTag);
-		if (sections.getLength() == 0 || sections.item(0).getNodeType() != Node.ELEMENT_NODE) {
+	private static String optionalString(Map<String, Object> map, String key, String context) throws IOException {
+		if (!map.containsKey(key) || map.get(key) == null) {
 			return "";
 		}
-		String text = optionalChildText((Element) sections.item(0), childTag);
-		return text != null ? text : "";
-	}
-
-	private static int parseNonNegativeInt(String raw, String fieldLabel) throws IOException {
-		try {
-			int value = Integer.parseInt(raw.trim());
-			if (value < 0) {
-				throw new IOException("Negative value in " + fieldLabel + ": " + raw);
-			}
-			return value;
-		} catch (NumberFormatException e) {
-			throw new IOException("Invalid integer in " + fieldLabel + ": " + raw, e);
+		Object value = map.get(key);
+		if (!(value instanceof String str)) {
+			throw new IOException("Expected string for '" + key + "' in " + context);
 		}
+		return str.trim();
 	}
 
-	private static String escapeXml(String s) {
+	private static int requireInt(Map<String, Object> map, String key, String context) throws IOException {
+		if (!map.containsKey(key) || map.get(key) == null) {
+			throw new IOException("Missing required field '" + key + "' in " + context);
+		}
+		Object value = map.get(key);
+		if (value instanceof Integer i) {
+			return i;
+		}
+		if (value instanceof Long l && l >= Integer.MIN_VALUE && l <= Integer.MAX_VALUE) {
+			return l.intValue();
+		}
+		throw new IOException("Expected integer for '" + key + "' in " + context + ", got: " + value);
+	}
+
+	private static boolean requireBoolean(Map<String, Object> map, String key, String context) throws IOException {
+		if (!map.containsKey(key) || map.get(key) == null) {
+			throw new IOException("Missing required field '" + key + "' in " + context);
+		}
+		Object value = map.get(key);
+		if (value instanceof Boolean b) {
+			return b;
+		}
+		throw new IOException("Expected boolean for '" + key + "' in " + context + ", got: " + value);
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<Object> requireList(Map<String, Object> map, String key, String context) throws IOException {
+		if (!map.containsKey(key) || map.get(key) == null) {
+			throw new IOException("Missing required list '" + key + "' in " + context);
+		}
+		Object value = map.get(key);
+		if (!(value instanceof List<?> list)) {
+			throw new IOException("Expected YAML sequence for '" + key + "' in " + context);
+		}
+		return (List<Object>) list;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<Object> optionalList(Map<String, Object> map, String key, String context) throws IOException {
+		if (!map.containsKey(key) || map.get(key) == null) {
+			return List.of();
+		}
+		Object value = map.get(key);
+		if (!(value instanceof List<?> list)) {
+			throw new IOException("Expected YAML sequence for '" + key + "' in " + context);
+		}
+		return (List<Object>) list;
+	}
+
+	private static String escapeMd(String s) {
 		if (s == null) {
 			return "";
 		}
-		return s.replace("&", "&amp;")
-				.replace("<", "&lt;")
-				.replace(">", "&gt;")
-				.replace("\"", "&quot;");
+		return s.replace("|", "\\|").replace("\r", "").replace("\n", " ");
 	}
 }

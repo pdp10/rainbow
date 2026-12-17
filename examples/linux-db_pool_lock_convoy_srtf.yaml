@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Database Pool Lock Convoy & Shortest-Remaining-Time Wakeup
+  category: Linux Synchronization / Real-World
+  description: >-
+    A heavy migration and short point queries contend for a 2-slot DBConnectionPool
+    under CFS scheduling. Shortest Remaining Time First lock wakeup prioritizes fast
+    queries to break lock convoys and reduce average latency.
+schedulingPolicy: Linux CFS (SCHED_OTHER)
+assignmentPolicy: Shortest Remaining Time First
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+- name: SchemaMigration
+  activationTime: 0
+  executionTime: 12
+  basePriority: -4
+  schedulingClass: SCHED_BATCH
+- name: ReportExport
+  activationTime: 0
+  executionTime: 10
+  basePriority: -2
+  schedulingClass: SCHED_OTHER
+- name: PointQueryA
+  activationTime: 2
+  executionTime: 3
+  basePriority: 2
+  schedulingClass: SCHED_OTHER
+- name: PointQueryB
+  activationTime: 3
+  executionTime: 2
+  basePriority: 2
+  schedulingClass: SCHED_OTHER
+resources:
+- name: DBConnectionPool
+  preemptive: false
+  multiplicity: 2
+  ceilingPriority: 10
+accesses:
+- processName: SchemaMigration
+  resourceName: DBConnectionPool
+  requestTime: 1
+  requestDuration: 8
+- processName: ReportExport
+  resourceName: DBConnectionPool
+  requestTime: 1
+  requestDuration: 6
+- processName: PointQueryA
+  resourceName: DBConnectionPool
+  requestTime: 0
+  requestDuration: 2
+- processName: PointQueryB
+  resourceName: DBConnectionPool
+  requestTime: 0
+  requestDuration: 1

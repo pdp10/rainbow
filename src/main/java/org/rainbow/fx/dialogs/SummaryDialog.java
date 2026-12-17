@@ -122,7 +122,7 @@ public class SummaryDialog extends Dialog<Void> {
 						a.getResource().getName(),
 						String.valueOf(a.getRequestTime()),
 						String.valueOf(a.getDuration()),
-						a.getMode().getXmlToken()
+						a.getMode().getToken()
 				});
 			}
 		}

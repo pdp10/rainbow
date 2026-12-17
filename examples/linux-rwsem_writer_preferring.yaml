@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Linux rw_semaphore Cache Readers vs Config Writer
+  category: Linux Synchronization / Real-World
+  description: >-
+    Multiple concurrent shared READ workers access RoutingTableCache simultaneously
+    until SchemaWriter requests an EXCLUSIVE WRITE lock; Writer-Preferring RW prevents
+    writer starvation against incoming readers.
+schedulingPolicy: Linux CFS (SCHED_OTHER)
+assignmentPolicy: Writer-Preferring RW
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+- name: CacheReader1
+  activationTime: 0
+  executionTime: 6
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+- name: CacheReader2
+  activationTime: 0
+  executionTime: 6
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+- name: SchemaWriter
+  activationTime: 1
+  executionTime: 4
+  basePriority: 4
+  schedulingClass: SCHED_OTHER
+- name: CacheReader3
+  activationTime: 3
+  executionTime: 5
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+resources:
+- name: RoutingTableCache
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 10
+accesses:
+- processName: CacheReader1
+  resourceName: RoutingTableCache
+  requestTime: 0
+  requestDuration: 5
+  mode: READ
+- processName: CacheReader2
+  resourceName: RoutingTableCache
+  requestTime: 0
+  requestDuration: 5
+  mode: READ
+- processName: SchemaWriter
+  resourceName: RoutingTableCache
+  requestTime: 0
+  requestDuration: 3
+- processName: CacheReader3
+  resourceName: RoutingTableCache
+  requestTime: 0
+  requestDuration: 3
+  mode: READ

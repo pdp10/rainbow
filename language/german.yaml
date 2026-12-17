@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Assignment
+  averageResponseTime: Durchschnittliche Reaktionszeit
+  averageTurnAround: Durchschnittliche umdrehen
+  averageWaitingTime: Durchschnittliche Wartezeit
+  blockedProcesses: Blockierte Prozesse
+  configurationFile: Konfigurationsdatei (*.yaml)
+  cpuUsage: CPU Auslastung
+  cpuUsagePercentage: CPU Auslastung (%)
+  deadlock: Deadlock
+  deadlockSimulationTerminated: Deadlock. Simulation beendet
+  delay: Delay (Zehntel Sekunden)
+  graphOfResourcesAssignment: Grafik der Zuweisung von Ressourcen
+  graphOfRunningProcesses: Grafik der laufenden Prozesse
+  hideStatistics: Hide Statistiken
+  noQueue: Keine Warteschlange
+  process: Process
+  processes: Processe
+  readyQueue: Ready Queue
+  resource: Ressource
+  resources: Ressourcen
+  responseTime: Reaktionszeit
+  showStatistics: Statistiken
+  simulationAtInitialState: Simulation in der ursprünglichen Zustand
+  simulationCompleted: Simulation abgeschlossen
+  state: Staat
+  statistics: Statistik
+  statisticsOfProcesses: Statistik von Prozessen
+  statisticsOfTheSimulation: Statistik für die Simulation
+  terminated: Eingestellt
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Wartezeit
+  blockedState: Blockiert
+  executingState: In ausführung
+  readyState: Ready
+  terminatedState: Eingestellt
+  toActivateState: Zu aktivieren
+  about: 'Über uns '
+  configurationSummary: Zusammenfassung der Konfiguration
+  defaultLayout: Default layout
+  exit: Exit
+  file: Datei
+  help: Hilfe
+  modifyConfiguration: Ändern
+  newConfiguration: Neu
+  openConfiguration: Offen
+  save: speichern
+  simulation: Simulation
+  views: Diese Seite
+  loadSavedConfigurationTT: Legen Sie eine gespeicherte Konfiguration
+  modifyConfigurationTT: Öffnen Sie die Konfiguration zu ändern, die aktuelle Konfiguration
+  moveBackwardStepTT: in der ein Schritt rückwärts
+  moveForwardStepTT: in der endgültigen Status
+  moveToFinalStateTT: in der endgültigen Status
+  moveToInitialStateTT: in der ursprünglichen Zustand
+  openConfigurationTT: Öffnen Sie die Konfiguration, den Start einer neuen Simulation
+  openHelpWindowTT: Öffnen Sie das Fenster
+  playAutomaticAdvancementTT: Spielen Sie das automatische Aufstieg
+  saveConfigurationTT: Speichern der Konfiguration
+  setDelaySimulationTT: Stellen Sie die Verzögerung für die automatische Förderung der Simulation
+  stopAutomaticAdvancementTT: Stoppen Sie den automatischen Aufstieg
+  abort: Abbrechen
+  'no': Nein
+  saveQ: Wollen Sie die Konfiguration?
+  submit: Absenden
+  'yes': Ja
+  activationTime: Aktivierung
+  assignmentPolicy: Assignment
+  basePriority: Base Priorität
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Wählen Sie die Planung Politik
+  executionTime: Ausführungszeit
+  multiplicity: Multiplicity
+  name: Anfrage
+  processName: Angebracht des Prozesses
+  preemption: Preemption
+  requestTime: Anfrage
+  schedulingPolicy: Scheduling
+  timeSlice: Time slice
+  dataInput: Dateneingabe
+  accessesToResources: Zugriffe auf Ressourcen
+  policies: Politik
+  defaultName: Default
+  add: Hinzufügen
+  modify: Ändern
+  remove: Entfernen
+  accept: stimme zu
+  processParameters: Parameter der Prozesse
+  resourceParameters: Parameter der Ressourcen
+  preemptive: Preemptive
+  ICPP: ICPP
+  accessParameters: Parameter der Zugriffe
+  quantum: Quantum
+  requestDuration: Dauer der Anfrage
+  addNewRowTT: neue Zeile hinzufügen
+  removeSelectedRowTT: Entfernen Sie den ausgewählten Zeile
+  modifySelectedRowTT: Ändern Sie den ausgewählten Zeile
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Nur für die Zeit gemeinsame Planung Politik
+  ER000: Error000 - Rainbow Konfigurationsdatei nicht gefunden oder beschädigt. Initialize voreingestellte Konfiguration
+  ER001: Error001 - Öffnungszeiten Datei beschädigt
+  ER002: Error002 - Datei nicht gespeichert
+  ER003: Error003 - Die Dauer der Simulation von mehr als 15.000 Zecken
+  ER004: Error004 - Schwerpunkte der Reihe
+  ER005: Error005 - Ausführungszeit nicht positiv
+  ER006: Error006 - Antrag Zeitpunkt der Ressource ist nicht gültig
+  ER007: Error007 - Vielfältigkeit nicht positiv
+  ER008: Error008 - Decke Priorität von der Strecke
+  ER009: Error009 - Dauer der Zugang ist nicht gültig
+  language: Sprache
+  maximumLayout: Maximale layout
+  ER010: Error010 - Unvereinbare. Finden Sie in der Tabelle
+  error: Fehler
+  exportMD: Export (md)
+  exportYAML: Export (yaml)
+  themes: Themen
+  lafTT: Sie müssen neu starten, um für diesen Look and Feel
+  zoom: 'Zoom:'
+  attributedHeld: Zugewiesen (Belegt)
+  requestBlocked: Angefordert (Blockiert)
+  cpuIdle: CPU Leerlauf
+  noContentConfigured: Keine Ressourcen oder Prozesse konfiguriert.
+  lockProtocol: Sperrprotokoll
+  scenarioTitle: Szenariotitel
+  scenarioDescription: Beschreibung
+  schedClass: Klasse
+  deadline: Frist
+  period: Periode
+  runtimeBudget: Laufzeitbudget
+  accessMode: Modus
+  cpuCores: CPU-Kerne
+  periodicHorizon: Periodischer Horizont
+  priorityBoosted: Priorität erhöht
+  icppViolation: ICPP-Verletzung
+  comparePolicies: Verfahren vergleichen...
+  openExample: Beispiel öffnen
+  playSpeed: Tempo (s)
+  userManual: Benutzerhandbuch
+  openExternally: Extern öffnen
+  linuxExamples: Linux-Praxisbeispiele
+  classicExamples: Klassisch & ICPP
+  tickWord: Takt
+  ticksUnit: Takte
+  benchmarkDimension: 'Vergleichsdimension:'
+  variantLabel: Variante

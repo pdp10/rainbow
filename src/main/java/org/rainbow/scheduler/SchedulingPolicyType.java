@@ -189,9 +189,9 @@ public enum SchedulingPolicyType {
 	}
 
 	/**
-	 * Returns the canonical policy name stored in XML configurations.
+	 * Returns the canonical policy name stored in YAML configurations.
 	 *
-	 * @return display/XML name
+	 * @return display/YAML name
 	 */
 	public String getDisplayName() {
 		return displayName;

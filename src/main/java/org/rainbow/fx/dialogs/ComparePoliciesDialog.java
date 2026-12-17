@@ -46,9 +46,9 @@ public class ComparePoliciesDialog extends Dialog<Void> {
 		modeCombo.setValue(ComparisonMode.CPU_POLICIES);
 		modeCombo.valueProperty().addListener((obs, o, mode) -> refreshTable(baseConfig, mode));
 
-		TableColumn<ComparisonResult, String> cVariant = new TableColumn<ComparisonResult, String>("Variant");
+		TableColumn<ComparisonResult, String> cVariant = new TableColumn<ComparisonResult, String>(Language.getVariantLabel());
 		cVariant.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().variant()));
-		TableColumn<ComparisonResult, String> cDur = new TableColumn<ComparisonResult, String>("Ticks");
+		TableColumn<ComparisonResult, String> cDur = new TableColumn<ComparisonResult, String>(Language.getTicksUnit());
 		cDur.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().ticks())));
 		TableColumn<ComparisonResult, String> cStat = new TableColumn<ComparisonResult, String>(Language.getState());
 		cStat.setCellValueFactory(c -> new SimpleStringProperty(
@@ -66,7 +66,7 @@ public class ComparePoliciesDialog extends Dialog<Void> {
 		table.getColumns().addAll(cVariant, cDur, cStat, cThru, cWait, cResp, cTurn, cDl);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-		HBox controls = new HBox(10, new Label("Benchmark Dimension:"), modeCombo);
+		HBox controls = new HBox(10, new Label(Language.getBenchmarkDimension()), modeCombo);
 		VBox root = new VBox(12, controls, table);
 		VBox.setVgrow(table, Priority.ALWAYS);
 		root.setPadding(new Insets(12));

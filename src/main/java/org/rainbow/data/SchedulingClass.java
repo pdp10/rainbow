@@ -41,7 +41,7 @@ public enum SchedulingClass {
 	/**
 	 * Returns the canonical Linux scheduling class label (for example {@code SCHED_OTHER}).
 	 *
-	 * @return display and XML label
+	 * @return display and YAML label
 	 */
 	public String getDisplayName() {
 		return displayName;

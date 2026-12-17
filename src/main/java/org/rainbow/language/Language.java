@@ -19,15 +19,16 @@
 package org.rainbow.language;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import org.w3c.dom.Document;
-import org.w3c.dom.NamedNodeMap;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
  * Internationalization dictionary for Rainbow.
@@ -80,9 +81,9 @@ public final class Language {
 		}
 
 		/**
-		 * Returns the XML translation filename under {@code language/}.
+		 * Returns the YAML translation filename under {@code language/}.
 		 *
-		 * @return translation XML filename
+		 * @return translation YAML filename
 		 */
 		public String getFileName() {
 			return fileName;
@@ -100,30 +101,30 @@ public final class Language {
 	}
 
 	private static final LanguageItem[] languageContainer = {
-			new LanguageItem("English", "gb", "english.xml", "english"),
-			new LanguageItem("Italian", "it", "italian.xml", "italian"),
-			new LanguageItem("German", "de", "german.xml", "german"),
-			new LanguageItem("French", "fr", "french.xml", "french"),
-			new LanguageItem("Spanish", "es", "spanish.xml", "spanish"),
-			new LanguageItem("Portuguese", "pt", "portuguese.xml", "portuguese"),
-			new LanguageItem("Dutch", "nl", "nederlands.xml", "dutch"),
-			new LanguageItem("Norwegian", "no", "norwegian.xml", "norwegian"),
-			new LanguageItem("Swedish", "se", "swedish.xml", "swedish"),
-			new LanguageItem("Finnish", "fi", "finnish.xml", "finnish"),
-			new LanguageItem("Danish", "dk", "danish.xml", "danish"),
-			new LanguageItem("Russian", "ru", "russian.xml", "russian"),
-			new LanguageItem("Ukrainian", "ua", "ukrainian.xml", "ukrainian"),
-			new LanguageItem("Polish", "pl", "polish.xml", "polish"),
-			new LanguageItem("Greek", "gr", "greek.xml", "greek"),
-			new LanguageItem("Japanese", "jp", "japanese.xml", "japanese"),
-			new LanguageItem("Korean", "kr", "korean.xml", "korean"),
-			new LanguageItem("Chinese (simp)", "cn", "chinese-simp.xml", "chinese_simp"),
-			new LanguageItem("Chinese (trad)", "cn", "chinese-trad.xml", "chinese_trad"),
-			new LanguageItem("Arabic", "sa", "arabic.xml", "arabic"),
-			new LanguageItem("Hungarian", "hu", "hungarian.xml", "hungarian"),
-			new LanguageItem("Indonesia", "id", "indonesia.xml", "indonesia"),
-			new LanguageItem("Persian", "ir", "persian.xml", "persian"),
-			new LanguageItem("Esperanto", "esp", "esperanto.xml", "esperanto")
+			new LanguageItem("English", "gb", "english.yaml", "english"),
+			new LanguageItem("Italian", "it", "italian.yaml", "italian"),
+			new LanguageItem("German", "de", "german.yaml", "german"),
+			new LanguageItem("French", "fr", "french.yaml", "french"),
+			new LanguageItem("Spanish", "es", "spanish.yaml", "spanish"),
+			new LanguageItem("Portuguese", "pt", "portuguese.yaml", "portuguese"),
+			new LanguageItem("Dutch", "nl", "nederlands.yaml", "dutch"),
+			new LanguageItem("Norwegian", "no", "norwegian.yaml", "norwegian"),
+			new LanguageItem("Swedish", "se", "swedish.yaml", "swedish"),
+			new LanguageItem("Finnish", "fi", "finnish.yaml", "finnish"),
+			new LanguageItem("Danish", "dk", "danish.yaml", "danish"),
+			new LanguageItem("Russian", "ru", "russian.yaml", "russian"),
+			new LanguageItem("Ukrainian", "ua", "ukrainian.yaml", "ukrainian"),
+			new LanguageItem("Polish", "pl", "polish.yaml", "polish"),
+			new LanguageItem("Greek", "gr", "greek.yaml", "greek"),
+			new LanguageItem("Japanese", "jp", "japanese.yaml", "japanese"),
+			new LanguageItem("Korean", "kr", "korean.yaml", "korean"),
+			new LanguageItem("Chinese (simp)", "cn", "chinese-simp.yaml", "chinese_simp"),
+			new LanguageItem("Chinese (trad)", "cn", "chinese-trad.yaml", "chinese_trad"),
+			new LanguageItem("Arabic", "sa", "arabic.yaml", "arabic"),
+			new LanguageItem("Hungarian", "hu", "hungarian.yaml", "hungarian"),
+			new LanguageItem("Indonesia", "id", "indonesia.yaml", "indonesia"),
+			new LanguageItem("Persian", "ir", "persian.yaml", "persian"),
+			new LanguageItem("Esperanto", "esp", "esperanto.yaml", "esperanto")
 	};
 
 	/**
@@ -140,11 +141,11 @@ public final class Language {
 	 * defaults if the language is unknown or cannot be read.
 	 *
 	 * @param newLanguage language name (matching {@link LanguageItem#getName()})
-	 * @return true if loaded from its XML file, false otherwise
+	 * @return true if loaded from its YAML file, false otherwise
 	 */
 	public static boolean setLanguage(String newLanguage) {
 		setEnglishDefaults();
-		loadNativeLanguageNames("language/languageNames.xml");
+		loadNativeLanguageNames("language/languageNames.yaml");
 
 		LanguageItem matched = null;
 		if (newLanguage != null) {
@@ -158,61 +159,72 @@ public final class Language {
 		}
 		if (matched == null) {
 			System.out.println("language/" + (newLanguage == null ? "null" : newLanguage.toLowerCase())
-					+ ".xml doesn't exist");
+					+ ".yaml doesn't exist");
 			return false;
 		}
 
-		File xmlFile = new File("language", matched.getFileName());
+		File yamlFile = new File("language", matched.getFileName());
 		try {
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc;
-			if (xmlFile.isFile()) {
-				doc = builder.parse(xmlFile);
-			} else {
-				try (InputStream cpStream = Language.class.getResourceAsStream("/language/" + matched.getFileName())) {
-					if (cpStream == null) {
-						System.out.println(xmlFile.getPath() + " doesn't exist");
-						return false;
-					}
-					doc = builder.parse(cpStream);
-				}
+			Object parsed = loadYamlDocument(yamlFile, "/language/" + matched.getFileName());
+			if (parsed == null) {
+				System.out.println(yamlFile.getPath() + " doesn't exist");
+				return false;
 			}
-			NodeList wordNodes = doc.getElementsByTagName("word");
-			for (int i = 0; i < wordNodes.getLength(); i++) {
-				NamedNodeMap attrs = wordNodes.item(i).getAttributes();
-				for (int j = 0; j < attrs.getLength(); j++) {
-					Node attr = attrs.item(j);
-					words.put(attr.getNodeName(), attr.getNodeValue());
+			if (!(parsed instanceof Map<?, ?> root)
+					|| !"2.0".equals(root.get("version"))
+					|| !(root.get("words") instanceof Map<?, ?> entries)) {
+				System.out.println("Corrupted file: " + yamlFile.getPath());
+				setEnglishDefaults();
+				return false;
+			}
+			for (Map.Entry<?, ?> entry : entries.entrySet()) {
+				if (entry.getKey() instanceof String k && entry.getValue() instanceof String v) {
+					words.put(k, v);
 				}
 			}
 			return true;
 		} catch (Exception ex) {
-			System.out.println("Corrupted file: " + xmlFile.getPath());
+			System.out.println("Corrupted file: " + yamlFile.getPath());
 			setEnglishDefaults();
 			return false;
 		}
 	}
 
-	private static void loadNativeLanguageNames(String xmlLanguageFile) {
-		File f = new File(xmlLanguageFile);
-		if (!f.isFile()) {
-			return;
-		}
+	private static void loadNativeLanguageNames(String yamlLanguageFile) {
+		File f = new File(yamlLanguageFile);
 		try {
-			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-			DocumentBuilder builder = factory.newDocumentBuilder();
-			Document doc = builder.parse(f);
-			NodeList langNodes = doc.getElementsByTagName("language");
-			for (int i = 0; i < langNodes.getLength(); i++) {
-				NamedNodeMap attrs = langNodes.item(i).getAttributes();
-				for (int j = 0; j < attrs.getLength(); j++) {
-					Node attr = attrs.item(j);
-					nativeNames.put(attr.getNodeName(), attr.getNodeValue());
+			Object parsed = loadYamlDocument(f, "/language/languageNames.yaml");
+			if (!(parsed instanceof Map<?, ?> root)
+					|| !(root.get("languages") instanceof Map<?, ?> entries)) {
+				return;
+			}
+			for (Map.Entry<?, ?> entry : entries.entrySet()) {
+				if (entry.getKey() instanceof String k && entry.getValue() instanceof String v) {
+					nativeNames.put(k, v);
 				}
 			}
 		} catch (Exception ignored) {
-			// Fall back to English names if languageNames.xml is unavailable
+			// Fall back to English names if languageNames.yaml is unavailable
+		}
+	}
+
+	private static Object loadYamlDocument(File diskFile, String classpathResource) throws Exception {
+		LoaderOptions options = new LoaderOptions();
+		options.setAllowDuplicateKeys(false);
+		Yaml yaml = new Yaml(new SafeConstructor(options));
+		if (diskFile.isFile()) {
+			try (Reader reader = new InputStreamReader(
+					new FileInputStream(diskFile), StandardCharsets.UTF_8)) {
+				return yaml.load(reader);
+			}
+		}
+		try (InputStream cpStream = Language.class.getResourceAsStream(classpathResource)) {
+			if (cpStream == null) {
+				return null;
+			}
+			try (Reader reader = new InputStreamReader(cpStream, StandardCharsets.UTF_8)) {
+				return yaml.load(reader);
+			}
 		}
 	}
 
@@ -227,7 +239,7 @@ public final class Language {
 		words.put("averageTurnAround", "Average turn around");
 		words.put("averageWaitingTime", "Average waiting time");
 		words.put("blockedProcesses", "Blocked processes");
-		words.put("configurationFile", "Configuration file (*.xml)");
+		words.put("configurationFile", "Configuration file (*.yaml, *.yml)");
 		words.put("cpuUsage", "CPU Usage");
 		words.put("cpuUsagePercentage", "CPU Usage (%)");
 		words.put("deadlock", "Deadlock");
@@ -274,8 +286,8 @@ public final class Language {
 		words.put("save", "Save");
 		words.put("simulation", "Simulation");
 		words.put("views", "Views");
-		words.put("exportHTML", "Export (html)");
-		words.put("exportXML", "Export (xml)");
+		words.put("exportMD", "Export (md)");
+		words.put("exportYAML", "Export (yaml)");
 		words.put("themes", "Themes");
 
 		words.put("loadSavedConfigurationTT", "Load a saved configuration");
@@ -366,6 +378,14 @@ public final class Language {
 		words.put("comparePolicies", "Compare policies...");
 		words.put("openExample", "Open example");
 		words.put("playSpeed", "Speed (s)");
+		words.put("userManual", "User Manual");
+		words.put("openExternally", "Open Externally");
+		words.put("linuxExamples", "Linux Real-World");
+		words.put("classicExamples", "Classic & ICPP");
+		words.put("tickWord", "Tick");
+		words.put("ticksUnit", "Ticks");
+		words.put("benchmarkDimension", "Benchmark Dimension:");
+		words.put("variantLabel", "Variant");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -500,12 +520,12 @@ public final class Language {
 	/** Returns localized {@code file} label.
 	 * @return localized text */
 	public static String getFile() { return word("file"); }
-	/** Returns localized {@code exportHTML} label.
+	/** Returns localized {@code exportMD} label.
 	 * @return localized text */
-	public static String getExportHTML() { return word("exportHTML"); }
-	/** Returns localized {@code exportXML} label.
+	public static String getExportMarkdown() { return word("exportMD"); }
+	/** Returns localized {@code exportYAML} label.
 	 * @return localized text */
-	public static String getExportXML() { return word("exportXML"); }
+	public static String getExportYAML() { return word("exportYAML"); }
 	/** Returns localized {@code modifyConfiguration} label.
 	 * @return localized text */
 	public static String getModifyConfiguration() { return word("modifyConfiguration"); }
@@ -779,4 +799,28 @@ public final class Language {
 	/** Returns localized auto-play interval speed label.
 	 * @return localized text */
 	public static String getPlaySpeed() { return word("playSpeed"); }
+	/** Returns localized User Manual dialog title label.
+	 * @return localized text */
+	public static String getUserManual() { return word("userManual"); }
+	/** Returns localized external-open button label.
+	 * @return localized text */
+	public static String getOpenExternally() { return word("openExternally"); }
+	/** Returns localized Linux real-world examples submenu label.
+	 * @return localized text */
+	public static String getLinuxExamples() { return word("linuxExamples"); }
+	/** Returns localized classic &amp; ICPP examples submenu label.
+	 * @return localized text */
+	public static String getClassicExamples() { return word("classicExamples"); }
+	/** Returns localized singular simulation tick label.
+	 * @return localized text */
+	public static String getTickWord() { return word("tickWord"); }
+	/** Returns localized plural simulation ticks axis/column label.
+	 * @return localized text */
+	public static String getTicksUnit() { return word("ticksUnit"); }
+	/** Returns localized benchmark comparison selector label.
+	 * @return localized text */
+	public static String getBenchmarkDimension() { return word("benchmarkDimension"); }
+	/** Returns localized policy variant column label.
+	 * @return localized text */
+	public static String getVariantLabel() { return word("variantLabel"); }
 }

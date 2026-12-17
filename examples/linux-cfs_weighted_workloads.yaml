@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Linux CFS Weighted Workloads & Fair Log Contention
+  category: Linux CFS / Real-World
+  description: >-
+    Interactive API handlers (+8 nice weight), standard workers (0), and background
+    batch indexers (-8) sharing CPU under Linux CFS (SCHED_OTHER) while contending
+    fairly on a shared AuditLog mutex.
+schedulingPolicy: Linux CFS (SCHED_OTHER)
+assignmentPolicy: CFS Fair (Lowest Executed Time)
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+- name: ApiGateway
+  activationTime: 0
+  executionTime: 8
+  basePriority: 8
+  schedulingClass: SCHED_OTHER
+- name: WorkerA
+  activationTime: 0
+  executionTime: 10
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+- name: WorkerB
+  activationTime: 2
+  executionTime: 8
+  basePriority: 0
+  schedulingClass: SCHED_OTHER
+- name: LogIndexer
+  activationTime: 1
+  executionTime: 10
+  basePriority: -8
+  schedulingClass: SCHED_BATCH
+resources:
+- name: AuditLogMutex
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 15
+accesses:
+- processName: WorkerA
+  resourceName: AuditLogMutex
+  requestTime: 2
+  requestDuration: 4
+- processName: ApiGateway
+  resourceName: AuditLogMutex
+  requestTime: 3
+  requestDuration: 2
+- processName: LogIndexer
+  resourceName: AuditLogMutex
+  requestTime: 1
+  requestDuration: 3

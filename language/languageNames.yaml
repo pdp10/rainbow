@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../schemas/rainbow-language-names.schema.json
+version: '2.0'
+languages:
+  english: English
+  italian: Italiano
+  german: Deutsch
+  french: Français
+  spanish: Español
+  portuguese: Português
+  dutch: Nederlands
+  norwegian: Norsk
+  swedish: Svenska
+  finnish: Suomi
+  danish: Dansk
+  russian: Русский
+  ukrainian: Українська
+  polish: Polski
+  greek: Ελληνικά
+  japanese: 日本語
+  korean: 한국어
+  chinese_simp: 漢語 (simp)
+  chinese_trad: 漢語 (trad)
+  arabic: العربية
+  hungarian: Magyar
+  indonesia: Bahasa Indonesia
+  persian: فارسی
+  esperanto: Esperanto

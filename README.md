@@ -17,14 +17,14 @@
 - **Modern Dockable JavaFX 27 Workspace**:
   - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
   - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** with configurable speed (`0.1s`–`5.0s`, default `0.5s`), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
-- **Import & Export**: Load/save `.xml` configurations, import legacy `.fcs` files, and export formatted `.html` summaries.
+- **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`) and export formatted `.md` (Markdown) summaries.
 
 ---
 
 ## Requirements
 
-- **Runtime**: Java 25 or newer (tested on OpenJDK 25). JavaFX 27.0.1.1 dependencies are shaded into the runnable assembly JAR.
-- **Build from Source**: Apache Maven 3.8+ and JDK 25+.
+- **Runtime**: Java 25 or newer (tested on OpenJDK 25). JavaFX 27.0.1.1 and SnakeYAML 2.7 dependencies are shaded into the runnable assembly JAR.
+- **Build from Source**: JDK 25+ with the bundled Maven Wrapper (`./mvnw` on Linux/macOS, `mvnw.cmd` on Windows).
 
 ---
 
@@ -34,10 +34,10 @@
 
 ```bash
 # Compile, run the JUnit 6 test suite (68 tests), and package the runnable JAR
-mvn package
+./mvnw package
 
 # Generate strict Javadoc HTML documentation (-Xdoclint:all)
-mvn javadoc:javadoc
+./mvnw javadoc:javadoc
 ```
 
 ### Launch Rainbow 4.0.0
@@ -57,7 +57,7 @@ java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-depen
 
 ## Documentation & Architecture
 
-- **User Manual**: [`doc/user_manual/rainbow_manual_4_0_0.pdf`](doc/user_manual/rainbow_manual_4_0_0.pdf) (also accessible via **Help → Help** inside the application)
+- **User Manual**: [`doc/user_manual/user_manual.md`](doc/user_manual/user_manual.md) (also accessible via **Help → Help** inside the application)
 - **Developer Manual**: [`doc/developer_manual/developer_manual.md`](doc/developer_manual/developer_manual.md)
 - **UML Diagrams**: [`doc/uml_class_diagrams/`](doc/uml_class_diagrams/) (Package, Data Model, Scheduler & Assignment, Simulation Engine, JavaFX UI & Docking, and Runtime Sequence)
 - **Release Notes**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)

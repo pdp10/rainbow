@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Linux rt_mutex / FUTEX_LOCK_PI Priority Inversion Mitigation
+  category: Linux Synchronization / Real-World
+  description: >-
+    Classic Mars Pathfinder priority-inversion scenario: FlashLogger holds BusMutex
+    while HighTelemetry blocks and MedFilter preempts. With PRIORITY_INHERITANCE enabled,
+    FlashLogger temporarily inherits priority 25 to finish its critical section without
+    unbounded delay.
+schedulingPolicy: Linux SCHED_FIFO (Real-Time)
+assignmentPolicy: Highest Priority First
+timeSlice: 1
+concurrencyProtocol: PRIORITY_INHERITANCE
+processes:
+- name: FlashLogger
+  activationTime: 0
+  executionTime: 6
+  basePriority: 1
+  schedulingClass: SCHED_FIFO
+- name: HighTelemetry
+  activationTime: 2
+  executionTime: 4
+  basePriority: 25
+  schedulingClass: SCHED_FIFO
+  deadline: 8
+- name: MedFilter
+  activationTime: 3
+  executionTime: 5
+  basePriority: 12
+  schedulingClass: SCHED_FIFO
+resources:
+- name: BusMutex
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 25
+accesses:
+- processName: FlashLogger
+  resourceName: BusMutex
+  requestTime: 1
+  requestDuration: 4
+- processName: HighTelemetry
+  resourceName: BusMutex
+  requestTime: 0
+  requestDuration: 2

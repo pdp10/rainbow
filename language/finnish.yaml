@@ -1,0 +1,148 @@
+# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
+version: '2.0'
+words:
+  assignment: Luovutus
+  averageResponseTime: Määrätä keskiarvo reaktio aika
+  averageTurnAround: Average turn around
+  averageWaitingTime: Määrätä keskiarvo odotus aika
+  blockedProcesses: Blokki jalostaa
+  configurationFile: Kokoonpano arkistoida (*.yaml)
+  cpuUsage: CPU kielenkäyttö
+  cpuUsagePercentage: CPU kielenkäyttö (%)
+  deadlock: Lukkiutuma
+  deadlockSimulationTerminated: Lukkiutuma. Simulointi lopettaa
+  delay: Hidastaa (kymmenes -lta toisen luokan)
+  graphOfResourcesAssignment: Graafinen -lta luovutus -lta varat
+  graphOfRunningProcesses: Graafinen -lta jatkuva jalostaa
+  hideStatistics: Kätkeytyä statistiikka
+  noQueue: Ei jono
+  process: Jalostaa
+  processes: Jalostaa
+  readyQueue: Valmis jono
+  resource: Varat
+  resources: Varat
+  responseTime: Reaktio aika
+  showStatistics: Esitellä statistiikka
+  simulationAtInitialState: Simulointi aikaa alku- juhla-
+  simulationCompleted: Simulointi täysin
+  state: Juhla-
+  statistics: Statistiikka
+  statisticsOfProcesses: Statistiikka -lta jalostaa
+  statisticsOfTheSimulation: Statistiikka -lta simulointi
+  terminated: Lopettaa
+  throughput: Troughput
+  turnAround: Turn around
+  waitingTime: Odotus aika
+  blockedState: Blokki
+  executingState: Kotona esitys
+  readyState: Valmis
+  terminatedState: Lopettaa
+  toActivateState: Jotta aktivoida
+  about: 'Jokseenkin '
+  configurationSummary: Lyhennelmä -lta kokoonpano
+  defaultLayout: Default layout
+  exit: Ulos
+  file: Arkistoida
+  help: Auttaa
+  modifyConfiguration: Modifioida
+  newConfiguration: Veres
+  openConfiguration: Auki
+  save: Paitsi
+  simulation: Simulointi
+  views: Paneeli
+  loadSavedConfigurationTT: Ahdata paitsi kokoonpano
+  modifyConfigurationTT: Auki kokoonpano laudoittaa jotta modifioida ajankohtainen kokoonpano
+  moveBackwardStepTT: Ehdottaa takaperoinen -lta astua
+  moveForwardStepTT: Ehdottaa edistää -lta astua
+  moveToFinalStateTT: Ehdottaa jotta kestää juhla-
+  moveToInitialStateTT: Ehdottaa jotta alku- juhla-
+  openConfigurationTT: Auki kokoonpano laudoittaa jotta alku veres simulointi
+  openHelpWindowTT: Auki auttaa akkuna
+  playAutomaticAdvancementTT: Alku automaattinen edistäminen
+  saveConfigurationTT: Paitsi kokoonpano
+  setDelaySimulationTT: Asento hidastaa ajaksi automaattinen edistäminen -lta simulointi
+  stopAutomaticAdvancementTT: Seis automaattinen edistäminen
+  abort: Kumoaminen
+  'no': Ei
+  saveQ: Ajaa te haluta jotta paitsi kokoonpano?
+  submit: Hyväksyä
+  'yes': Jaa
+  activationTime: Aktivoiminen aika
+  assignmentPolicy: Luovutus linja
+  basePriority: Alku- aiemmuus
+  ceilingPriority: Ceiling priority
+  chooseTheSchedulingPolicy: Valikoida ajoittaen linja
+  executionTime: Esitys aika
+  multiplicity: Monimuotoisuus
+  name: Maine
+  processName: Maine -lta jalostaa
+  preemption: Prelaatti
+  requestTime: Anomus aika
+  schedulingPolicy: Ajoittaen linja
+  timeSlice: Time slice
+  dataInput: Aineisto syöttää
+  accessesToResources: Pääsy jotta varat
+  policies: Poliisi
+  defaultName: Laiminlyöminen maine
+  add: Kartuttaa
+  modify: Modifioida
+  remove: Eliminoida
+  accept: Hyväksyä
+  processParameters: Parametri -lta jalostaa
+  resourceParameters: Parametri -lta varat
+  preemptive: Prelaatti
+  ICPP: ICPP
+  accessParameters: Parametri -lta pääsy
+  quantum: Kvantti
+  requestDuration: Aika -lta anomus
+  addNewRowTT: Kartuttaa veres kahina
+  removeSelectedRowTT: Eliminoida ensiluokkainen kahina
+  modifySelectedRowTT: Modifioida ensiluokkainen kahina
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Ainoa ajaksi aika jakaminen ajoittaen poliisi
+  ER000: Error000 - Kokoonpano arkistoida ei perustaa eli lahjoa. Alku- laiminlyöminen kokoonpano
+  ER001: Error001 - Säilykerasian avaaja arkistoida lahjoa
+  ER002: Error002 - Arkistoida ei paitsi
+  ER003: Error003 - Aika -lta simulointi on erinomainen kuin 15000 käydä
+  ER004: Error004 - Aiemmuus rikki -lta ala
+  ER005: Error005 - Esitys aika ei ehdoton
+  ER006: Error006 - Anomus aika -lta apulähde on ei hyvin perusteltu
+  ER007: Error007 - Monimuotoisuus ei ehdoton
+  ER008: Error008 - Ceiling priority rikki -lta ala
+  ER009: Error009 - Aika -lta pääsy on ei hyvin perusteltu
+  language: Kieli
+  maximumLayout: Maximum layout
+  ER010: Error010 - Ristiriitainen pääsy. Hiippakunta esittää
+  error: Erehdys
+  exportMD: Viedä (md)
+  exportYAML: Viedä (yaml)
+  themes: Aine
+  lafTT: Te raivo uudestisyntynyt jotta anoa nyt kuluva etsiä ja koetella
+  zoom: 'Zoomaus:'
+  attributedHeld: Varattu (Hallussa)
+  requestBlocked: Pyydetty (Estetty)
+  cpuIdle: CPU Joutilaana
+  noContentConfigured: Resursseja tai prosesseja ei ole määritetty.
+  lockProtocol: Lukitusprotokolla
+  scenarioTitle: Skenaarion otsikko
+  scenarioDescription: Kuvaus
+  schedClass: Luokka
+  deadline: Määräaika
+  period: Jakso
+  runtimeBudget: Suoritusaika
+  accessMode: Tila
+  cpuCores: CPU-ytimet
+  periodicHorizon: Jaksollinen horisontti
+  priorityBoosted: Prioriteetti korotettu
+  icppViolation: ICPP-rikkomus
+  comparePolicies: Vertaa käytäntöjä...
+  openExample: Avaa esimerkki
+  playSpeed: Nopeus (s)
+  userManual: Käyttöopas
+  openExternally: Avaa ulkoisesti
+  linuxExamples: Linux-tosielämä
+  classicExamples: Klassinen & ICPP
+  tickWord: Askel
+  ticksUnit: Askeleet
+  benchmarkDimension: 'Vertailu-ulottuvuus:'
+  variantLabel: Variantti
