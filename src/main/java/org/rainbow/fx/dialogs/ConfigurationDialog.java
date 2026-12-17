@@ -19,6 +19,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
@@ -39,6 +40,7 @@ import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.config.InputControl;
 import org.rainbow.config.RainbowConfig;
+import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.language.Language;
 import org.rainbow.scheduler.PolicyFactory;
 
@@ -79,7 +81,9 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private final ComboBox<ConcurrencyProtocol> protocolCombo = new ComboBox<ConcurrencyProtocol>();
 	private final TextField titleField = new TextField();
 	private final TextField descriptionField = new TextField();
+	private final TextArea yamlEditorArea = new TextArea();
 	private final Label errorLabel = new Label();
+	private final ConfigurationFileService yamlService = new ConfigurationFileService();
 
 	private int processCounter = 0;
 	private int resourceCounter = 0;
@@ -111,11 +115,18 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 
 		TabPane tabs = new TabPane();
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+		Tab yamlTab = new Tab(Language.getYamlEditor(), buildYamlTab());
 		tabs.getTabs().addAll(
 				new Tab(Language.getPolicies(), buildPoliciesTab()),
 				new Tab(Language.getProcesses(), buildProcessesTab()),
 				new Tab(Language.getResources(), buildResourcesTab()),
-				new Tab(Language.getAccessesToResources(), buildAccessesTab()));
+				new Tab(Language.getAccessesToResources(), buildAccessesTab()),
+				yamlTab);
+		tabs.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+			if (newTab == yamlTab) {
+				refreshYamlPreview();
+			}
+		});
 
 		errorLabel.getStyleClass().add("error-label");
 		VBox content = new VBox(8, tabs, errorLabel);
@@ -139,6 +150,9 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	}
 
 	private void loadExisting(Configuration existing) {
+		accessList.clear();
+		processCounter = 0;
+		resourceCounter = 0;
 		ConcurrencyProtocol proto = existing.getConcurrencyProtocol();
 		protocolCombo.setValue(proto);
 		titleField.setText(existing.getTitle());
@@ -545,6 +559,37 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		VBox.setVgrow(table, Priority.ALWAYS);
 		box.setPadding(new Insets(10));
 		return box;
+	}
+
+	private Node buildYamlTab() {
+		yamlEditorArea.setStyle("-fx-font-family: monospace; -fx-font-size: 12px;");
+		Button applyYamlBtn = new Button(Language.getApplyYaml());
+		applyYamlBtn.setOnAction(e -> applyYamlFromEditor());
+		HBox actions = new HBox(8, applyYamlBtn);
+		VBox box = new VBox(10, yamlEditorArea, actions);
+		VBox.setVgrow(yamlEditorArea, Priority.ALWAYS);
+		box.setPadding(new Insets(10));
+		return box;
+	}
+
+	private void refreshYamlPreview() {
+		try {
+			Configuration preview = buildConfiguration();
+			yamlEditorArea.setText(yamlService.toYamlString(preview));
+			errorLabel.setText("");
+		} catch (Exception ex) {
+			errorLabel.setText(ex.getMessage());
+		}
+	}
+
+	private void applyYamlFromEditor() {
+		try {
+			Configuration parsed = yamlService.fromYamlString(yamlEditorArea.getText());
+			loadExisting(parsed);
+			errorLabel.setText("");
+		} catch (Exception ex) {
+			errorLabel.setText(ex.getMessage());
+		}
 	}
 
 	private Configuration buildConfiguration() {

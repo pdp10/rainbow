@@ -146,3 +146,15 @@ words:
   ticksUnit: Pas
   benchmarkDimension: 'Axe de comparaison :'
   variantLabel: Variante
+  coreLanes: Par cœur
+  processLanes: Par processus
+  deadlinesOverlay: Échéances & Attente
+  systemTheme: Système
+  lightTheme: Clair
+  darkTheme: Sombre
+  colorblindPalette: Palette daltoniens
+  exportCsv: Exporter statistiques (csv)
+  exportGanttPng: Capturer le Gantt (png)
+  yamlEditor: YAML
+  applyYaml: Appliquer YAML
+  dragDropHint: Déposer un fichier .yaml pour charger

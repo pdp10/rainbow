@@ -146,3 +146,15 @@ words:
   ticksUnit: Taktoj
   benchmarkDimension: 'Kompara dimensio:'
   variantLabel: Varianto
+  coreLanes: Laŭ kerno
+  processLanes: Laŭ procezo
+  deadlinesOverlay: Limdatoj kaj atendo
+  systemTheme: Sistemo
+  lightTheme: Hela
+  darkTheme: Malhela
+  colorblindPalette: Daltonisma paletro
+  exportCsv: Eksporti statistikon (csv)
+  exportGanttPng: Konservi Gantt-bildon (png)
+  yamlEditor: YAML
+  applyYaml: Apliki YAML
+  dragDropHint: Demetu .yaml-dosieron por ŝargi

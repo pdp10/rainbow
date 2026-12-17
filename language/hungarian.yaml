@@ -146,3 +146,15 @@ words:
   ticksUnit: Ütemek
   benchmarkDimension: 'Összehasonlítási szempont:'
   variantLabel: Változat
+  coreLanes: Magok szerint
+  processLanes: Folyamatok szerint
+  deadlinesOverlay: Határidők és várakozás
+  systemTheme: Rendszer
+  lightTheme: Világos
+  darkTheme: Sötét
+  colorblindPalette: Színtévesztő paletta
+  exportCsv: Statisztika exportálása (csv)
+  exportGanttPng: Gantt mentése (png)
+  yamlEditor: YAML
+  applyYaml: YAML alkalmazása
+  dragDropHint: Húzzon ide .yaml fájlt a betöltéshez

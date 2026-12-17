@@ -146,3 +146,15 @@ words:
   ticksUnit: Такти
   benchmarkDimension: 'Вимір порівняння:'
   variantLabel: Варіант
+  coreLanes: За ядрами
+  processLanes: За процесами
+  deadlinesOverlay: Дедлайни й очікування
+  systemTheme: Система
+  lightTheme: Світла
+  darkTheme: Темна
+  colorblindPalette: Палітра для дальтоніків
+  exportCsv: Експорт статистики (csv)
+  exportGanttPng: Зберегти Gantt (png)
+  yamlEditor: YAML
+  applyYaml: Застосувати YAML
+  dragDropHint: Перетягніть файл .yaml для завантаження

@@ -146,3 +146,15 @@ words:
   ticksUnit: Tik
   benchmarkDimension: 'Dimensi Tolok Ukur:'
   variantLabel: Varian
+  coreLanes: Per Inti CPU
+  processLanes: Per Proses
+  deadlinesOverlay: Tenggat & Tunggu
+  systemTheme: Sistem
+  lightTheme: Terang
+  darkTheme: Gelap
+  colorblindPalette: Palet Ramah Buta Warna
+  exportCsv: Ekspor Statistik (csv)
+  exportGanttPng: Simpan Gantt (png)
+  yamlEditor: YAML
+  applyYaml: Terapkan YAML
+  dragDropHint: Seret berkas .yaml untuk memuat

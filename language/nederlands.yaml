@@ -146,3 +146,15 @@ words:
   ticksUnit: Tikken
   benchmarkDimension: 'Benchmarkdimensie:'
   variantLabel: Variant
+  coreLanes: Per core
+  processLanes: Per proces
+  deadlinesOverlay: Deadlines & Wachten
+  systemTheme: Systeem
+  lightTheme: Licht
+  darkTheme: Donker
+  colorblindPalette: Kleurenblind-palet
+  exportCsv: Statistieken exporteren (csv)
+  exportGanttPng: Gantt opslaan (png)
+  yamlEditor: YAML
+  applyYaml: YAML toepassen
+  dragDropHint: Sleep een .yaml-bestand om te laden

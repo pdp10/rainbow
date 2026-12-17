@@ -117,8 +117,13 @@
           "type": "string",
           "enum": [
             "Light",
-            "Dark"
+            "Dark",
+            "System"
           ]
+        },
+        "colorblind_palette": {
+          "type": "boolean",
+          "default": false
         },
         "look_and_feel": {
           "type": "string",

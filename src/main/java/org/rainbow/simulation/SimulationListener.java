@@ -38,6 +38,14 @@ public interface SimulationListener {
 	}
 
 	/**
+	 * Optional callback delivering the discrete {@link State} snapshot entered at each executed tick.
+	 *
+	 * @param states tick-ordered list of simulation states
+	 */
+	default void onStateTimelineUpdated(List<State> states) {
+	}
+
+	/**
 	 * Called when statistics are computed for the current point in the simulation.
 	 *
 	 * @param statistics computed simulation and per-process statistics

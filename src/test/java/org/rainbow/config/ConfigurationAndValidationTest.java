@@ -231,6 +231,18 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getUserManual().isEmpty());
 			assertNotNull(Language.getTicksUnit());
 			assertFalse(Language.getTicksUnit().isEmpty());
+			assertNotNull(Language.getCoreLanes());
+			assertFalse(Language.getCoreLanes().isEmpty());
+			assertNotNull(Language.getSystemTheme());
+			assertFalse(Language.getSystemTheme().isEmpty());
+			assertNotNull(Language.getColorblindPalette());
+			assertFalse(Language.getColorblindPalette().isEmpty());
+			assertNotNull(Language.getExportCsv());
+			assertFalse(Language.getExportCsv().isEmpty());
+			assertNotNull(Language.getExportGanttPng());
+			assertFalse(Language.getExportGanttPng().isEmpty());
+			assertNotNull(Language.getYamlEditor());
+			assertFalse(Language.getYamlEditor().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
 				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
@@ -279,6 +291,11 @@ class ConfigurationAndValidationTest {
 			String md = java.nio.file.Files.readString(tmpMd);
 			assertTrue(md.contains(sample.getSchedulingPolicy()));
 			assertTrue(md.contains("| --- |"));
+
+			String yamlText = svc.toYamlString(sample);
+			Configuration parsedInline = svc.fromYamlString(yamlText);
+			assertEquals(sample.getProcesses().size(), parsedInline.getProcesses().size());
+			assertThrows(java.io.IOException.class, () -> svc.fromYamlString(""));
 		} finally {
 			java.nio.file.Files.deleteIfExists(tmpYaml);
 			java.nio.file.Files.deleteIfExists(tmpMd);

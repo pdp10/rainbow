@@ -146,3 +146,15 @@ words:
   ticksUnit: گام‌ها
   benchmarkDimension: 'بُعد مقایسه:'
   variantLabel: حالت
+  coreLanes: بر اساس هسته
+  processLanes: بر اساس فرآیند
+  deadlinesOverlay: مهلت و انتظار
+  systemTheme: سیستم
+  lightTheme: روشن
+  darkTheme: تیره
+  colorblindPalette: پالت سازگار با کوررنگی
+  exportCsv: خروجی آمار (csv)
+  exportGanttPng: ذخیره نمودار گانت (png)
+  yamlEditor: YAML
+  applyYaml: اعمال YAML
+  dragDropHint: فایل .yaml را برای بارگذاری رها کنید

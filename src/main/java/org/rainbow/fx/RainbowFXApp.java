@@ -13,15 +13,19 @@ import java.util.function.Supplier;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.fx.dialogs.ComparePoliciesDialog;
 import org.rainbow.fx.util.FxIcons;
+import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
+import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.scheduler.SchedulingPolicyType;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
+import javafx.application.ColorScheme;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.util.Duration;
 import javafx.scene.control.Alert;
@@ -37,11 +41,19 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.Separator;
 import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
+import javafx.scene.control.TextInputControl;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -100,8 +112,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Label statusPill;
 	private Label statusLabel;
 	private Label tickLabel;
+	private Slider tickScrubber;
+	private boolean updatingScrubber = false;
 	private Spinner<Integer> stepSpinner;
 	private Spinner<Double> speedSpinner;
+
+	private HBox scenarioBanner;
+	private Label scenarioCategoryBadge;
+	private Label scenarioTitleLabel;
+	private Label scenarioDescLabel;
 
 	private Button btnSave;
 	private Button btnModify;
@@ -114,6 +133,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private MenuItem mniSave;
 	private MenuItem mniExportMd;
+	private MenuItem mniExportCsv;
+	private MenuItem mniExportPng;
 	private MenuItem mniModify;
 	private MenuItem mniSummary;
 	private MenuItem mniCompare;
@@ -156,6 +177,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.primaryStage = stage;
 		RainbowConfig.setRainbowConfig();
 		Language.setLanguage(RainbowConfig.getLanguage());
+		ProcessColorPalette.setColorblindMode(RainbowConfig.isColorblindPalette());
 
 		stage.setTitle(RainbowConfig.getApplicationName());
 		Image appIcon = FxIcons.loadImage("general", "logo2");
@@ -167,6 +189,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		scene = new Scene(rootPane, 1180, 800);
 		applyTheme(RainbowConfig.getTheme());
 		buildUI();
+		installDragAndDrop();
+		installKeyboardShortcuts();
+		Platform.getPreferences().colorSchemeProperty().addListener((obs, oldScheme, newScheme) -> {
+			if ("System".equalsIgnoreCase(RainbowConfig.getTheme())) {
+				applyResolvedTheme("System");
+			}
+		});
 
 		stage.setScene(scene);
 		stage.setMinWidth(960);
@@ -192,11 +221,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		viewCheckItems.clear();
 
 		runningGraphPane = new RunningGraphPane();
+		runningGraphPane.setOnTickClicked(this::seekToTick);
 		resourcesGraphPane = new ResourcesGraphPane();
 		simulationTables = new SimulationTables();
 		statisticsPane = new StatisticsPane();
 
-		boolean dark = "Dark".equalsIgnoreCase(RainbowConfig.getTheme());
+		boolean dark = resolveDarkMode(RainbowConfig.getTheme());
 		runningGraphPane.setDarkMode(dark);
 		resourcesGraphPane.setDarkMode(dark);
 
@@ -216,7 +246,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
 				FxIcons.panel("statistics", 16), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
-		VBox topChrome = new VBox(buildMenuBar(), buildToolBar());
+		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), buildScenarioBanner());
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
@@ -237,10 +267,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private MenuBar buildMenuBar() {
 		Menu fileMenu = boundMenu(Language::getFile);
 		MenuItem mniNew = boundMenuItem(Language::getNewConfiguration, FxIcons.general("new_16", 16), e -> createConfiguration());
+		mniNew.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
 		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.general("open_16", 16), e -> openConfigurationFile());
+		mniOpen.setAccelerator(new KeyCodeCombination(KeyCode.O, KeyCombination.SHORTCUT_DOWN));
 		Menu mniExamples = buildExamplesMenu();
 		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
+		mniSave.setAccelerator(new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN));
 		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.general("save_16", 16), e -> exportMarkdown());
+		mniExportCsv = boundMenuItem(Language::getExportCsv, FxIcons.panel("statistics", 16), e -> exportCsv());
+		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.panel("function", 16), e -> exportGanttPng());
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
 			if (confirmSaveIfDirty()) {
@@ -253,7 +288,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		});
 		fileMenu.getItems().addAll(mniNew, mniOpen, mniExamples, mniSave,
-				new SeparatorMenuItem(), mniExportMd, mniSummary,
+				new SeparatorMenuItem(), mniExportMd, mniExportCsv, mniExportPng, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -261,6 +296,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniRandom.setOnAction(e -> createRandomConfiguration());
 		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.general("edit_16", 16), e -> modifyConfiguration());
 		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.panel("statistics", 16), e -> showCompareDialog());
+		mniCompare.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN));
 		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.navigation("begin_16", 16), e -> simStart());
 		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.navigation("backward_16", 16), e -> simBackward());
 		mniPlayStop = boundMenuItem(Language::getPlayAutomaticAdvancementTT, FxIcons.navigation("playb_16", 16), e -> toggleAutoPlay());
@@ -299,13 +335,30 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		Menu themeMenu = boundMenu(Language::getThemes);
 		ToggleGroup themeGroup = new ToggleGroup();
-		for (String themeName : new String[] { "Light", "Dark" }) {
-			RadioMenuItem tmi = new RadioMenuItem(themeName);
-			tmi.setToggleGroup(themeGroup);
-			tmi.setSelected(themeName.equalsIgnoreCase(RainbowConfig.getTheme()));
-			tmi.setOnAction(e -> switchTheme(themeName));
-			themeMenu.getItems().add(tmi);
-		}
+		RadioMenuItem tLight = new RadioMenuItem();
+		I18n.bind(tLight.textProperty(), Language::getLightTheme);
+		tLight.setToggleGroup(themeGroup);
+		tLight.setSelected("Light".equalsIgnoreCase(RainbowConfig.getTheme()));
+		tLight.setOnAction(e -> switchTheme("Light"));
+
+		RadioMenuItem tDark = new RadioMenuItem();
+		I18n.bind(tDark.textProperty(), Language::getDarkTheme);
+		tDark.setToggleGroup(themeGroup);
+		tDark.setSelected("Dark".equalsIgnoreCase(RainbowConfig.getTheme()));
+		tDark.setOnAction(e -> switchTheme("Dark"));
+
+		RadioMenuItem tSystem = new RadioMenuItem();
+		I18n.bind(tSystem.textProperty(), Language::getSystemTheme);
+		tSystem.setToggleGroup(themeGroup);
+		tSystem.setSelected("System".equalsIgnoreCase(RainbowConfig.getTheme()));
+		tSystem.setOnAction(e -> switchTheme("System"));
+
+		CheckMenuItem mniColorblind = new CheckMenuItem();
+		I18n.bind(mniColorblind.textProperty(), Language::getColorblindPalette);
+		mniColorblind.setSelected(RainbowConfig.isColorblindPalette());
+		mniColorblind.setOnAction(e -> toggleColorblindPalette(mniColorblind.isSelected()));
+
+		themeMenu.getItems().addAll(tLight, tDark, tSystem, new SeparatorMenuItem(), mniColorblind);
 
 		Menu helpMenu = boundMenu(Language::getHelp);
 		MenuItem mniDocs = boundMenuItem(Language::getHelp, FxIcons.help("help_16", 16), e -> openHelp());
@@ -491,17 +544,75 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return btn;
 	}
 
+	private HBox buildScenarioBanner() {
+		scenarioCategoryBadge = new Label();
+		scenarioCategoryBadge.getStyleClass().addAll("status-pill", "status-pill-neutral");
+		scenarioTitleLabel = new Label();
+		scenarioTitleLabel.getStyleClass().add("banner-title");
+		scenarioDescLabel = new Label();
+		scenarioDescLabel.getStyleClass().add("banner-desc");
+		scenarioDescLabel.setMaxWidth(Double.MAX_VALUE);
+		HBox.setHgrow(scenarioDescLabel, Priority.ALWAYS);
+
+		Button dismissBtn = new Button("×");
+		dismissBtn.setFocusTraversable(false);
+		dismissBtn.setStyle("-fx-background-color: transparent; -fx-font-weight: bold; -fx-padding: 0 6 0 6;");
+		dismissBtn.setOnAction(e -> {
+			scenarioBanner.setVisible(false);
+			scenarioBanner.setManaged(false);
+		});
+
+		scenarioBanner = new HBox(10, scenarioCategoryBadge, scenarioTitleLabel, scenarioDescLabel, dismissBtn);
+		scenarioBanner.getStyleClass().add("scenario-banner");
+		scenarioBanner.setAlignment(Pos.CENTER_LEFT);
+		scenarioBanner.setVisible(false);
+		scenarioBanner.setManaged(false);
+		return scenarioBanner;
+	}
+
+	private void updateScenarioBanner(Configuration cfg) {
+		if (scenarioBanner == null) {
+			return;
+		}
+		if (cfg == null || (cfg.getTitle().isBlank() && cfg.getCategory().isBlank() && cfg.getDescription().isBlank())) {
+			scenarioBanner.setVisible(false);
+			scenarioBanner.setManaged(false);
+			return;
+		}
+		String cat = cfg.getCategory().isBlank() ? Language.getScenarioTitle() : cfg.getCategory();
+		scenarioCategoryBadge.setText(cat);
+		scenarioTitleLabel.setText(cfg.getTitle());
+		scenarioDescLabel.setText(cfg.getDescription().isBlank() ? "" : "— " + cfg.getDescription());
+		scenarioBanner.setVisible(true);
+		scenarioBanner.setManaged(true);
+	}
+
 	private HBox buildStatusBar() {
 		statusPill = new Label(Language.getReadyState());
 		statusPill.getStyleClass().addAll("status-pill", "status-pill-neutral");
 		statusLabel = new Label();
-		tickLabel = new Label(Language.getTickWord() + " 0 / 0");
-		tickLabel.setStyle("-fx-font-weight: bold;");
+		statusLabel.setMinWidth(140);
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
 
-		HBox bar = new HBox(10, statusPill, statusLabel, spacer, tickLabel);
+		tickScrubber = new Slider(0, 1, 0);
+		tickScrubber.setPrefWidth(220);
+		tickScrubber.setDisable(true);
+		tickScrubber.setFocusTraversable(false);
+		tickScrubber.valueProperty().addListener((obs, oldV, newV) -> {
+			if (!updatingScrubber && simulation != null) {
+				int target = (int) Math.round(newV.doubleValue());
+				if (target != simulation.getCurrentTick()) {
+					seekToTick(target);
+				}
+			}
+		});
+
+		tickLabel = new Label(Language.getTickWord() + " 0 / 0");
+		tickLabel.setStyle("-fx-font-weight: bold;");
+
+		HBox bar = new HBox(10, statusPill, statusLabel, spacer, tickScrubber, tickLabel);
 		bar.getStyleClass().add("status-bar");
 		bar.setAlignment(Pos.CENTER_LEFT);
 		return bar;
@@ -606,6 +717,52 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
+	private void exportCsv() {
+		if (simulation == null || simulation.getCurrentTick() == 0) {
+			return;
+		}
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle(Language.getExportCsv());
+		chooser.getExtensionFilters().add(
+				new FileChooser.ExtensionFilter(Language.getExportCsv(), "*.csv"));
+		File chosen = chooser.showSaveDialog(primaryStage);
+		if (chosen == null) {
+			return;
+		}
+		if (!chosen.getName().toLowerCase().endsWith(".csv")) {
+			chosen = new File(chosen.getAbsolutePath() + ".csv");
+		}
+		try {
+			simulation.computeStatistics().exportCsv(chosen);
+			setStatus("Exported CSV: " + chosen.getName(), "status-pill-ok", "Exported");
+		} catch (IOException ex) {
+			showError(Language.getER002(), ex.getMessage());
+		}
+	}
+
+	private void exportGanttPng() {
+		if (runningGraphPane == null || configuration == null) {
+			return;
+		}
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle(Language.getExportGanttPng());
+		chooser.getExtensionFilters().add(
+				new FileChooser.ExtensionFilter(Language.getExportGanttPng(), "*.png"));
+		File chosen = chooser.showSaveDialog(primaryStage);
+		if (chosen == null) {
+			return;
+		}
+		if (!chosen.getName().toLowerCase().endsWith(".png")) {
+			chosen = new File(chosen.getAbsolutePath() + ".png");
+		}
+		try {
+			FxSnapshot.savePng(runningGraphPane, chosen);
+			setStatus("Saved snapshot: " + chosen.getName(), "status-pill-ok", "Saved");
+		} catch (IOException ex) {
+			showError(Language.getER002(), ex.getMessage());
+		}
+	}
+
 	private void showSummary() {
 		if (configuration != null) {
 			new SummaryDialog(primaryStage, configuration).showAndWait();
@@ -627,7 +784,22 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.simulation = sim;
 		this.configurationSaved = saved;
 		initViewsForConfiguration(sim.getEffectiveConfiguration());
+		runningGraphPane.setTotalDuration(sim.getDuration());
+		updateScenarioBanner(cfg);
 		onSimulationReset();
+		updateControlsState();
+	}
+
+	private void seekToTick(int targetTick) {
+		stopAutoPlay();
+		if (simulation == null) {
+			return;
+		}
+		simulation.seekToTick(targetTick);
+		if (simulation.getCurrentTick() > 0) {
+			simulation.statistics();
+		}
+		updateTickLabel();
 		updateControlsState();
 	}
 
@@ -811,6 +983,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	@Override
+	public void onStateTimelineUpdated(List<State> states) {
+		runningGraphPane.updateStateTimeline(states);
+	}
+
+	@Override
 	public void onStatisticsUpdated(Statistics statistics) {
 		statisticsPane.updateStatistics(statistics);
 	}
@@ -835,10 +1012,21 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void updateTickLabel() {
-		if (simulation == null) {
-			tickLabel.setText(Language.getTickWord() + " 0 / 0");
-		} else {
-			tickLabel.setText(Language.getTickWord() + " " + simulation.getCurrentTick() + " / " + simulation.getDuration());
+		int tick = (simulation == null) ? 0 : simulation.getCurrentTick();
+		int dur = (simulation == null) ? 0 : simulation.getDuration();
+		tickLabel.setText(Language.getTickWord() + " " + tick + " / " + dur);
+		if (runningGraphPane != null) {
+			runningGraphPane.setCurrentTick(tick);
+		}
+		if (tickScrubber != null) {
+			updatingScrubber = true;
+			try {
+				tickScrubber.setMax(Math.max(1, dur));
+				tickScrubber.setValue(tick);
+				tickScrubber.setDisable(simulation == null || dur <= 0);
+			} finally {
+				updatingScrubber = false;
+			}
 		}
 	}
 
@@ -854,6 +1042,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnSummary.setDisable(!hasConf);
 		mniSave.setDisable(!hasConf);
 		mniExportMd.setDisable(!hasConf);
+		if (mniExportCsv != null) {
+			mniExportCsv.setDisable(!hasConf || tick == 0);
+		}
+		if (mniExportPng != null) {
+			mniExportPng.setDisable(!hasConf);
+		}
 		mniModify.setDisable(!hasConf);
 		mniSummary.setDisable(!hasConf);
 		if (mniCompare != null) {
@@ -931,13 +1125,96 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void switchTheme(String themeName) {
 		RainbowConfig.saveTheme(themeName);
+		applyResolvedTheme(themeName);
+	}
+
+	private void applyResolvedTheme(String themeName) {
 		applyTheme(themeName);
-		boolean dark = "Dark".equalsIgnoreCase(themeName);
+		boolean dark = resolveDarkMode(themeName);
 		runningGraphPane.setDarkMode(dark);
 		resourcesGraphPane.setDarkMode(dark);
 		if (dockWorkspace != null) {
 			dockWorkspace.syncThemeStylesheets();
 		}
+	}
+
+	private boolean resolveDarkMode(String themeName) {
+		if ("Dark".equalsIgnoreCase(themeName)) {
+			return true;
+		}
+		if ("System".equalsIgnoreCase(themeName)) {
+			return Platform.getPreferences().getColorScheme() == ColorScheme.DARK;
+		}
+		return false;
+	}
+
+	private void toggleColorblindPalette(boolean enabled) {
+		ProcessColorPalette.setColorblindMode(enabled);
+		RainbowConfig.saveColorblindPalette(enabled);
+		runningGraphPane.refreshView();
+		resourcesGraphPane.updateState(simulation != null ? simulation.getCurrentState() : null);
+	}
+
+	private void installDragAndDrop() {
+		rootPane.setOnDragOver(event -> {
+			Dragboard db = event.getDragboard();
+			if (db.hasFiles() && findFirstYamlFile(db.getFiles()) != null) {
+				event.acceptTransferModes(TransferMode.COPY);
+			}
+			event.consume();
+		});
+		rootPane.setOnDragDropped(event -> {
+			Dragboard db = event.getDragboard();
+			File dropped = db.hasFiles() ? findFirstYamlFile(db.getFiles()) : null;
+			boolean success = false;
+			if (dropped != null && confirmSaveIfDirty()) {
+				try {
+					Configuration loaded = fileService.loadYaml(dropped);
+					loadSimulation(loaded, true);
+					setStatus("Loaded: " + dropped.getName(), "status-pill-neutral", "Loaded");
+					success = true;
+				} catch (IOException ex) {
+					showError(Language.getER001(), ex.getMessage());
+				}
+			}
+			event.setDropCompleted(success);
+			event.consume();
+		});
+	}
+
+	private static File findFirstYamlFile(List<File> files) {
+		for (File f : files) {
+			String name = f.getName().toLowerCase();
+			if (f.isFile() && (name.endsWith(".yaml") || name.endsWith(".yml"))) {
+				return f;
+			}
+		}
+		return null;
+	}
+
+	private void installKeyboardShortcuts() {
+		scene.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+			Node focused = scene.getFocusOwner();
+			if (focused instanceof TextInputControl || focused instanceof ComboBox<?> || focused instanceof Spinner<?>) {
+				return;
+			}
+			if (event.getCode() == KeyCode.SPACE) {
+				toggleAutoPlay();
+				event.consume();
+			} else if (event.getCode() == KeyCode.LEFT) {
+				simBackward();
+				event.consume();
+			} else if (event.getCode() == KeyCode.RIGHT) {
+				simForward();
+				event.consume();
+			} else if (event.getCode() == KeyCode.HOME) {
+				simStart();
+				event.consume();
+			} else if (event.getCode() == KeyCode.END) {
+				simEnd();
+				event.consume();
+			}
+		});
 	}
 
 	private CheckMenuItem createViewCheckItem(String viewId, Supplier<String> titleSupplier) {
@@ -963,7 +1240,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void applyTheme(String themeName) {
-		String cssPath = "Dark".equalsIgnoreCase(themeName)
+		String cssPath = resolveDarkMode(themeName)
 				? "/styles/rainbow-dark.css"
 				: "/styles/rainbow-light.css";
 		URL url = getClass().getResource(cssPath);

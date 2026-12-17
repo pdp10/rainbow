@@ -115,9 +115,9 @@ Each tab header includes workspace controls and drag-and-drop support:
 - **Close / Reopen (`×`):** Hides the view and syncs its checkbox in the **Views** menu.
 - **Layout Presets:** Use **Views → Default layout** (4-quadrant split) or **Views → Maximum layout** (all open views in one tabbed zone). Layout geometry persists automatically in `~/.config/rainbow/layout.properties`.
 
-### Themes
+### Themes & Palette
 
-Switch between **Light** and **Dark** themes at any time via **Themes** or the toolbar toggle. The active theme persists automatically to `config/config.yaml` (or `~/.config/rainbow/config.yaml`) and updates all views, charts, tables, graphs, and floating windows in place.
+Switch between **Light**, **Dark**, or **System** (follows OS dark/light preference automatically via JavaFX platform preferences) under **Themes**, or enable the Okabe-Ito **Colorblind-Safe Palette** for processes across Gantt and RAG charts. Preferences persist automatically to `config/config.yaml` (or `~/.config/rainbow/config.yaml`).
 
 ---
 
@@ -176,15 +176,15 @@ Associate process execution intervals with resource acquisitions by specifying t
 
 ### Schema, Import, Export, and Summary
 
-- **YAML Configurations (`.yaml` / `.yml`):** Load and save portable v2.0 scenarios validated against `schemas/rainbow-configuration.schema.json` via **File → Open** and **File → Save**.
-- **Markdown Report (`.md`):** Export a structured Markdown summary report via **File → Export (md)**.
+- **YAML Configurations (`.yaml` / `.yml`):** Load and save portable v2.0 scenarios validated against `schemas/rainbow-configuration.schema.json` via **File → Open**, **File → Save**, drag-and-drop onto the window, or live editing in the **YAML** tab of the Configuration Editor (**Apply YAML**).
+- **Markdown Report (`.md`), CSV & PNG Exports:** Export Markdown summaries (**File → Export (md)**), process/aggregate CSV metrics (**File → Export Statistics (csv)**), or a PNG Gantt image (**File → Save Gantt Snapshot (png)**).
 - **Configuration Summary:** View a read-only overview of active policies, processes, resources, and accesses via **File → Configuration Summary**.
 
 ---
 
 ## 6. Running and Analyzing Simulations
 
-Once a scenario is loaded, the discrete-event timeline is precomputed deterministically up to the simulation duration cap (`15000` ticks). Use the toolbar controls or **Simulation** menu to jump to Tick `0`, step backward, toggle **Auto-Play / Stop** (default `0.5s` step interval, adjustable `0.1s`–`5.0s`), step forward by **Step**, or jump to the final state. You can also switch scheduling policies, assignment policies, lock protocols, and CPU core counts live from the toolbar, or run **Compare Policies...** to benchmark policy variants side by side.
+Once a scenario is loaded, the discrete-event timeline is precomputed deterministically up to the simulation duration cap (`15000` ticks). Use the toolbar controls, the status-bar **timeline scrubber slider**, clicking directly on Gantt ticks, **Simulation** menu actions, or keyboard shortcuts (`Space` Play/Stop, `←`/`→` step, `Home`/`End` reset/end) to navigate. Scenario metadata (`title`, `category`, `description`) appears in the dismissible header banner above the workspace. You can also switch scheduling policies, assignment policies, lock protocols, and CPU core counts live from the toolbar, or run **Compare Policies...** (`Ctrl+E`) to benchmark variants side by side.
 
 ![Active Simulation View](images/rainbow_simulation.png)
 
@@ -192,7 +192,7 @@ Once a scenario is loaded, the discrete-event timeline is precomputed determinis
 
 ### Simulation Views
 
-- **Running processes graph:** Tick-by-tick Gantt timeline across `1` to `16` symmetric cores (`C0`, `C1`, ... in SMP mode). Context switches are zero-overhead; idle ticks appear blank, and completion/deadlock status appears in the status bar. Supports horizontal zoom and tick hover tooltips.
+- **Running processes graph:** Tick-by-tick Gantt timeline across `1` to `16` symmetric cores (`By Process` rows or `By Core` CPU lanes), supporting ready/blocked wait bands, explicit vertical deadline markers (`D`), horizontal zoom, click-to-seek navigation, and tick hover tooltips.
 - **Resource assignment graph:** Vector Resource Allocation Graph (RAG). Resources show multiplicity `M` and ceiling `C` (or preemptive marker `P`); processes display live priority boosts (`base → boosted ↑`). Solid blue/teal arrows (`Resource → Process`) show active `WRITE`/`READ` allocations; dashed amber arrows (`Process → Resource`) show blocked wait requests.
 - **Processes:** Process name, activation time, execution duration, base/active priority, scheduling class, and live state (*To Activate*, *Ready*, *Running*, *Blocked*, *Terminated*).
 - **Ready queue:** Runnable processes ordered by the active scheduler (or bucketed by queue/level).
@@ -260,11 +260,11 @@ Selecting any language in the **Language** menu translates menus, buttons, toolt
 
 ### Menu Bar Summary
 
-- **File:** New, Open, Open Example (`Linux Real-World` & `Classic & ICPP`), Save, Export (`*.md`), Configuration Summary, Exit.
-- **Simulation:** Random, Modify, Compare Policies..., Initial state, Step backward, Play / Stop Auto-Play, Step forward, Final state.
+- **File:** New (`Ctrl+N`), Open (`Ctrl+O`), Open Example (`Linux Real-World` & `Classic & ICPP`), Save (`Ctrl+S`), Export (`*.md`), Export Statistics (`*.csv`), Save Gantt Snapshot (`*.png`), Configuration Summary, Exit.
+- **Simulation:** Random, Modify, Compare Policies... (`Ctrl+E`), Initial state (`Home`), Step backward (`←`), Play / Stop Auto-Play (`Space`), Step forward (`→`), Final state (`End`).
 - **Views:** Individual toggles for all 7 views, plus *Default layout* and *Maximum layout*.
 - **Language:** Switch between all 24 UI locales.
-- **Themes:** Toggle between *Light* and *Dark* themes.
+- **Themes:** Toggle between *Light*, *Dark*, and *System* themes plus *Colorblind-Safe Palette*.
 - **Help:** Open this User Manual or view version, license, and contributor details via *About*.
 
 ### Reporting Issues

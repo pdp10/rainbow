@@ -146,3 +146,15 @@ words:
   ticksUnit: Askeleet
   benchmarkDimension: 'Vertailu-ulottuvuus:'
   variantLabel: Variantti
+  coreLanes: Ytimittäin
+  processLanes: Prosessittain
+  deadlinesOverlay: Määräajat & Odotus
+  systemTheme: Järjestelmä
+  lightTheme: Vaalea
+  darkTheme: Tumma
+  colorblindPalette: Värisokeille sopiva paletti
+  exportCsv: Vie tilastot (csv)
+  exportGanttPng: Tallenna Gantt-kuva (png)
+  yamlEditor: YAML
+  applyYaml: Käytä YAML:ia
+  dragDropHint: Pudota .yaml-tiedosto ladataksesi

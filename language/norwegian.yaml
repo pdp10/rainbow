@@ -146,3 +146,15 @@ words:
   ticksUnit: Tikk
   benchmarkDimension: 'Sammenligningsdimensjon:'
   variantLabel: Variant
+  coreLanes: Per kjerne
+  processLanes: Per prosess
+  deadlinesOverlay: Frister og venting
+  systemTheme: System
+  lightTheme: Lys
+  darkTheme: Mørk
+  colorblindPalette: Fargeblindvennlig palett
+  exportCsv: Eksporter statistikk (csv)
+  exportGanttPng: Lagre Gantt-bilde (png)
+  yamlEditor: YAML
+  applyYaml: Bruk YAML
+  dragDropHint: Slipp .yaml-fil for å laste inn

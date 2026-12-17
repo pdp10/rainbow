@@ -91,6 +91,23 @@
     -fx-padding: 6 12 6 12;
 }
 
+.scenario-banner {
+    -fx-background-color: #172554;
+    -fx-border-color: transparent transparent #1e40af transparent;
+    -fx-border-width: 1;
+    -fx-padding: 6 12 6 12;
+}
+
+.banner-title {
+    -fx-text-fill: #bfdbfe;
+    -fx-font-weight: bold;
+}
+
+.banner-desc {
+    -fx-text-fill: #cbd5e1;
+    -fx-font-size: 12px;
+}
+
 .status-pill {
     -fx-background-radius: 12;
     -fx-padding: 2 10 2 10;

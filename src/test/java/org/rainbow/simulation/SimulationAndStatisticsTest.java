@@ -271,4 +271,63 @@ class SimulationAndStatisticsTest {
 		assertEquals(0, sim.getCurrentTick());
 		assertEquals(1, counts[0]);
 	}
+
+	@Test
+	void simulationSeekToTickAndCsvExportWork() throws Exception {
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 3, 2);
+		p1.setRelativeDeadline(5);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 1, 2, 1);
+		procs.add(p1);
+		procs.add(p2);
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, new ArrayList<Resource>(), 1);
+
+		final int[] stateTimelineCount = new int[1];
+		SimulationListener listener = new SimulationListener() {
+			@Override
+			public void onSimulationReset() { stateTimelineCount[0] = 0; }
+			@Override
+			public void onStateChanged(State state) {}
+			@Override
+			public void onRunningTimelineUpdated(List<SimulatedProcess> executed) {}
+			@Override
+			public void onStateTimelineUpdated(List<State> states) { stateTimelineCount[0] = states.size(); }
+			@Override
+			public void onStatisticsUpdated(Statistics statistics) {}
+			@Override
+			public void onSimulationTerminated() {}
+		};
+
+		Simulation sim = new Simulation(cfg, listener);
+		int dur = sim.getDuration();
+		assertTrue(dur >= 5);
+
+		sim.seekToTick(3);
+		assertEquals(3, sim.getCurrentTick());
+		assertEquals(3, stateTimelineCount[0]);
+
+		sim.seekToTick(1000);
+		assertEquals(dur, sim.getCurrentTick());
+		assertEquals(dur, stateTimelineCount[0]);
+
+		Statistics stats = sim.computeStatistics();
+		String csv = stats.toCsv();
+		assertTrue(csv.contains("Process,ResponseTime,WaitingTime"));
+		assertTrue(csv.contains("\"P1\""));
+		assertTrue(csv.contains("ThroughputPercent"));
+
+		java.nio.file.Path tmpCsv = java.nio.file.Files.createTempFile("rainbow-stats-", ".csv");
+		try {
+			stats.exportCsv(tmpCsv.toFile());
+			String diskCsv = java.nio.file.Files.readString(tmpCsv);
+			assertEquals(csv, diskCsv);
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpCsv);
+		}
+
+		sim.seekToTick(-5);
+		assertEquals(0, sim.getCurrentTick());
+		assertEquals(0, stateTimelineCount[0]);
+	}
 }

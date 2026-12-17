@@ -386,6 +386,18 @@ public final class Language {
 		words.put("ticksUnit", "Ticks");
 		words.put("benchmarkDimension", "Benchmark Dimension:");
 		words.put("variantLabel", "Variant");
+		words.put("coreLanes", "By Core");
+		words.put("processLanes", "By Process");
+		words.put("deadlinesOverlay", "Deadlines & Wait");
+		words.put("systemTheme", "System");
+		words.put("lightTheme", "Light");
+		words.put("darkTheme", "Dark");
+		words.put("colorblindPalette", "Colorblind-Safe Palette");
+		words.put("exportCsv", "Export Statistics (csv)");
+		words.put("exportGanttPng", "Save Gantt Snapshot (png)");
+		words.put("yamlEditor", "YAML");
+		words.put("applyYaml", "Apply YAML");
+		words.put("dragDropHint", "Drop .yaml configuration file to load");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -823,4 +835,40 @@ public final class Language {
 	/** Returns localized policy variant column label.
 	 * @return localized text */
 	public static String getVariantLabel() { return word("variantLabel"); }
+	/** Returns localized Gantt per-core view mode label.
+	 * @return localized text */
+	public static String getCoreLanes() { return word("coreLanes"); }
+	/** Returns localized Gantt per-process view mode label.
+	 * @return localized text */
+	public static String getProcessLanes() { return word("processLanes"); }
+	/** Returns localized Gantt deadline &amp; wait overlay toggle label.
+	 * @return localized text */
+	public static String getDeadlinesOverlay() { return word("deadlinesOverlay"); }
+	/** Returns localized OS-following system theme label.
+	 * @return localized text */
+	public static String getSystemTheme() { return word("systemTheme"); }
+	/** Returns localized light theme label.
+	 * @return localized text */
+	public static String getLightTheme() { return word("lightTheme"); }
+	/** Returns localized dark theme label.
+	 * @return localized text */
+	public static String getDarkTheme() { return word("darkTheme"); }
+	/** Returns localized colorblind-safe palette toggle label.
+	 * @return localized text */
+	public static String getColorblindPalette() { return word("colorblindPalette"); }
+	/** Returns localized statistics CSV export menu label.
+	 * @return localized text */
+	public static String getExportCsv() { return word("exportCsv"); }
+	/** Returns localized Gantt PNG snapshot menu label.
+	 * @return localized text */
+	public static String getExportGanttPng() { return word("exportGanttPng"); }
+	/** Returns localized YAML editor tab label.
+	 * @return localized text */
+	public static String getYamlEditor() { return word("yamlEditor"); }
+	/** Returns localized Apply YAML button label.
+	 * @return localized text */
+	public static String getApplyYaml() { return word("applyYaml"); }
+	/** Returns localized YAML drag-and-drop prompt label.
+	 * @return localized text */
+	public static String getDragDropHint() { return word("dragDropHint"); }
 }

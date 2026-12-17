@@ -15,9 +15,9 @@
 - **7 Resource Assignment & Reader/Writer Policies**: First In First Out (FIFO), Highest Priority First (HPF), Random, **CFS Fair (Lowest Executed Time)**, **Shortest Remaining Time First**, **Reader-Preferring RW**, and **Writer-Preferring RW (`rw_semaphore`)**.
 - **Synchronization Protocols & SMP Multi-Core**: Supports **ICPP**, **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**, **`1..16` symmetric CPU cores**, optional **periodic job horizons**, side-by-side **Compare Policies** benchmarking, and real-world scenarios under [`examples/`](examples/).
 - **Modern Dockable JavaFX 27 Workspace**:
-  - 7 independent views: *Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
-  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** with configurable speed (`0.1s`–`5.0s`, default `0.5s`), *Open Example* menu, persisted dock layout (`~/.config/rainbow/layout.properties`), maximize/restore, minimize bar, floating undocked windows, and reactive in-place language/theme switching across **24 languages** and **Light / Dark** modes.
-- **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`) and export formatted `.md` (Markdown) summaries.
+  - 7 independent views: *Running Processes Graph* (with **By Process / By Core** lanes, ready/blocked wait bands, deadline markers, click-to-seek, and zoom), *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
+  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** (default `0.5s`), **timeline scrubber**, scenario metadata banner, keyboard shortcuts (`Space`, `←`/`→`, `Home`/`End`, `Ctrl+O`/`S`/`N`/`E`), drag-and-drop `.yaml` loading, *Open Example* menu, persisted dock layout, reactive 24-language switching, **Light / Dark / System** themes, and an Okabe-Ito **Colorblind-Safe Palette**.
+- **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`), export **Markdown (`.md`) summaries**, export **CSV statistics (`.csv`)**, and capture **PNG Gantt snapshots (`.png`)**.
 
 ---
 
@@ -33,7 +33,7 @@
 ### Build and Run Tests
 
 ```bash
-# Compile, run the JUnit 6 test suite (68 tests), and package the runnable JAR
+# Compile, run the JUnit 6 test suite (69 tests), and package the runnable JAR
 ./mvnw package
 
 # Generate strict Javadoc HTML documentation (-Xdoclint:all)

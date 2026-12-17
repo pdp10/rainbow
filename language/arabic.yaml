@@ -146,3 +146,15 @@ words:
   ticksUnit: نبضات
   benchmarkDimension: 'بُعد المقارنة:'
   variantLabel: المتغير
+  coreLanes: حسب النواة
+  processLanes: حسب العملية
+  deadlinesOverlay: المواعيد والانتظار
+  systemTheme: النظام
+  lightTheme: فاتح
+  darkTheme: داكن
+  colorblindPalette: لوحة ألوان ميسرة
+  exportCsv: تصدير الإحصاءات (csv)
+  exportGanttPng: حفظ مخطط جانت (png)
+  yamlEditor: YAML
+  applyYaml: تطبيق YAML
+  dragDropHint: أسقط ملف .yaml للتحميل

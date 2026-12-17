@@ -146,3 +146,15 @@ words:
   ticksUnit: 틱
   benchmarkDimension: '벤치마크 기준:'
   variantLabel: 변형
+  coreLanes: 코어별
+  processLanes: 프로세스별
+  deadlinesOverlay: 데드라인 및 대기
+  systemTheme: 시스템
+  lightTheme: 라이트
+  darkTheme: 다크
+  colorblindPalette: 색약 친화 색상
+  exportCsv: 통계 내보내기 (csv)
+  exportGanttPng: 간트 차트 저장 (png)
+  yamlEditor: YAML
+  applyYaml: YAML 적용
+  dragDropHint: .yaml 설정 파일을 끌어다 놓으세요

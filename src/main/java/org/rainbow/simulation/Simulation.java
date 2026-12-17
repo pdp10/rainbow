@@ -27,6 +27,7 @@ public class Simulation {
 
 	private final ArrayList<SimulatedProcess> executingProcesses;
 	private final ArrayList<List<SimulatedProcess>> multiCoreTimeline;
+	private final ArrayList<State> stateTimeline;
 	private State currentState;
 	private final SimulationListener listener;
 	private final Evolution evolution;
@@ -44,6 +45,7 @@ public class Simulation {
 		this.currentState = null;
 		this.executingProcesses = new ArrayList<SimulatedProcess>();
 		this.multiCoreTimeline = new ArrayList<List<SimulatedProcess>>();
+		this.stateTimeline = new ArrayList<State>();
 		this.evolution = new Evolution(configuration);
 	}
 
@@ -91,9 +93,11 @@ public class Simulation {
 			} else {
 				executingProcesses.add(nextState.getRunning());
 				multiCoreTimeline.add(nextState.getRunningProcesses());
+				stateTimeline.add(nextState);
 				if (listener != null) {
 					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
 					listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+					listener.onStateTimelineUpdated(Collections.unmodifiableList(stateTimeline));
 				}
 				if (currentState != nextState) {
 					currentState = nextState;
@@ -125,6 +129,7 @@ public class Simulation {
 			if (previousState == null) {
 				executingProcesses.clear();
 				multiCoreTimeline.clear();
+				stateTimeline.clear();
 				currentState = null;
 				canContinue = false;
 			} else {
@@ -132,9 +137,13 @@ public class Simulation {
 				if (!multiCoreTimeline.isEmpty()) {
 					multiCoreTimeline.remove(multiCoreTimeline.size() - 1);
 				}
+				if (!stateTimeline.isEmpty()) {
+					stateTimeline.remove(stateTimeline.size() - 1);
+				}
 				if (listener != null) {
 					listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
 					listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+					listener.onStateTimelineUpdated(Collections.unmodifiableList(stateTimeline));
 				}
 				if (currentState != previousState) {
 					currentState = previousState;
@@ -154,9 +163,54 @@ public class Simulation {
 		evolution.start();
 		executingProcesses.clear();
 		multiCoreTimeline.clear();
+		stateTimeline.clear();
 		currentState = null;
 		if (listener != null) {
 			listener.onSimulationReset();
+		}
+	}
+
+	/**
+	 * Seeks deterministically to {@code targetTick} (clamped to {@code 0..getDuration()})
+	 * and notifies listeners once with the resulting timeline and active state.
+	 *
+	 * @param targetTick desired tick index
+	 */
+	public void seekToTick(int targetTick) {
+		int clamped = Math.max(0, Math.min(targetTick, evolution.getDuration()));
+		evolution.start();
+		executingProcesses.clear();
+		multiCoreTimeline.clear();
+		stateTimeline.clear();
+		currentState = null;
+		if (clamped == 0) {
+			if (listener != null) {
+				listener.onSimulationReset();
+			}
+			return;
+		}
+		State lastState = null;
+		for (int i = 0; i < clamped; i++) {
+			State nextState = evolution.forward();
+			if (nextState == null) {
+				break;
+			}
+			executingProcesses.add(nextState.getRunning());
+			multiCoreTimeline.add(nextState.getRunningProcesses());
+			stateTimeline.add(nextState);
+			lastState = nextState;
+		}
+		currentState = lastState;
+		if (listener != null) {
+			if (lastState != null) {
+				listener.onStateChanged(lastState);
+			}
+			listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
+			listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+			listener.onStateTimelineUpdated(Collections.unmodifiableList(stateTimeline));
+			if (executingProcesses.size() >= evolution.getDuration()) {
+				listener.onSimulationTerminated();
+			}
 		}
 	}
 
@@ -169,6 +223,7 @@ public class Simulation {
 		while (nextState != null) {
 			executingProcesses.add(nextState.getRunning());
 			multiCoreTimeline.add(nextState.getRunningProcesses());
+			stateTimeline.add(nextState);
 			lastState = nextState;
 			nextState = evolution.forward();
 		}
@@ -178,6 +233,7 @@ public class Simulation {
 				listener.onStateChanged(lastState);
 				listener.onRunningTimelineUpdated(Collections.unmodifiableList(executingProcesses));
 				listener.onMultiCoreTimelineUpdated(Collections.unmodifiableList(multiCoreTimeline));
+				listener.onStateTimelineUpdated(Collections.unmodifiableList(stateTimeline));
 			}
 		}
 		if (listener != null) {

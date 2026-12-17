@@ -146,3 +146,15 @@ words:
   ticksUnit: Ticks
   benchmarkDimension: 'Benchmark Dimension:'
   variantLabel: Variant
+  coreLanes: By Core
+  processLanes: By Process
+  deadlinesOverlay: Deadlines & Wait
+  systemTheme: System
+  lightTheme: Light
+  darkTheme: Dark
+  colorblindPalette: Colorblind-Safe Palette
+  exportCsv: Export Statistics (csv)
+  exportGanttPng: Save Gantt Snapshot (png)
+  yamlEditor: YAML
+  applyYaml: Apply YAML
+  dragDropHint: Drop .yaml configuration file to load

@@ -161,7 +161,19 @@
         "tickWord",
         "ticksUnit",
         "benchmarkDimension",
-        "variantLabel"
+        "variantLabel",
+        "coreLanes",
+        "processLanes",
+        "deadlinesOverlay",
+        "systemTheme",
+        "lightTheme",
+        "darkTheme",
+        "colorblindPalette",
+        "exportCsv",
+        "exportGanttPng",
+        "yamlEditor",
+        "applyYaml",
+        "dragDropHint"
       ],
       "additionalProperties": false,
       "properties": {
@@ -742,6 +754,54 @@
           "minLength": 1
         },
         "variantLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coreLanes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processLanes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadlinesOverlay": {
+          "type": "string",
+          "minLength": 1
+        },
+        "systemTheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lightTheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "darkTheme": {
+          "type": "string",
+          "minLength": 1
+        },
+        "colorblindPalette": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportCsv": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportGanttPng": {
+          "type": "string",
+          "minLength": 1
+        },
+        "yamlEditor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applyYaml": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dragDropHint": {
           "type": "string",
           "minLength": 1
         }

@@ -59,7 +59,7 @@ public final class RainbowConfig {
 	private static final String RELATIVE_CONFIG_PATH = "config/config.yaml";
 
 	private static final Set<String> ROOT_KEYS = Set.of("version", "application_name", "bounds", "ui");
-	private static final Set<String> UI_KEYS = Set.of("language", "theme", "look_and_feel");
+	private static final Set<String> UI_KEYS = Set.of("language", "theme", "look_and_feel", "colorblind_palette");
 
 	private static final AtomicReference<SystemBounds> boundsRef =
 			new AtomicReference<SystemBounds>(SystemBounds.defaults());
@@ -67,6 +67,7 @@ public final class RainbowConfig {
 	private static volatile String applicationName = DEFAULT_APPLICATION_NAME;
 	private static volatile String language = Language.getLanguages()[0].getName();
 	private static volatile String theme = "Light";
+	private static volatile boolean colorblindPalette = false;
 	private static volatile String laf = "JavaFX";
 	private static volatile String lastErrorField = "";
 
@@ -219,6 +220,7 @@ public final class RainbowConfig {
 			String parsedLang = requireString(uiMap, "language");
 			String parsedTheme = requireString(uiMap, "theme");
 			String parsedLaf = requireString(uiMap, "look_and_feel");
+			boolean parsedColorblind = uiMap.get("colorblind_palette") instanceof Boolean b && b;
 
 			SystemBounds candidate = new SystemBounds(
 					maxProcs, maxRes, maxAcc, maxAt, maxEt,
@@ -238,6 +240,7 @@ public final class RainbowConfig {
 			language = parsedLang;
 			theme = parsedTheme;
 			laf = parsedLaf;
+			colorblindPalette = parsedColorblind;
 		} catch (IOException ex) {
 			System.out.println("Some I/O errors was found in the file: " + yamlFile.getPath());
 			setDefaultRainbowConfig();
@@ -301,6 +304,7 @@ public final class RainbowConfig {
 		boundsRef.set(SystemBounds.defaults());
 		language = Language.getLanguages()[0].getName();
 		theme = "Light";
+		colorblindPalette = false;
 		laf = "JavaFX";
 		System.out.println("Setting the default configuration of Rainbow.");
 	}
@@ -310,7 +314,7 @@ public final class RainbowConfig {
 			theme = "Light";
 			return false;
 		}
-		if (theme.equals("Light") || theme.equals("Dark")) {
+		if (theme.equals("Light") || theme.equals("Dark") || theme.equals("System")) {
 			return true;
 		}
 		if (theme.equals("Default Theme")
@@ -360,6 +364,17 @@ public final class RainbowConfig {
 	 */
 	public static boolean saveTheme(String themeName) {
 		theme = themeName;
+		return saveConfiguration();
+	}
+
+	/**
+	 * Saves whether the colorblind-safe process palette is enabled.
+	 *
+	 * @param enabled {@code true} to enable the colorblind-safe palette
+	 * @return {@code true} if saved successfully, {@code false} otherwise
+	 */
+	public static boolean saveColorblindPalette(boolean enabled) {
+		colorblindPalette = enabled;
 		return saveConfiguration();
 	}
 
@@ -428,6 +443,9 @@ public final class RainbowConfig {
 		ui.put("language", language);
 		ui.put("theme", theme);
 		ui.put("look_and_feel", laf);
+		if (colorblindPalette) {
+			ui.put("colorblind_palette", Boolean.TRUE);
+		}
 
 		Map<String, Object> root = new LinkedHashMap<String, Object>();
 		root.put("version", SCHEMA_VERSION);
@@ -649,6 +667,12 @@ public final class RainbowConfig {
 	 * @return configured UI theme name. */
 	public static String getTheme() {
 		return theme;
+	}
+
+	/** Returns whether colorblind-safe palette mode is enabled.
+	 * @return {@code true} when colorblind-safe palette is enabled */
+	public static boolean isColorblindPalette() {
+		return colorblindPalette;
 	}
 
 	/** Returns configured look-and-feel identifier.

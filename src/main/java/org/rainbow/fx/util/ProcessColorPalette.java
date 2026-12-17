@@ -3,11 +3,13 @@ package org.rainbow.fx.util;
 import javafx.scene.paint.Color;
 
 /**
- * Generates distinct, readable colors for processes in charts and diagrams.
+ * Generates distinct, readable colors for processes in charts and diagrams,
+ * supporting both the default high-contrast palette and an Okabe-Ito
+ * colorblind-safe palette.
  */
 public final class ProcessColorPalette {
 
-	private static final Color[] PALETTE = {
+	private static final Color[] DEFAULT_PALETTE = {
 			Color.web("#2563eb"),
 			Color.web("#059669"),
 			Color.web("#d97706"),
@@ -20,7 +22,40 @@ public final class ProcessColorPalette {
 			Color.web("#4f46e5")
 	};
 
+	private static final Color[] OKABE_ITO_PALETTE = {
+			Color.web("#0072b2"),
+			Color.web("#e69f00"),
+			Color.web("#009e73"),
+			Color.web("#cc79a7"),
+			Color.web("#56b4e9"),
+			Color.web("#d55e00"),
+			Color.web("#332288"),
+			Color.web("#117733"),
+			Color.web("#882255"),
+			Color.web("#999933")
+	};
+
+	private static volatile boolean colorblindMode = false;
+
 	private ProcessColorPalette() {
+	}
+
+	/**
+	 * Enables or disables the Okabe-Ito colorblind-safe process palette.
+	 *
+	 * @param enabled {@code true} to use colorblind-safe colors
+	 */
+	public static void setColorblindMode(boolean enabled) {
+		colorblindMode = enabled;
+	}
+
+	/**
+	 * Returns whether the Okabe-Ito colorblind-safe palette is active.
+	 *
+	 * @return {@code true} when colorblind-safe mode is active
+	 */
+	public static boolean isColorblindMode() {
+		return colorblindMode;
 	}
 
 	/**
@@ -34,10 +69,11 @@ public final class ProcessColorPalette {
 		if (zeroBasedIndex < 0) {
 			return Color.GRAY;
 		}
-		if (zeroBasedIndex < PALETTE.length) {
-			return PALETTE[zeroBasedIndex];
+		Color[] active = colorblindMode ? OKABE_ITO_PALETTE : DEFAULT_PALETTE;
+		if (zeroBasedIndex < active.length) {
+			return active[zeroBasedIndex];
 		}
 		double hue = (360.0 * zeroBasedIndex) / Math.max(1, totalCount);
-		return Color.hsb(hue, 0.72, 0.85);
+		return Color.hsb(hue, colorblindMode ? 0.65 : 0.72, 0.82);
 	}
 }

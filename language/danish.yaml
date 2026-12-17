@@ -146,3 +146,15 @@ words:
   ticksUnit: Tik
   benchmarkDimension: 'Benchmark-dimension:'
   variantLabel: Variant
+  coreLanes: Pr. kerne
+  processLanes: Pr. proces
+  deadlinesOverlay: Deadlines & Ventetid
+  systemTheme: System
+  lightTheme: Lys
+  darkTheme: Mørk
+  colorblindPalette: Farveblind-palet
+  exportCsv: Eksporter statistik (csv)
+  exportGanttPng: Gem Gantt-billede (png)
+  yamlEditor: YAML
+  applyYaml: Anvend YAML
+  dragDropHint: Slip .yaml-fil for at indlæse

@@ -146,3 +146,15 @@ words:
   ticksUnit: ティック
   benchmarkDimension: 'ベンチマーク軸:'
   variantLabel: バリアント
+  coreLanes: コア別
+  processLanes: プロセス別
+  deadlinesOverlay: 期限と待機
+  systemTheme: システム
+  lightTheme: ライト
+  darkTheme: ダーク
+  colorblindPalette: 色覚バリアフリー配色
+  exportCsv: 統計を書き出す (csv)
+  exportGanttPng: ガント図を保存 (png)
+  yamlEditor: YAML
+  applyYaml: YAMLを適用
+  dragDropHint: .yaml 設定ファイルをドロップして読込

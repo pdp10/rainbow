@@ -146,3 +146,15 @@ words:
   ticksUnit: Pasos
   benchmarkDimension: 'Dimensión de prueba:'
   variantLabel: Variante
+  coreLanes: Por núcleo
+  processLanes: Por proceso
+  deadlinesOverlay: Plazos y Espera
+  systemTheme: Sistema
+  lightTheme: Claro
+  darkTheme: Oscuro
+  colorblindPalette: Paleta para daltonismo
+  exportCsv: Exportar estadísticas (csv)
+  exportGanttPng: Guardar Gantt (png)
+  yamlEditor: YAML
+  applyYaml: Aplicar YAML
+  dragDropHint: Suelta un archivo .yaml para cargar

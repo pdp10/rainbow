@@ -8,8 +8,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Reader;
+import java.io.StringReader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.LinkedHashMap;
@@ -88,10 +90,31 @@ public class ConfigurationFileService {
 		if (file == null || !file.isFile()) {
 			throw new IOException("Configuration file does not exist.");
 		}
-		try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
+		String content = Files.readString(file.toPath(), StandardCharsets.UTF_8);
+		return parseYaml(content, file.getName());
+	}
+
+	/**
+	 * Parses and validates a simulation configuration from raw YAML text conforming to
+	 * {@code schemas/rainbow-configuration.schema.json}.
+	 *
+	 * @param yamlText YAML configuration document
+	 * @return parsed and validated {@link Configuration}
+	 * @throws IOException if the YAML cannot be parsed or violates schema/domain constraints
+	 */
+	public Configuration fromYamlString(String yamlText) throws IOException {
+		if (yamlText == null || yamlText.isBlank()) {
+			throw new IOException("YAML content must not be empty.");
+		}
+		return parseYaml(yamlText, "YAML input");
+	}
+
+	private Configuration parseYaml(String yamlText, String sourceLabel) throws IOException {
+		try (Reader reader = new StringReader(yamlText)) {
 			LoaderOptions loaderOptions = new LoaderOptions();
 			loaderOptions.setAllowDuplicateKeys(false);
 			loaderOptions.setMaxAliasesForCollections(50);
+			loaderOptions.setCodePointLimit(10 * 1024 * 1024);
 			Yaml yaml = new Yaml(new SafeConstructor(loaderOptions));
 			Object parsed = yaml.load(reader);
 			Map<String, Object> root = requireMap(parsed, "root document");
@@ -172,7 +195,7 @@ public class ConfigurationFileService {
 		} catch (IOException e) {
 			throw e;
 		} catch (Exception e) {
-			throw new IOException("Failed to parse YAML configuration file: " + file.getName(), e);
+			throw new IOException("Failed to parse YAML configuration file: " + sourceLabel, e);
 		}
 	}
 
@@ -317,16 +340,15 @@ public class ConfigurationFileService {
 	}
 
 	/**
-	 * Writes a simulation configuration to a schema-compliant YAML file.
+	 * Serializes {@code configuration} into schema-compliant YAML v2.0 text.
 	 *
 	 * @param configuration configuration to serialize
-	 * @param file          destination YAML file
-	 * @throws IOException              if an I/O error occurs while writing
-	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
+	 * @return formatted YAML document
+	 * @throws IllegalArgumentException if {@code configuration} is {@code null}
 	 */
-	public void saveYaml(Configuration configuration, File file) throws IOException {
-		if (configuration == null || file == null) {
-			throw new IllegalArgumentException("configuration and file must not be null");
+	public String toYamlString(Configuration configuration) {
+		if (configuration == null) {
+			throw new IllegalArgumentException("configuration must not be null");
 		}
 		Map<String, Object> root = new LinkedHashMap<String, Object>();
 		root.put("version", SCHEMA_VERSION);
@@ -419,12 +441,27 @@ public class ConfigurationFileService {
 		dumperOptions.setIndentWithIndicator(true);
 		dumperOptions.setSplitLines(false);
 		Yaml yaml = new Yaml(dumperOptions);
+		return yaml.dump(root);
+	}
 
+	/**
+	 * Writes a simulation configuration to a schema-compliant YAML file.
+	 *
+	 * @param configuration configuration to serialize
+	 * @param file          destination YAML file
+	 * @throws IOException              if an I/O error occurs while writing
+	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
+	 */
+	public void saveYaml(Configuration configuration, File file) throws IOException {
+		if (configuration == null || file == null) {
+			throw new IllegalArgumentException("configuration and file must not be null");
+		}
+		String yamlBody = toYamlString(configuration);
 		try (Writer output = new BufferedWriter(new OutputStreamWriter(
 				new FileOutputStream(file), StandardCharsets.UTF_8))) {
 			output.write("# Rainbow 4.0.0 Configuration\n");
 			output.write("# Created on: " + Calendar.getInstance().getTime().toString() + "\n");
-			yaml.dump(root, output);
+			output.write(yamlBody);
 		}
 	}
 

@@ -146,3 +146,15 @@ words:
   ticksUnit: Βήματα
   benchmarkDimension: 'Διάσταση σύγκρισης:'
   variantLabel: Παραλλαγή
+  coreLanes: Ανά πυρήνα
+  processLanes: Ανά διεργασία
+  deadlinesOverlay: Προθεσμίες & Αναμονή
+  systemTheme: Σύστημα
+  lightTheme: Φωτεινό
+  darkTheme: Σκοτεινό
+  colorblindPalette: Παλέτα προσβασιμότητας
+  exportCsv: Εξαγωγή στατιστικών (csv)
+  exportGanttPng: Αποθήκευση Gantt (png)
+  yamlEditor: YAML
+  applyYaml: Εφαρμογή YAML
+  dragDropHint: Αποθέστε αρχείο .yaml για φόρτωση

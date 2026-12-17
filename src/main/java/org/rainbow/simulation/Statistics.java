@@ -18,6 +18,13 @@
  */
 package org.rainbow.simulation;
 
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.rainbow.data.*;
 
@@ -192,5 +199,51 @@ public class Statistics {
 	 */
 	public ArrayList<ProcessStatistics> getProcessesStatistics() {
 		return processStatistics;
+	}
+
+	/**
+	 * Formats per-process and aggregate metrics as RFC 4180 CSV text.
+	 *
+	 * @return formatted CSV report
+	 */
+	public String toCsv() {
+		StringBuilder sb = new StringBuilder();
+		sb.append("Process,ResponseTime,WaitingTime,TurnAround,CpuTicks,CpuPercent,DeadlineMet,AbsoluteDeadline,CompletionTick\n");
+		for (ProcessStatistics ps : processStatistics) {
+			String name = ps.getProcess().getName().replace("\"", "\"\"");
+			String dlMet = ps.isDeadlineConfigured() ? String.valueOf(ps.isDeadlineMet()) : "N/A";
+			String absDl = ps.isDeadlineConfigured() ? String.valueOf(ps.getAbsoluteDeadline()) : "";
+			String comp = ps.getCompletionTick() >= 0 ? String.valueOf(ps.getCompletionTick()) : "";
+			sb.append('"').append(name).append('"').append(',')
+					.append(ps.getResponseTime()).append(',')
+					.append(ps.getWaitingTime()).append(',')
+					.append(ps.getTurnAround()).append(',')
+					.append(ps.getCPUUsage()).append(',')
+					.append(String.format(Locale.ROOT, "%.2f", ps.getCPUUsagePercent())).append(',')
+					.append(dlMet).append(',')
+					.append(absDl).append(',')
+					.append(comp).append('\n');
+		}
+		sb.append(String.format(Locale.ROOT,
+				"%nMetric,Value%nThroughputPercent,%.2f%nAvgWaitingTime,%.2f%nAvgResponseTime,%.2f%nAvgTurnAround,%.2f%n",
+				throughput, averageWaitingTime, averageResponseTime, averageTurnAround));
+		return sb.toString();
+	}
+
+	/**
+	 * Writes per-process and aggregate simulation statistics to a UTF-8 CSV file.
+	 *
+	 * @param file destination {@code .csv} file
+	 * @throws IOException              if writing fails
+	 * @throws IllegalArgumentException if {@code file} is {@code null}
+	 */
+	public void exportCsv(File file) throws IOException {
+		if (file == null) {
+			throw new IllegalArgumentException("file must not be null");
+		}
+		try (Writer out = new BufferedWriter(new OutputStreamWriter(
+				new FileOutputStream(file), StandardCharsets.UTF_8))) {
+			out.write(toCsv());
+		}
 	}
 }

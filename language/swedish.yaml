@@ -146,3 +146,15 @@ words:
   ticksUnit: Tick
   benchmarkDimension: 'Jämförelsedimension:'
   variantLabel: Variant
+  coreLanes: Per kärna
+  processLanes: Per process
+  deadlinesOverlay: Deadlines & Väntan
+  systemTheme: System
+  lightTheme: Ljus
+  darkTheme: Mörk
+  colorblindPalette: Färgblindanpassad palett
+  exportCsv: Exportera statistik (csv)
+  exportGanttPng: Spara Gantt-bild (png)
+  yamlEditor: YAML
+  applyYaml: Använd YAML
+  dragDropHint: Släpp .yaml-fil för att ladda

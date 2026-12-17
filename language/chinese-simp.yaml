@@ -146,3 +146,15 @@ words:
   ticksUnit: 时钟步
   benchmarkDimension: 基准维度：
   variantLabel: 变体
+  coreLanes: 按核心
+  processLanes: 按进程
+  deadlinesOverlay: 截止时间与等待
+  systemTheme: 跟随系统
+  lightTheme: 浅色
+  darkTheme: 深色
+  colorblindPalette: 色盲友好调色板
+  exportCsv: 导出统计 (csv)
+  exportGanttPng: 保存甘特图 (png)
+  yamlEditor: YAML
+  applyYaml: 应用 YAML
+  dragDropHint: 拖放 .yaml 配置文件以加载

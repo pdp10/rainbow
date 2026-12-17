@@ -146,3 +146,15 @@ words:
   ticksUnit: Takte
   benchmarkDimension: 'Vergleichsdimension:'
   variantLabel: Variante
+  coreLanes: Nach Kern
+  processLanes: Nach Prozess
+  deadlinesOverlay: Fristen & Warten
+  systemTheme: System
+  lightTheme: Hell
+  darkTheme: Dunkel
+  colorblindPalette: Farbenblinden-Palette
+  exportCsv: Statistik exportieren (csv)
+  exportGanttPng: Gantt-Bild speichern (png)
+  yamlEditor: YAML
+  applyYaml: YAML anwenden
+  dragDropHint: .yaml-Konfiguration zum Laden ablegen
