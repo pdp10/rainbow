@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Hvervet
@@ -159,3 +158,25 @@ words:
   applyYaml: Anvend YAML
   dragDropHint: Slip .yaml-fil for at indlæse
   chooseLanguage: Vælg sprog...
+  stepLabel: 'Trin:'
+  randomLabel: Tilfældig
+  statusInitial: Start
+  statusRunning: Kører
+  statusCompleted: Fuldført
+  statusLoaded: Indlæst
+  statusSaved: Gemt
+  statusExported: Eksporteret
+  deadlineMet: Overholdt
+  deadlineMissed: Overskredet
+  statusOk: OK
+  nextEvent: Næste hændelse
+  eventAny: Enhver hændelse
+  eventPriorityBoost: Prioritetsløft
+  eventIcppViolation: ICPP-overtrædelse
+  eventDeadlineMiss: Deadline overskredet
+  eventDeadlock: Deadlock
+  exportCsvShort: Eksportér CSV
+  contextSwitchCost: Kontekstskift-omkostning
+  migrationCost: Migreringsomkostning
+  cpuAffinity: CPU-affinitet
+  exportMarkdownShort: Eksportér Markdown

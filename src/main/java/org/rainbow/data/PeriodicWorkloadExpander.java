@@ -85,6 +85,7 @@ public final class PeriodicWorkloadExpander {
 		proc.setRelativeDeadline(template.getRelativeDeadline());
 		proc.setPeriod(template.getPeriod());
 		proc.setRuntimeBudget(template.getRuntimeBudget());
+		proc.setCpuAffinity(template.getCpuAffinity());
 		for (Access acc : template.getAccessesList()) {
 			if (acc.getRequestTime() < exec) {
 				int dur = Math.min(acc.getDuration(), exec - acc.getRequestTime());

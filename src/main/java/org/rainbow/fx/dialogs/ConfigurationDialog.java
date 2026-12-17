@@ -78,6 +78,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private final Spinner<Integer> quantumSpinner = new Spinner<Integer>(1, RainbowConfig.getMaxQuantum(), 2);
 	private final Spinner<Integer> coresSpinner = new Spinner<Integer>(1, 16, 1);
 	private final TextField horizonField = new TextField("0");
+	private final Spinner<Integer> contextSwitchSpinner = new Spinner<Integer>(0, 100, 0);
+	private final Spinner<Integer> migrationSpinner = new Spinner<Integer>(0, 100, 0);
 	private final ComboBox<ConcurrencyProtocol> protocolCombo = new ComboBox<ConcurrencyProtocol>();
 	private final TextField titleField = new TextField();
 	private final TextField descriptionField = new TextField();
@@ -175,6 +177,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		quantumSpinner.getValueFactory().setValue(Math.min(ts, RainbowConfig.getMaxQuantum()));
 		coresSpinner.getValueFactory().setValue(Math.max(1, Math.min(16, existing.getCpuCores())));
 		horizonField.setText(String.valueOf(existing.getPeriodicHorizon()));
+		contextSwitchSpinner.getValueFactory().setValue(existing.getContextSwitchCost());
+		migrationSpinner.getValueFactory().setValue(existing.getMigrationCost());
 
 		ArrayList<SimulatedProcess> copiedProcs = new ArrayList<SimulatedProcess>();
 		for (SimulatedProcess p : existing.getProcesses()) {
@@ -184,6 +188,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			copy.setRelativeDeadline(p.getRelativeDeadline());
 			copy.setPeriod(p.getPeriod());
 			copy.setRuntimeBudget(p.getRuntimeBudget());
+			copy.setCpuAffinity(p.getCpuAffinity());
 			copiedProcs.add(copy);
 			processCounter++;
 		}
@@ -234,6 +239,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		descriptionField.setPromptText("Optional workload description");
 		quantumSpinner.setEditable(true);
 		coresSpinner.setEditable(true);
+		contextSwitchSpinner.setEditable(true);
+		migrationSpinner.setEditable(true);
 		quantumSpinner.setTooltip(new Tooltip(Language.getOnlyForTimeSharingPoliciesTT()));
 		protocolCombo.setTooltip(new Tooltip(Language.getICPPTT()));
 
@@ -243,8 +250,10 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		grid.addRow(3, new Label(Language.getLockProtocol()), protocolCombo);
 		grid.addRow(4, new Label(Language.getCpuCores()), coresSpinner);
 		grid.addRow(5, new Label(Language.getPeriodicHorizon()), horizonField);
-		grid.addRow(6, new Label(Language.getScenarioTitle()), titleField);
-		grid.addRow(7, new Label(Language.getScenarioDescription()), descriptionField);
+		grid.addRow(6, new Label(Language.getContextSwitchCost()), contextSwitchSpinner);
+		grid.addRow(7, new Label(Language.getMigrationCost()), migrationSpinner);
+		grid.addRow(8, new Label(Language.getScenarioTitle()), titleField);
+		grid.addRow(9, new Label(Language.getScenarioDescription()), descriptionField);
 
 		protocolCombo.valueProperty().addListener((obs, o, proto) -> {
 			String prev = schedCombo.getValue();
@@ -290,7 +299,9 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		TableColumn<SimulatedProcess, String> cRuntime = new TableColumn<SimulatedProcess, String>(Language.getRuntimeBudget());
 		cRuntime.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getRuntimeBudget() > 0 ? String.valueOf(c.getValue().getRuntimeBudget()) : "--"));
-		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass, cDeadline, cPeriod, cRuntime);
+		TableColumn<SimulatedProcess, String> cAffinity = new TableColumn<SimulatedProcess, String>(Language.getCpuAffinity());
+		cAffinity.setCellValueFactory(c -> new SimpleStringProperty(formatAffinity(c.getValue().getCpuAffinity())));
+		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass, cDeadline, cPeriod, cRuntime, cAffinity);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TextField nameField = new TextField("P" + processCounter);
@@ -303,6 +314,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		TextField deadlineField = new TextField("0");
 		TextField periodField = new TextField("0");
 		TextField runtimeField = new TextField("0");
+		TextField affinityField = new TextField("");
+		affinityField.setPromptText("0,1 (empty = any)");
 
 		Button addBtn = new Button(Language.getAdd());
 		Button updateBtn = new Button(Language.getModify());
@@ -318,6 +331,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				deadlineField.setText(String.valueOf(sel.getRelativeDeadline()));
 				periodField.setText(String.valueOf(sel.getPeriod()));
 				runtimeField.setText(String.valueOf(sel.getRuntimeBudget()));
+				affinityField.setText(sel.getCpuAffinity().isEmpty() ? "" : formatAffinity(sel.getCpuAffinity()));
 			}
 		});
 
@@ -327,7 +341,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				return;
 			}
 			SimulatedProcess added = buildValidatedProcess(null, nameField, actField, execField,
-					prioField, classCombo, deadlineField, periodField, runtimeField);
+					prioField, classCombo, deadlineField, periodField, runtimeField, affinityField);
 			if (added == null) {
 				return;
 			}
@@ -343,7 +357,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				return;
 			}
 			SimulatedProcess probe = buildValidatedProcess(sel, nameField, actField, execField,
-					prioField, classCombo, deadlineField, periodField, runtimeField);
+					prioField, classCombo, deadlineField, periodField, runtimeField, affinityField);
 			if (probe == null) {
 				return;
 			}
@@ -355,6 +369,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			sel.setRelativeDeadline(probe.getRelativeDeadline());
 			sel.setPeriod(probe.getPeriod());
 			sel.setRuntimeBudget(probe.getRuntimeBudget());
+			sel.setCpuAffinity(probe.getCpuAffinity());
 			table.refresh();
 			errorLabel.setText("");
 		});
@@ -375,6 +390,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		form.addRow(1, new Label(Language.getExecutionTime()), execField, new Label(Language.getBasePriority()), prioField);
 		form.addRow(2, new Label(Language.getSchedulingClass()), classCombo, new Label(Language.getDeadline() + " (0=none)"), deadlineField);
 		form.addRow(3, new Label(Language.getPeriod() + " (0=none)"), periodField, new Label(Language.getRuntimeBudget() + " (0=auto)"), runtimeField);
+		form.addRow(4, new Label(Language.getCpuAffinity()), affinityField);
 		HBox actions = new HBox(8, addBtn, updateBtn, removeBtn);
 		VBox box = new VBox(10, table, form, actions);
 		VBox.setVgrow(table, Priority.ALWAYS);
@@ -612,6 +628,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		cfg.setCpuCores(coresSpinner.getValue() != null ? coresSpinner.getValue() : 1);
 		Integer horizon = parseNonNegative(horizonField.getText().trim());
 		cfg.setPeriodicHorizon(horizon != null ? horizon : 0);
+		cfg.setContextSwitchCost(contextSwitchSpinner.getValue() != null ? contextSwitchSpinner.getValue() : 0);
+		cfg.setMigrationCost(migrationSpinner.getValue() != null ? migrationSpinner.getValue() : 0);
 		cfg.setTitle(titleField.getText());
 		cfg.setCategory(existingCategory);
 		cfg.setDescription(descriptionField.getText());
@@ -621,7 +639,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private SimulatedProcess buildValidatedProcess(SimulatedProcess ignoreSelf, TextField nameField,
 			TextField actField, TextField execField, TextField prioField,
 			ComboBox<SchedulingClass> classCombo, TextField deadlineField,
-			TextField periodField, TextField runtimeField) {
+			TextField periodField, TextField runtimeField, TextField affinityField) {
 		String name = nameField.getText().trim();
 		if (name.isEmpty() || processList.stream().anyMatch(p -> p != ignoreSelf && p.getName().equals(name))) {
 			errorLabel.setText("Process name must be unique and non-empty.");
@@ -638,6 +656,11 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			errorLabel.setText("Deadline, period, and runtime must be non-negative integers.");
 			return null;
 		}
+		java.util.List<Integer> affinity = parseAffinity(affinityField.getText().trim());
+		if (affinity == null) {
+			errorLabel.setText("CPU affinity must be comma-separated core indices (0..15).");
+			return null;
+		}
 		SimulatedProcess proc = new SimulatedProcess(
 				name,
 				Integer.parseInt(actField.getText().trim()),
@@ -647,7 +670,46 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		proc.setRelativeDeadline(dl);
 		proc.setPeriod(period);
 		proc.setRuntimeBudget(runtime);
+		proc.setCpuAffinity(affinity);
 		return proc;
+	}
+
+	private static java.util.List<Integer> parseAffinity(String text) {
+		java.util.List<Integer> cores = new ArrayList<Integer>();
+		if (text == null || text.isBlank()) {
+			return cores;
+		}
+		for (String token : text.split("[,\\s]+")) {
+			if (token.isBlank()) {
+				continue;
+			}
+			try {
+				int idx = Integer.parseInt(token.trim());
+				if (idx < 0 || idx > 15) {
+					return null;
+				}
+				if (!cores.contains(idx)) {
+					cores.add(idx);
+				}
+			} catch (NumberFormatException e) {
+				return null;
+			}
+		}
+		return cores;
+	}
+
+	private static String formatAffinity(java.util.List<Integer> affinity) {
+		if (affinity == null || affinity.isEmpty()) {
+			return "--";
+		}
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < affinity.size(); i++) {
+			if (i > 0) {
+				sb.append(',');
+			}
+			sb.append(affinity.get(i));
+		}
+		return sb.toString();
 	}
 
 	private Resource buildValidatedResource(Resource ignoreSelf, TextField nameField,

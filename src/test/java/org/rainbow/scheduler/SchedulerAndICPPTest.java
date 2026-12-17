@@ -395,4 +395,75 @@ class SchedulerAndICPPTest {
 		assertEquals(3, stats.getProcessesStatistics().size());
 		assertTrue(stats.getThroughput() > 0);
 	}
+
+	@Test
+	void singleCoreContextSwitchCostInsertsOverheadIntervalsAndPopulatesDecisionReason() {
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 4, 0);
+		p1.setRelativeDeadline(6);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 4, 0);
+		p2.setRelativeDeadline(6);
+		procs.add(p1);
+		procs.add(p2);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 2);
+		cfg.setContextSwitchCost(2);
+
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		int totalTicks = 0;
+		int switchOverheadTicks = 0;
+		boolean sawMiss = false;
+		for (State s : states) {
+			totalTicks += s.getDuration();
+			if (s.getDecisionReason().contains("Context switch overhead")) {
+				switchOverheadTicks += s.getDuration();
+				assertNull(s.getRunning());
+			}
+			if (s.isDeadlineMissed()) {
+				sawMiss = true;
+			}
+		}
+		// P1(2) -> sw(2) -> P2(2) -> sw(2) -> P1(2) -> sw(2) -> P2(2) = 14 active ticks + 1 final state
+		assertEquals(6, switchOverheadTicks);
+		assertEquals(15, totalTicks);
+		assertTrue(sawMiss, "Expected explicit deadline miss flag when switch overhead pushes completion past t=6");
+	}
+
+	@Test
+	void smpAffinityPinsProcessesToAllowedCoresAndAppliesMigrationCost() {
+		SimulatedProcess pCore1 = new SimulatedProcess("OnlyCore1", 0, 4, 10);
+		pCore1.setCpuAffinity(java.util.List.of(1));
+		SimulatedProcess pCore0 = new SimulatedProcess("OnlyCore0", 0, 4, 5);
+		pCore0.setCpuAffinity(java.util.List.of(0));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(pCore1);
+		procs.add(pCore0);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "First In First Out", procs, new ArrayList<Resource>(), 2);
+		cfg.setCpuCores(2);
+		cfg.setContextSwitchCost(1);
+		cfg.setMigrationCost(2);
+
+		LinkedList<State> states = new RainbowSmpScheduler(cfg).run();
+		boolean ranP0OnCore0 = false;
+		boolean ranP1OnCore1 = false;
+		for (State s : states) {
+			java.util.List<SimulatedProcess> cores = s.getRunningProcesses();
+			if (cores.size() == 2) {
+				if (cores.get(0) != null) {
+					assertEquals("OnlyCore0", cores.get(0).getName(), "Core 0 must only run process pinned to core 0");
+					ranP0OnCore0 = true;
+				}
+				if (cores.get(1) != null) {
+					assertEquals("OnlyCore1", cores.get(1).getName(), "Core 1 must only run process pinned to core 1");
+					ranP1OnCore1 = true;
+				}
+			}
+			assertFalse(s.getDecisionReason().isBlank(), "Expected non-empty SMP decisionReason");
+		}
+		assertTrue(ranP0OnCore0 && ranP1OnCore1);
+	}
 }

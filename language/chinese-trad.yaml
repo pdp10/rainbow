@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: 任務
@@ -159,3 +158,25 @@ words:
   applyYaml: 套用 YAML
   dragDropHint: 拖放 .yaml 設定檔以載入
   chooseLanguage: 選擇語言...
+  stepLabel: '步長:'
+  randomLabel: 隨機
+  statusInitial: 初始
+  statusRunning: 執行中
+  statusCompleted: 已完成
+  statusLoaded: 已載入
+  statusSaved: 已儲存
+  statusExported: 已匯出
+  deadlineMet: 達成
+  deadlineMissed: 逾時
+  statusOk: 正常
+  nextEvent: 下一事件
+  eventAny: 任意事件
+  eventPriorityBoost: 優先權提升
+  eventIcppViolation: ICPP 違例
+  eventDeadlineMiss: 截止期錯失
+  eventDeadlock: 死鎖
+  exportCsvShort: 匯出 CSV
+  contextSwitchCost: 內容切換開銷
+  migrationCost: 跨核遷移開銷
+  cpuAffinity: CPU 親和性
+  exportMarkdownShort: 匯出 Markdown

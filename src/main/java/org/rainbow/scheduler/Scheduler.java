@@ -105,6 +105,15 @@ public abstract class Scheduler {
 	 */
 	protected int currentTime = 0;
 
+	/** Configured single/SMP context-switch penalty in ticks ({@code 0} disables). */
+	protected final int contextSwitchCost;
+
+	/** Configured SMP cross-core migration penalty in ticks ({@code 0} disables). */
+	protected final int migrationCost;
+
+	/** Display name of the configured CPU scheduling policy. */
+	protected final String schedulingPolicyName;
+
 	/**
 	 * This interface must be implemented in a scheduler extending this
 	 * scheduler.
@@ -121,6 +130,12 @@ public abstract class Scheduler {
 		if (configuration == null) {
 			throw new IllegalArgumentException("configuration must not be null");
 		}
+
+		this.contextSwitchCost = configuration.getContextSwitchCost();
+		this.migrationCost = configuration.getMigrationCost();
+		this.schedulingPolicyName = (configuration.getSchedulingPolicy() != null)
+				? configuration.getSchedulingPolicy()
+				: "";
 
 		SystemBounds bounds = RainbowConfig.getBounds();
 		schedulingPolicy = PolicyFactory.createSchedulingPolicy(configuration, bounds);
@@ -272,7 +287,40 @@ public abstract class Scheduler {
 		}
 		state.setAttributedResources(attribution);
 		state.setBlocked(blockedQueues);
+		int checkEndTick = (currentPcb != null) ? (currentTime + duration) : currentTime;
+		state.setDeadlineMissed(hasMissedExplicitDeadline(checkEndTick));
+		state.setDecisionReason(buildDefaultDecisionReason(runningProcess));
 		return state;
+	}
+
+	/** Checks whether any active PCB has passed an explicit configured deadline at {@code endTick}.
+	 * @param endTick simulation tick at the end of the state interval
+	 * @return {@code true} if an explicit deadline was exceeded */
+	protected boolean hasMissedExplicitDeadline(int endTick) {
+		if (pcbTable == null || pcbTable.isEmpty()) {
+			return false;
+		}
+		for (PCB p : pcbTable.values()) {
+			SimulatedProcess sp = p.getSimulatedProcess();
+			if (sp != null && sp.hasExplicitDeadline() && endTick > sp.getEffectiveAbsoluteDeadline()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private String buildDefaultDecisionReason(SimulatedProcess runningProcess) {
+		if (runningProcess != null) {
+			String reason = schedulingPolicyName + " -> " + runningProcess.getName()
+					+ " (prio " + currentPcb.getActivePriority();
+			if (currentPcb.getActivePriority() > runningProcess.getInitialPriority()) {
+				reason += ", boosted from " + runningProcess.getInitialPriority();
+			}
+			return reason + ")";
+		}
+		return (schedulingPolicy != null && schedulingPolicy.size() > 0)
+				? schedulingPolicyName + " awaiting dispatch"
+				: "CPU idle (no ready processes)";
 	}
 
 	/* RESOURCE ALLOCATION */

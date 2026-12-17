@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: واگذاری
@@ -159,3 +158,25 @@ words:
   applyYaml: اعمال YAML
   dragDropHint: فایل .yaml را برای بارگذاری رها کنید
   chooseLanguage: انتخاب زبان...
+  stepLabel: 'گام:'
+  randomLabel: تصادفی
+  statusInitial: اولیه
+  statusRunning: در حال اجرا
+  statusCompleted: تکمیل شد
+  statusLoaded: بارگذاری شد
+  statusSaved: ذخیره شد
+  statusExported: صادر شد
+  deadlineMet: به‌موقع
+  deadlineMissed: از دست رفته
+  statusOk: تایید
+  nextEvent: رویداد بعدی
+  eventAny: هر رویدادی
+  eventPriorityBoost: افزایش اولویت
+  eventIcppViolation: نقض ICPP
+  eventDeadlineMiss: از دست رفتن مهلت
+  eventDeadlock: بن‌بست
+  exportCsvShort: خروجی CSV
+  contextSwitchCost: هزینه تعویض زمینه
+  migrationCost: هزینه مهاجرت
+  cpuAffinity: وابستگی CPU
+  exportMarkdownShort: خروجی Markdown

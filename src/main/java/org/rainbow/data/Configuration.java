@@ -86,6 +86,12 @@ public class Configuration implements Serializable {
 	/** Optional periodic release horizon in ticks ({@code 0} = single shot activations). */
 	private int periodicHorizon = 0;
 
+	/** Context-switch penalty in ticks incurred when switching between distinct processes ({@code 0} disables). */
+	private int contextSwitchCost = 0;
+
+	/** Cross-core migration penalty in ticks incurred when a process moves to another SMP core ({@code 0} disables). */
+	private int migrationCost = 0;
+
 	/**
 	 * A list of processes.
 	 */
@@ -289,6 +295,42 @@ public class Configuration implements Serializable {
 	}
 
 	/**
+	 * Returns the configured context-switch overhead in ticks ({@code 0} disables).
+	 *
+	 * @return non-negative context-switch cost in ticks
+	 */
+	public int getContextSwitchCost() {
+		return Math.max(0, contextSwitchCost);
+	}
+
+	/**
+	 * Sets the context-switch overhead in ticks incurred when switching processes.
+	 *
+	 * @param contextSwitchCost non-negative overhead in ticks
+	 */
+	public void setContextSwitchCost(int contextSwitchCost) {
+		this.contextSwitchCost = Math.max(0, contextSwitchCost);
+	}
+
+	/**
+	 * Returns the SMP cross-core migration penalty in ticks ({@code 0} disables).
+	 *
+	 * @return non-negative migration cost in ticks
+	 */
+	public int getMigrationCost() {
+		return Math.max(0, migrationCost);
+	}
+
+	/**
+	 * Sets the SMP cross-core migration penalty in ticks incurred when moving between cores.
+	 *
+	 * @param migrationCost non-negative migration overhead in ticks
+	 */
+	public void setMigrationCost(int migrationCost) {
+		this.migrationCost = Math.max(0, migrationCost);
+	}
+
+	/**
 	 * Creates a copy of this configuration with overridden scheduling policy, assignment policy,
 	 * lock protocol, and CPU core count for safe policy switching and side-by-side comparison.
 	 *
@@ -309,6 +351,8 @@ public class Configuration implements Serializable {
 		copy.setConcurrencyProtocol(newProtocol);
 		copy.setCpuCores(newCpuCores);
 		copy.setPeriodicHorizon(periodicHorizon);
+		copy.setContextSwitchCost(contextSwitchCost);
+		copy.setMigrationCost(migrationCost);
 		copy.setTitle(title);
 		copy.setCategory(category);
 		copy.setDescription(description);

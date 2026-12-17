@@ -1,9 +1,14 @@
 package org.rainbow.fx.views;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -35,6 +40,7 @@ public class ResourcesGraphPane extends BorderPane {
 
 	private final Pane graphCanvas = new Pane();
 	private final ScrollPane scrollPane = new ScrollPane(graphCanvas);
+	private final Label legendCycle = new Label();
 
 	private List<Resource> resources = new ArrayList<Resource>();
 	private List<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
@@ -52,7 +58,11 @@ public class ResourcesGraphPane extends BorderPane {
 		Label legendAlloc = new Label();
 		I18n.bind(legendAlloc.textProperty(), () -> "● " + Language.getAttributedHeld());
 		legendAlloc.setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold;");
-		HBox legend = new HBox(18, legendAlloc, legendRequest);
+		I18n.bind(legendCycle.textProperty(), () -> "● " + Language.getDeadlock());
+		legendCycle.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+		legendCycle.setVisible(false);
+		legendCycle.setManaged(false);
+		HBox legend = new HBox(18, legendAlloc, legendRequest, legendCycle);
 		legend.setAlignment(Pos.CENTER_LEFT);
 		legend.setPadding(new Insets(0, 0, 8, 0));
 		setTop(legend);
@@ -98,6 +108,13 @@ public class ResourcesGraphPane extends BorderPane {
 	private void rebuild() {
 		graphCanvas.getChildren().clear();
 
+		CycleAnalysis cycles = (currentState != null && currentState.isDeadlock())
+				? analyzeDeadlockCycles(currentState)
+				: CycleAnalysis.EMPTY;
+		boolean showCycleLegend = !cycles.cycleNodes().isEmpty();
+		legendCycle.setVisible(showCycleLegend);
+		legendCycle.setManaged(showCycleLegend);
+
 		if (resources.isEmpty() && processes.isEmpty()) {
 			Label empty = new Label();
 			I18n.bind(empty.textProperty(), Language::getNoContentConfigured);
@@ -126,6 +143,9 @@ public class ResourcesGraphPane extends BorderPane {
 			card.setLayoutX(x);
 			card.setLayoutY(topY);
 			card.getStyleClass().add("rag-resource-card");
+			card.setStyle(cycles.cycleNodes().contains("R:" + r.getName())
+					? "-fx-border-color: #dc2626; -fx-border-width: 2.5;"
+					: "");
 
 			Label title = new Label(r.getName());
 			title.setStyle("-fx-font-weight: bold;");
@@ -162,6 +182,9 @@ public class ResourcesGraphPane extends BorderPane {
 			node.setLayoutX(x);
 			node.setLayoutY(bottomY);
 			node.getStyleClass().add("rag-process-card");
+			node.setStyle(cycles.cycleNodes().contains("P:" + p.getName())
+					? "-fx-border-color: #dc2626; -fx-border-width: 2.5;"
+					: "");
 
 			Label title = new Label(p.getName());
 			title.setStyle("-fx-font-weight: bold;");
@@ -210,11 +233,17 @@ public class ResourcesGraphPane extends BorderPane {
 						double[] pPt = procAnchors.get(p.getName());
 						if (pPt != null) {
 							AccessMode mode = ra.getModeAt(idx);
-							Color edgeColor = (mode == AccessMode.SHARED) ? sharedColor : allocColor;
-							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2, edgeColor, false);
+							boolean inCycle = cycles.cycleEdges().contains(
+									"R:" + ra.getResource().getName() + "->P:" + p.getName());
+							Color edgeColor = inCycle
+									? Color.web("#dc2626")
+									: (mode == AccessMode.SHARED ? sharedColor : allocColor);
+							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2,
+									edgeColor, false, inCycle ? 3.2 : 2.0);
 							Tooltip.install(arrow, new Tooltip(
 									ra.getResource().getName() + " \u2192 " + p.getName()
-											+ " (" + mode.getToken() + ")"));
+											+ " (" + mode.getToken()
+											+ (inCycle ? ", " + Language.getDeadlock() : "") + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
 					}
@@ -236,10 +265,15 @@ public class ResourcesGraphPane extends BorderPane {
 						double[] pPt = procAnchors.get(p.getName());
 						if (pPt != null) {
 							AccessMode mode = ra.getModeAt(idx);
-							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2, reqColor, true);
+							boolean inCycle = cycles.cycleEdges().contains(
+									"P:" + p.getName() + "->R:" + ra.getResource().getName());
+							Color edgeColor = inCycle ? Color.web("#dc2626") : reqColor;
+							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2,
+									edgeColor, true, inCycle ? 3.2 : 2.0);
 							Tooltip.install(arrow, new Tooltip(
 									p.getName() + " \u2192 " + ra.getResource().getName()
-											+ " (" + mode.getToken() + ", " + Language.getBlockedState() + ")"));
+											+ " (" + mode.getToken() + ", "
+											+ (inCycle ? Language.getDeadlock() : Language.getBlockedState()) + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
 					}
@@ -254,11 +288,76 @@ public class ResourcesGraphPane extends BorderPane {
 		graphCanvas.setPrefSize(minW, bottomY + procHeight + 28);
 	}
 
+	private record CycleAnalysis(Set<String> cycleNodes, Set<String> cycleEdges) {
+		static final CycleAnalysis EMPTY = new CycleAnalysis(Set.of(), Set.of());
+	}
+
+	private static CycleAnalysis analyzeDeadlockCycles(State state) {
+		Map<String, List<String>> adj = new HashMap<String, List<String>>();
+		if (state.getAttributedResources() != null) {
+			for (ResourceAttribution ra : state.getAttributedResources()) {
+				if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
+					continue;
+				}
+				String rKey = "R:" + ra.getResource().getName();
+				for (SimulatedProcess p : ra.getProcessList()) {
+					adj.computeIfAbsent(rKey, k -> new ArrayList<String>()).add("P:" + p.getName());
+				}
+			}
+		}
+		if (state.getBlockedQueues() != null) {
+			for (ResourceAttribution ra : state.getBlockedQueues()) {
+				if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
+					continue;
+				}
+				String rKey = "R:" + ra.getResource().getName();
+				for (SimulatedProcess p : ra.getProcessList()) {
+					adj.computeIfAbsent("P:" + p.getName(), k -> new ArrayList<String>()).add(rKey);
+				}
+			}
+		}
+		Set<String> cycleNodes = new HashSet<String>();
+		Set<String> cycleEdges = new HashSet<String>();
+		for (Map.Entry<String, List<String>> entry : adj.entrySet()) {
+			String from = entry.getKey();
+			for (String to : entry.getValue()) {
+				if (canReach(adj, to, from)) {
+					cycleNodes.add(from);
+					cycleNodes.add(to);
+					cycleEdges.add(from + "->" + to);
+				}
+			}
+		}
+		return new CycleAnalysis(cycleNodes, cycleEdges);
+	}
+
+	private static boolean canReach(Map<String, List<String>> adj, String start, String target) {
+		Set<String> visited = new HashSet<String>();
+		Queue<String> queue = new ArrayDeque<String>();
+		queue.add(start);
+		visited.add(start);
+		while (!queue.isEmpty()) {
+			String curr = queue.poll();
+			if (curr.equals(target)) {
+				return true;
+			}
+			List<String> nexts = adj.get(curr);
+			if (nexts != null) {
+				for (String next : nexts) {
+					if (visited.add(next)) {
+						queue.add(next);
+					}
+				}
+			}
+		}
+		return false;
+	}
+
 	private static Group createArrow(double x1, double y1, double x2, double y2,
-			Color color, boolean dashed) {
+			Color color, boolean dashed, double strokeWidth) {
 		Line line = new Line(x1, y1, x2, y2);
 		line.setStroke(color);
-		line.setStrokeWidth(2.0);
+		line.setStrokeWidth(strokeWidth);
 		if (dashed) {
 			line.getStrokeDashArray().addAll(6.0, 4.0);
 		}

@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: 지정
@@ -159,3 +158,25 @@ words:
   applyYaml: YAML 적용
   dragDropHint: .yaml 설정 파일을 끌어다 놓으세요
   chooseLanguage: 언어 선택...
+  stepLabel: '단계:'
+  randomLabel: 무작위
+  statusInitial: 초기
+  statusRunning: 실행 중
+  statusCompleted: 완료
+  statusLoaded: 불러옴
+  statusSaved: 저장됨
+  statusExported: 내보냄
+  deadlineMet: 충족
+  deadlineMissed: 초과
+  statusOk: 정상
+  nextEvent: 다음 이벤트
+  eventAny: 모든 이벤트
+  eventPriorityBoost: 우선순위 상승
+  eventIcppViolation: ICPP 위반
+  eventDeadlineMiss: 마감 시한 초과
+  eventDeadlock: 교착 상태
+  exportCsvShort: CSV 내보내기
+  contextSwitchCost: 문맥 전환 비용
+  migrationCost: 코어 이주 비용
+  cpuAffinity: CPU 선호도
+  exportMarkdownShort: Markdown 내보내기

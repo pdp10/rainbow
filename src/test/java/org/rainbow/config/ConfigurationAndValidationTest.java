@@ -270,7 +270,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertEquals(55, files.length);
+		assertEquals(57, files.length);
 
 		for (java.io.File f : files) {
 			Configuration loaded = svc.loadYaml(f);
@@ -409,7 +409,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] linuxFiles = examplesDir.listFiles((d, n) -> n.startsWith("linux-") && n.endsWith(".yaml"));
 		assertNotNull(linuxFiles);
-		assertEquals(10, linuxFiles.length);
+		assertEquals(12, linuxFiles.length);
 
 		for (java.io.File f : linuxFiles) {
 			Configuration cfg = svc.loadYaml(f);
@@ -430,12 +430,34 @@ class ConfigurationAndValidationTest {
 					"Not all processes terminated in " + f.getName());
 		}
 
-		Configuration piExample = svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml"));
+		// Verify contextSwitchCost, migrationCost, and cpuAffinity YAML v2 round-trip + comparator exports
+		Configuration smpAffinityCfg = svc.loadYaml(
+				new java.io.File(examplesDir, "linux-smp_cpu_affinity_pinning.yaml"));
+		assertEquals(1, smpAffinityCfg.getContextSwitchCost());
+		assertEquals(2, smpAffinityCfg.getMigrationCost());
+		assertEquals(java.util.List.of(0), smpAffinityCfg.getProcesses().get(0).getCpuAffinity());
+		assertEquals(java.util.List.of(2, 3), smpAffinityCfg.getProcesses().get(2).getCpuAffinity());
+
+		String roundTrippedYaml = svc.toYamlString(smpAffinityCfg);
+		Configuration reparsedAffinity = svc.fromYamlString(roundTrippedYaml);
+		assertEquals(1, reparsedAffinity.getContextSwitchCost());
+		assertEquals(2, reparsedAffinity.getMigrationCost());
+		assertEquals(java.util.List.of(0), reparsedAffinity.getProcesses().get(0).getCpuAffinity());
+
 		var smpRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
-				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING);
+				svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml")),
+				org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING);
 		assertEquals(4, smpRows.size());
+		String csvReport = org.rainbow.simulation.PolicyComparator.toCsv(
+				org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING, smpRows);
+		assertTrue(csvReport.contains("Variant,Ticks,Deadlock"));
+		String mdReport = org.rainbow.simulation.PolicyComparator.toMarkdown(
+				org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING, smpRows);
+		assertTrue(mdReport.contains("| Variant | Ticks |"));
+
 		var protoRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
-				piExample, org.rainbow.simulation.PolicyComparator.ComparisonMode.LOCK_PROTOCOLS);
+				svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml")),
+				org.rainbow.simulation.PolicyComparator.ComparisonMode.LOCK_PROTOCOLS);
 		assertEquals(3, protoRows.size());
 	}
 }

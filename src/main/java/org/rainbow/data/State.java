@@ -47,6 +47,8 @@ public class State {
 	private Map<Integer, Integer> activePriorities = Collections.emptyMap();
 	private boolean priorityInversion = false;
 	private boolean ceilingPriority = false;
+	private boolean deadlineMissed = false;
+	private String decisionReason = "";
 	private ArrayList<SimulatedProcess> readyQueue;
 	private ArrayList<ResourceAttribution> blockedQueues;
 	private ArrayList<SimulatedProcess> terminatedProcesses;
@@ -85,6 +87,42 @@ public class State {
 	 */
 	public void setCeilingPriorityViolation(boolean ceilingPriorityViolation) {
 		this.ceilingPriority = ceilingPriorityViolation;
+	}
+
+	/**
+	 * Indicates whether any active or blocked process has missed its effective deadline in this state.
+	 *
+	 * @return {@code true} if a deadline miss occurred on or before this state
+	 */
+	public boolean isDeadlineMissed() {
+		return deadlineMissed;
+	}
+
+	/**
+	 * Marks whether a deadline miss occurred in this state snapshot.
+	 *
+	 * @param deadlineMissed {@code true} if a deadline miss is active
+	 */
+	public void setDeadlineMissed(boolean deadlineMissed) {
+		this.deadlineMissed = deadlineMissed;
+	}
+
+	/**
+	 * Returns a concise human-readable explanation of why the scheduler chose this state.
+	 *
+	 * @return decision explanation string (never {@code null})
+	 */
+	public String getDecisionReason() {
+		return decisionReason != null ? decisionReason : "";
+	}
+
+	/**
+	 * Sets a concise human-readable explanation of the scheduler decision for this state.
+	 *
+	 * @param decisionReason decision explanation text
+	 */
+	public void setDecisionReason(String decisionReason) {
+		this.decisionReason = (decisionReason != null) ? decisionReason : "";
 	}
 
 	/**

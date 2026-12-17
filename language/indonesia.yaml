@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Tugas
@@ -159,3 +158,25 @@ words:
   applyYaml: Terapkan YAML
   dragDropHint: Seret berkas .yaml untuk memuat
   chooseLanguage: Pilih Bahasa...
+  stepLabel: 'Langkah:'
+  randomLabel: Acak
+  statusInitial: Awal
+  statusRunning: Berjalan
+  statusCompleted: Selesai
+  statusLoaded: Dimuat
+  statusSaved: Disimpan
+  statusExported: Diekspor
+  deadlineMet: Terpenuhi
+  deadlineMissed: Terlewat
+  statusOk: OK
+  nextEvent: Peristiwa Berikutnya
+  eventAny: Peristiwa Apa Saja
+  eventPriorityBoost: Peningkatan Prioritas
+  eventIcppViolation: Pelanggaran ICPP
+  eventDeadlineMiss: Tenggat Terlewat
+  eventDeadlock: Deadlock
+  exportCsvShort: Ekspor CSV
+  contextSwitchCost: Biaya Pengalihan Konteks
+  migrationCost: Biaya Migrasi
+  cpuAffinity: Afinitas CPU
+  exportMarkdownShort: Ekspor Markdown

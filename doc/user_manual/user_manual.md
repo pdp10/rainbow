@@ -51,7 +51,7 @@ Unlike batch-only simulation scripts, Rainbow lets you author deterministic or p
 - **Modern Java & Dependencies:** Targets Java 25+ (OpenJDK 25) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3.
 - **Pure-JavaFX 27 User Interface:** Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, comparative bar charts, Light/Dark themes, and Auto-Play with configurable interval (`0.1s`–`5.0s`, default `0.5s`).
 - **Flexible Dockable Workspace:** Seven independent views can be dragged across four quadrants, minimized to the dock bar, maximized, detached into floating windows, persisted across sessions, or switched between *Default layout* and *Maximum layout*.
-- **Linux, Multi-Core SMP & Protocols:** 19 selectable CPU scheduling policies (including Linux CFS, EEVDF, `SCHED_FIFO`, `SCHED_RR`, `SCHED_DEADLINE`, and Unified Linux), 7 resource assignment policies (including CFS Fair, SRTF, and Reader/Writer locks), SMP (`1..16` cores), periodic workloads, ICPP, and Linux `rt_mutex` Priority Inheritance.
+- **Linux, Multi-Core SMP & Protocols:** 19 selectable CPU scheduling policies (including Linux CFS, EEVDF, `SCHED_FIFO`, `SCHED_RR`, `SCHED_DEADLINE`, and Unified Linux), 7 resource assignment policies (including CFS Fair, SRTF, and Reader/Writer locks), SMP (`1..16` cores) with per-process `cpuAffinity` core pinning, configurable `contextSwitchCost` & `migrationCost` overheads, periodic workloads, ICPP, and Linux `rt_mutex` Priority Inheritance.
 - **YAML-First Configuration & Schemas:** Human-readable YAML v2.0 files for scenarios (`examples/*.yaml`), system defaults (`config/config.yaml`), and 24 UI locales (`language/*.yaml`), each backed by JSON Schemas under `schemas/`.
 
 ---
@@ -152,13 +152,13 @@ You can open a scenario from `examples/` (**File → Open Example** or **File �
 
 ### Policies Tab
 
-Choose the CPU scheduling policy, blocked-queue resource assignment policy, time slice (for time-sharing algorithms), lock protocol (`NONE`, `ICPP`, or `PRIORITY_INHERITANCE`), CPU cores (`1..16`), and optional periodic horizon.
+Choose the CPU scheduling policy, blocked-queue resource assignment policy, time slice (for time-sharing algorithms), lock protocol (`NONE`, `ICPP`, or `PRIORITY_INHERITANCE`), CPU cores (`1..16`), optional periodic horizon, and optional `contextSwitchCost` / `migrationCost` penalties (in ticks).
 
 ![Configuration Dialog — Policies Tab](images/config_policies.png)
 
 ### Processes Tab
 
-Define each process with a unique name, activation time (`>= 0`), execution duration (`>= 1`), base priority within bounds, and optional Linux class, relative deadline, period, and runtime budget.
+Define each process with a unique name, activation time (`>= 0`), execution duration (`>= 1`), base priority within bounds, and optional Linux class, relative deadline, period, runtime budget, and comma-separated SMP `cpuAffinity` core indices (for example `0,1`).
 
 ![Configuration Dialog — Processes Tab](images/config_processes.png)
 
@@ -184,7 +184,7 @@ Associate process execution intervals with resource acquisitions by specifying t
 
 ## 6. Running and Analyzing Simulations
 
-Once a scenario is loaded, the discrete-event timeline is precomputed deterministically up to the simulation duration cap (`15000` ticks). Use the toolbar controls, the status-bar **timeline scrubber slider**, clicking directly on Gantt ticks, **Simulation** menu actions, or keyboard shortcuts (`Space` Play/Stop, `←`/`→` step, `Home`/`End` reset/end) to navigate. Scenario metadata (`title`, `category`, `description`) appears in the dismissible header banner above the workspace. You can also switch scheduling policies, assignment policies, lock protocols, and CPU core counts live from the toolbar, or run **Compare Policies...** (`Ctrl+E`) to benchmark variants side by side.
+Once a scenario is loaded, the discrete-event timeline is precomputed deterministically up to the simulation duration cap (`15000` ticks). Use the toolbar controls, **Next Event** conditional stepping (*Any Event*, *Priority Boost*, *ICPP Violation*, *Deadline Miss*, *Deadlock*), the status-bar **timeline scrubber slider**, clicking directly on Gantt ticks, **Simulation** menu actions, or keyboard shortcuts (`Space` Play/Stop, `←`/`→` step, `Home`/`End` reset/end) to navigate. Scenario metadata (`title`, `category`, `description`) appears in the dismissible header banner above the workspace, and a live **Scheduler Decision Explainer** strip summarizes each step's dispatch, boost, switch, or migration reason. You can also switch scheduling policies, assignment policies, lock protocols, and CPU core counts live from the toolbar, or run **Compare Policies...** (`Ctrl+E`) to benchmark variants side by side with a grouped bar chart and CSV/Markdown report exports.
 
 ![Active Simulation View](images/rainbow_simulation.png)
 
@@ -193,7 +193,7 @@ Once a scenario is loaded, the discrete-event timeline is precomputed determinis
 ### Simulation Views
 
 - **Running processes graph:** Tick-by-tick Gantt timeline across `1` to `16` symmetric cores (`By Process` rows or `By Core` CPU lanes), supporting ready/blocked wait bands, explicit vertical deadline markers (`D`), horizontal zoom, click-to-seek navigation, and tick hover tooltips.
-- **Resource assignment graph:** Vector Resource Allocation Graph (RAG). Resources show multiplicity `M` and ceiling `C` (or preemptive marker `P`); processes display live priority boosts (`base → boosted ↑`). Solid blue/teal arrows (`Resource → Process`) show active `WRITE`/`READ` allocations; dashed amber arrows (`Process → Resource`) show blocked wait requests.
+- **Resource assignment graph:** Vector Resource Allocation Graph (RAG). Resources show multiplicity `M` and ceiling `C` (or preemptive marker `P`); processes display live priority boosts (`base → boosted ↑`). Solid blue/teal arrows (`Resource → Process`) show active `WRITE`/`READ` allocations; dashed amber arrows (`Process → Resource`) show blocked wait requests. When a deadlock occurs, nodes and edges forming circular wait-for chains are highlighted in bold crimson.
 - **Processes:** Process name, activation time, execution duration, base/active priority, scheduling class, and live state (*To Activate*, *Ready*, *Running*, *Blocked*, *Terminated*).
 - **Ready queue:** Runnable processes ordered by the active scheduler (or bucketed by queue/level).
 - **Resources:** Resource type, multiplicity, ceiling priority, current holders, and blocked waiters.

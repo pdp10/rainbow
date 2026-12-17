@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: 割り当て
@@ -159,3 +158,25 @@ words:
   applyYaml: YAMLを適用
   dragDropHint: .yaml 設定ファイルをドロップして読込
   chooseLanguage: 言語を選択...
+  stepLabel: 'ステップ:'
+  randomLabel: ランダム
+  statusInitial: 初期
+  statusRunning: 実行中
+  statusCompleted: 完了
+  statusLoaded: 読込済
+  statusSaved: 保存済
+  statusExported: 出力済
+  deadlineMet: 達成
+  deadlineMissed: 遅延
+  statusOk: 正常
+  nextEvent: 次のイベント
+  eventAny: 任意のイベント
+  eventPriorityBoost: 優先度継承
+  eventIcppViolation: ICPP 違反
+  eventDeadlineMiss: デッドライン違反
+  eventDeadlock: デッドロック
+  exportCsvShort: CSV 出力
+  contextSwitchCost: コンテキスト切替コスト
+  migrationCost: マイグレーションコスト
+  cpuAffinity: CPU アフィニティ
+  exportMarkdownShort: Markdown 出力

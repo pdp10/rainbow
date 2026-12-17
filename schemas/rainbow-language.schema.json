@@ -174,7 +174,29 @@
         "yamlEditor",
         "applyYaml",
         "dragDropHint",
-        "chooseLanguage"
+        "chooseLanguage",
+        "stepLabel",
+        "randomLabel",
+        "statusInitial",
+        "statusRunning",
+        "statusCompleted",
+        "statusLoaded",
+        "statusSaved",
+        "statusExported",
+        "deadlineMet",
+        "deadlineMissed",
+        "statusOk",
+        "nextEvent",
+        "eventAny",
+        "eventPriorityBoost",
+        "eventIcppViolation",
+        "eventDeadlineMiss",
+        "eventDeadlock",
+        "exportCsvShort",
+        "exportMarkdownShort",
+        "contextSwitchCost",
+        "migrationCost",
+        "cpuAffinity"
       ],
       "additionalProperties": false,
       "properties": {
@@ -807,6 +829,94 @@
           "minLength": 1
         },
         "chooseLanguage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stepLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "randomLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusInitial": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusRunning": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusCompleted": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusLoaded": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusSaved": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusExported": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadlineMet": {
+          "type": "string",
+          "minLength": 1
+        },
+        "deadlineMissed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statusOk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nextEvent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventAny": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventPriorityBoost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventIcppViolation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventDeadlineMiss": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventDeadlock": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportCsvShort": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportMarkdownShort": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contextSwitchCost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "migrationCost": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpuAffinity": {
           "type": "string",
           "minLength": 1
         }

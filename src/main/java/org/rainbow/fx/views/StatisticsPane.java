@@ -101,7 +101,7 @@ public class StatisticsPane extends BorderPane {
 			if (ps.getCompletionTick() < 0) {
 				return new SimpleStringProperty("D=" + ps.getAbsoluteDeadline() + " (...)");
 			}
-			String mark = ps.isDeadlineMet() ? "Met" : "Missed";
+			String mark = ps.isDeadlineMet() ? Language.getDeadlineMet() : Language.getDeadlineMissed();
 			return new SimpleStringProperty(mark + " (" + ps.getCompletionTick() + "/" + ps.getAbsoluteDeadline() + ")");
 		});
 

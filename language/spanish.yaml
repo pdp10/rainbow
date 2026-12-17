@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Asignación
@@ -159,3 +158,25 @@ words:
   applyYaml: Aplicar YAML
   dragDropHint: Suelta un archivo .yaml para cargar
   chooseLanguage: Seleccionar idioma...
+  stepLabel: 'Paso:'
+  randomLabel: Aleatorio
+  statusInitial: Inicial
+  statusRunning: Ejecutando
+  statusCompleted: Completado
+  statusLoaded: Cargado
+  statusSaved: Guardado
+  statusExported: Exportado
+  deadlineMet: Cumplido
+  deadlineMissed: Incumplido
+  statusOk: OK
+  nextEvent: Siguiente evento
+  eventAny: Cualquier evento
+  eventPriorityBoost: Aumento de prioridad
+  eventIcppViolation: Violación ICPP
+  eventDeadlineMiss: Plazo vencido
+  eventDeadlock: Bloqueo mutuo
+  exportCsvShort: Exportar CSV
+  contextSwitchCost: Costo cambio de contexto
+  migrationCost: Costo de migración
+  cpuAffinity: Afinidad de CPU
+  exportMarkdownShort: Exportar Markdown

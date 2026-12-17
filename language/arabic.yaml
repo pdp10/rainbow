@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: تنازل
@@ -159,3 +158,25 @@ words:
   applyYaml: تطبيق YAML
   dragDropHint: أسقط ملف .yaml للتحميل
   chooseLanguage: اختر اللغة...
+  stepLabel: 'الخطوة:'
+  randomLabel: عشوائي
+  statusInitial: البداية
+  statusRunning: قيد التشغيل
+  statusCompleted: مكتمل
+  statusLoaded: تم التحميل
+  statusSaved: تم الحفظ
+  statusExported: تم التصدير
+  deadlineMet: ضمن الموعد
+  deadlineMissed: فائت
+  statusOk: حسناً
+  nextEvent: الحدث التالي
+  eventAny: أي حدث
+  eventPriorityBoost: رفع الأولوية
+  eventIcppViolation: مخالفة ICPP
+  eventDeadlineMiss: تجاوز المهلة
+  eventDeadlock: جمود
+  exportCsvShort: تصدير CSV
+  contextSwitchCost: تكلفة تبديل السياق
+  migrationCost: تكلفة الترحيل
+  cpuAffinity: تخصيص المعالجات
+  exportMarkdownShort: تصدير Markdown

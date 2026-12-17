@@ -501,4 +501,59 @@ public class SimulatedProcess implements Serializable {
 	public void setRuntimeBudget(int runtimeBudget) {
 		this.runtimeBudget = Math.max(0, runtimeBudget);
 	}
+
+	/** Optional allowed SMP core indices (empty means allowed on any CPU core). */
+	private ArrayList<Integer> cpuAffinity = new ArrayList<Integer>();
+
+	/**
+	 * Returns an unmodifiable view of allowed SMP CPU core indices (empty when unrestricted).
+	 *
+	 * @return allowed 0-based core indices
+	 */
+	public List<Integer> getCpuAffinity() {
+		return (cpuAffinity != null) ? Collections.unmodifiableList(cpuAffinity) : Collections.emptyList();
+	}
+
+	/**
+	 * Restricts execution on SMP systems to the supplied 0-based CPU core indices.
+	 * Passing {@code null} or an empty list clears pinning so any core is allowed.
+	 *
+	 * @param affinity allowed 0-based core indices
+	 */
+	public void setCpuAffinity(List<Integer> affinity) {
+		this.cpuAffinity = new ArrayList<Integer>();
+		if (affinity != null) {
+			for (Integer core : affinity) {
+				if (core != null && core >= 0 && !this.cpuAffinity.contains(core)) {
+					this.cpuAffinity.add(core);
+				}
+			}
+			Collections.sort(this.cpuAffinity);
+		}
+	}
+
+	/**
+	 * Checks whether this process is permitted to run on CPU core {@code coreIndex}.
+	 * Always returns {@code true} if no affinity mask is configured or if none of the
+	 * configured cores exist within {@code cpuCores} (safe single-core fallback).
+	 *
+	 * @param coreIndex 0-based candidate core index
+	 * @param cpuCores  total active CPU cores in the current configuration
+	 * @return {@code true} if eligible to run on {@code coreIndex}
+	 */
+	public boolean isCoreAllowed(int coreIndex, int cpuCores) {
+		if (cpuAffinity == null || cpuAffinity.isEmpty()) {
+			return true;
+		}
+		boolean anyReachable = false;
+		for (int c : cpuAffinity) {
+			if (c >= 0 && c < cpuCores) {
+				anyReachable = true;
+				if (c == coreIndex) {
+					return true;
+				}
+			}
+		}
+		return !anyReachable;
+	}
 }

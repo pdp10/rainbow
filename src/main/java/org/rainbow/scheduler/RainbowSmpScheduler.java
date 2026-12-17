@@ -37,9 +37,13 @@ public class RainbowSmpScheduler extends Scheduler {
 
 	private final int coreCount;
 	private final PCB[] cores;
+	private final PCB[] pendingCorePcb;
+	private final int[] coreOverheadTicks;
+	private final PCB[] lastCorePcb;
 	private final int[] coreSliceTicks;
 	private final ConcurrencyProtocol protocol;
 	private final Map<PCB, Resource> blockedOn = new HashMap<PCB, Resource>();
+	private final List<String> stepNotes = new ArrayList<String>();
 	private int activeCore = -1;
 	private int lastVictimCore = -1;
 	private boolean icppViolated = false;
@@ -100,23 +104,38 @@ public class RainbowSmpScheduler extends Scheduler {
 		super(configuration);
 		this.coreCount = Math.max(2, configuration.getCpuCores());
 		this.cores = new PCB[coreCount];
+		this.pendingCorePcb = new PCB[coreCount];
+		this.coreOverheadTicks = new int[coreCount];
+		this.lastCorePcb = new PCB[coreCount];
 		this.coreSliceTicks = new int[coreCount];
 		this.protocol = configuration.getConcurrencyProtocol();
 		setProcessDispatcherInterface(new SmpDispatcher());
 	}
 
-	private int selectVictimCore() {
+	private int selectVictimCoreFor(PCB candidate) {
 		int victim = -1;
 		for (int c = 0; c < coreCount; c++) {
-			PCB candidate = cores[c];
-			if (candidate == null) {
+			if (cores[c] == null && pendingCorePcb[c] == null) {
 				return -1;
 			}
-			if (victim == -1 || isLowerPriority(candidate, cores[victim])) {
+		}
+		for (int c = 0; c < coreCount; c++) {
+			PCB running = cores[c];
+			if (running == null) {
+				continue;
+			}
+			if (candidate != null && !candidate.getSimulatedProcess().isCoreAllowed(c, coreCount)) {
+				continue;
+			}
+			if (victim == -1 || isLowerPriority(running, cores[victim])) {
 				victim = c;
 			}
 		}
 		return victim;
+	}
+
+	private int selectVictimCore() {
+		return selectVictimCoreFor(null);
 	}
 
 	private boolean isLowerPriority(PCB a, PCB b) {
@@ -139,8 +158,8 @@ public class RainbowSmpScheduler extends Scheduler {
 		int maxTicks = Math.max(100, RainbowConfig.getMaxLengthSimulation());
 
 		while (currentTime < maxTicks && (!createdProcesses.isEmpty()
-				|| schedulingPolicy.size() > 0 || hasActiveCore())) {
-			if (!hasActiveCore() && schedulingPolicy.size() == 0 && !createdProcesses.isEmpty()) {
+				|| schedulingPolicy.size() > 0 || hasActiveOrSwitchingCore())) {
+			if (!hasActiveOrSwitchingCore() && schedulingPolicy.size() == 0 && !createdProcesses.isEmpty()) {
 				int nextAt = createdProcesses.getFirst().getActivationTime();
 				if (nextAt > currentTime) {
 					int idleDur = nextAt - currentTime;
@@ -152,11 +171,11 @@ public class RainbowSmpScheduler extends Scheduler {
 			activateArrivals();
 			dispatchAndAcquireResources();
 
-			if (!hasActiveCore() && createdProcesses.isEmpty() && schedulingPolicy.size() == 0) {
+			if (!hasActiveOrSwitchingCore() && createdProcesses.isEmpty() && schedulingPolicy.size() == 0) {
 				break;
 			}
 
-			if (!hasActiveCore()) {
+			if (!hasActiveOrSwitchingCore()) {
 				currentTime++;
 				appendMergedState(history, computeSmpState(1));
 				continue;
@@ -170,14 +189,17 @@ public class RainbowSmpScheduler extends Scheduler {
 		State finalState = computeSmpState(1);
 		if (!pcbTable.isEmpty()) {
 			finalState.setDeadlock(true);
+			finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
+		} else {
+			finalState.setDecisionReason("All processes terminated");
 		}
 		history.add(finalState);
 		return history;
 	}
 
-	private boolean hasActiveCore() {
-		for (PCB c : cores) {
-			if (c != null) {
+	private boolean hasActiveOrSwitchingCore() {
+		for (int c = 0; c < coreCount; c++) {
+			if (cores[c] != null || pendingCorePcb[c] != null) {
 				return true;
 			}
 		}
@@ -196,18 +218,33 @@ public class RainbowSmpScheduler extends Scheduler {
 
 	private void dispatchAndAcquireResources() {
 		activeCore = -1;
+		// When migration penalty is active, prefer matching idle cores to a process's lastCore first.
+		if (migrationCost > 0 && schedulingPolicy.size() > 0) {
+			for (int c = 0; c < coreCount; c++) {
+				if (cores[c] == null && coreOverheadTicks[c] == 0) {
+					PCB warm = extractEligibleForCore(c, true);
+					if (warm != null) {
+						assignProcessToCore(c, warm);
+					}
+				}
+			}
+		}
+
 		for (int c = 0; c < coreCount; c++) {
 			boolean progress = true;
 			while (progress) {
 				progress = false;
+				if (coreOverheadTicks[c] > 0) {
+					break;
+				}
 				if (cores[c] == null) {
-					PCB extracted = schedulingPolicy.extract();
+					PCB extracted = extractEligibleForCore(c, false);
 					if (extracted == null) {
 						break;
 					}
-					cores[c] = extracted;
-					coreSliceTicks[c] = 0;
-					attachPreemptiveHolds(extracted);
+					if (!assignProcessToCore(c, extracted)) {
+						break;
+					}
 				}
 				while (cores[c] != null && cores[c].nextRequestTime() == 0) {
 					Resource reqRes = cores[c].getResource();
@@ -234,38 +271,101 @@ public class RainbowSmpScheduler extends Scheduler {
 			boolean keepPreempting = true;
 			while (keepPreempting) {
 				keepPreempting = false;
-				int victim = selectVictimCore();
-				PCB candidate = schedulingPolicy.peekReady();
-				if (victim >= 0 && candidate != null && pre.shouldPreempt(candidate, cores[victim])) {
+				PCB topCandidate = schedulingPolicy.peekReady();
+				if (topCandidate == null) {
+					break;
+				}
+				int victim = selectVictimCoreFor(topCandidate);
+				if (victim >= 0 && pre.shouldPreempt(topCandidate, cores[victim])) {
 					PCB next = schedulingPolicy.extract();
 					PCB displaced = cores[victim];
-					cores[victim] = next;
+					cores[victim] = null;
 					coreSliceTicks[victim] = 0;
-					attachPreemptiveHolds(next);
 					schedulingPolicy.insert(displaced);
-					while (cores[victim] != null && cores[victim].nextRequestTime() == 0) {
-						Resource reqRes = cores[victim].getResource();
-						if (reqRes == null || tryAllocate(cores[victim], reqRes)) {
-							continue;
+					if (assignProcessToCore(victim, next)) {
+						while (cores[victim] != null && cores[victim].nextRequestTime() == 0) {
+							Resource reqRes = cores[victim].getResource();
+							if (reqRes == null || tryAllocate(cores[victim], reqRes)) {
+								continue;
+							}
+							PCB blocked = cores[victim];
+							blockedOn.put(blocked, reqRes);
+							assignment.get(reqRes).insert(new Request(blocked));
+							if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE) {
+								propagatePiBoost(reqRes);
+							}
+							cores[victim] = null;
+							coreSliceTicks[victim] = 0;
+							PCB replacement = extractEligibleForCore(victim, false);
+							if (replacement != null) {
+								assignProcessToCore(victim, replacement);
+							}
 						}
-						PCB blocked = cores[victim];
-						blockedOn.put(blocked, reqRes);
-						assignment.get(reqRes).insert(new Request(blocked));
-						if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE) {
-							propagatePiBoost(reqRes);
-						}
-						cores[victim] = null;
-						coreSliceTicks[victim] = 0;
-						PCB replacement = schedulingPolicy.extract();
-						if (replacement != null) {
-							cores[victim] = replacement;
-							attachPreemptiveHolds(replacement);
-						}
+						keepPreempting = (schedulingPolicy.size() > 0 && cores[victim] != null);
 					}
-					keepPreempting = (schedulingPolicy.size() > 0 && victim >= 0 && cores[victim] != null);
 				}
 			}
 		}
+	}
+
+	private boolean assignProcessToCore(int coreIndex, PCB pcb) {
+		int penalty = 0;
+		boolean switched = (lastCorePcb[coreIndex] != null && lastCorePcb[coreIndex] != pcb);
+		boolean migrated = (pcb.getLastCore() >= 0 && pcb.getLastCore() != coreIndex);
+		if (switched) {
+			penalty += contextSwitchCost;
+		}
+		if (migrated) {
+			penalty += migrationCost;
+		}
+		if (penalty > 0) {
+			pendingCorePcb[coreIndex] = pcb;
+			coreOverheadTicks[coreIndex] = penalty;
+			coreSliceTicks[coreIndex] = 0;
+			StringBuilder note = new StringBuilder();
+			note.append("Core ").append(coreIndex).append(": ");
+			if (migrated && switched && contextSwitchCost > 0 && migrationCost > 0) {
+				note.append("switch+migrate ");
+			} else if (migrated && migrationCost > 0) {
+				note.append("migrate C").append(pcb.getLastCore()).append("->C").append(coreIndex).append(' ');
+			} else {
+				note.append("switch ");
+			}
+			note.append(pcb.getSimulatedProcess().getName()).append(" (").append(penalty).append("t)");
+			stepNotes.add(note.toString());
+			return false;
+		}
+		cores[coreIndex] = pcb;
+		lastCorePcb[coreIndex] = pcb;
+		pcb.setLastCore(coreIndex);
+		coreSliceTicks[coreIndex] = 0;
+		attachPreemptiveHolds(pcb);
+		return true;
+	}
+
+	private PCB extractEligibleForCore(int coreIndex, boolean requireWarmLastCore) {
+		int count = schedulingPolicy.size();
+		if (count <= 0) {
+			return null;
+		}
+		List<PCB> drained = new ArrayList<PCB>(count);
+		PCB picked = null;
+		for (int i = 0; i < count; i++) {
+			PCB item = schedulingPolicy.extract();
+			if (item == null) {
+				break;
+			}
+			if (picked == null && item.getSimulatedProcess().isCoreAllowed(coreIndex, coreCount)
+					&& (!requireWarmLastCore || item.getLastCore() == coreIndex)) {
+				picked = item;
+			} else {
+				drained.add(item);
+			}
+		}
+		for (PCB rem : drained) {
+			schedulingPolicy.insert(rem);
+		}
+		return picked;
 	}
 
 	private void attachPreemptiveHolds(PCB pcb) {
@@ -309,6 +409,19 @@ public class RainbowSmpScheduler extends Scheduler {
 		List<PCB> sliceYielded = new ArrayList<PCB>();
 
 		for (int c = 0; c < coreCount; c++) {
+			if (coreOverheadTicks[c] > 0) {
+				coreOverheadTicks[c]--;
+				if (coreOverheadTicks[c] == 0 && pendingCorePcb[c] != null) {
+					PCB promoted = pendingCorePcb[c];
+					pendingCorePcb[c] = null;
+					cores[c] = promoted;
+					lastCorePcb[c] = promoted;
+					promoted.setLastCore(c);
+					coreSliceTicks[c] = 0;
+					attachPreemptiveHolds(promoted);
+				}
+				continue;
+			}
 			PCB pcb = cores[c];
 			if (pcb == null) {
 				continue;
@@ -462,9 +575,64 @@ public class RainbowSmpScheduler extends Scheduler {
 		if (anyBoosted) {
 			state.setPriorityInversion(true);
 		}
+		boolean boostFlag = stateHasBoost(elevationActive, icppViolated);
+		boolean violationFlag = icppViolated;
 		icppViolated = false;
 		elevationActive = false;
+		int checkEndTick = currentTime + (hasActiveOrSwitchingCore() ? duration : 0);
+		state.setDeadlineMissed(hasMissedExplicitDeadline(checkEndTick));
+		state.setDecisionReason(buildSmpDecisionReason(boostFlag, violationFlag));
+		stepNotes.clear();
 		return state;
+	}
+
+	private String buildSmpDecisionReason(boolean boostFlag, boolean violationFlag) {
+		StringBuilder sb = new StringBuilder();
+		if (!stepNotes.isEmpty()) {
+			sb.append(String.join("; ", stepNotes));
+		}
+		StringBuilder runningDesc = new StringBuilder();
+		for (int c = 0; c < coreCount; c++) {
+			if (cores[c] != null) {
+				if (!runningDesc.isEmpty()) {
+					runningDesc.append(", ");
+				}
+				runningDesc.append("C").append(c).append(':').append(cores[c].getSimulatedProcess().getName());
+			} else if (coreOverheadTicks[c] > 0 && pendingCorePcb[c] != null) {
+				if (!runningDesc.isEmpty()) {
+					runningDesc.append(", ");
+				}
+				runningDesc.append("C").append(c).append(":overhead(").append(pendingCorePcb[c].getSimulatedProcess().getName()).append(')');
+			}
+		}
+		if (!runningDesc.isEmpty()) {
+			if (!sb.isEmpty()) {
+				sb.append(" | ");
+			}
+			sb.append(schedulingPolicyName).append(" SMP -> ").append(runningDesc);
+		} else if (sb.isEmpty()) {
+			sb.append("SMP cores idle");
+		}
+		if (violationFlag) {
+			sb.append(" | ICPP violation");
+		} else if (boostFlag) {
+			sb.append(" | Lock priority boost active");
+		}
+		return sb.toString();
+	}
+
+	private boolean stateHasBoost(boolean elevation, boolean violation) {
+		if (violation || elevation) {
+			return true;
+		}
+		if (protocol != ConcurrencyProtocol.NONE) {
+			for (PCB p : pcbTable.values()) {
+				if (p.getActivePriority() > p.getSimulatedProcess().getInitialPriority()) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static void appendMergedState(LinkedList<State> history, State candidate) {
@@ -484,6 +652,8 @@ public class RainbowSmpScheduler extends Scheduler {
 			merged.setDeadlock(last.isDeadlock());
 			merged.setCeilingPriorityViolation(last.isCeilingPriorityViolation());
 			merged.setPriorityInversion(last.isPriorityInversion());
+			merged.setDeadlineMissed(last.isDeadlineMissed());
+			merged.setDecisionReason(last.getDecisionReason());
 			history.set(history.size() - 1, merged);
 		} else {
 			history.add(candidate);
@@ -494,6 +664,8 @@ public class RainbowSmpScheduler extends Scheduler {
 		return a.isDeadlock() == b.isDeadlock()
 				&& a.isCeilingPriorityViolation() == b.isCeilingPriorityViolation()
 				&& a.isPriorityInversion() == b.isPriorityInversion()
+				&& a.isDeadlineMissed() == b.isDeadlineMissed()
+				&& java.util.Objects.equals(a.getDecisionReason(), b.getDecisionReason())
 				&& Arrays.equals(a.getRunningProcesses().toArray(), b.getRunningProcesses().toArray())
 				&& java.util.Objects.equals(a.getReady(), b.getReady())
 				&& java.util.Objects.equals(a.getTerminated(), b.getTerminated())

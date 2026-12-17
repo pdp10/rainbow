@@ -64,9 +64,17 @@ public class SummaryDialog extends Dialog<Void> {
 				new Label(conf.getConcurrencyProtocol().getDisplayName()));
 		header.addRow(row++, boldLabel(Language.getCpuCores() + ":"),
 				new Label(String.valueOf(conf.getCpuCores())));
+		if (conf.getContextSwitchCost() > 0) {
+			header.addRow(row++, boldLabel(Language.getContextSwitchCost() + ":"),
+					new Label(conf.getContextSwitchCost() + " " + Language.getTicksUnit()));
+		}
+		if (conf.getMigrationCost() > 0) {
+			header.addRow(row++, boldLabel(Language.getMigrationCost() + ":"),
+					new Label(conf.getMigrationCost() + " " + Language.getTicksUnit()));
+		}
 		if (conf.getPeriodicHorizon() > 0) {
 			header.addRow(row++, boldLabel(Language.getPeriodicHorizon() + ":"),
-					new Label(conf.getPeriodicHorizon() + " ticks"));
+					new Label(conf.getPeriodicHorizon() + " " + Language.getTicksUnit()));
 		}
 
 		TableView<SimulatedProcess> procTable = new TableView<SimulatedProcess>(
@@ -94,7 +102,10 @@ public class SummaryDialog extends Dialog<Void> {
 				c.getValue().getPeriod() > 0
 						? String.valueOf(c.getValue().getPeriod())
 						: "--"));
-		procTable.getColumns().addAll(pName, pAct, pExec, pPrio, pClass, pDeadline, pPeriod);
+		TableColumn<SimulatedProcess, String> pAffinity = new TableColumn<SimulatedProcess, String>(Language.getCpuAffinity());
+		pAffinity.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().getCpuAffinity().isEmpty() ? "--" : c.getValue().getCpuAffinity().toString()));
+		procTable.getColumns().addAll(pName, pAct, pExec, pPrio, pClass, pDeadline, pPeriod, pAffinity);
 		procTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
 		TableView<Resource> resTable = new TableView<Resource>(

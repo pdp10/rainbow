@@ -185,4 +185,61 @@ public final class PolicyComparator {
 				dlMet,
 				dlTotal);
 	}
+
+	/**
+	 * Formats policy comparison benchmark results as RFC 4180 CSV.
+	 *
+	 * @param mode    benchmark dimension evaluated
+	 * @param results ordered list of benchmark results
+	 * @return CSV table string
+	 */
+	public static String toCsv(ComparisonMode mode, List<ComparisonResult> results) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("# Benchmark: ").append(mode != null ? mode.toString() : "Comparison").append('\n');
+		sb.append("Variant,Ticks,Deadlock,Throughput (%),Avg Waiting,Avg Response,Avg Turnaround,Deadlines Met\n");
+		if (results != null) {
+			for (ComparisonResult r : results) {
+				sb.append('"').append(r.variant().replace("\"", "\"\"")).append('"').append(',')
+						.append(r.ticks()).append(',')
+						.append(r.deadlock() ? "Deadlock" : "OK").append(',')
+						.append(FMT.format(r.throughputPercent())).append(',')
+						.append(FMT.format(r.averageWaitingTime())).append(',')
+						.append(FMT.format(r.averageResponseTime())).append(',')
+						.append(FMT.format(r.averageTurnAround())).append(',')
+						.append('"').append(r.formattedDeadlines()).append('"').append('\n');
+			}
+		}
+		return sb.toString();
+	}
+
+	/**
+	 * Formats policy comparison benchmark results as a GitHub-flavored Markdown report table.
+	 *
+	 * @param mode    benchmark dimension evaluated
+	 * @param results ordered list of benchmark results
+	 * @return Markdown table string
+	 */
+	public static String toMarkdown(ComparisonMode mode, List<ComparisonResult> results) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("# Policy Comparison Benchmark\n\n");
+		if (mode != null) {
+			sb.append("**Dimension:** ").append(mode.toString()).append("\n\n");
+		}
+		sb.append("| Variant | Ticks | State | Throughput | Avg Wait | Avg Response | Avg Turnaround | Deadlines |\n");
+		sb.append("|---|---:|---|---:|---:|---:|---:|---:|\n");
+		if (results != null) {
+			for (ComparisonResult r : results) {
+				sb.append("| ").append(r.variant())
+						.append(" | ").append(r.ticks())
+						.append(" | ").append(r.deadlock() ? "Deadlock" : "OK")
+						.append(" | ").append(r.formattedThroughput())
+						.append(" | ").append(r.formattedAvgWait())
+						.append(" | ").append(r.formattedAvgResponse())
+						.append(" | ").append(r.formattedAvgTurnAround())
+						.append(" | ").append(r.formattedDeadlines())
+						.append(" |\n");
+			}
+		}
+		return sb.toString();
+	}
 }

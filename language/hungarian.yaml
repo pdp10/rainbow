@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Kinevezés
@@ -159,3 +158,25 @@ words:
   applyYaml: YAML alkalmazása
   dragDropHint: Húzzon ide .yaml fájlt a betöltéshez
   chooseLanguage: Nyelv kiválasztása...
+  stepLabel: 'Lépés:'
+  randomLabel: Véletlen
+  statusInitial: Kezdeti
+  statusRunning: Fut
+  statusCompleted: Kész
+  statusLoaded: Betöltve
+  statusSaved: Mentve
+  statusExported: Exportálva
+  deadlineMet: Tartva
+  deadlineMissed: Elmulasztva
+  statusOk: OK
+  nextEvent: Következő esemény
+  eventAny: Bármely esemény
+  eventPriorityBoost: Prioritásemelés
+  eventIcppViolation: ICPP-sértés
+  eventDeadlineMiss: Határidő-túllépés
+  eventDeadlock: Holtpont
+  exportCsvShort: CSV export
+  contextSwitchCost: Kontextusváltás költsége
+  migrationCost: Migrációs költség
+  cpuAffinity: CPU-affinitás
+  exportMarkdownShort: Markdown export

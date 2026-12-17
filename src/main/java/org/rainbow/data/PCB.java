@@ -406,4 +406,25 @@ public class PCB {
 		return schedulingClass != null ? schedulingClass : SchedulingClass.AUTO;
 	}
 
+	/** Last 0-based CPU core this PCB ran on ({@code -1} before first dispatch). */
+	private int lastCore = -1;
+
+	/**
+	 * Returns the last 0-based CPU core index executed by this process ({@code -1} if never run).
+	 *
+	 * @return last executed core index or {@code -1}
+	 */
+	public int getLastCore() {
+		return lastCore;
+	}
+
+	/**
+	 * Records the 0-based CPU core index on which this process most recently executed.
+	 *
+	 * @param lastCore executed 0-based core index
+	 */
+	public void setLastCore(int lastCore) {
+		this.lastCore = lastCore;
+	}
+
 }

@@ -47,13 +47,14 @@ public class ConfigurationFileService {
 	private static final Set<String> ROOT_KEYS = Set.of(
 			"version", "metadata", "schedulingPolicy", "assignmentPolicy", "timeSlice",
 			"concurrencyProtocol", "cpuCores", "periodicHorizon",
+			"contextSwitchCost", "migrationCost",
 			"processes", "resources", "accesses");
 
 	private static final Set<String> METADATA_KEYS = Set.of("title", "category", "description");
 
 	private static final Set<String> PROCESS_KEYS = Set.of(
 			"name", "activationTime", "executionTime", "basePriority",
-			"schedulingClass", "deadline", "period", "runtime");
+			"schedulingClass", "deadline", "period", "runtime", "cpuAffinity");
 
 	private static final Set<String> RESOURCE_KEYS = Set.of(
 			"name", "preemptive", "multiplicity", "ceilingPriority");
@@ -164,6 +165,22 @@ public class ConfigurationFileService {
 				}
 			}
 
+			int contextSwitchCost = 0;
+			if (root.containsKey("contextSwitchCost") && root.get("contextSwitchCost") != null) {
+				contextSwitchCost = requireInt(root, "contextSwitchCost", "root document");
+				if (contextSwitchCost < 0) {
+					throw new IOException("contextSwitchCost must be >= 0: " + contextSwitchCost);
+				}
+			}
+
+			int migrationCost = 0;
+			if (root.containsKey("migrationCost") && root.get("migrationCost") != null) {
+				migrationCost = requireInt(root, "migrationCost", "root document");
+				if (migrationCost < 0) {
+					throw new IOException("migrationCost must be >= 0: " + migrationCost);
+				}
+			}
+
 			String metaTitle = "";
 			String metaCategory = "";
 			String metaDescription = "";
@@ -188,6 +205,8 @@ public class ConfigurationFileService {
 			conf.setConcurrencyProtocol(protocol);
 			conf.setCpuCores(cpuCores);
 			conf.setPeriodicHorizon(periodicHorizon);
+			conf.setContextSwitchCost(contextSwitchCost);
+			conf.setMigrationCost(migrationCost);
 			conf.setTitle(metaTitle);
 			conf.setCategory(metaCategory);
 			conf.setDescription(metaDescription);
@@ -249,6 +268,21 @@ public class ConfigurationFileService {
 					throw new IOException("Negative runtime for " + name + ": " + runtime);
 				}
 				proc.setRuntimeBudget(runtime);
+			}
+			if (entry.containsKey("cpuAffinity") && entry.get("cpuAffinity") != null) {
+				List<Object> rawAffinity = requireList(entry, "cpuAffinity", ctx);
+				List<Integer> affinity = new ArrayList<Integer>(rawAffinity.size());
+				for (Object elem : rawAffinity) {
+					if (!(elem instanceof Integer) && !(elem instanceof Long)) {
+						throw new IOException("Expected integer core index in cpuAffinity for " + name);
+					}
+					int coreIdx = ((Number) elem).intValue();
+					if (coreIdx < 0 || coreIdx > 15) {
+						throw new IOException("CPU affinity core out of range [0..15] for " + name + ": " + coreIdx);
+					}
+					affinity.add(coreIdx);
+				}
+				proc.setCpuAffinity(affinity);
 			}
 			processes.add(proc);
 		}
@@ -379,6 +413,12 @@ public class ConfigurationFileService {
 		if (configuration.getPeriodicHorizon() > 0) {
 			root.put("periodicHorizon", configuration.getPeriodicHorizon());
 		}
+		if (configuration.getContextSwitchCost() > 0) {
+			root.put("contextSwitchCost", configuration.getContextSwitchCost());
+		}
+		if (configuration.getMigrationCost() > 0) {
+			root.put("migrationCost", configuration.getMigrationCost());
+		}
 
 		List<Map<String, Object>> processList = new ArrayList<Map<String, Object>>();
 		for (SimulatedProcess p : configuration.getProcesses()) {
@@ -398,6 +438,9 @@ public class ConfigurationFileService {
 			}
 			if (p.getRuntimeBudget() > 0) {
 				item.put("runtime", p.getRuntimeBudget());
+			}
+			if (!p.getCpuAffinity().isEmpty()) {
+				item.put("cpuAffinity", new ArrayList<Integer>(p.getCpuAffinity()));
 			}
 			processList.add(item);
 		}
@@ -503,7 +546,16 @@ public class ConfigurationFileService {
 			output.write("- **" + Language.getLockProtocol() + ":** "
 					+ configuration.getConcurrencyProtocol().getDisplayName() + "\n");
 			output.write("- **" + Language.getCpuCores() + ":** "
-					+ configuration.getCpuCores() + "\n\n");
+					+ configuration.getCpuCores() + "\n");
+			if (configuration.getContextSwitchCost() > 0) {
+				output.write("- **" + Language.getContextSwitchCost() + ":** "
+						+ configuration.getContextSwitchCost() + "\n");
+			}
+			if (configuration.getMigrationCost() > 0) {
+				output.write("- **" + Language.getMigrationCost() + ":** "
+						+ configuration.getMigrationCost() + "\n");
+			}
+			output.write("\n");
 
 			output.write("## " + Language.getProcessParameters() + "\n\n");
 			output.write("| " + escapeMd(Language.getName()) + " | "
@@ -511,16 +563,19 @@ public class ConfigurationFileService {
 					+ escapeMd(Language.getExecutionTime()) + " | "
 					+ escapeMd(Language.getBasePriority()) + " | "
 					+ escapeMd(Language.getSchedulingClass()) + " | "
-					+ escapeMd(Language.getDeadline()) + " |\n");
-			output.write("| --- | --- | --- | --- | --- | --- |\n");
+					+ escapeMd(Language.getDeadline()) + " | "
+					+ escapeMd(Language.getCpuAffinity()) + " |\n");
+			output.write("| --- | --- | --- | --- | --- | --- | --- |\n");
 			for (SimulatedProcess p : processes) {
 				String dl = p.hasExplicitDeadline() ? String.valueOf(p.getRelativeDeadline()) : "--";
+				String aff = p.getCpuAffinity().isEmpty() ? "--" : p.getCpuAffinity().toString();
 				output.write("| " + escapeMd(p.getName()) + " | "
 						+ p.getActivationTime() + " | "
 						+ p.getExecutionTime() + " | "
 						+ p.getInitialPriority() + " | "
 						+ escapeMd(p.getSchedulingClass().getDisplayName()) + " | "
-						+ dl + " |\n");
+						+ dl + " | "
+						+ escapeMd(aff) + " |\n");
 			}
 			output.write("\n");
 

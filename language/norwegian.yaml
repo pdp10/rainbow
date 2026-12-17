@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Tildeling
@@ -159,3 +158,25 @@ words:
   applyYaml: Bruk YAML
   dragDropHint: Slipp .yaml-fil for å laste inn
   chooseLanguage: Velg språk...
+  stepLabel: 'Steg:'
+  randomLabel: Tilfeldig
+  statusInitial: Start
+  statusRunning: Kjører
+  statusCompleted: Fullført
+  statusLoaded: Lastet
+  statusSaved: Lagret
+  statusExported: Eksportert
+  deadlineMet: Holdt
+  deadlineMissed: Brutt
+  statusOk: OK
+  nextEvent: Neste hendelse
+  eventAny: Enhver hendelse
+  eventPriorityBoost: Prioritetsløft
+  eventIcppViolation: ICPP-brudd
+  eventDeadlineMiss: Frist brutt
+  eventDeadlock: Vranglås
+  exportCsvShort: Eksporter CSV
+  contextSwitchCost: Kontekstbyttekostnad
+  migrationCost: Migreringskostnad
+  cpuAffinity: CPU-affinitet
+  exportMarkdownShort: Eksporter Markdown

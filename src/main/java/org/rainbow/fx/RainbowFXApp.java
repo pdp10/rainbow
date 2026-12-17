@@ -116,10 +116,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Label statusPill;
 	private Label statusLabel;
 	private Label tickLabel;
+	private Label explainerLabel;
+	private HBox explainerBar;
 	private Slider tickScrubber;
 	private boolean updatingScrubber = false;
 	private Spinner<Integer> stepSpinner;
 	private Spinner<Double> speedSpinner;
+	private ComboBox<EventFilter> nextEventCombo;
+	private Button btnNextEvent;
 
 	private HBox scenarioBanner;
 	private Label scenarioCategoryBadge;
@@ -251,7 +255,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
 				FxIcons.panel("statistics", 16), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
-		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), buildPolicyToolBar(), buildScenarioBanner());
+		VBox topChrome = new VBox(
+				buildMenuBar(), buildToolBar(), buildPolicyToolBar(), buildExplainerBar(), buildScenarioBanner());
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
@@ -297,8 +302,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
-		MenuItem mniRandom = new MenuItem("Random", FxIcons.general("reload", 16));
-		mniRandom.setOnAction(e -> createRandomConfiguration());
+		MenuItem mniRandom = boundMenuItem(Language::getRandomLabel, FxIcons.general("reload", 16), e -> createRandomConfiguration());
 		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.general("edit_16", 16), e -> modifyConfiguration());
 		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.panel("statistics", 16), e -> showCompareDialog());
 		mniCompare.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN));
@@ -367,7 +371,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Button btnOpen = iconButton("general", "open", Language::getLoadSavedConfigurationTT, e -> openConfigurationFile());
 		btnSave = iconButton("general", "save", Language::getSaveConfigurationTT, e -> saveConfiguration());
 		btnModify = iconButton("general", "edit", Language::getModifyConfigurationTT, e -> modifyConfiguration());
-		Button btnRandom = iconButton("general", "reload", () -> "Generate random configuration", e -> createRandomConfiguration());
+		Button btnRandom = iconButton("general", "reload", Language::getRandomLabel, e -> createRandomConfiguration());
 		btnSummary = iconButton("general", "summary", Language::getConfigurationSummary, e -> showSummary());
 
 		btnStart = iconButton("navigation", "begin", Language::getMoveToInitialStateTT, e -> simStart());
@@ -395,14 +399,26 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				restartAutoPlayTimer();
 			}
 		});
+		Label stepLbl = new Label();
+		I18n.bind(stepLbl.textProperty(), Language::getStepLabel);
 		Label speedLbl = new Label();
 		I18n.bind(speedLbl.textProperty(), () -> Language.getPlaySpeed() + ":");
+
+		nextEventCombo = new ComboBox<EventFilter>();
+		nextEventCombo.getItems().setAll(EventFilter.values());
+		nextEventCombo.setValue(EventFilter.ANY);
+		nextEventCombo.setPrefWidth(135);
+		btnNextEvent = new Button();
+		I18n.bind(btnNextEvent.textProperty(), Language::getNextEvent);
+		btnNextEvent.setOnAction(e -> advanceToNextEvent());
 
 		return new ToolBar(
 				btnNew, btnOpen, btnSave, btnModify, btnRandom, btnSummary,
 				new Separator(),
 				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
-				new Label("Step:"), stepSpinner, speedLbl, speedSpinner);
+				stepLbl, stepSpinner, speedLbl, speedSpinner,
+				new Separator(),
+				nextEventCombo, btnNextEvent);
 	}
 
 	private ToolBar buildPolicyToolBar() {
@@ -675,7 +691,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		try {
 			Configuration loaded = fileService.loadYaml(chosen);
 			loadSimulation(loaded, true);
-			setStatus("Loaded: " + chosen.getName(), "status-pill-neutral", "Loaded");
+			setStatus(Language.getOpenConfiguration() + ": " + chosen.getName(), "status-pill-neutral", Language.getStatusLoaded());
 		} catch (IOException ex) {
 			showError(Language.getER001(), ex.getMessage());
 		}
@@ -700,7 +716,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		try {
 			fileService.saveYaml(configuration, chosen);
 			configurationSaved = true;
-			setStatus("Saved: " + chosen.getName(), "status-pill-ok", "Saved");
+			setStatus(Language.getSave() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusSaved());
 			return true;
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
@@ -725,7 +741,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			fileService.exportMarkdown(configuration, chosen);
-			setStatus("Exported Markdown: " + chosen.getName(), "status-pill-ok", "Exported");
+			setStatus(Language.getExportMarkdown() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusExported());
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
 		}
@@ -748,7 +764,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			simulation.computeStatistics().exportCsv(chosen);
-			setStatus("Exported CSV: " + chosen.getName(), "status-pill-ok", "Exported");
+			setStatus(Language.getExportCsv() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusExported());
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
 		}
@@ -771,7 +787,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			FxSnapshot.savePng(runningGraphPane, chosen);
-			setStatus("Saved snapshot: " + chosen.getName(), "status-pill-ok", "Saved");
+			setStatus(Language.getExportGanttPng() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusSaved());
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
 		}
@@ -858,6 +874,110 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		simulation.forward();
 		simulation.statistics();
 		updateControlsState();
+	}
+
+	private void advanceToNextEvent() {
+		stopAutoPlay();
+		if (simulation == null || simulation.getCurrentTick() >= simulation.getDuration()) {
+			return;
+		}
+		EventFilter filter = (nextEventCombo != null && nextEventCombo.getValue() != null)
+				? nextEventCombo.getValue()
+				: EventFilter.ANY;
+		int savedStep = simulation.getStepSize();
+		try {
+			simulation.setStepSize(1);
+			while (simulation.getCurrentTick() < simulation.getDuration()) {
+				State prev = simulation.getCurrentState();
+				simulation.forward();
+				State curr = simulation.getCurrentState();
+				if (matchesEventFilter(filter, prev, curr)) {
+					break;
+				}
+			}
+			simulation.statistics();
+		} finally {
+			simulation.setStepSize(savedStep);
+		}
+		updateControlsState();
+	}
+
+	private static boolean matchesEventFilter(EventFilter filter, State prev, State curr) {
+		if (curr == null) {
+			return false;
+		}
+		return switch (filter) {
+			case DEADLOCK -> curr.isDeadlock();
+			case ICPP_VIOLATION -> curr.isCeilingPriorityViolation();
+			case PRIORITY_BOOST -> curr.isPriorityInversion() && (prev == null || !prev.isPriorityInversion());
+			case DEADLINE_MISS -> curr.isDeadlineMissed() && (prev == null || !prev.isDeadlineMissed());
+			case ANY -> curr.isDeadlock()
+					|| curr.isCeilingPriorityViolation()
+					|| (curr.isPriorityInversion() && (prev == null || !prev.isPriorityInversion()))
+					|| (curr.isDeadlineMissed() && (prev == null || !prev.isDeadlineMissed()))
+					|| (prev != null && !runningSignature(prev).equals(runningSignature(curr)));
+		};
+	}
+
+	private static String runningSignature(State s) {
+		List<SimulatedProcess> multi = s.getRunningProcesses();
+		if (multi != null && !multi.isEmpty()) {
+			StringBuilder sb = new StringBuilder();
+			for (SimulatedProcess p : multi) {
+				sb.append(p != null ? p.getName() : "-").append(',');
+			}
+			return sb.toString();
+		}
+		SimulatedProcess single = s.getRunning();
+		return single != null ? single.getName() : "-";
+	}
+
+	private enum EventFilter {
+		ANY(Language::getEventAny),
+		PRIORITY_BOOST(Language::getEventPriorityBoost),
+		ICPP_VIOLATION(Language::getEventIcppViolation),
+		DEADLINE_MISS(Language::getEventDeadlineMiss),
+		DEADLOCK(Language::getEventDeadlock);
+
+		private final Supplier<String> labelSupplier;
+
+		EventFilter(Supplier<String> labelSupplier) {
+			this.labelSupplier = labelSupplier;
+		}
+
+		@Override
+		public String toString() {
+			return labelSupplier.get();
+		}
+	}
+
+	private HBox buildExplainerBar() {
+		explainerLabel = new Label();
+		explainerLabel.setMaxWidth(Double.MAX_VALUE);
+		HBox.setHgrow(explainerLabel, Priority.ALWAYS);
+		explainerBar = new HBox(8, explainerLabel);
+		explainerBar.setPadding(new Insets(3, 10, 3, 10));
+		explainerBar.setAlignment(Pos.CENTER_LEFT);
+		explainerBar.setStyle("-fx-background-color: rgba(128,128,128,0.08); -fx-font-size: 11px;");
+		explainerBar.setVisible(false);
+		explainerBar.setManaged(false);
+		return explainerBar;
+	}
+
+	private void updateExplainerBar(String reason) {
+		if (explainerBar == null || explainerLabel == null) {
+			return;
+		}
+		if (reason == null || reason.isBlank()) {
+			explainerBar.setVisible(false);
+			explainerBar.setManaged(false);
+			explainerLabel.setText("");
+		} else {
+			explainerLabel.setText(reason);
+			explainerLabel.setTooltip(new Tooltip(reason));
+			explainerBar.setVisible(true);
+			explainerBar.setManaged(true);
+		}
 	}
 
 	private void simEnd() {
@@ -952,7 +1072,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		statisticsPane.clear();
 		runningGraphPane.setStatusText(Language.getSimulationAtInitialState(), null);
-		setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", "Initial");
+		setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getStatusInitial());
+		updateExplainerBar(null);
 		updateTickLabel();
 		updateControlsState();
 	}
@@ -961,6 +1082,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	public void onStateChanged(State state) {
 		resourcesGraphPane.updateState(state);
 		simulationTables.updateState(state);
+		updateExplainerBar(state != null ? state.getDecisionReason() : null);
 		if (state != null && state.isDeadlock()) {
 			runningGraphPane.setStatusText(
 					Language.getDeadlockSimulationTerminated(),
@@ -979,7 +1101,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		} else {
 			runningGraphPane.setStatusText("", null);
 			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
-					"status-pill-neutral", "Running");
+					"status-pill-neutral", Language.getStatusRunning());
 		}
 		updateTickLabel();
 	}
@@ -1019,7 +1141,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			runningGraphPane.setStatusText(
 					Language.getSimulationCompleted(),
 					"-fx-text-fill: #16a34a; -fx-font-weight: bold;");
-			setStatus(Language.getSimulationCompleted(), "status-pill-ok", "Completed");
+			setStatus(Language.getSimulationCompleted(), "status-pill-ok", Language.getStatusCompleted());
+		}
+		if (now != null && !now.getDecisionReason().isBlank()) {
+			updateExplainerBar(now.getDecisionReason());
 		}
 		updateTickLabel();
 		updateControlsState();
@@ -1100,6 +1225,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (mniPlayStop != null) {
 			mniPlayStop.setDisable(!hasConf || (atEnd && !autoPlaying));
 		}
+		if (btnNextEvent != null) {
+			btnNextEvent.setDisable(atEnd);
+		}
+		if (nextEventCombo != null) {
+			nextEventCombo.setDisable(!hasConf);
+		}
 	}
 
 	private void switchLanguage(String languageName) {
@@ -1110,6 +1241,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			matchedItem.setSelected(true);
 		}
 		I18n.refresh();
+		if (nextEventCombo != null) {
+			EventFilter prevFilter = nextEventCombo.getValue();
+			nextEventCombo.getItems().setAll(EventFilter.values());
+			nextEventCombo.setValue(prevFilter != null ? prevFilter : EventFilter.ANY);
+		}
 		updateTickLabel();
 		if (simulation != null) {
 			State current = simulation.getCurrentState();
@@ -1189,7 +1325,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				try {
 					Configuration loaded = fileService.loadYaml(dropped);
 					loadSimulation(loaded, true);
-					setStatus("Loaded: " + dropped.getName(), "status-pill-neutral", "Loaded");
+					setStatus(Language.getOpenConfiguration() + ": " + dropped.getName(), "status-pill-neutral", Language.getStatusLoaded());
 					success = true;
 				} catch (IOException ex) {
 					showError(Language.getER001(), ex.getMessage());

@@ -1,0 +1,30 @@
+# Rainbow 4.0.0 Configuration
+version: "2.0"
+metadata:
+  title: Linux Context Switch Overhead vs Quantum Tuning
+  category: Linux Real-World
+  description: >
+    Demonstrates CPU thrashing when a small Round Robin / CFS time slice (2 ticks) is paired
+    with non-zero context-switch overhead (contextSwitchCost = 2 ticks). Use Tools -> Compare Policies
+    or increase quantum to observe how context-switch penalties reduce effective throughput.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+contextSwitchCost: 2
+processes:
+  - name: web_handler_1
+    activationTime: 0
+    executionTime: 6
+    basePriority: 0
+  - name: web_handler_2
+    activationTime: 0
+    executionTime: 6
+    basePriority: 0
+  - name: cache_warmer
+    activationTime: 1
+    executionTime: 4
+    basePriority: 0
+resources: []
+accesses: []

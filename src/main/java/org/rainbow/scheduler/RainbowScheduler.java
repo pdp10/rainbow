@@ -47,6 +47,9 @@ public class RainbowScheduler extends Scheduler {
 	/** Relative ticks to the earliest upcoming event for the active process. */
 	protected int nextEventTime = 0;
 
+	/** Last process executed on this CPU (used to charge context-switch overhead). */
+	protected PCB lastExecutedPcb = null;
+
 	class ProcessDispatcher implements ProcessDispatcherInterface {
 
 		@Override
@@ -201,13 +204,45 @@ public class RainbowScheduler extends Scheduler {
 		}
 	}
 
-	/** Dispatches the next ready process when CPU is idle and handles immediate resource requests. */
-	protected void handleProcessExtractionEvent() {
+	/**
+	 * Dispatches the next ready process when CPU is idle (applying context-switch overhead if configured)
+	 * and handles immediate resource requests.
+	 *
+	 * @param history accumulated simulation state list
+	 */
+	protected void handleProcessExtractionEvent(LinkedList<State> history) {
 		if (currentPcb == null) {
-			currentPcb = schedulingPolicy.extract();
-			if (currentPcb == null) {
+			PCB extracted = schedulingPolicy.extract();
+			if (extracted == null) {
 				return;
 			}
+			if (contextSwitchCost > 0 && lastExecutedPcb != null && lastExecutedPcb != extracted) {
+				String fromName = lastExecutedPcb.getSimulatedProcess().getName();
+				String toName = extracted.getSimulatedProcess().getName();
+				int remainingSwitch = contextSwitchCost;
+				while (remainingSwitch > 0) {
+					int step = remainingSwitch;
+					if (eventTable[EVENT_ACTIVATE_PROCESS] > 0 && eventTable[EVENT_ACTIVATE_PROCESS] < step) {
+						step = eventTable[EVENT_ACTIVATE_PROCESS];
+					}
+					increaseCurrentTime(step);
+					State switchState = computeState(step);
+					switchState.setDecisionReason("Context switch overhead (" + fromName + " -> "
+							+ toName + ", " + contextSwitchCost + " ticks)");
+					history.add(switchState);
+					remainingSwitch -= step;
+					if (eventTable[EVENT_ACTIVATE_PROCESS] == 0) {
+						activate();
+					}
+				}
+				if (schedulingPolicy instanceof Preemptive pre && schedulingPolicy.peekReady() != null
+						&& pre.shouldPreempt(schedulingPolicy.peekReady(), extracted)) {
+					schedulingPolicy.insert(extracted);
+					extracted = schedulingPolicy.extract();
+				}
+			}
+			currentPcb = extracted;
+			lastExecutedPcb = extracted;
 			LinkedList<Resource> preemptiveResources = currentPcb.getPreemptiveResources();
 			if (preemptiveResources != null) {
 				while (!preemptiveResources.isEmpty()) {
@@ -246,6 +281,7 @@ public class RainbowScheduler extends Scheduler {
 	 */
 	protected void handleSchedulerAdvancementEvent(LinkedList<State> history) {
 		if (currentPcb != null) {
+			lastExecutedPcb = currentPcb;
 			nextEventTime = nextEventTime();
 			history.add(schedulingPolicy.execute(nextEventTime));
 		} else {
@@ -280,7 +316,7 @@ public class RainbowScheduler extends Scheduler {
 		while (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
 				|| currentPcb != null) {
 			handleProcessActivationEvent(history);
-			handleProcessExtractionEvent();
+			handleProcessExtractionEvent(history);
 			handleSchedulerAdvancementEvent(history);
 			handleProcessTerminationEvent();
 			handleResourceReleaseEvent();
@@ -288,6 +324,9 @@ public class RainbowScheduler extends Scheduler {
 		State finalState = computeState(1);
 		if (pcbTable.size() > 0) {
 			finalState.setDeadlock(true);
+			finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
+		} else {
+			finalState.setDecisionReason("All processes terminated");
 		}
 		history.add(finalState);
 		return history;

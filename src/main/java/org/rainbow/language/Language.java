@@ -399,6 +399,28 @@ public final class Language {
 		words.put("applyYaml", "Apply YAML");
 		words.put("dragDropHint", "Drop .yaml configuration file to load");
 		words.put("chooseLanguage", "Select Language...");
+		words.put("stepLabel", "Step:");
+		words.put("randomLabel", "Random");
+		words.put("statusInitial", "Initial");
+		words.put("statusRunning", "Running");
+		words.put("statusCompleted", "Completed");
+		words.put("statusLoaded", "Loaded");
+		words.put("statusSaved", "Saved");
+		words.put("statusExported", "Exported");
+		words.put("deadlineMet", "Met");
+		words.put("deadlineMissed", "Missed");
+		words.put("statusOk", "OK");
+		words.put("nextEvent", "Next Event");
+		words.put("eventAny", "Any Event");
+		words.put("eventPriorityBoost", "Priority Boost");
+		words.put("eventIcppViolation", "ICPP Violation");
+		words.put("eventDeadlineMiss", "Deadline Miss");
+		words.put("eventDeadlock", "Deadlock");
+		words.put("exportCsvShort", "Export CSV");
+		words.put("exportMarkdownShort", "Export Markdown");
+		words.put("contextSwitchCost", "Context Switch Cost");
+		words.put("migrationCost", "Migration Cost");
+		words.put("cpuAffinity", "CPU Affinity");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -875,4 +897,70 @@ public final class Language {
 	/** Returns localized language picker menu item and dialog label.
 	 * @return localized text */
 	public static String getChooseLanguage() { return word("chooseLanguage"); }
+	/** Returns localized step-count label.
+	 * @return localized text */
+	public static String getStepLabel() { return word("stepLabel"); }
+	/** Returns localized random configuration menu item label.
+	 * @return localized text */
+	public static String getRandomLabel() { return word("randomLabel"); }
+	/** Returns localized initial status badge text.
+	 * @return localized text */
+	public static String getStatusInitial() { return word("statusInitial"); }
+	/** Returns localized running status badge text.
+	 * @return localized text */
+	public static String getStatusRunning() { return word("statusRunning"); }
+	/** Returns localized completed status badge text.
+	 * @return localized text */
+	public static String getStatusCompleted() { return word("statusCompleted"); }
+	/** Returns localized loaded status badge text.
+	 * @return localized text */
+	public static String getStatusLoaded() { return word("statusLoaded"); }
+	/** Returns localized saved status badge text.
+	 * @return localized text */
+	public static String getStatusSaved() { return word("statusSaved"); }
+	/** Returns localized exported status badge text.
+	 * @return localized text */
+	public static String getStatusExported() { return word("statusExported"); }
+	/** Returns localized deadline met indicator.
+	 * @return localized text */
+	public static String getDeadlineMet() { return word("deadlineMet"); }
+	/** Returns localized deadline missed indicator.
+	 * @return localized text */
+	public static String getDeadlineMissed() { return word("deadlineMissed"); }
+	/** Returns localized OK status indicator.
+	 * @return localized text */
+	public static String getStatusOk() { return word("statusOk"); }
+	/** Returns localized run-to-next-event button label.
+	 * @return localized text */
+	public static String getNextEvent() { return word("nextEvent"); }
+	/** Returns localized any-event filter label.
+	 * @return localized text */
+	public static String getEventAny() { return word("eventAny"); }
+	/** Returns localized priority-boost event filter label.
+	 * @return localized text */
+	public static String getEventPriorityBoost() { return word("eventPriorityBoost"); }
+	/** Returns localized ICPP-violation event filter label.
+	 * @return localized text */
+	public static String getEventIcppViolation() { return word("eventIcppViolation"); }
+	/** Returns localized deadline-miss event filter label.
+	 * @return localized text */
+	public static String getEventDeadlineMiss() { return word("eventDeadlineMiss"); }
+	/** Returns localized deadlock event filter label.
+	 * @return localized text */
+	public static String getEventDeadlock() { return word("eventDeadlock"); }
+	/** Returns localized short CSV export button label.
+	 * @return localized text */
+	public static String getExportCsvShort() { return word("exportCsvShort"); }
+	/** Returns localized short Markdown export button label.
+	 * @return localized text */
+	public static String getExportMarkdownShort() { return word("exportMarkdownShort"); }
+	/** Returns localized context-switch overhead field label.
+	 * @return localized text */
+	public static String getContextSwitchCost() { return word("contextSwitchCost"); }
+	/** Returns localized SMP migration overhead field label.
+	 * @return localized text */
+	public static String getMigrationCost() { return word("migrationCost"); }
+	/** Returns localized CPU affinity core mask field label.
+	 * @return localized text */
+	public static String getCpuAffinity() { return word("cpuAffinity"); }
 }

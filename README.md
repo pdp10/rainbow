@@ -13,10 +13,10 @@
 
 - **19 CPU Scheduling Policies**: FIFO, SJF, SRTF, Round Robin, Priority Round Robin, Preemptive Priority Round Robin, HPF, Preemptive HPF, HRRN, MF, Preemptive MF, MFDQ, Preemptive MFDQ, plus **Linux CFS (`SCHED_OTHER`)**, **Linux EEVDF (`SCHED_OTHER 6.6+`)**, **Linux `SCHED_FIFO`**, **Linux `SCHED_RR`**, **Linux `SCHED_DEADLINE` (EDF)**, and **Linux Unified (`DEADLINE > RT > CFS > IDLE`)**.
 - **7 Resource Assignment & Reader/Writer Policies**: First In First Out (FIFO), Highest Priority First (HPF), Random, **CFS Fair (Lowest Executed Time)**, **Shortest Remaining Time First**, **Reader-Preferring RW**, and **Writer-Preferring RW (`rw_semaphore`)**.
-- **Synchronization Protocols & SMP Multi-Core**: Supports **ICPP**, **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**, **`1..16` symmetric CPU cores**, optional **periodic job horizons**, side-by-side **Compare Policies** benchmarking, and real-world scenarios under [`examples/`](examples/).
+- **Synchronization Protocols, Overheads & SMP Multi-Core**: Supports **ICPP**, **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**, **`1..16` symmetric CPU cores**, per-process **`cpuAffinity`** core pinning, configurable **context-switch & cross-core migration overheads**, optional **periodic job horizons**, side-by-side **Compare Policies** benchmarking (with grouped bar chart + CSV/Markdown export), and real-world scenarios under [`examples/`](examples/).
 - **Modern Dockable JavaFX 27 Workspace**:
-  - 7 independent views: *Running Processes Graph* (with **By Process / By Core** lanes, ready/blocked wait bands, deadline markers, click-to-seek, and zoom), *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
-  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** (default `0.5s`), **timeline scrubber**, scenario metadata banner, keyboard shortcuts (`Space`, `←`/`→`, `Home`/`End`, `Ctrl+O`/`S`/`N`/`E`), drag-and-drop `.yaml` loading, *Open Example* menu, persisted dock layout, reactive 24-language switching, **Light / Dark / System** themes, and an Okabe-Ito **Colorblind-Safe Palette**.
+  - 7 independent views: *Running Processes Graph* (with **By Process / By Core** lanes, ready/blocked wait bands, deadline markers, click-to-seek, and zoom), *Resource Allocation Graph* (with crimson **deadlock cycle detection & highlighting**), *Processes*, *Ready Queue*, *Resources*, *Terminated*, and *Statistics*.
+  - Toolbar quick-switch selectors (scheduling policy, assignment policy, lock protocol, CPU cores), **Play/Stop auto-advance** (default `0.5s`), conditional **Next Event** stepping (*Any Event*, *Priority Boost*, *ICPP Violation*, *Deadline Miss*, *Deadlock*), live **Scheduler Decision Explainer**, **timeline scrubber**, scenario metadata banner, keyboard shortcuts (`Space`, `←`/`→`, `Home`/`End`, `Ctrl+O`/`S`/`N`/`E`), drag-and-drop `.yaml` loading, *Open Example* menu, persisted dock layout, reactive 24-language switching via a clean **A–G / H–P / R–Z** menu and searchable picker, **Light / Dark / System** themes, and an Okabe-Ito **Colorblind-Safe Palette**.
 - **Import & Export**: Load/save schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`), export **Markdown (`.md`) summaries**, export **CSV statistics (`.csv`)**, and capture **PNG Gantt snapshots (`.png`)**.
 
 ---
@@ -33,7 +33,7 @@
 ### Build and Run Tests
 
 ```bash
-# Compile, run the JUnit 6 test suite (69 tests), and package the runnable JAR
+# Compile, run the JUnit 6 test suite (71 tests), and package the runnable JAR
 ./mvnw package
 
 # Generate strict Javadoc HTML documentation (-Xdoclint:all)

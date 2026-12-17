@@ -1,0 +1,58 @@
+# Rainbow 4.0.0 Configuration
+version: "2.0"
+metadata:
+  title: Linux SMP CPU Affinity Pinning (sched_setaffinity / IRQ Isolation)
+  category: Linux Real-World
+  description: >
+    Demonstrates asymmetric 4-core SMP isolation using per-process cpuAffinity masks.
+    High-frequency control/IRQ tasks are pinned strictly to dedicated cores [0] and [1],
+    while background batch workers are restricted to housekeeping cores [2, 3].
+schedulingPolicy: Linux SCHED_FIFO (Real-Time)
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+cpuCores: 4
+contextSwitchCost: 1
+migrationCost: 2
+processes:
+  - name: irq_eth0
+    activationTime: 0
+    executionTime: 6
+    basePriority: 45
+    schedulingClass: SCHED_FIFO
+    cpuAffinity: [0]
+  - name: rt_control
+    activationTime: 1
+    executionTime: 8
+    basePriority: 40
+    schedulingClass: SCHED_FIFO
+    deadline: 12
+    cpuAffinity: [1]
+  - name: compiler_worker_A
+    activationTime: 0
+    executionTime: 10
+    basePriority: 20
+    schedulingClass: SCHED_OTHER
+    cpuAffinity: [2, 3]
+  - name: log_compactor_B
+    activationTime: 2
+    executionTime: 8
+    basePriority: 15
+    schedulingClass: SCHED_BATCH
+    cpuAffinity: [2, 3]
+resources:
+  - name: RingBufferLock
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 45
+accesses:
+  - processName: irq_eth0
+    resourceName: RingBufferLock
+    requestTime: 2
+    requestDuration: 2
+    mode: WRITE
+  - processName: rt_control
+    resourceName: RingBufferLock
+    requestTime: 3
+    requestDuration: 2
+    mode: READ

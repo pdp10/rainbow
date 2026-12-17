@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Luovutus
@@ -159,3 +158,25 @@ words:
   applyYaml: Käytä YAML:ia
   dragDropHint: Pudota .yaml-tiedosto ladataksesi
   chooseLanguage: Valitse kieli...
+  stepLabel: 'Askel:'
+  randomLabel: Satunnainen
+  statusInitial: Alku
+  statusRunning: Käynnissä
+  statusCompleted: Valmis
+  statusLoaded: Ladattu
+  statusSaved: Tallennettu
+  statusExported: Viety
+  deadlineMet: Saavutettu
+  deadlineMissed: Myöhästynyt
+  statusOk: OK
+  nextEvent: Seuraava tapahtuma
+  eventAny: Mikä tahansa tapahtuma
+  eventPriorityBoost: Prioriteettikorotus
+  eventIcppViolation: ICPP-rikkomus
+  eventDeadlineMiss: Määräaika ylitetty
+  eventDeadlock: Lukkiutuma
+  exportCsvShort: Vie CSV
+  contextSwitchCost: Kontekstinvaihtokustannus
+  migrationCost: Siirtokustannus
+  cpuAffinity: CPU-affiniteetti
+  exportMarkdownShort: Vie Markdown

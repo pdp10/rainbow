@@ -101,6 +101,18 @@
       "default": 0,
       "description": "Optional horizon in ticks for expanding periodic processes (0 disables expansion)."
     },
+    "contextSwitchCost": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Optional context-switch overhead in ticks when switching between distinct processes (0 disables)."
+    },
+    "migrationCost": {
+      "type": "integer",
+      "minimum": 0,
+      "default": 0,
+      "description": "Optional SMP cross-core migration overhead in ticks when moving a process to a different core (0 disables)."
+    },
     "processes": {
       "type": "array",
       "minItems": 1,
@@ -159,6 +171,15 @@
           "runtime": {
             "type": "integer",
             "minimum": 0
+          },
+          "cpuAffinity": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 15
+            },
+            "description": "Optional 0-based CPU core indices permitted for this process on SMP systems."
           }
         }
       }

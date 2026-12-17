@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Uppdrag
@@ -159,3 +158,25 @@ words:
   applyYaml: Använd YAML
   dragDropHint: Släpp .yaml-fil för att ladda
   chooseLanguage: Välj språk...
+  stepLabel: 'Steg:'
+  randomLabel: Slumpmässig
+  statusInitial: Start
+  statusRunning: Kör
+  statusCompleted: Slutförd
+  statusLoaded: Laddad
+  statusSaved: Sparad
+  statusExported: Exporterad
+  deadlineMet: Uppfylld
+  deadlineMissed: Missad
+  statusOk: OK
+  nextEvent: Nästa händelse
+  eventAny: Valfri händelse
+  eventPriorityBoost: Prioritetslyft
+  eventIcppViolation: ICPP-överträdelse
+  eventDeadlineMiss: Deadline missad
+  eventDeadlock: Deadlock
+  exportCsvShort: Exportera CSV
+  contextSwitchCost: Kontextväxlingskostnad
+  migrationCost: Migreringskostnad
+  cpuAffinity: CPU-affinitet
+  exportMarkdownShort: Exportera Markdown

@@ -1,4 +1,3 @@
-# yaml-language-server: $schema=../schemas/rainbow-language.schema.json
 version: '2.0'
 words:
   assignment: Закрепление
@@ -159,3 +158,25 @@ words:
   applyYaml: Применить YAML
   dragDropHint: Перетащите .yaml файл для загрузки
   chooseLanguage: Выбрать язык...
+  stepLabel: 'Шаг:'
+  randomLabel: Случайно
+  statusInitial: Начало
+  statusRunning: Выполняется
+  statusCompleted: Завершено
+  statusLoaded: Загружено
+  statusSaved: Сохранено
+  statusExported: Экспортировано
+  deadlineMet: В срок
+  deadlineMissed: Просрочено
+  statusOk: OK
+  nextEvent: Следующее событие
+  eventAny: Любое событие
+  eventPriorityBoost: Повышение приоритета
+  eventIcppViolation: Нарушение ICPP
+  eventDeadlineMiss: Нарушение срока
+  eventDeadlock: Взаимоблокировка
+  exportCsvShort: Экспорт CSV
+  contextSwitchCost: Стоимость переключения
+  migrationCost: Стоимость миграции
+  cpuAffinity: Привязка к CPU
+  exportMarkdownShort: Экспорт Markdown
