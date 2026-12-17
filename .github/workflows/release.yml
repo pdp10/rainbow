@@ -70,7 +70,7 @@ jobs:
           Compress-Archive -Path "$stage" -DestinationPath "dist/out/$pkgDir.zip"
 
       - name: Upload per-OS release archive
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: rainbow-${{ matrix.os_label }}
           path: dist/out/*
