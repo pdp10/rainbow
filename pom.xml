@@ -8,6 +8,7 @@
     <javafx.version>27.0.1.1</javafx.version>
     <snakeyaml.version>2.7</snakeyaml.version>
     <junit.version>6.1.3</junit.version>
+    <jacoco.version>0.8.16</jacoco.version>
   </properties>
   <!-- Output to jar format -->
   <packaging>jar</packaging>
@@ -64,6 +65,17 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <directory>${project.basedir}</directory>
+        <includes>
+          <include>contributors.txt</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -103,7 +115,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.7.0</version>
         <configuration>
-          <argLine>-Djava.awt.headless=true</argLine>
+          <argLine>@{argLine} -Djava.awt.headless=true</argLine>
         </configuration>
       </plugin>
       <plugin>
@@ -123,6 +135,26 @@
           <encoding>UTF-8</encoding>
           <doclint>all</doclint>
         </configuration>
+      </plugin>
+      <plugin>
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>${jacoco.version}</version>
+        <executions>
+          <execution>
+            <id>prepare-agent</id>
+            <goals>
+              <goal>prepare-agent</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>report</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>report</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

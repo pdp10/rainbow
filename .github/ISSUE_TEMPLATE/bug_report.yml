@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report incorrect simulation behavior, UI issues, or crashes
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue with Rainbow 4.0.0!
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, JDK version, and Rainbow version / tag
+      placeholder: e.g. Ubuntu 24.04, OpenJDK 25, Rainbow 4.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear description of what happened vs what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Reproducing YAML Scenario (optional)
+      description: Paste the `.yaml` scenario triggering the issue, if applicable.
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Output / Stack Trace (optional)
+      render: shell

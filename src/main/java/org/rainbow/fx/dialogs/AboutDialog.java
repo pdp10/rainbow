@@ -1,5 +1,6 @@
 package org.rainbow.fx.dialogs;
 
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -66,6 +67,12 @@ public class AboutDialog extends Dialog<Void> {
 		String base = "Rainbow - A simulator of processes and resources in a multitasking computer.\n"
 				+ "Author: Piero Dalle Pezze (piero.dallepezze@gmail.com)\n"
 				+ "Repository: https://github.com/pdp10/rainbow\n\n";
+		try (InputStream in = AboutDialog.class.getResourceAsStream("/contributors.txt")) {
+			if (in != null) {
+				return base + "Contributors:\n" + new String(in.readAllBytes(), StandardCharsets.UTF_8);
+			}
+		} catch (Exception ignored) {
+		}
 		Path contrib = Paths.get("contributors.txt");
 		if (Files.isRegularFile(contrib)) {
 			try {

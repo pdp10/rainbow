@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a scheduling policy, Linux feature, UI enhancement, or example scenario
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: Describe the scheduling/synchronization behavior or UI feature you'd like added.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Use Case / Rationale
+      description: Explain how this helps OS courses, practitioners, or benchmark comparisons.
+    validations:
+      required: true

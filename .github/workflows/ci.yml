@@ -82,7 +82,7 @@ jobs:
           cache: maven
 
       - name: Build and run unit tests
-        run: ./mvnw -B package
+        run: ./mvnw -B verify
 
       - name: Verify strict Javadoc (-Xdoclint:all)
         run: ./mvnw -B javadoc:javadoc
@@ -115,3 +115,11 @@ jobs:
             target/rainbow-*-jar-with-dependencies.jar
             rainbow.sh
             rainbow.bat
+
+      - name: Upload JaCoCo coverage report
+        if: matrix.java == '25'
+        uses: actions/upload-artifact@v6
+        with:
+          name: jacoco-coverage-report
+          path: target/site/jacoco/
+          if-no-files-found: ignore
