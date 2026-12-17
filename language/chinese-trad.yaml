@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: 套用 YAML
   dragDropHint: 拖放 .yaml 設定檔以載入
+  chooseLanguage: 選擇語言...

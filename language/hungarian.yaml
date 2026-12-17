@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: YAML alkalmazása
   dragDropHint: Húzzon ide .yaml fájlt a betöltéshez
+  chooseLanguage: Nyelv kiválasztása...

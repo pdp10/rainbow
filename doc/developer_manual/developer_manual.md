@@ -68,7 +68,7 @@ Rainbow uses **GitHub Actions**:
 | `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
-| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `UserManualDialog`, `AboutDialog`). |
+| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `UserManualDialog`, `LanguagePickerDialog`, `AboutDialog`). |
 
 All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
 

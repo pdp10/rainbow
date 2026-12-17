@@ -398,6 +398,7 @@ public final class Language {
 		words.put("yamlEditor", "YAML");
 		words.put("applyYaml", "Apply YAML");
 		words.put("dragDropHint", "Drop .yaml configuration file to load");
+		words.put("chooseLanguage", "Select Language...");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -871,4 +872,7 @@ public final class Language {
 	/** Returns localized YAML drag-and-drop prompt label.
 	 * @return localized text */
 	public static String getDragDropHint() { return word("dragDropHint"); }
+	/** Returns localized language picker menu item and dialog label.
+	 * @return localized text */
+	public static String getChooseLanguage() { return word("chooseLanguage"); }
 }

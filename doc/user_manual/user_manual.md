@@ -263,7 +263,7 @@ Selecting any language in the **Language** menu translates menus, buttons, toolt
 - **File:** New (`Ctrl+N`), Open (`Ctrl+O`), Open Example (`Linux Real-World` & `Classic & ICPP`), Save (`Ctrl+S`), Export (`*.md`), Export Statistics (`*.csv`), Save Gantt Snapshot (`*.png`), Configuration Summary, Exit.
 - **Simulation:** Random, Modify, Compare Policies... (`Ctrl+E`), Initial state (`Home`), Step backward (`←`), Play / Stop Auto-Play (`Space`), Step forward (`→`), Final state (`End`).
 - **Views:** Individual toggles for all 7 views, plus *Default layout* and *Maximum layout*.
-- **Language:** Switch between all 24 UI locales.
+- **Language:** Searchable picker (**Select Language...**) and alphabetized native-name submenus (`A – G`, `H – P`, `R – Z`) covering all 24 UI locales.
 - **Themes:** Toggle between *Light*, *Dark*, and *System* themes plus *Colorblind-Safe Palette*.
 - **Help:** Open this User Manual or view version, license, and contributor details via *About*.
 

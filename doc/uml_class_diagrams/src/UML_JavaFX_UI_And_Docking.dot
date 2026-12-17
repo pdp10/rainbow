@@ -42,6 +42,7 @@ digraph JavaFXArchitecture {
   SummaryDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Void&gt;»</FONT><BR/><B>SummaryDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ SummaryDialog(Window, Configuration)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
   UserManualDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Void&gt;»</FONT><BR/><B>UserManualDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ UserManualDialog(Window, Consumer)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
   AboutDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;Void&gt;»</FONT><BR/><B>AboutDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ AboutDialog(Window)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  LanguagePickerDialog [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><FONT POINT-SIZE="9" COLOR="#475569">«extends Dialog&lt;String&gt;»</FONT><BR/><B>LanguagePickerDialog</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">+ pick(Window, String) : Optional<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
 
   }
 
@@ -57,6 +58,7 @@ digraph JavaFXArchitecture {
   RainbowFXApp -> SummaryDialog [style=dashed, label=" opens"];
   RainbowFXApp -> UserManualDialog [style=dashed, label=" opens"];
   RainbowFXApp -> AboutDialog [style=dashed, label=" opens"];
+  RainbowFXApp -> LanguagePickerDialog [style=dashed, label=" opens"];
   RainbowFXApp -> I18n [style=dashed];
   RainbowFXApp -> FxIcons [style=dashed];
   RunningGraphPane -> ProcessColorPalette [style=dashed];

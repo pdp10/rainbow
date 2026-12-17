@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: Zastosuj YAML
   dragDropHint: Upuść plik .yaml, aby wczytać
+  chooseLanguage: Wybierz język...

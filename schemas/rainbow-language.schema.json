@@ -173,7 +173,8 @@
         "exportGanttPng",
         "yamlEditor",
         "applyYaml",
-        "dragDropHint"
+        "dragDropHint",
+        "chooseLanguage"
       ],
       "additionalProperties": false,
       "properties": {
@@ -802,6 +803,10 @@
           "minLength": 1
         },
         "dragDropHint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chooseLanguage": {
           "type": "string",
           "minLength": 1
         }

@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: YAML toepassen
   dragDropHint: Sleep een .yaml-bestand om te laden
+  chooseLanguage: Taal kiezen...

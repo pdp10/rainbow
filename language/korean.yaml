@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: YAML 적용
   dragDropHint: .yaml 설정 파일을 끌어다 놓으세요
+  chooseLanguage: 언어 선택...

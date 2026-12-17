@@ -243,6 +243,8 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getExportGanttPng().isEmpty());
 			assertNotNull(Language.getYamlEditor());
 			assertFalse(Language.getYamlEditor().isEmpty());
+			assertNotNull(Language.getChooseLanguage());
+			assertFalse(Language.getChooseLanguage().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
 				assertNotEquals("Speed (s)", Language.getPlaySpeed(),

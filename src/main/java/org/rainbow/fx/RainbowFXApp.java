@@ -4,7 +4,9 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +14,7 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.fx.dialogs.ComparePoliciesDialog;
+import org.rainbow.fx.dialogs.LanguagePickerDialog;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
@@ -98,6 +101,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private final ConfigurationFileService fileService = new ConfigurationFileService();
 	private final Map<String, CheckMenuItem> viewCheckItems = new LinkedHashMap<>();
+	private final Map<String, RadioMenuItem> languageMenuItems = new LinkedHashMap<>();
 
 	private Stage primaryStage;
 	private Scene scene;
@@ -219,6 +223,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			dockWorkspace.closeFloatingWindows();
 		}
 		viewCheckItems.clear();
+		languageMenuItems.clear();
 
 		runningGraphPane = new RunningGraphPane();
 		runningGraphPane.setOnTickClicked(this::seekToTick);
@@ -246,7 +251,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
 				FxIcons.panel("statistics", 16), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
-		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), buildScenarioBanner());
+		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), buildPolicyToolBar(), buildScenarioBanner());
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
@@ -319,19 +324,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				vProcs, vReady, vRes, vTerm, vStats, new SeparatorMenuItem(),
 				vDefaultLayout, vMaximumLayout);
 
-		Menu langMenu = boundMenu(Language::getLanguage);
-		ToggleGroup langGroup = new ToggleGroup();
-		for (Language.LanguageItem item : Language.getLanguages()) {
-			String label = item.getDisplayName().equals(item.getName())
-					? item.getName()
-					: item.getDisplayName() + " (" + item.getName() + ")";
-			RadioMenuItem rmi = new RadioMenuItem(label);
-			rmi.setGraphic(FxIcons.flag(item.getIconID(), 16));
-			rmi.setToggleGroup(langGroup);
-			rmi.setSelected(item.getName().equals(RainbowConfig.getLanguage()));
-			rmi.setOnAction(e -> switchLanguage(item.getName()));
-			langMenu.getItems().add(rmi);
-		}
+		Menu langMenu = buildLanguageMenu();
 
 		Menu themeMenu = boundMenu(Language::getThemes);
 		ToggleGroup themeGroup = new ToggleGroup();
@@ -405,56 +398,77 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Label speedLbl = new Label();
 		I18n.bind(speedLbl.textProperty(), () -> Language.getPlaySpeed() + ":");
 
+		return new ToolBar(
+				btnNew, btnOpen, btnSave, btnModify, btnRandom, btnSummary,
+				new Separator(),
+				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
+				new Label("Step:"), stepSpinner, speedLbl, speedSpinner);
+	}
+
+	private ToolBar buildPolicyToolBar() {
 		quickSchedCombo = new ComboBox<String>();
 		quickSchedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
-		quickSchedCombo.setPrefWidth(210);
+		quickSchedCombo.setPrefWidth(220);
 		quickSchedCombo.setTooltip(I18n.tooltip(Language::getSchedulingPolicy));
 		quickSchedCombo.setOnAction(e -> applyQuickToolbarOverride());
 
 		quickAssignCombo = new ComboBox<String>();
 		quickAssignCombo.getItems().setAll(RainbowConfig.getAssignmentPolicies());
-		quickAssignCombo.setPrefWidth(175);
+		quickAssignCombo.setPrefWidth(185);
 		quickAssignCombo.setTooltip(I18n.tooltip(Language::getAssignmentPolicy));
 		quickAssignCombo.setOnAction(e -> applyQuickToolbarOverride());
 
 		quickProtocolCombo = new ComboBox<ConcurrencyProtocol>();
 		quickProtocolCombo.getItems().setAll(ConcurrencyProtocol.values());
-		quickProtocolCombo.setPrefWidth(155);
+		quickProtocolCombo.setPrefWidth(165);
 		quickProtocolCombo.setTooltip(I18n.tooltip(Language::getLockProtocol));
 		quickProtocolCombo.setOnAction(e -> applyQuickToolbarOverride());
 
 		quickCoresSpinner = new Spinner<Integer>(1, 16, 1);
-		quickCoresSpinner.setPrefWidth(62);
+		quickCoresSpinner.setPrefWidth(68);
 		quickCoresSpinner.setTooltip(I18n.tooltip(Language::getCpuCores));
 		quickCoresSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
 
 		Label coresLbl = new Label();
 		I18n.bind(coresLbl.textProperty(), () -> Language.getCpuCores() + ":");
 
-		Button btnHelp = iconButton("help", "help", Language::getOpenHelpWindowTT, e -> openHelp());
-		Button btnAbout = iconButton("general", "logo2",
-				() -> Language.getAbout() + RainbowConfig.getApplicationName(),
-				e -> new AboutDialog(primaryStage).showAndWait());
-
-		Region spacer = new Region();
-		HBox.setHgrow(spacer, Priority.ALWAYS);
-
-		Button btnTheme = new Button("Dark".equalsIgnoreCase(RainbowConfig.getTheme()) ? "☀ Light" : "🌙 Dark");
-		btnTheme.setOnAction(e -> {
-			String next = "Dark".equalsIgnoreCase(RainbowConfig.getTheme()) ? "Light" : "Dark";
-			switchTheme(next);
-			btnTheme.setText("Dark".equalsIgnoreCase(next) ? "☀ Light" : "🌙 Dark");
-		});
-
 		return new ToolBar(
-				btnNew, btnOpen, btnSave, btnModify, btnRandom, btnSummary,
-				new Separator(),
-				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
-				new Label("Step:"), stepSpinner, speedLbl, speedSpinner,
-				new Separator(),
-				quickSchedCombo, quickAssignCombo, quickProtocolCombo, coresLbl, quickCoresSpinner,
-				spacer,
-				btnTheme, btnHelp, btnAbout);
+				quickSchedCombo, quickAssignCombo, quickProtocolCombo, coresLbl, quickCoresSpinner);
+	}
+
+	private Menu buildLanguageMenu() {
+		Menu langMenu = boundMenu(Language::getLanguage);
+		MenuItem mniPicker = boundMenuItem(Language::getChooseLanguage, null, e ->
+				LanguagePickerDialog.pick(primaryStage, RainbowConfig.getLanguage())
+						.ifPresent(this::switchLanguage));
+
+		Menu groupAG = new Menu("A – G");
+		Menu groupHP = new Menu("H – P");
+		Menu groupRZ = new Menu("R – Z");
+
+		List<Language.LanguageItem> sorted = new ArrayList<>(Arrays.asList(Language.getLanguages()));
+		sorted.sort(Comparator.comparing(Language.LanguageItem::getName, String.CASE_INSENSITIVE_ORDER));
+
+		ToggleGroup langGroup = new ToggleGroup();
+		for (Language.LanguageItem item : sorted) {
+			RadioMenuItem rmi = new RadioMenuItem(item.getDisplayName());
+			rmi.setToggleGroup(langGroup);
+			rmi.setSelected(item.getName().equals(RainbowConfig.getLanguage()));
+			rmi.setOnAction(e -> switchLanguage(item.getName()));
+			languageMenuItems.put(item.getName(), rmi);
+
+			char first = Character.toUpperCase(item.getName().charAt(0));
+			if (first <= 'G') {
+				groupAG.getItems().add(rmi);
+			} else if (first <= 'P') {
+				groupHP.getItems().add(rmi);
+			} else {
+				groupRZ.getItems().add(rmi);
+			}
+		}
+
+		langMenu.getItems().addAll(mniPicker, new SeparatorMenuItem(), groupAG, groupHP, groupRZ);
+		return langMenu;
 	}
 
 	private Menu buildExamplesMenu() {
@@ -1091,6 +1105,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private void switchLanguage(String languageName) {
 		Language.setLanguage(languageName);
 		RainbowConfig.saveLanguage(languageName);
+		RadioMenuItem matchedItem = languageMenuItems.get(RainbowConfig.getLanguage());
+		if (matchedItem != null) {
+			matchedItem.setSelected(true);
+		}
 		I18n.refresh();
 		updateTickLabel();
 		if (simulation != null) {

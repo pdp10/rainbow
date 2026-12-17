@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: YAMLを適用
   dragDropHint: .yaml 設定ファイルをドロップして読込
+  chooseLanguage: 言語を選択...

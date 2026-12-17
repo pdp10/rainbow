@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: Appliquer YAML
   dragDropHint: Déposer un fichier .yaml pour charger
+  chooseLanguage: Choisir la langue...

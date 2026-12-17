@@ -158,3 +158,4 @@ words:
   yamlEditor: YAML
   applyYaml: Använd YAML
   dragDropHint: Släpp .yaml-fil för att ladda
+  chooseLanguage: Välj språk...
