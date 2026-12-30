@@ -246,7 +246,7 @@ public final class Language {
 		words.put("deadlockSimulationTerminated", "Deadlock. Simulation terminated");
 		words.put("delay", "Delay (tenth of seconds)");
 		words.put("graphOfResourcesAssignment", "Resource assignment");
-		words.put("graphOfRunningProcesses", "Running processes graph");
+		words.put("graphOfRunningProcesses", "Execution timeline");
 		words.put("hideStatistics", "Hide statistics");
 		words.put("noQueue", "No queue");
 		words.put("process", "Process");

@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.10.4] - 2026-12-30
+
+### Changed
+- **Renamed Main Timeline View**: Renamed `"Running processes graph"` → **`"Execution timeline"`** in `Language.java` and `language/english.yaml`, giving the 3 default workspace views a cohesive profiler-style naming set (**`Execution timeline`**, **`Resource assignment`**, **`Statistics`**).
+
+---
+
 ## [4.10.3] - 2026-12-30
 
 ### Changed

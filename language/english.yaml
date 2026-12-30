@@ -12,7 +12,7 @@ words:
   deadlockSimulationTerminated: Deadlock. Simulation terminated
   delay: Delay (tenth of seconds)
   graphOfResourcesAssignment: Resource assignment
-  graphOfRunningProcesses: Running processes graph
+  graphOfRunningProcesses: Execution timeline
   hideStatistics: Hide statistics
   noQueue: No queue
   process: Process

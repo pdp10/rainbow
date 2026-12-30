@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json
-# Updated on: 2026-12-30T17:06:23.717915604Z
+# Updated on: 2026-12-30T18:11:04.822886702Z
 version: '2.0'
 application_name: Rainbow 4.10.3
 bounds:
@@ -17,5 +17,5 @@ bounds:
   number_levels_MF_policies: 10
 ui:
   language: English
-  theme: Light
+  theme: Dark
   look_and_feel: JavaFX
