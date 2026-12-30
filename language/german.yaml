@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Spielen Sie das automatische Aufstieg
   saveConfigurationTT: Speichern der Konfiguration
   setDelaySimulationTT: Stellen Sie die Verzögerung für die automatische Förderung der Simulation
-  stopAutomaticAdvancementTT: Stoppen Sie den automatischen Aufstieg
+  stopAutomaticAdvancementTT: Automatische Simulation pausieren
   abort: Abbrechen
   'no': Nein
   saveQ: Wollen Sie die Konfiguration?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-Verletzung
   comparePolicies: Verfahren vergleichen...
   openExample: Beispiel öffnen
-  playSpeed: Tempo (s)
+  playSpeed: Intervall (s)
   userManual: Benutzerhandbuch
   openExternally: Extern öffnen
   linuxExamples: Linux-Praxisbeispiele
   windowsExamples: Windows-Praxisbeispiele
   macosExamples: macOS-Praxisbeispiele
   realtimeExamples: Echtzeit & Sicherheitskritisch
-  classicExamples: Klassisch & ICPP
+  classicExamples: Klassisches CPU-Scheduling
+  resourceExamples: Ressourcenzuweisung & Deadlock
+  icppExamples: ICPP (Prioritätsgrenze)
   tickWord: Takt
   ticksUnit: Takte
   benchmarkDimension: 'Vergleichsdimension:'

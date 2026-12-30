@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Leker den automatisk avansement
   saveConfigurationTT: Untatt konfigurasjonen
   setDelaySimulationTT: Setter utsettelsen for den automatisk avansement av simuleringen
-  stopAutomaticAdvancementTT: Stanser den automatisk avansement
+  stopAutomaticAdvancementTT: Sett automatisk simulering på pause
   abort: Aborterer
   'no': Ingen
   saveQ: Gjør De sparer konfigurasjonen ?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-brudd
   comparePolicies: Sammenlign retningslinjer...
   openExample: Åpne eksempel
-  playSpeed: Hastighet (s)
+  playSpeed: Intervall (s)
   userManual: Brukerhåndbok
   openExternally: Åpne eksternt
   linuxExamples: Virkelige Linux-tilfeller
   windowsExamples: Virkelige Windows-tilfeller
   macosExamples: Virkelige macOS-tilfeller
   realtimeExamples: Sanntids- og sikkerhetskritiske
-  classicExamples: Klassisk og ICPP
+  classicExamples: Klassisk CPU-planlegging
+  resourceExamples: Ressurstildeling & vranglås
+  icppExamples: ICPP (Prioritetstak)
   tickWord: Tikk
   ticksUnit: Tikk
   benchmarkDimension: 'Sammenligningsdimensjon:'

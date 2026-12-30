@@ -34,11 +34,17 @@ public class Rainbow {
 	}
 
 	/**
-	 * Launches the Rainbow JavaFX desktop application.
+	 * Launches the Rainbow JavaFX desktop application, or runs the headless CLI when
+	 * headless flags (such as {@code --headless}, {@code --list-policies}, or
+	 * {@code --batch-stdin}) are supplied.
 	 *
-	 * @param args optional command-line arguments passed to the JavaFX runtime
+	 * @param args optional command-line arguments
 	 */
 	public static void main(String[] args) {
+		if (RainbowCli.shouldHandleArgs(args)) {
+			int exitCode = RainbowCli.run(args, System.in, System.out, System.err);
+			System.exit(exitCode);
+		}
 		RainbowFXApp.launchApp(args);
 	}
 }

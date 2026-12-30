@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Játszd az automatikus haladást
   saveConfigurationTT: Mentsd meg a konfigurációt
   setDelaySimulationTT: Állítsd be a késedelmet a szimulálás automatikus haladásának
-  stopAutomaticAdvancementTT: Állítsd le az automatikus haladást
+  stopAutomaticAdvancementTT: Automatikus szimuláció szüneteltetése
   abort: Felfüggesztés
   'no': Nem
   saveQ: Meg akarod menteni a konfigurációt?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP megsértés
   comparePolicies: Ütemezők összehasonlítása...
   openExample: Példa megnyitása
-  playSpeed: Sebesség (s)
+  playSpeed: Intervallum (s)
   userManual: Felhasználói kézikönyv
   openExternally: Megnyitás külsőleg
   linuxExamples: Valós Linux esetek
   windowsExamples: Valós Windows esetek
   macosExamples: Valós macOS esetek
   realtimeExamples: Valós idejű és biztonságkritikus
-  classicExamples: Klasszikus és ICPP
+  classicExamples: Klasszikus CPU-ütemezés
+  resourceExamples: Erőforrás-hozzárendelés és holtpont
+  icppExamples: ICPP (Prioritási plafon)
   tickWord: Ütem
   ticksUnit: Ütemek
   benchmarkDimension: 'Összehasonlítási szempont:'

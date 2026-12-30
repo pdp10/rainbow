@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Spela den automatisk befordran
   saveConfigurationTT: Spara den inställning
   setDelaySimulationTT: Sätta den försena för den automatisk befordran av den simulation
-  stopAutomaticAdvancementTT: Stopp den automatisk befordran
+  stopAutomaticAdvancementTT: Pausa automatisk simulering
   abort: Avbryta
   'no': Inga
   saveQ: Gör du vill till spara den inställning?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-överträdelse
   comparePolicies: Jämför scheman...
   openExample: Öppna exempel
-  playSpeed: Hastighet (s)
+  playSpeed: Intervall (s)
   userManual: Användarhandbok
   openExternally: Öppna externt
   linuxExamples: Verkliga Linux-fall
   windowsExamples: Verkliga Windows-fall
   macosExamples: Verkliga macOS-fall
   realtimeExamples: Realtids- och säkerhetskritiska
-  classicExamples: Klassisk & ICPP
+  classicExamples: Klassisk CPU-schemaläggning
+  resourceExamples: Resurstilldelning & dödläge
+  icppExamples: ICPP (Prioritetstak)
   tickWord: Tick
   ticksUnit: Tick
   benchmarkDimension: 'Jämförelsedimension:'

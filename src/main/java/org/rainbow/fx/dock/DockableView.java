@@ -45,6 +45,7 @@ public final class DockableView {
 	private final String id;
 	private final Supplier<String> titleSupplier;
 	private final Image iconImage;
+	private final Supplier<Node> iconFactory;
 	private final Node content;
 	private final DockWorkspace workspace;
 	private final Tab tab;
@@ -58,9 +59,21 @@ public final class DockableView {
 
 	DockableView(String id, Supplier<String> titleSupplier, ImageView icon, Node content,
 			DockWorkspace workspace, DockZone defaultZone) {
+		this(id, titleSupplier, icon != null ? icon.getImage() : null, null, content, workspace, defaultZone);
+	}
+
+	DockableView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory, Node content,
+			DockWorkspace workspace, DockZone defaultZone) {
+		this(id, titleSupplier, null, iconFactory, content, workspace, defaultZone);
+	}
+
+	private DockableView(String id, Supplier<String> titleSupplier, Image iconImage,
+			Supplier<Node> iconFactory, Node content,
+			DockWorkspace workspace, DockZone defaultZone) {
 		this.id = id;
 		this.titleSupplier = titleSupplier;
-		this.iconImage = icon != null ? icon.getImage() : null;
+		this.iconImage = iconImage;
+		this.iconFactory = iconFactory;
 		this.content = content;
 		this.workspace = workspace;
 		this.defaultZone = defaultZone;
@@ -77,7 +90,7 @@ public final class DockableView {
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.getStyleClass().add("dock-tab-header");
 
-		ImageView icon = createIconView();
+		Node icon = createIconNode();
 		if (icon != null) {
 			header.getChildren().add(icon);
 		}
@@ -123,7 +136,7 @@ public final class DockableView {
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.getStyleClass().add("dock-max-header");
 
-		ImageView icon = createIconView();
+		Node icon = createIconNode();
 		if (icon != null) {
 			header.getChildren().add(icon);
 		}
@@ -166,9 +179,22 @@ public final class DockableView {
 	}
 
 	/**
-	 * Creates a fresh scaled {@link ImageView} of this view's icon.
+	 * Creates a fresh icon {@link Node} for this view (either from its vector icon factory
+	 * or a scaled 16px {@link ImageView}).
 	 *
-	 * @return newly constructed 16px {@link ImageView}, or {@code null} if no icon is configured
+	 * @return newly constructed icon node, or {@code null} if no icon is configured
+	 */
+	public Node createIconNode() {
+		if (iconFactory != null) {
+			return iconFactory.get();
+		}
+		return createIconView();
+	}
+
+	/**
+	 * Creates a fresh scaled {@link ImageView} of this view's bitmap icon, if configured.
+	 *
+	 * @return newly constructed 16px {@link ImageView}, or {@code null} if no bitmap icon is configured
 	 */
 	public ImageView createIconView() {
 		if (iconImage == null) {

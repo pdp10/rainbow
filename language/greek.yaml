@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Παίξτε την αυτόματη πρόοδο
   saveConfigurationTT: Εκτός από τη διαμόρφωση
   setDelaySimulationTT: Θέστε την καθυστέρηση για την αυτόματη πρόοδο της προσομοίωσης
-  stopAutomaticAdvancementTT: Σταματήστε την αυτόματη πρόοδο
+  stopAutomaticAdvancementTT: Παύση αυτόματης προσομοίωσης
   abort: Αποβάλτε
   'no': Αριθ
   saveQ: Θέλετε να σώσετε τη διαμόρφωση;
@@ -136,14 +136,16 @@ words:
   icppViolation: Παραβίαση ICPP
   comparePolicies: Σύγκριση πολιτικών...
   openExample: Άνοιγμα παραδείγματος
-  playSpeed: Ταχύτητα (s)
+  playSpeed: Διάστημα (s)
   userManual: Εγχειρίδιο χρήστη
   openExternally: Άνοιγμα εξωτερικά
   linuxExamples: Πραγματικά σενάρια Linux
   windowsExamples: Πραγματικά σενάρια Windows
   macosExamples: Πραγματικά σενάρια macOS
   realtimeExamples: Πραγματικού χρόνου & κρίσιμα ασφαλείας
-  classicExamples: Κλασικά & ICPP
+  classicExamples: Κλασικός χρονοπρογραμματισμός CPU
+  resourceExamples: Ανάθεση πόρων & αδιέξοδο
+  icppExamples: ICPP (Ανώτατο όριο προτεραιότητας)
   tickWord: Βήμα
   ticksUnit: Βήματα
   benchmarkDimension: 'Διάσταση σύγκρισης:'

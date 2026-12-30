@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Alku automaattinen edistäminen
   saveConfigurationTT: Paitsi kokoonpano
   setDelaySimulationTT: Asento hidastaa ajaksi automaattinen edistäminen -lta simulointi
-  stopAutomaticAdvancementTT: Seis automaattinen edistäminen
+  stopAutomaticAdvancementTT: Keskeytä automaattinen simulointi
   abort: Kumoaminen
   'no': Ei
   saveQ: Ajaa te haluta jotta paitsi kokoonpano?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-rikkomus
   comparePolicies: Vertaa käytäntöjä...
   openExample: Avaa esimerkki
-  playSpeed: Nopeus (s)
+  playSpeed: Väli (s)
   userManual: Käyttöopas
   openExternally: Avaa ulkoisesti
   linuxExamples: Linux-tosielämä
   windowsExamples: Windows-tosielämä
   macosExamples: macOS-tosielämä
   realtimeExamples: Reaaliaikaiset ja turvakriittiset
-  classicExamples: Klassinen & ICPP
+  classicExamples: Klassinen CPU-vuoronnus
+  resourceExamples: Resurssien jako & lukkiutuma
+  icppExamples: ICPP (Prioriteettikatto)
   tickWord: Askel
   ticksUnit: Askeleet
   benchmarkDimension: 'Vertailu-ulottuvuus:'

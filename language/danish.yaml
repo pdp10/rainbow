@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Aktivere den automatisk arveforskud
   saveConfigurationTT: Opspare den konfiguration
   setDelaySimulationTT: Placere den ophold nemlig den automatisk arveforskud i den simulering
-  stopAutomaticAdvancementTT: Stop den automatisk arveforskud
+  stopAutomaticAdvancementTT: Sæt automatisk simulering på pause
   abort: Tilintetgøre
   'no': Ikke
   saveQ: Lave jer ville gerne opspare den konfiguration?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-overtrædelse
   comparePolicies: Sammenlign politikker...
   openExample: Åbn eksempel
-  playSpeed: Hastighed (s)
+  playSpeed: Interval (s)
   userManual: Brugermanual
   openExternally: Åbn eksternt
   linuxExamples: Virkelige Linux-eksempler
   windowsExamples: Virkelige Windows-eksempler
   macosExamples: Virkelige macOS-eksempler
   realtimeExamples: Realtids- og sikkerhedskritiske
-  classicExamples: Klassisk & ICPP
+  classicExamples: Klassisk CPU-planlægning
+  resourceExamples: Ressourcetildeling & Deadlock
+  icppExamples: ICPP (Prioritetsloft)
   tickWord: Tik
   ticksUnit: Tik
   benchmarkDimension: 'Benchmark-dimension:'

@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Main seperti kemajuan otomatis
   saveConfigurationTT: Menyelamatkan bentuk
   setDelaySimulationTT: Kumpulan kelambatan untuk seperti kemajuan otomatis pekerjaan tiruan
-  stopAutomaticAdvancementTT: Berhenti seperti kemajuan otomatis
+  stopAutomaticAdvancementTT: Jeda simulasi otomatis
   abort: Menggugurkan
   'no': Tidak
   saveQ: Melakukan kamu ingin untuk menyelamatkan bentuk
@@ -136,14 +136,16 @@ words:
   icppViolation: Pelanggaran ICPP
   comparePolicies: Bandingkan kebijakan...
   openExample: Buka contoh
-  playSpeed: Kecepatan (d)
+  playSpeed: Interval (d)
   userManual: Panduan Pengguna
   openExternally: Buka di luar aplikasi
   linuxExamples: Kasus Nyata Linux
   windowsExamples: Kasus Nyata Windows
   macosExamples: Kasus Nyata macOS
   realtimeExamples: Waktu Nyata & Kritis Keselamatan
-  classicExamples: Klasik & ICPP
+  classicExamples: Penjadwalan CPU Klasik
+  resourceExamples: Alokasi Sumber Daya & Deadlock
+  icppExamples: ICPP (Batas Prioritas)
   tickWord: Tik
   ticksUnit: Tik
   benchmarkDimension: 'Dimensi Tolok Ukur:'

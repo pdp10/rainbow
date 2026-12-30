@@ -272,9 +272,13 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getMacosExamples().isEmpty());
 			assertNotNull(Language.getRealtimeExamples());
 			assertFalse(Language.getRealtimeExamples().isEmpty());
+			assertNotNull(Language.getResourceExamples());
+			assertFalse(Language.getResourceExamples().isEmpty());
+			assertNotNull(Language.getIcppExamples());
+			assertFalse(Language.getIcppExamples().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
-				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
+				assertNotEquals("Interval (s)", Language.getPlaySpeed(),
 						"Expected localized playSpeed for " + item.getName());
 				assertNotEquals("Compare Policies...", Language.getComparePolicies(),
 						"Expected localized comparePolicies for " + item.getName());

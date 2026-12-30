@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Grają automatyczne wspieranie
   saveConfigurationTT: Ratują konfigurację
   setDelaySimulationTT: Komplet zwłoka dla automatycznego wspierania udawania
-  stopAutomaticAdvancementTT: Przerywają automatyczne wspieranie
+  stopAutomaticAdvancementTT: Wstrzymaj automatyczną symulację
   abort: Przerywać
   'no': Żaden
   saveQ: Robi wy potrzebujecie żeby ratować konfigurację?
@@ -136,14 +136,16 @@ words:
   icppViolation: Naruszenie ICPP
   comparePolicies: Porównaj polityki...
   openExample: Otwórz przykład
-  playSpeed: Prędkość (s)
+  playSpeed: Interwał (s)
   userManual: Podręcznik użytkownika
   openExternally: Otwórz zewnętrznie
   linuxExamples: Rzeczywiste przypadki Linux
   windowsExamples: Rzeczywiste przypadki Windows
   macosExamples: Rzeczywiste przypadki macOS
   realtimeExamples: Czas rzeczywisty i systemy krytyczne
-  classicExamples: Klasyczne i ICPP
+  classicExamples: Klasyczne szeregowanie CPU
+  resourceExamples: Przydział zasobów i zakleszczenie
+  icppExamples: ICPP (Sufit priorytetu)
   tickWord: Takt
   ticksUnit: Takty
   benchmarkDimension: 'Wymiar porównania:'

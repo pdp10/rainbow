@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Ludu la aŭtomatan progreson
   saveConfigurationTT: Konservi la agordon
   setDelaySimulationTT: Ŝanĝu la malfruo por la aŭtomata progreson de la simulado
-  stopAutomaticAdvancementTT: Haltu la aŭtomatan progreson
+  stopAutomaticAdvancementTT: Paŭzigi aŭtomatan simuladon
   abort: Haltu
   'no': Ne
   saveQ: Ĉu vi volas konservi la agordon?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-malobservo
   comparePolicies: Kompari politikojn...
   openExample: Malfermi ekzemplon
-  playSpeed: Rapido (s)
+  playSpeed: Intervalo (s)
   userManual: Uzantmanlibro
   openExternally: Malfermi ekstere
   linuxExamples: Linux realaj kazoj
   windowsExamples: Windows realaj kazoj
   macosExamples: macOS realaj kazoj
   realtimeExamples: Realtempaj kaj sekureckritikaj
-  classicExamples: Klasika & ICPP
+  classicExamples: Klasika CPU-vicigo
+  resourceExamples: Rimeda atribuo kaj blokiĝo
+  icppExamples: ICPP (Prioritata plafono)
   tickWord: Takto
   ticksUnit: Taktoj
   benchmarkDimension: 'Kompara dimensio:'

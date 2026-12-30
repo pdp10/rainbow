@@ -52,7 +52,7 @@ jobs:
           STAGE="dist/${PKG_DIR}"
           mkdir -p "${STAGE}/target" dist/out
           cp rainbow.sh rainbow.bat README.md RELEASE_NOTES.md LICENSE.txt "${STAGE}/"
-          cp -r config examples language doc schemas "${STAGE}/"
+          cp -r config examples language doc schemas python "${STAGE}/"
           cp target/rainbow-*-jar-with-dependencies.jar "${STAGE}/target/"
           tar -czf "dist/out/${PKG_DIR}.tar.gz" -C dist "${PKG_DIR}"
 
@@ -60,12 +60,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) { $env:GITHUB_REF_NAME.Substring(1) } else { "4.1.0" }
+          $version = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) { $env:GITHUB_REF_NAME.Substring(1) } else { "4.2.0" }
           $pkgDir = "rainbow-$version-${{ matrix.os_label }}"
           $stage = "dist/$pkgDir"
           New-Item -ItemType Directory -Force -Path "$stage/target", "dist/out" | Out-Null
           Copy-Item rainbow.sh, rainbow.bat, README.md, RELEASE_NOTES.md, LICENSE.txt "$stage/"
-          Copy-Item -Recurse config, examples, language, doc, schemas "$stage/"
+          Copy-Item -Recurse config, examples, language, doc, schemas, python "$stage/"
           Copy-Item target/rainbow-*-jar-with-dependencies.jar "$stage/target/"
           Compress-Archive -Path "$stage" -DestinationPath "dist/out/$pkgDir.zip"
 

@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Ga automatisch verder
   saveConfigurationTT: Sla de configuratie op
   setDelaySimulationTT: Stel het delay in voor het automatisch verdergaan van de simulatie
-  stopAutomaticAdvancementTT: Stop het automatisch verdergaan
+  stopAutomaticAdvancementTT: Automatische simulatie pauzeren
   abort: Afbreken
   'no': Nee
   saveQ: Wilt U de configuratie opslaan?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP-schending
   comparePolicies: Beleid vergelijken...
   openExample: Voorbeeld openen
-  playSpeed: Snelheid (s)
+  playSpeed: Interval (s)
   userManual: Gebruikershandleiding
   openExternally: Extern openen
   linuxExamples: Linux-praktijkcases
   windowsExamples: Windows-praktijkcases
   macosExamples: macOS-praktijkcases
   realtimeExamples: Realtime & veiligheidskritisch
-  classicExamples: Klassiek & ICPP
+  classicExamples: Klassieke CPU-scheduling
+  resourceExamples: Resourcetoewijzing & deadlock
+  icppExamples: ICPP (Prioriteitsplafond)
   tickWord: Tik
   ticksUnit: Tikken
   benchmarkDimension: 'Benchmarkdimensie:'

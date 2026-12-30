@@ -136,6 +136,26 @@ public final class DockWorkspace extends BorderPane {
 		return view;
 	}
 
+	/**
+	 * Registers a view with a reactive localized title supplier and a vector icon factory.
+	 *
+	 * @param id            unique stable view identifier
+	 * @param titleSupplier reactive supplier for tab, bar, and floating stage titles
+	 * @param iconFactory   factory creating fresh icon {@link Node} instances per container
+	 * @param content       JavaFX content node for the view
+	 * @param defaultSlot   default quadrant for initial and reset layouts
+	 * @return the registered {@link DockableView}
+	 */
+	public DockableView registerView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory,
+			Node content, ZoneSlot defaultSlot) {
+		DockZone zone = zoneFor(defaultSlot);
+		DockableView view = new DockableView(id, titleSupplier, iconFactory, content, this, zone);
+		views.put(id, view);
+		zone.addView(view);
+		refreshLayout();
+		return view;
+	}
+
 	private ZoneSlot slotFor(DockZone zone) {
 		if (zone == topLeft) {
 			return ZoneSlot.TOP_LEFT;
@@ -515,7 +535,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(layoutFile.getParent());
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 4.1.0 Workspace Layout");
+			props.store(out, "Rainbow 4.2.0 Workspace Layout");
 		}
 	}
 
@@ -645,7 +665,7 @@ public final class DockWorkspace extends BorderPane {
 		minimizedBar.getChildren().clear();
 		for (DockableView view : views.values()) {
 			if (view.isOpen() && view.isMinimized()) {
-				Button restoreBtn = new Button("", view.createIconView());
+				Button restoreBtn = new Button("", view.createIconNode());
 				I18n.bind(restoreBtn.textProperty(), view.getTitleSupplier());
 				restoreBtn.getStyleClass().add("dock-min-restore-btn");
 				restoreBtn.setOnAction(e -> restoreMinimizedView(view));

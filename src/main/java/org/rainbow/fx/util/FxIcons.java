@@ -1,15 +1,100 @@
 package org.rainbow.fx.util;
 
 import java.net.URL;
+import java.util.Map;
+import javafx.scene.Node;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.SVGPath;
 
 /**
- * Loads application, navigation, panel, and flag icons as JavaFX nodes.
+ * Loads application, vector, navigation, panel, and flag icons as JavaFX nodes.
+ * <p>
+ * Toolbar, menu, and dock tab icons use resolution-independent, CSS-themed SVG vector shapes
+ * ({@link #vector(String, int)} / {@link #accentVector(String, int)}) so they stay razor-sharp
+ * on HiDPI displays and automatically adapt to Light and Dark themes.
  */
 public final class FxIcons {
 
+	private static final Map<String, String> SVG_PATHS = Map.ofEntries(
+			// File & configuration actions (24x24 viewBox)
+			Map.entry("new", "M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 14h-3v3h-2v-3H8v-2h3v-3h2v3h3v2zm-3-7V3.5L18.5 9H13z"),
+			Map.entry("open", "M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"),
+			Map.entry("save", "M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"),
+			Map.entry("edit", "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"),
+			Map.entry("random", "M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"),
+			Map.entry("summary", "M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"),
+			Map.entry("export", "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"),
+			Map.entry("exit", "M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"),
+			// Simulation transport controls (Jump Start | Step Back | Play / Pause | Step Forward | Jump End)
+			Map.entry("start", "M6 6h2v12H6V6zm3.5 6l8.5 6V6l-8.5 6z"),
+			Map.entry("backward", "M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"),
+			Map.entry("play", "M8 5v14l11-7z"),
+			Map.entry("pause", "M6 19h4V5H6v14zm8-14v14h4V5h-4z"),
+			Map.entry("forward", "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"),
+			Map.entry("end", "M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"),
+			// Dockable views & charts
+			Map.entry("gantt", "M3 5h9v3H3V5zm4 5h11v3H7v-3zm-2 5h8v3H5v-3zm10-10h6v3h-6V5zm0 10h6v3h-6v-3z"),
+			Map.entry("graph", "M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"),
+			Map.entry("table", "M3 5v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2zm8 14H5v-4h6v4zm0-6H5V9h6v4zm8 6h-6v-4h6v4zm0-6h-6V9h6v4zm0-6H5V5h14v2z"),
+			Map.entry("stats", "M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z"),
+			Map.entry("image", "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"),
+			// Help & about
+			Map.entry("help", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"),
+			Map.entry("info", "M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z")
+	);
+
 	private FxIcons() {
+	}
+
+	/**
+	 * Creates a crisp, theme-aware vector icon node from a built-in SVG path.
+	 *
+	 * @param name built-in vector icon key (for example {@code "play"}, {@code "pause"}, {@code "gantt"})
+	 * @param size target square bounding-box size in pixels
+	 * @return styled JavaFX {@link Node} suitable for buttons, menu items, and dock tabs
+	 */
+	public static Node vector(String name, int size) {
+		return createVector(name, size, "fx-vector-icon");
+	}
+
+	/**
+	 * Creates an accent-colored vector icon node (used for primary transport controls such as Play/Pause).
+	 *
+	 * @param name built-in vector icon key
+	 * @param size target square bounding-box size in pixels
+	 * @return accent-styled JavaFX {@link Node}
+	 */
+	public static Node accentVector(String name, int size) {
+		return createVector(name, size, "fx-vector-icon-accent");
+	}
+
+	private static Node createVector(String name, int size, String styleClass) {
+		String pathData = SVG_PATHS.get(name);
+		if (pathData == null) {
+			return null;
+		}
+		SVGPath shape = new SVGPath();
+		shape.setContent(pathData);
+
+		Region icon = new Region();
+		icon.setShape(shape);
+		icon.setScaleShape(true);
+		icon.setCenterShape(true);
+		icon.getStyleClass().add(styleClass);
+
+		double glyphDim = Math.max(10.0, size * 0.85);
+		icon.setMinSize(glyphDim, glyphDim);
+		icon.setPrefSize(glyphDim, glyphDim);
+		icon.setMaxSize(glyphDim, glyphDim);
+
+		StackPane box = new StackPane(icon);
+		box.setMinSize(size, size);
+		box.setPrefSize(size, size);
+		box.setMaxSize(size, size);
+		return box;
 	}
 
 	/**
@@ -28,7 +113,7 @@ public final class FxIcons {
 	 * Creates a scaled {@link ImageView} for the requested icon resource.
 	 *
 	 * @param category icon folder category
-	 * @param name     base icon filename without {@code .png}
+	 * @param name     base icon filename without {@code .png} extension
 	 * @param size     target width and height in pixels
 	 * @return configured {@link ImageView}, or {@code null} if the resource was not found
 	 */

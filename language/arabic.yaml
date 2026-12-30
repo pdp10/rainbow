@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: لعبت التقدم آليّة
   saveConfigurationTT: باستثناء التشكيل
   setDelaySimulationTT: ثبتت ال يؤخّر للتقدم آليّة من المحاكاة
-  stopAutomaticAdvancementTT: توقّفت التقدم آليّة
+  stopAutomaticAdvancementTT: إيقاف المحاكاة التلقائية مؤقتاً
   abort: '[أبورت]'
   'no': رفض
   saveQ: أنت تريد أن ينقذ التشكيل ؟
@@ -136,14 +136,16 @@ words:
   icppViolation: مخالفة ICPP
   comparePolicies: مقارنة السياسات...
   openExample: فتح مثال
-  playSpeed: السرعة (ث)
+  playSpeed: الفاصل (ث)
   userManual: دليل المستخدم
   openExternally: فتح خارجياً
   linuxExamples: حالات Linux الواقعية
   windowsExamples: حالات Windows الواقعية
   macosExamples: حالات macOS الواقعية
   realtimeExamples: الوقت الحقيقي والأنظمة الحرجة للسلامة
-  classicExamples: الكلاسيكية و ICPP
+  classicExamples: جدولة المعالج الكلاسيكية
+  resourceExamples: تخصيص الموارد والجمود
+  icppExamples: بروتوكول سقف الأولوية (ICPP)
   tickWord: نبضة
   ticksUnit: نبضات
   benchmarkDimension: 'بُعد المقارنة:'

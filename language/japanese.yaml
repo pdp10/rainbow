@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: 自動進歩をしなさい
   saveConfigurationTT: 構成を除けば
   setDelaySimulationTT: シミュレーションの自動進歩のための遅れを置きなさい
-  stopAutomaticAdvancementTT: 自動進歩を停止しなさい
+  stopAutomaticAdvancementTT: 自動シミュレーションを一時停止
   abort: 飛行中止
   'no': いいえ
   saveQ: 構成を救いたいと思うか。
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP 違反
   comparePolicies: ポリシーを比較...
   openExample: サンプルを開く
-  playSpeed: 速度 (秒)
+  playSpeed: 間隔 (秒)
   userManual: ユーザーマニュアル
   openExternally: 外部で開く
   linuxExamples: Linux 実例
   windowsExamples: Windows 実例
   macosExamples: macOS 実例
   realtimeExamples: リアルタイム・安全重要システム
-  classicExamples: 従来・ICPP
+  classicExamples: クラシック CPU スケジューリング
+  resourceExamples: リソース割り当て・デッドロック
+  icppExamples: ICPP（優先度上限）
   tickWord: ティック
   ticksUnit: ティック
   benchmarkDimension: 'ベンチマーク軸:'

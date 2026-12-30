@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Запустити автоматичне відтворення
   saveConfigurationTT: Зберегти конфігурацію
   setDelaySimulationTT: Встановити затримку для автоматичного відтворення сеансу моделювання
-  stopAutomaticAdvancementTT: Припинити автоматичне відтворення
+  stopAutomaticAdvancementTT: Призупинити автоматичну симуляцію
   abort: Відміна
   'no': Ні
   saveQ: Зберегти кофігурацію?
@@ -136,14 +136,16 @@ words:
   icppViolation: Порушення ICPP
   comparePolicies: Порівняти політики...
   openExample: Відкрити приклад
-  playSpeed: Швидкість (с)
+  playSpeed: Інтервал (с)
   userManual: Посібник користувача
   openExternally: Відкрити зовні
   linuxExamples: Реальні сценарії Linux
   windowsExamples: Реальні сценарії Windows
   macosExamples: Реальні сценарії macOS
   realtimeExamples: Реального часу та критично важливі
-  classicExamples: Класика та ICPP
+  classicExamples: Класичне планування CPU
+  resourceExamples: Розподіл ресурсів і взаємоблокування
+  icppExamples: ICPP (Стеля пріоритету)
   tickWord: Такт
   ticksUnit: Такти
   benchmarkDimension: 'Вимір порівняння:'

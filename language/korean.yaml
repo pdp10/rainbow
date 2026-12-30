@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: 자동 전진을 하십시요
   saveConfigurationTT: 윤곽를 제외하고
   setDelaySimulationTT: 가장의 자동 전진을 위해 지연을 놓으십시요
-  stopAutomaticAdvancementTT: 자동 전진을 멈추십시요
+  stopAutomaticAdvancementTT: 자동 시뮬레이션 일시 정지
   abort: 비행 중지
   'no': 아니다
   saveQ: 너는 윤곽을 저장하고는가 싶는가?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP 위반
   comparePolicies: 정책 비교...
   openExample: 예제 열기
-  playSpeed: 속도 (초)
+  playSpeed: 간격 (초)
   userManual: 사용자 매뉴얼
   openExternally: 외부에서 열기
   linuxExamples: Linux 실제 사례
   windowsExamples: Windows 실제 사례
   macosExamples: macOS 실제 사례
   realtimeExamples: 실시간 및 안전 필수 시스템
-  classicExamples: 기존 및 ICPP
+  classicExamples: 클래식 CPU 스케줄링
+  resourceExamples: 자원 할당 및 교착 상태
+  icppExamples: ICPP (우선순위 상한)
   tickWord: 틱
   ticksUnit: 틱
   benchmarkDimension: '벤치마크 기준:'

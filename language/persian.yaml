@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: بازی پیشرفت خودکار
   saveConfigurationTT: پیکربندی ذخیره بنمایید
   setDelaySimulationTT: تاخیربرای پیشرفت خودکارشبیه سازی تعیین کنید
-  stopAutomaticAdvancementTT: پیشرفت خودکارتوقف کنید
+  stopAutomaticAdvancementTT: توقف موقت شبیه‌سازی خودکار
   abort: ناقص بگذارید
   'no': نه
   saveQ: شمامی خواهیدکه پیکربندی ؟ذخیره بنمایید
@@ -136,14 +136,16 @@ words:
   icppViolation: نقض ICPP
   comparePolicies: مقایسه سیاست‌ها...
   openExample: باز کردن مثال
-  playSpeed: سرعت (ثانیه)
+  playSpeed: فاصله (ثانیه)
   userManual: راهنمای کاربر
   openExternally: باز کردن در برنامه بیرونی
   linuxExamples: نمونه‌های واقعی لینوکس
   windowsExamples: نمونه‌های واقعی ویندوز
   macosExamples: نمونه‌های واقعی macOS
   realtimeExamples: بیدرنگ و سیستم‌های حیاتی ایمنی
-  classicExamples: کلاسیک و ICPP
+  classicExamples: زمان‌بندی کلاسیک CPU
+  resourceExamples: تخصیص منابع و بن‌بست
+  icppExamples: ICPP (سقف اولویت)
   tickWord: گام
   ticksUnit: گام‌ها
   benchmarkDimension: 'بُعد مقایسه:'

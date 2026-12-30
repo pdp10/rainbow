@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: 演奏自动推进
   saveConfigurationTT: 之外配置
   setDelaySimulationTT: 设置延迟为模仿的自动推进
-  stopAutomaticAdvancementTT: 停止自动推进
+  stopAutomaticAdvancementTT: 暂停自动模拟
   abort: 放弃
   'no': 不
   saveQ: 您想要保存配置吗?
@@ -136,14 +136,16 @@ words:
   icppViolation: ICPP 违规
   comparePolicies: 对比策略...
   openExample: 打开示例
-  playSpeed: 速度 (秒)
+  playSpeed: 间隔 (秒)
   userManual: 用户手册
   openExternally: 外部打开
   linuxExamples: Linux 实际案例
   windowsExamples: Windows 实际案例
   macosExamples: macOS 实际案例
   realtimeExamples: 实时与安全关键系统
-  classicExamples: 经典与 ICPP
+  classicExamples: 经典 CPU 调度
+  resourceExamples: 资源分配与死锁
+  icppExamples: ICPP（优先级天花板）
   tickWord: 时钟步
   ticksUnit: 时钟步
   benchmarkDimension: 基准维度：

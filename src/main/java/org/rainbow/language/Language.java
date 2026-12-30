@@ -298,10 +298,10 @@ public final class Language {
 		words.put("moveToInitialStateTT", "Move to the initial state");
 		words.put("openConfigurationTT", "Open the configuration panel to start a new simulation");
 		words.put("openHelpWindowTT", "Open the help window");
-		words.put("playAutomaticAdvancementTT", "Play the automatic advancement");
+		words.put("playAutomaticAdvancementTT", "Play automatic simulation");
 		words.put("saveConfigurationTT", "Save the configuration");
 		words.put("setDelaySimulationTT", "Set the step size for simulation advancement");
-		words.put("stopAutomaticAdvancementTT", "Stop the automatic advancement");
+		words.put("stopAutomaticAdvancementTT", "Pause automatic simulation");
 		words.put("lafTT", "Theme applied immediately");
 
 		words.put("abort", "Abort");
@@ -377,14 +377,16 @@ public final class Language {
 		words.put("icppViolation", "ICPP Violation");
 		words.put("comparePolicies", "Compare policies...");
 		words.put("openExample", "Open example");
-		words.put("playSpeed", "Speed (s)");
+		words.put("playSpeed", "Interval (s)");
 		words.put("userManual", "User Manual");
 		words.put("openExternally", "Open Externally");
 		words.put("linuxExamples", "Linux Real-World");
 		words.put("windowsExamples", "Windows Real-World");
 		words.put("macosExamples", "macOS Real-World");
 		words.put("realtimeExamples", "Real-Time & Safety-Critical");
-		words.put("classicExamples", "Classic & ICPP");
+		words.put("classicExamples", "Classic CPU Scheduling");
+		words.put("resourceExamples", "Resource Assignment & Deadlock");
+		words.put("icppExamples", "ICPP (Priority Ceiling)");
 		words.put("tickWord", "Tick");
 		words.put("ticksUnit", "Ticks");
 		words.put("benchmarkDimension", "Benchmark Dimension:");
@@ -855,9 +857,15 @@ public final class Language {
 	/** Returns localized real-time &amp; safety-critical examples submenu label.
 	 * @return localized text */
 	public static String getRealtimeExamples() { return word("realtimeExamples"); }
-	/** Returns localized classic &amp; ICPP examples submenu label.
+	/** Returns localized classic CPU scheduling examples submenu label.
 	 * @return localized text */
 	public static String getClassicExamples() { return word("classicExamples"); }
+	/** Returns localized resource assignment &amp; deadlock examples submenu label.
+	 * @return localized text */
+	public static String getResourceExamples() { return word("resourceExamples"); }
+	/** Returns localized ICPP priority ceiling examples submenu label.
+	 * @return localized text */
+	public static String getIcppExamples() { return word("icppExamples"); }
 	/** Returns localized singular simulation tick label.
 	 * @return localized text */
 	public static String getTickWord() { return word("tickWord"); }

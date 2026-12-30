@@ -241,19 +241,19 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		dockWorkspace = new DockWorkspace();
 		dockWorkspace.registerView(VIEW_RUNNING, Language::getGraphOfRunningProcesses,
-				FxIcons.panel("function", 16), runningGraphPane, ZoneSlot.TOP_LEFT);
+				() -> FxIcons.vector("gantt", 15), runningGraphPane, ZoneSlot.TOP_LEFT);
 		dockWorkspace.registerView(VIEW_RAG, Language::getGraphOfResourcesAssignment,
-				FxIcons.panel("shapegraph", 16), resourcesGraphPane, ZoneSlot.TOP_RIGHT);
+				() -> FxIcons.vector("graph", 15), resourcesGraphPane, ZoneSlot.TOP_RIGHT);
 		dockWorkspace.registerView(VIEW_PROCESSES, Language::getProcesses,
-				FxIcons.panel("table", 16), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT);
+				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT);
 		dockWorkspace.registerView(VIEW_READY, Language::getReadyQueue,
-				FxIcons.panel("table", 16), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT);
+				() -> FxIcons.vector("table", 15), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT);
 		dockWorkspace.registerView(VIEW_RESOURCES, Language::getResources,
-				FxIcons.panel("table", 16), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT);
+				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT);
 		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
-				FxIcons.panel("table", 16), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT);
+				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT);
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
-				FxIcons.panel("statistics", 16), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
+				() -> FxIcons.vector("stats", 15), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
 		VBox topChrome = new VBox(
 				buildMenuBar(), buildToolBar(), buildPolicyToolBar(), buildExplainerBar(), buildScenarioBanner());
@@ -276,18 +276,18 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private MenuBar buildMenuBar() {
 		Menu fileMenu = boundMenu(Language::getFile);
-		MenuItem mniNew = boundMenuItem(Language::getNewConfiguration, FxIcons.general("new_16", 16), e -> createConfiguration());
+		MenuItem mniNew = boundMenuItem(Language::getNewConfiguration, FxIcons.vector("new", 15), e -> createConfiguration());
 		mniNew.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
-		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.general("open_16", 16), e -> openConfigurationFile());
+		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.vector("open", 15), e -> openConfigurationFile());
 		mniOpen.setAccelerator(new KeyCodeCombination(KeyCode.O, KeyCombination.SHORTCUT_DOWN));
 		Menu mniExamples = buildExamplesMenu();
-		mniSave = boundMenuItem(Language::getSave, FxIcons.general("save_16", 16), e -> saveConfiguration());
+		mniSave = boundMenuItem(Language::getSave, FxIcons.vector("save", 15), e -> saveConfiguration());
 		mniSave.setAccelerator(new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN));
-		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.general("save_16", 16), e -> exportMarkdown());
-		mniExportCsv = boundMenuItem(Language::getExportCsv, FxIcons.panel("statistics", 16), e -> exportCsv());
-		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.panel("function", 16), e -> exportGanttPng());
-		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.general("summary_16", 16), e -> showSummary());
-		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.general("exit_16", 16), e -> {
+		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.vector("export", 15), e -> exportMarkdown());
+		mniExportCsv = boundMenuItem(Language::getExportCsv, FxIcons.vector("stats", 15), e -> exportCsv());
+		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportGanttPng());
+		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.vector("summary", 15), e -> showSummary());
+		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
 			if (confirmSaveIfDirty()) {
 				stopAutoPlay();
 				saveLayoutQuietly();
@@ -302,15 +302,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
-		MenuItem mniRandom = boundMenuItem(Language::getRandomLabel, FxIcons.general("reload", 16), e -> createRandomConfiguration());
-		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.general("edit_16", 16), e -> modifyConfiguration());
-		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.panel("statistics", 16), e -> showCompareDialog());
+		MenuItem mniRandom = boundMenuItem(Language::getRandomLabel, FxIcons.vector("random", 15), e -> createRandomConfiguration());
+		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.vector("edit", 15), e -> modifyConfiguration());
+		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.vector("stats", 15), e -> showCompareDialog());
 		mniCompare.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN));
-		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.navigation("begin_16", 16), e -> simStart());
-		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.navigation("backward_16", 16), e -> simBackward());
-		mniPlayStop = boundMenuItem(Language::getPlayAutomaticAdvancementTT, FxIcons.navigation("playb_16", 16), e -> toggleAutoPlay());
-		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.navigation("forward_16", 16), e -> simForward());
-		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.navigation("end_16", 16), e -> simEnd());
+		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.vector("start", 15), e -> simStart());
+		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.vector("backward", 15), e -> simBackward());
+		mniPlayStop = boundMenuItem(Language::getPlayAutomaticAdvancementTT, FxIcons.accentVector("play", 15), e -> toggleAutoPlay());
+		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.vector("forward", 15), e -> simForward());
+		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.vector("end", 15), e -> simEnd());
 		simMenu.getItems().addAll(mniRandom, mniModify, mniCompare, new SeparatorMenuItem(),
 				mniStart, mniBack, mniPlayStop, mniForward, mniEnd);
 
@@ -358,27 +358,27 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		themeMenu.getItems().addAll(tLight, tDark, tSystem, new SeparatorMenuItem(), mniColorblind);
 
 		Menu helpMenu = boundMenu(Language::getHelp);
-		MenuItem mniDocs = boundMenuItem(Language::getHelp, FxIcons.help("help_16", 16), e -> openHelp());
+		MenuItem mniDocs = boundMenuItem(Language::getHelp, FxIcons.vector("help", 15), e -> openHelp());
 		MenuItem mniAbout = boundMenuItem(() -> Language.getAbout() + RainbowConfig.getApplicationName(),
-				FxIcons.help("info_16", 16), e -> new AboutDialog(primaryStage).showAndWait());
+				FxIcons.vector("info", 15), e -> new AboutDialog(primaryStage).showAndWait());
 		helpMenu.getItems().addAll(mniDocs, mniAbout);
 
 		return new MenuBar(fileMenu, simMenu, viewsMenu, langMenu, themeMenu, helpMenu);
 	}
 
 	private ToolBar buildToolBar() {
-		Button btnNew = iconButton("general", "new", Language::getOpenConfigurationTT, e -> createConfiguration());
-		Button btnOpen = iconButton("general", "open", Language::getLoadSavedConfigurationTT, e -> openConfigurationFile());
-		btnSave = iconButton("general", "save", Language::getSaveConfigurationTT, e -> saveConfiguration());
-		btnModify = iconButton("general", "edit", Language::getModifyConfigurationTT, e -> modifyConfiguration());
-		Button btnRandom = iconButton("general", "reload", Language::getRandomLabel, e -> createRandomConfiguration());
-		btnSummary = iconButton("general", "summary", Language::getConfigurationSummary, e -> showSummary());
+		Button btnNew = vectorButton("new", false, Language::getOpenConfigurationTT, e -> createConfiguration());
+		Button btnOpen = vectorButton("open", false, Language::getLoadSavedConfigurationTT, e -> openConfigurationFile());
+		btnSave = vectorButton("save", false, Language::getSaveConfigurationTT, e -> saveConfiguration());
+		btnModify = vectorButton("edit", false, Language::getModifyConfigurationTT, e -> modifyConfiguration());
+		Button btnRandom = vectorButton("random", false, Language::getRandomLabel, e -> createRandomConfiguration());
+		btnSummary = vectorButton("summary", false, Language::getConfigurationSummary, e -> showSummary());
 
-		btnStart = iconButton("navigation", "begin", Language::getMoveToInitialStateTT, e -> simStart());
-		btnBack = iconButton("navigation", "backward", Language::getMoveBackwardStepTT, e -> simBackward());
-		btnPlayStop = iconButton("navigation", "playb", Language::getPlayAutomaticAdvancementTT, e -> toggleAutoPlay());
-		btnForward = iconButton("navigation", "forward", Language::getMoveForwardStepTT, e -> simForward());
-		btnEnd = iconButton("navigation", "end", Language::getMoveToFinalStateTT, e -> simEnd());
+		btnStart = vectorButton("start", false, Language::getMoveToInitialStateTT, e -> simStart());
+		btnBack = vectorButton("backward", false, Language::getMoveBackwardStepTT, e -> simBackward());
+		btnPlayStop = vectorButton("play", true, Language::getPlayAutomaticAdvancementTT, e -> toggleAutoPlay());
+		btnForward = vectorButton("forward", false, Language::getMoveForwardStepTT, e -> simForward());
+		btnEnd = vectorButton("end", false, Language::getMoveToFinalStateTT, e -> simEnd());
 
 		stepSpinner = new Spinner<Integer>(1, 50, 1);
 		stepSpinner.setPrefWidth(68);
@@ -494,6 +494,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu macosMenu = boundMenu(Language::getMacosExamples);
 		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
 		Menu classicMenu = boundMenu(Language::getClassicExamples);
+		Menu resourceMenu = boundMenu(Language::getResourceExamples);
+		Menu icppMenu = boundMenu(Language::getIcppExamples);
 		File dir = new File("examples");
 		File[] yamlFiles = dir.listFiles((d, n) -> n.endsWith(".yaml") || n.endsWith(".yml"));
 		if (yamlFiles != null) {
@@ -510,12 +512,21 @@ public class RainbowFXApp extends Application implements SimulationListener {
 					macosMenu.getItems().add(item);
 				} else if (name.startsWith("realtime-")) {
 					realtimeMenu.getItems().add(item);
+				} else if (name.startsWith("scheduler_icpp-")) {
+					icppMenu.getItems().add(item);
+				} else if (name.startsWith("scheduler_assign_")
+						|| name.equals("deadlock.yaml")
+						|| name.equals("maxi-simulation.yaml")) {
+					resourceMenu.getItems().add(item);
 				} else {
 					classicMenu.getItems().add(item);
 				}
 			}
 		}
-		examplesMenu.getItems().addAll(linuxMenu, windowsMenu, macosMenu, realtimeMenu, classicMenu);
+		examplesMenu.getItems().addAll(
+				linuxMenu, windowsMenu, macosMenu, realtimeMenu,
+				new SeparatorMenuItem(),
+				classicMenu, resourceMenu, icppMenu);
 		return examplesMenu;
 	}
 
@@ -575,10 +586,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return item;
 	}
 
-	private static Button iconButton(String cat, String icon, Supplier<String> tipSupplier,
+	private static Button vectorButton(String vectorName, boolean accent, Supplier<String> tipSupplier,
 			javafx.event.EventHandler<javafx.event.ActionEvent> action) {
 		Button btn = new Button();
-		btn.setGraphic(FxIcons.icon(cat, icon, 20));
+		btn.setGraphic(accent ? FxIcons.accentVector(vectorName, 18) : FxIcons.vector(vectorName, 18));
 		btn.setTooltip(I18n.tooltip(tipSupplier));
 		btn.setOnAction(action);
 		return btn;
@@ -1059,13 +1070,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void refreshPlayButtonAppearance() {
 		if (btnPlayStop != null) {
-			btnPlayStop.setGraphic(FxIcons.navigation(autoPlaying ? "stop" : "playb", 20));
+			btnPlayStop.setGraphic(FxIcons.accentVector(autoPlaying ? "pause" : "play", 18));
 			btnPlayStop.setTooltip(I18n.tooltip(autoPlaying
 					? Language::getStopAutomaticAdvancementTT
 					: Language::getPlayAutomaticAdvancementTT));
 		}
 		if (mniPlayStop != null) {
-			mniPlayStop.setGraphic(FxIcons.navigation(autoPlaying ? "stop_16" : "playb_16", 16));
+			mniPlayStop.setGraphic(FxIcons.accentVector(autoPlaying ? "pause" : "play", 15));
 			I18n.bind(mniPlayStop.textProperty(), autoPlaying
 					? Language::getStopAutomaticAdvancementTT
 					: Language::getPlayAutomaticAdvancementTT);

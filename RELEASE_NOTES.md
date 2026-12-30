@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.2.0] - 2026-12-30
+
+### Added
+- **Headless CLI & High-Throughput Batch Mode (`org.rainbow.main.RainbowCli`)**: Run simulations, policy benchmarks (`--compare cpu|assignment|protocols|smp`), JSON/CSV/Markdown exports, tick-by-tick timelines (`--timeline`), policy discovery (`--list-policies`), and persistent single-JVM JSONL streaming (`--batch-stdin`) without initializing JavaFX or a display server.
+- **Python SDK (`python/rainbow_sim`)**: Zero-dependency Python package (`RainbowClient`, `run_scenario`, `compare_policies`, `list_policies`, `batch_run`, optional `to_dataframe()`) with a runnable RMS/DMS/EDF/LLF schedulability sweep example (`python/examples/schedulability_sweep.py`) and automated Python test suite (`python/tests/test_rainbow_sim.py`).
+- **Categorized Example Submenus**: Split the 45-item `Classic & ICPP` submenu into **Classic CPU Scheduling**, **Resource Assignment & Deadlock**, and **ICPP (Priority Ceiling)** alongside **Linux**, **Windows**, **macOS**, and **Real-Time & Safety-Critical** across all 24 localized bundles.
+
+### Changed
+- **Modern Vector UI Icons & Brand Identity**: Replaced legacy 2006 glossy bitmap icons across the toolbar, menus, and 7 dockable tabs with resolution-independent, CSS-themed JavaFX vector `SVGPath` icons; updated Play/Stop to proper **Play / Pause (`▶` / `⏸`)** semantics; renamed `Speed (s)` to **`Interval (s)`** across all 24 locales; replaced the legacy photographic logo with a square geometric Gantt-bars icon (`rainbow_logo.svg` / `rainbow_logo.png` / `logo2.png`); and removed unused `splash.png`.
+
+---
+
 ## [4.1.0] - 2026-12-30
 
 ### Added

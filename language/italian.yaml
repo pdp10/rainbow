@@ -60,7 +60,7 @@ words:
   playAutomaticAdvancementTT: Attiva l'avanzamento automatico
   saveConfigurationTT: Salva la configurazione
   setDelaySimulationTT: Setta il passo di avanzamento della simulazione
-  stopAutomaticAdvancementTT: Disattiva l'avanzamento automatico
+  stopAutomaticAdvancementTT: Metti in pausa la simulazione automatica
   abort: Annulla
   'no': 'No'
   saveQ: Vuoi salvare la configurazione?
@@ -136,14 +136,16 @@ words:
   icppViolation: Violazione ICPP
   comparePolicies: Confronta politiche...
   openExample: Apri esempio
-  playSpeed: Velocità (s)
+  playSpeed: Intervallo (s)
   userManual: Manuale utente
   openExternally: Apri esternamente
   linuxExamples: Casi reali Linux
   windowsExamples: Casi reali Windows
   macosExamples: Casi reali macOS
   realtimeExamples: Tempo reale e sistemi critici
-  classicExamples: Classici e ICPP
+  classicExamples: Scheduling CPU classico
+  resourceExamples: Assegnazione risorse e deadlock
+  icppExamples: ICPP (Tetto di priorità)
   tickWord: Tick
   ticksUnit: Tick
   benchmarkDimension: 'Dimensione di confronto:'

@@ -252,3 +252,16 @@
 .dock-min-restore-btn:hover {
     -fx-background-color: #334155;
 }
+
+.fx-vector-icon {
+    -fx-background-color: #cbd5e1;
+}
+
+.fx-vector-icon-accent {
+    -fx-background-color: #60a5fa;
+}
+
+.button:disabled .fx-vector-icon,
+.button:disabled .fx-vector-icon-accent {
+    -fx-opacity: 0.35;
+}

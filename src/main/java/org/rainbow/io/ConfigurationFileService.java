@@ -508,7 +508,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		try (Writer output = new BufferedWriter(new OutputStreamWriter(
 				new FileOutputStream(file), StandardCharsets.UTF_8))) {
-			output.write("# Rainbow 4.1.0 Configuration\n");
+			output.write("# Rainbow 4.2.0 Configuration\n");
 			output.write("# Created on: " + Calendar.getInstance().getTime().toString() + "\n");
 			output.write(yamlBody);
 		}
