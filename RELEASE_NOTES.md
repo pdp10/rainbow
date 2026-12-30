@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.10.1] - 2026-12-30
+
+### Changed
+- **Consistent `Resources` Table Column Labels**: Renamed `"Assignment"` → **`"Held"`** and `"Blocked processes"` → **`"Queue"`** in the `Resources` table (`Language.java` & `language/english.yaml`) to match the `Resource assignment` Lock Cards terminology.
+
+---
+
 ## [4.10.0] - 2026-12-30
 
 ### Changed

@@ -234,11 +234,11 @@ public final class Language {
 
 	private static void setEnglishDefaults() {
 		words.clear();
-		words.put("assignment", "Assignment");
+		words.put("assignment", "Held");
 		words.put("averageResponseTime", "Average response time");
 		words.put("averageTurnAround", "Average turn around");
 		words.put("averageWaitingTime", "Average waiting time");
-		words.put("blockedProcesses", "Blocked processes");
+		words.put("blockedProcesses", "Queue");
 		words.put("configurationFile", "Configuration file (*.yaml, *.yml)");
 		words.put("cpuUsage", "CPU Usage");
 		words.put("cpuUsagePercentage", "CPU Usage (%)");
