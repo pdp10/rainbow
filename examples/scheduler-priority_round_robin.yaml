@@ -1,0 +1,33 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "Preemptive Priority Round Robin: Tiered Time-Sharing"
+  category: Classic CPU Scheduling
+  description: >
+    Combines priority tiers with Round Robin fairness within each tier (quantum = 2): equal-priority
+    foreground workers share the CPU fairly while a higher-priority alert task preempts both tiers
+    immediately on arrival.
+schedulingPolicy: Preemptive on Priority Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BgArchive
+    activationTime: 0
+    executionTime: 6
+    basePriority: 3
+  - name: AppWorker1
+    activationTime: 1
+    executionTime: 6
+    basePriority: 10
+  - name: AppWorker2
+    activationTime: 1
+    executionTime: 6
+    basePriority: 10
+  - name: CriticalAlert
+    activationTime: 4
+    executionTime: 3
+    basePriority: 20
+resources: []
+accesses: []

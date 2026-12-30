@@ -206,4 +206,5 @@ words:
   preemptions: "Préemptions"
   aiExamples: "IA et Clusters GPU"
   diagnosticsExamples: "Diagnostics et cas limites"
+  perfExamples: "Performance et tests de charge"
   fourQuadrantLayout: "Disposition 4 Quadrants"

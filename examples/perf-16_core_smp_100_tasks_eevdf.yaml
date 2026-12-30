@@ -1,0 +1,519 @@
+# Rainbow 4.17.0 Performance & Stress Testing Example
+version: "2.0"
+metadata:
+  title: "Stress: 100 Processes on 16 SMP Cores (Linux EEVDF + Overheads)"
+  category: Performance & Stress Testing
+  description: >
+    Maximum-scale SMP benchmark: 100 processes across all 16 CPU cores under Linux EEVDF
+    with non-zero contextSwitchCost (1t) and migrationCost (1t). Stresses multi-core dispatch,
+    SMP load-balance analytics, and Core Lanes timeline rendering.
+schedulingPolicy: Linux EEVDF (SCHED_OTHER 6.6+)
+assignmentPolicy: First In First Out
+timeSlice: 3
+concurrencyProtocol: NONE
+cpuCores: 16
+contextSwitchCost: 1
+migrationCost: 1
+processes:
+  - name: Worker_001
+    activationTime: 0
+    executionTime: 54
+    basePriority: 10
+    schedulingClass: SCHED_OTHER
+  - name: Worker_002
+    activationTime: 1
+    executionTime: 60
+    basePriority: 3
+    schedulingClass: SCHED_BATCH
+  - name: Worker_003
+    activationTime: 2
+    executionTime: 42
+    basePriority: -4
+    schedulingClass: SCHED_IDLE
+  - name: Worker_004
+    activationTime: 3
+    executionTime: 73
+    basePriority: 2
+    schedulingClass: SCHED_OTHER
+  - name: Worker_005
+    activationTime: 4
+    executionTime: 33
+    basePriority: 3
+    schedulingClass: SCHED_OTHER
+  - name: Worker_006
+    activationTime: 5
+    executionTime: 58
+    basePriority: 17
+    schedulingClass: SCHED_BATCH
+  - name: Worker_007
+    activationTime: 6
+    executionTime: 58
+    basePriority: -9
+    schedulingClass: SCHED_IDLE
+  - name: Worker_008
+    activationTime: 7
+    executionTime: 63
+    basePriority: 0
+    schedulingClass: SCHED_OTHER
+  - name: Worker_009
+    activationTime: 8
+    executionTime: 42
+    basePriority: -3
+    schedulingClass: SCHED_OTHER
+  - name: Worker_010
+    activationTime: 9
+    executionTime: 61
+    basePriority: 10
+    schedulingClass: SCHED_BATCH
+  - name: Worker_011
+    activationTime: 10
+    executionTime: 69
+    basePriority: 14
+    schedulingClass: SCHED_IDLE
+  - name: Worker_012
+    activationTime: 11
+    executionTime: 71
+    basePriority: 6
+    schedulingClass: SCHED_OTHER
+  - name: Worker_013
+    activationTime: 12
+    executionTime: 42
+    basePriority: 17
+    schedulingClass: SCHED_OTHER
+  - name: Worker_014
+    activationTime: 13
+    executionTime: 55
+    basePriority: 0
+    schedulingClass: SCHED_BATCH
+  - name: Worker_015
+    activationTime: 14
+    executionTime: 60
+    basePriority: -6
+    schedulingClass: SCHED_IDLE
+  - name: Worker_016
+    activationTime: 15
+    executionTime: 57
+    basePriority: 4
+    schedulingClass: SCHED_OTHER
+  - name: Worker_017
+    activationTime: 16
+    executionTime: 75
+    basePriority: 16
+    schedulingClass: SCHED_OTHER
+  - name: Worker_018
+    activationTime: 17
+    executionTime: 75
+    basePriority: 11
+    schedulingClass: SCHED_BATCH
+  - name: Worker_019
+    activationTime: 18
+    executionTime: 32
+    basePriority: 6
+    schedulingClass: SCHED_IDLE
+  - name: Worker_020
+    activationTime: 19
+    executionTime: 45
+    basePriority: 14
+    schedulingClass: SCHED_OTHER
+  - name: Worker_021
+    activationTime: 20
+    executionTime: 46
+    basePriority: 4
+    schedulingClass: SCHED_OTHER
+  - name: Worker_022
+    activationTime: 21
+    executionTime: 60
+    basePriority: 17
+    schedulingClass: SCHED_BATCH
+  - name: Worker_023
+    activationTime: 22
+    executionTime: 61
+    basePriority: -2
+    schedulingClass: SCHED_IDLE
+  - name: Worker_024
+    activationTime: 23
+    executionTime: 32
+    basePriority: 19
+    schedulingClass: SCHED_OTHER
+  - name: Worker_025
+    activationTime: 24
+    executionTime: 41
+    basePriority: 17
+    schedulingClass: SCHED_OTHER
+  - name: Worker_026
+    activationTime: 25
+    executionTime: 70
+    basePriority: 14
+    schedulingClass: SCHED_BATCH
+  - name: Worker_027
+    activationTime: 26
+    executionTime: 36
+    basePriority: -9
+    schedulingClass: SCHED_IDLE
+  - name: Worker_028
+    activationTime: 27
+    executionTime: 54
+    basePriority: -2
+    schedulingClass: SCHED_OTHER
+  - name: Worker_029
+    activationTime: 28
+    executionTime: 30
+    basePriority: -5
+    schedulingClass: SCHED_OTHER
+  - name: Worker_030
+    activationTime: 29
+    executionTime: 43
+    basePriority: 19
+    schedulingClass: SCHED_BATCH
+  - name: Worker_031
+    activationTime: 30
+    executionTime: 42
+    basePriority: -7
+    schedulingClass: SCHED_IDLE
+  - name: Worker_032
+    activationTime: 31
+    executionTime: 52
+    basePriority: -6
+    schedulingClass: SCHED_OTHER
+  - name: Worker_033
+    activationTime: 32
+    executionTime: 44
+    basePriority: 12
+    schedulingClass: SCHED_OTHER
+  - name: Worker_034
+    activationTime: 33
+    executionTime: 71
+    basePriority: -4
+    schedulingClass: SCHED_BATCH
+  - name: Worker_035
+    activationTime: 34
+    executionTime: 57
+    basePriority: -3
+    schedulingClass: SCHED_IDLE
+  - name: Worker_036
+    activationTime: 35
+    executionTime: 49
+    basePriority: 18
+    schedulingClass: SCHED_OTHER
+  - name: Worker_037
+    activationTime: 36
+    executionTime: 71
+    basePriority: 1
+    schedulingClass: SCHED_OTHER
+  - name: Worker_038
+    activationTime: 37
+    executionTime: 42
+    basePriority: -1
+    schedulingClass: SCHED_BATCH
+  - name: Worker_039
+    activationTime: 38
+    executionTime: 48
+    basePriority: 0
+    schedulingClass: SCHED_IDLE
+  - name: Worker_040
+    activationTime: 39
+    executionTime: 59
+    basePriority: 14
+    schedulingClass: SCHED_OTHER
+  - name: Worker_041
+    activationTime: 40
+    executionTime: 45
+    basePriority: 1
+    schedulingClass: SCHED_OTHER
+  - name: Worker_042
+    activationTime: 41
+    executionTime: 33
+    basePriority: 9
+    schedulingClass: SCHED_BATCH
+  - name: Worker_043
+    activationTime: 42
+    executionTime: 42
+    basePriority: 15
+    schedulingClass: SCHED_IDLE
+  - name: Worker_044
+    activationTime: 43
+    executionTime: 54
+    basePriority: 2
+    schedulingClass: SCHED_OTHER
+  - name: Worker_045
+    activationTime: 44
+    executionTime: 63
+    basePriority: 14
+    schedulingClass: SCHED_OTHER
+  - name: Worker_046
+    activationTime: 45
+    executionTime: 66
+    basePriority: 1
+    schedulingClass: SCHED_BATCH
+  - name: Worker_047
+    activationTime: 46
+    executionTime: 52
+    basePriority: 3
+    schedulingClass: SCHED_IDLE
+  - name: Worker_048
+    activationTime: 47
+    executionTime: 40
+    basePriority: -3
+    schedulingClass: SCHED_OTHER
+  - name: Worker_049
+    activationTime: 48
+    executionTime: 65
+    basePriority: 18
+    schedulingClass: SCHED_OTHER
+  - name: Worker_050
+    activationTime: 49
+    executionTime: 52
+    basePriority: 18
+    schedulingClass: SCHED_BATCH
+  - name: Worker_051
+    activationTime: 0
+    executionTime: 52
+    basePriority: -7
+    schedulingClass: SCHED_IDLE
+  - name: Worker_052
+    activationTime: 1
+    executionTime: 42
+    basePriority: 8
+    schedulingClass: SCHED_OTHER
+  - name: Worker_053
+    activationTime: 2
+    executionTime: 50
+    basePriority: -10
+    schedulingClass: SCHED_OTHER
+  - name: Worker_054
+    activationTime: 3
+    executionTime: 35
+    basePriority: 20
+    schedulingClass: SCHED_BATCH
+  - name: Worker_055
+    activationTime: 4
+    executionTime: 72
+    basePriority: 6
+    schedulingClass: SCHED_IDLE
+  - name: Worker_056
+    activationTime: 5
+    executionTime: 54
+    basePriority: 8
+    schedulingClass: SCHED_OTHER
+  - name: Worker_057
+    activationTime: 6
+    executionTime: 50
+    basePriority: -7
+    schedulingClass: SCHED_OTHER
+  - name: Worker_058
+    activationTime: 7
+    executionTime: 48
+    basePriority: 19
+    schedulingClass: SCHED_BATCH
+  - name: Worker_059
+    activationTime: 8
+    executionTime: 40
+    basePriority: -2
+    schedulingClass: SCHED_IDLE
+  - name: Worker_060
+    activationTime: 9
+    executionTime: 68
+    basePriority: 11
+    schedulingClass: SCHED_OTHER
+  - name: Worker_061
+    activationTime: 10
+    executionTime: 61
+    basePriority: 20
+    schedulingClass: SCHED_OTHER
+  - name: Worker_062
+    activationTime: 11
+    executionTime: 75
+    basePriority: -1
+    schedulingClass: SCHED_BATCH
+  - name: Worker_063
+    activationTime: 12
+    executionTime: 71
+    basePriority: 10
+    schedulingClass: SCHED_IDLE
+  - name: Worker_064
+    activationTime: 13
+    executionTime: 38
+    basePriority: 7
+    schedulingClass: SCHED_OTHER
+  - name: Worker_065
+    activationTime: 14
+    executionTime: 41
+    basePriority: 11
+    schedulingClass: SCHED_OTHER
+  - name: Worker_066
+    activationTime: 15
+    executionTime: 65
+    basePriority: 4
+    schedulingClass: SCHED_BATCH
+  - name: Worker_067
+    activationTime: 16
+    executionTime: 38
+    basePriority: 4
+    schedulingClass: SCHED_IDLE
+  - name: Worker_068
+    activationTime: 17
+    executionTime: 33
+    basePriority: 18
+    schedulingClass: SCHED_OTHER
+  - name: Worker_069
+    activationTime: 18
+    executionTime: 30
+    basePriority: -5
+    schedulingClass: SCHED_OTHER
+  - name: Worker_070
+    activationTime: 19
+    executionTime: 52
+    basePriority: 13
+    schedulingClass: SCHED_BATCH
+  - name: Worker_071
+    activationTime: 20
+    executionTime: 71
+    basePriority: 4
+    schedulingClass: SCHED_IDLE
+  - name: Worker_072
+    activationTime: 21
+    executionTime: 59
+    basePriority: 13
+    schedulingClass: SCHED_OTHER
+  - name: Worker_073
+    activationTime: 22
+    executionTime: 68
+    basePriority: -6
+    schedulingClass: SCHED_OTHER
+  - name: Worker_074
+    activationTime: 23
+    executionTime: 31
+    basePriority: 5
+    schedulingClass: SCHED_BATCH
+  - name: Worker_075
+    activationTime: 24
+    executionTime: 36
+    basePriority: -4
+    schedulingClass: SCHED_IDLE
+  - name: Worker_076
+    activationTime: 25
+    executionTime: 66
+    basePriority: 15
+    schedulingClass: SCHED_OTHER
+  - name: Worker_077
+    activationTime: 26
+    executionTime: 40
+    basePriority: 10
+    schedulingClass: SCHED_OTHER
+  - name: Worker_078
+    activationTime: 27
+    executionTime: 30
+    basePriority: 18
+    schedulingClass: SCHED_BATCH
+  - name: Worker_079
+    activationTime: 28
+    executionTime: 33
+    basePriority: 15
+    schedulingClass: SCHED_IDLE
+  - name: Worker_080
+    activationTime: 29
+    executionTime: 71
+    basePriority: 17
+    schedulingClass: SCHED_OTHER
+  - name: Worker_081
+    activationTime: 30
+    executionTime: 35
+    basePriority: 5
+    schedulingClass: SCHED_OTHER
+  - name: Worker_082
+    activationTime: 31
+    executionTime: 54
+    basePriority: -10
+    schedulingClass: SCHED_BATCH
+  - name: Worker_083
+    activationTime: 32
+    executionTime: 53
+    basePriority: -4
+    schedulingClass: SCHED_IDLE
+  - name: Worker_084
+    activationTime: 33
+    executionTime: 63
+    basePriority: 11
+    schedulingClass: SCHED_OTHER
+  - name: Worker_085
+    activationTime: 34
+    executionTime: 73
+    basePriority: 15
+    schedulingClass: SCHED_OTHER
+  - name: Worker_086
+    activationTime: 35
+    executionTime: 35
+    basePriority: -4
+    schedulingClass: SCHED_BATCH
+  - name: Worker_087
+    activationTime: 36
+    executionTime: 56
+    basePriority: 4
+    schedulingClass: SCHED_IDLE
+  - name: Worker_088
+    activationTime: 37
+    executionTime: 32
+    basePriority: 19
+    schedulingClass: SCHED_OTHER
+  - name: Worker_089
+    activationTime: 38
+    executionTime: 64
+    basePriority: -2
+    schedulingClass: SCHED_OTHER
+  - name: Worker_090
+    activationTime: 39
+    executionTime: 57
+    basePriority: 5
+    schedulingClass: SCHED_BATCH
+  - name: Worker_091
+    activationTime: 40
+    executionTime: 45
+    basePriority: 15
+    schedulingClass: SCHED_IDLE
+  - name: Worker_092
+    activationTime: 41
+    executionTime: 71
+    basePriority: -3
+    schedulingClass: SCHED_OTHER
+  - name: Worker_093
+    activationTime: 42
+    executionTime: 72
+    basePriority: 20
+    schedulingClass: SCHED_OTHER
+  - name: Worker_094
+    activationTime: 43
+    executionTime: 60
+    basePriority: 20
+    schedulingClass: SCHED_BATCH
+  - name: Worker_095
+    activationTime: 44
+    executionTime: 68
+    basePriority: -5
+    schedulingClass: SCHED_IDLE
+  - name: Worker_096
+    activationTime: 45
+    executionTime: 34
+    basePriority: -3
+    schedulingClass: SCHED_OTHER
+  - name: Worker_097
+    activationTime: 46
+    executionTime: 59
+    basePriority: 5
+    schedulingClass: SCHED_OTHER
+  - name: Worker_098
+    activationTime: 47
+    executionTime: 69
+    basePriority: 15
+    schedulingClass: SCHED_BATCH
+  - name: Worker_099
+    activationTime: 48
+    executionTime: 44
+    basePriority: -8
+    schedulingClass: SCHED_IDLE
+  - name: Worker_100
+    activationTime: 49
+    executionTime: 65
+    basePriority: -4
+    schedulingClass: SCHED_OTHER
+resources: []
+accesses: []

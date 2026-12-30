@@ -1,0 +1,57 @@
+# Rainbow 4.17.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "Reader-Writer Lock: Concurrent Readers vs. Exclusive Writer"
+  category: Resource Assignment
+  description: >
+    Demonstrates shared READ vs. exclusive WRITE accesses on ConfigTable across 2 SMP cores.
+    Multiple readers hold ConfigTable concurrently ([R]), while ConfigWriter waits for exclusive
+    ownership ([W]). Compare Reader-Preferring RW against Writer-Preferring RW in Compare Policies.
+schedulingPolicy: Round Robin
+assignmentPolicy: Reader-Preferring RW
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 2
+processes:
+  - name: ReaderA
+    activationTime: 0
+    executionTime: 6
+    basePriority: 6
+  - name: ReaderB
+    activationTime: 0
+    executionTime: 6
+    basePriority: 6
+  - name: ConfigWriter
+    activationTime: 1
+    executionTime: 5
+    basePriority: 10
+  - name: ReaderC
+    activationTime: 2
+    executionTime: 5
+    basePriority: 6
+resources:
+  - name: ConfigTable
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 12
+accesses:
+  - processName: ReaderA
+    resourceName: ConfigTable
+    requestTime: 0
+    requestDuration: 4
+    mode: READ
+  - processName: ReaderB
+    resourceName: ConfigTable
+    requestTime: 0
+    requestDuration: 4
+    mode: READ
+  - processName: ConfigWriter
+    resourceName: ConfigTable
+    requestTime: 0
+    requestDuration: 3
+    mode: WRITE
+  - processName: ReaderC
+    resourceName: ConfigTable
+    requestTime: 0
+    requestDuration: 3
+    mode: READ

@@ -1,0 +1,46 @@
+# Rainbow 4.17.0 ICPP Example
+version: "2.0"
+metadata:
+  title: "ICPP: Immediate Ceiling Preventing Priority Inversion"
+  category: ICPP (Priority Ceiling)
+  description: >
+    Demonstrates Immediate Ceiling Priority Protocol (ICPP / POSIX PRIO_PROTECT). When LowSensor
+    acquires CanBus (ceiling = 20), its active priority immediately jumps from 2 -> 20, preventing
+    MedCompute (priority 10) from preempting it and guaranteeing HighFlightControl finishes on time.
+    Toggle Lock Protocol between ICPP and NONE to see the dramatic difference.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: ICPP
+cpuCores: 1
+processes:
+  - name: LowSensor
+    activationTime: 0
+    executionTime: 6
+    basePriority: 2
+  - name: MedCompute
+    activationTime: 1
+    executionTime: 5
+    basePriority: 10
+  - name: HighFlightControl
+    activationTime: 2
+    executionTime: 3
+    basePriority: 20
+    deadline: 10
+    schedulingClass: SCHED_DEADLINE
+resources:
+  - name: CanBus
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: LowSensor
+    resourceName: CanBus
+    requestTime: 0
+    requestDuration: 4
+    mode: WRITE
+  - processName: HighFlightControl
+    resourceName: CanBus
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

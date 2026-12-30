@@ -1,0 +1,37 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "MLFQ Dynamic Quantum: Interactive vs. CPU-Bound Demotion"
+  category: Classic CPU Scheduling
+  description: >
+    Demonstrates Preemptive Multilevel Feedback Dynamic Quantum (MFDQ): newly arriving interactive
+    bursts finish rapidly in high-priority short-quantum queues while long CPU-bound jobs demote
+    to lower queues with exponentially larger quanta. Inspect priority decay in Active Priority.
+schedulingPolicy: Preemptive Multilevel Feedback Dynamic Quantum
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: CpuCrunch1
+    activationTime: 0
+    executionTime: 14
+    basePriority: 5
+  - name: CpuCrunch2
+    activationTime: 1
+    executionTime: 12
+    basePriority: 5
+  - name: UiEvent1
+    activationTime: 3
+    executionTime: 2
+    basePriority: 5
+  - name: UiEvent2
+    activationTime: 7
+    executionTime: 1
+    basePriority: 5
+  - name: UiEvent3
+    activationTime: 11
+    executionTime: 2
+    basePriority: 5
+resources: []
+accesses: []

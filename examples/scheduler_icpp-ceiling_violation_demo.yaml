@@ -1,0 +1,40 @@
+# Rainbow 4.17.0 ICPP Example
+version: "2.0"
+metadata:
+  title: "ICPP: Misconfigured Ceiling Priority Violation Alert"
+  category: ICPP (Priority Ceiling)
+  description: >
+    Intentionally configures a resource ceiling (ceilingPriority = 5) lower than a requesting
+    process's base priority (HighTask basePriority = 18). Demonstrates Rainbow's live ICPP
+    ceiling-priority violation detector in the status bar and Event Log. Fix by raising
+    SharedTelemetry ceilingPriority to >= 18.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: ICPP
+cpuCores: 1
+processes:
+  - name: LowTask
+    activationTime: 0
+    executionTime: 4
+    basePriority: 3
+  - name: HighTask
+    activationTime: 1
+    executionTime: 4
+    basePriority: 18
+resources:
+  - name: SharedTelemetry
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 5
+accesses:
+  - processName: LowTask
+    resourceName: SharedTelemetry
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE
+  - processName: HighTask
+    resourceName: SharedTelemetry
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

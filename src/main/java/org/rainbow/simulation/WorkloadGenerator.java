@@ -53,7 +53,11 @@ public final class WorkloadGenerator {
 		/** Heavy GPU Prefill jobs competing with latency-sensitive autoregressive Decode steps. */
 		AI_PREFILL_DECODE(
 				"AI Serving: Prefill + Decode Burst",
-				"Long compute-heavy Prefill requests mixed with short deadline-sensitive Decode steps across GPU/SMP cores.");
+				"Long compute-heavy Prefill requests mixed with short deadline-sensitive Decode steps across GPU/SMP cores."),
+		/** Seeded general-purpose random workload with mixed priorities, arrivals, and shared locks. */
+		GENERAL_RANDOM(
+				"General Random Workload (Seeded)",
+				"Reproducible general-purpose scenario with randomized arrivals, bursts, priorities, and optional shared resources.");
 
 		private final String displayName;
 		private final String description;
@@ -118,7 +122,37 @@ public final class WorkloadGenerator {
 		case DEADLOCK_CYCLE -> buildDeadlockCycle(seed, Math.min(n, 8), cores);
 		case LOCK_CONTENTION -> buildLockContention(rng, seed, n, cores);
 		case AI_PREFILL_DECODE -> buildAiPrefillDecode(rng, seed, n, cores);
+		case GENERAL_RANDOM -> buildGeneralRandom(rng, seed, n, cores);
 		};
+	}
+
+	private static Configuration buildGeneralRandom(Random rng, long seed, int n, int cores) {
+		int resCount = Math.max(1, Math.min(3, n / 3));
+		ArrayList<Resource> resources = new ArrayList<Resource>(resCount);
+		for (int i = 0; i < resCount; i++) {
+			resources.add(new NoPreemptiveResource("Res" + (i + 1), 1 + (i % 2), 15));
+		}
+		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		for (int i = 0; i < n; i++) {
+			int act = rng.nextInt(Math.max(4, n));
+			int exec = 3 + rng.nextInt(9);
+			int prio = 1 + rng.nextInt(15);
+			SimulatedProcess p = new SimulatedProcess("Proc" + (i + 1), act, exec, prio);
+			if (rng.nextBoolean()) {
+				Resource r = resources.get(rng.nextInt(resCount));
+				int reqT = rng.nextInt(Math.max(1, exec - 2));
+				int reqD = 1 + rng.nextInt(Math.max(1, Math.min(4, exec - reqT)));
+				p.addNewAccessRequest(r, reqT, reqD, rng.nextInt(3) == 0 ? AccessMode.SHARED : AccessMode.EXCLUSIVE);
+			}
+			procs.add(p);
+		}
+		Configuration cfg = new Configuration(
+				"First In First Out", "Round Robin", procs, resources, 2);
+		cfg.setCpuCores(cores);
+		cfg.setTitle("Generated General Random Workload (seed=" + seed + ")");
+		cfg.setCategory("Generated");
+		cfg.setDescription("Seeded general-purpose random workload with mixed bursts, priorities, and shared lock accesses.");
+		return cfg;
 	}
 
 	private static Configuration buildMixedInteractiveBatch(Random rng, long seed, int n, int cores) {

@@ -206,4 +206,5 @@ words:
   preemptions: "Verdrängungen"
   aiExamples: "KI & GPU-Cluster"
   diagnosticsExamples: "Diagnose & Grenzfälle"
+  perfExamples: "Leistungs- & Stresstests"
   fourQuadrantLayout: "4-Quadranten-Layout"

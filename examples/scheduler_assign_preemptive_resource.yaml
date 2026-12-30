@@ -1,0 +1,56 @@
+# Rainbow 4.17.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "Preemptive vs. Non-Preemptive Resource Sharing"
+  category: Resource Assignment
+  description: >
+    Contrasts a revocable Preemptive Resource (DMA_Channel, preemptive: true) with a traditional
+    Non-Preemptive Mutex (BusMutex, preemptive: false) under Preemptive HPF. HighPriorityIO can
+    immediately preempt DMA_Channel from BackgroundCopy, whereas BusMutex must be released first.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BackgroundCopy
+    activationTime: 0
+    executionTime: 8
+    basePriority: 3
+  - name: HighPriorityIO
+    activationTime: 2
+    executionTime: 4
+    basePriority: 15
+  - name: SensorLogger
+    activationTime: 3
+    executionTime: 4
+    basePriority: 10
+resources:
+  - name: DMA_Channel
+    preemptive: true
+    multiplicity: 1
+  - name: BusMutex
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 15
+accesses:
+  - processName: BackgroundCopy
+    resourceName: DMA_Channel
+    requestTime: 0
+    requestDuration: 4
+    mode: WRITE
+  - processName: BackgroundCopy
+    resourceName: BusMutex
+    requestTime: 5
+    requestDuration: 3
+    mode: WRITE
+  - processName: HighPriorityIO
+    resourceName: DMA_Channel
+    requestTime: 0
+    requestDuration: 3
+    mode: WRITE
+  - processName: SensorLogger
+    resourceName: BusMutex
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

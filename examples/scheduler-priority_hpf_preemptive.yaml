@@ -1,0 +1,33 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "Preemptive HPF: Strict Priority Tiers"
+  category: Classic CPU Scheduling
+  description: >
+    Demonstrates Preemptive Highest Priority First across 4 strict priority levels. Higher-priority
+    arrivals (InterruptHandler, Telemetry) immediately preempt lower-priority work (BackgroundGC).
+    Compare against non-preemptive Highest Priority First to see response-time differences.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BackgroundGC
+    activationTime: 0
+    executionTime: 8
+    basePriority: 2
+  - name: WebWorker
+    activationTime: 1
+    executionTime: 5
+    basePriority: 8
+  - name: Telemetry
+    activationTime: 3
+    executionTime: 4
+    basePriority: 14
+  - name: InterruptHandler
+    activationTime: 4
+    executionTime: 2
+    basePriority: 22
+resources: []
+accesses: []

@@ -206,4 +206,5 @@ words:
   preemptions: "Avbrott"
   aiExamples: "AI & GPU-kluster"
   diagnosticsExamples: "Diagnostik och gränsfall"
+  perfExamples: "Prestanda och stresstester"
   fourQuadrantLayout: "4-Kvadrantslayout"

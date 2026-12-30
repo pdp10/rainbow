@@ -1,0 +1,116 @@
+# Rainbow 4.17.0 Performance & Stress Testing Example
+version: "2.0"
+metadata:
+  title: "Stress: Periodic Real-Time Hyperperiod Expansion (240 Ticks, ~96 Jobs)"
+  category: Performance & Stress Testing
+  description: >
+    Defines 10 periodic real-time tasks expanded automatically across a 240-tick LCM hyperperiod
+    (~96 concrete job releases) on 2 SMP cores under Linux SCHED_DEADLINE (EDF) with SRP.
+    Stresses PeriodicWorkloadExpander, deadline compliance tracking, and timeline rendering.
+schedulingPolicy: Linux SCHED_DEADLINE (EDF)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 2
+concurrencyProtocol: SRP
+cpuCores: 2
+periodicHorizon: 240
+processes:
+  - name: IMU_Fast
+    activationTime: 0
+    executionTime: 2
+    basePriority: 30
+    deadline: 12
+    period: 12
+    schedulingClass: SCHED_DEADLINE
+  - name: MotorLoop
+    activationTime: 0
+    executionTime: 2
+    basePriority: 28
+    deadline: 15
+    period: 15
+    schedulingClass: SCHED_DEADLINE
+  - name: LidarScan
+    activationTime: 0
+    executionTime: 3
+    basePriority: 26
+    deadline: 20
+    period: 20
+    schedulingClass: SCHED_DEADLINE
+  - name: KalmanEst
+    activationTime: 0
+    executionTime: 3
+    basePriority: 24
+    deadline: 24
+    period: 24
+    schedulingClass: SCHED_DEADLINE
+  - name: PathPlan
+    activationTime: 0
+    executionTime: 4
+    basePriority: 22
+    deadline: 30
+    period: 30
+    schedulingClass: SCHED_DEADLINE
+  - name: CanBusTx
+    activationTime: 0
+    executionTime: 2
+    basePriority: 20
+    deadline: 20
+    period: 20
+    schedulingClass: SCHED_DEADLINE
+  - name: SafetyMon
+    activationTime: 0
+    executionTime: 3
+    basePriority: 18
+    deadline: 30
+    period: 30
+    schedulingClass: SCHED_DEADLINE
+  - name: CameraSync
+    activationTime: 0
+    executionTime: 5
+    basePriority: 16
+    deadline: 40
+    period: 40
+    schedulingClass: SCHED_DEADLINE
+  - name: Telemetry
+    activationTime: 0
+    executionTime: 6
+    basePriority: 12
+    deadline: 60
+    period: 60
+    schedulingClass: SCHED_DEADLINE
+  - name: DiagFlush
+    activationTime: 0
+    executionTime: 5
+    basePriority: 10
+    deadline: 60
+    period: 60
+    schedulingClass: SCHED_DEADLINE
+resources:
+  - name: SharedStateBus
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 30
+  - name: TelemetryRing
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 24
+accesses:
+  - processName: IMU_Fast
+    resourceName: SharedStateBus
+    requestTime: 0
+    requestDuration: 1
+    mode: WRITE
+  - processName: KalmanEst
+    resourceName: SharedStateBus
+    requestTime: 1
+    requestDuration: 1
+    mode: WRITE
+  - processName: PathPlan
+    resourceName: TelemetryRing
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE
+  - processName: Telemetry
+    resourceName: TelemetryRing
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE

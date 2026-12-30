@@ -206,4 +206,5 @@ words:
   preemptions: "Витіснення"
   aiExamples: "ШІ та GPU-кластери"
   diagnosticsExamples: "Діагностика та граничні випадки"
+  perfExamples: "Продуктивність і стрес-тести"
   fourQuadrantLayout: "Макет 4 Квадранти"

@@ -1,0 +1,692 @@
+# Rainbow 4.17.0 Performance & Stress Testing Example
+version: "2.0"
+metadata:
+  title: "Stress: Large 50-Process, 25-Lock Deadlock Cascade"
+  category: Performance & Stress Testing
+  description: >
+    Heavy deadlock stress test with 50 processes and 25 exclusive locks on 4 SMP cores:
+    25 cyclic lock workers build a 25-hop circular wait chain while 25 background workers
+    contend behind them. Stresses DFS cycle extraction, RAG Cards/Graph, and Diagnostics.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 4
+processes:
+  - name: CycleWorker_01
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_02
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_03
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_04
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_05
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_06
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_07
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_08
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_09
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_10
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_11
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_12
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_13
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_14
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_15
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_16
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_17
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_18
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_19
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_20
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_21
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_22
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_23
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_24
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: CycleWorker_25
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+  - name: Contender_01
+    activationTime: 1
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_02
+    activationTime: 2
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_03
+    activationTime: 3
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_04
+    activationTime: 4
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_05
+    activationTime: 5
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_06
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_07
+    activationTime: 1
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_08
+    activationTime: 2
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_09
+    activationTime: 3
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_10
+    activationTime: 4
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_11
+    activationTime: 5
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_12
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_13
+    activationTime: 1
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_14
+    activationTime: 2
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_15
+    activationTime: 3
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_16
+    activationTime: 4
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_17
+    activationTime: 5
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_18
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_19
+    activationTime: 1
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_20
+    activationTime: 2
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_21
+    activationTime: 3
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_22
+    activationTime: 4
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_23
+    activationTime: 5
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_24
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: Contender_25
+    activationTime: 1
+    executionTime: 10
+    basePriority: 5
+resources:
+  - name: Mutex_01
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_02
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_03
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_04
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_05
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_06
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_07
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_08
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_09
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_10
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_11
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_12
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_13
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_14
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_15
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_16
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_17
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_18
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_19
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_20
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_21
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_22
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_23
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_24
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: Mutex_25
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: CycleWorker_01
+    resourceName: Mutex_01
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_01
+    resourceName: Mutex_02
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_02
+    resourceName: Mutex_02
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_02
+    resourceName: Mutex_03
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_03
+    resourceName: Mutex_03
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_03
+    resourceName: Mutex_04
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_04
+    resourceName: Mutex_04
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_04
+    resourceName: Mutex_05
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_05
+    resourceName: Mutex_05
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_05
+    resourceName: Mutex_06
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_06
+    resourceName: Mutex_06
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_06
+    resourceName: Mutex_07
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_07
+    resourceName: Mutex_07
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_07
+    resourceName: Mutex_08
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_08
+    resourceName: Mutex_08
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_08
+    resourceName: Mutex_09
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_09
+    resourceName: Mutex_09
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_09
+    resourceName: Mutex_10
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_10
+    resourceName: Mutex_10
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_10
+    resourceName: Mutex_11
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_11
+    resourceName: Mutex_11
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_11
+    resourceName: Mutex_12
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_12
+    resourceName: Mutex_12
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_12
+    resourceName: Mutex_13
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_13
+    resourceName: Mutex_13
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_13
+    resourceName: Mutex_14
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_14
+    resourceName: Mutex_14
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_14
+    resourceName: Mutex_15
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_15
+    resourceName: Mutex_15
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_15
+    resourceName: Mutex_16
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_16
+    resourceName: Mutex_16
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_16
+    resourceName: Mutex_17
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_17
+    resourceName: Mutex_17
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_17
+    resourceName: Mutex_18
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_18
+    resourceName: Mutex_18
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_18
+    resourceName: Mutex_19
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_19
+    resourceName: Mutex_19
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_19
+    resourceName: Mutex_20
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_20
+    resourceName: Mutex_20
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_20
+    resourceName: Mutex_21
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_21
+    resourceName: Mutex_21
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_21
+    resourceName: Mutex_22
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_22
+    resourceName: Mutex_22
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_22
+    resourceName: Mutex_23
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_23
+    resourceName: Mutex_23
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_23
+    resourceName: Mutex_24
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_24
+    resourceName: Mutex_24
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_24
+    resourceName: Mutex_25
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: CycleWorker_25
+    resourceName: Mutex_25
+    requestTime: 0
+    requestDuration: 10
+    mode: WRITE
+  - processName: CycleWorker_25
+    resourceName: Mutex_01
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: Contender_01
+    resourceName: Mutex_01
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_02
+    resourceName: Mutex_02
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_03
+    resourceName: Mutex_03
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_04
+    resourceName: Mutex_04
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_05
+    resourceName: Mutex_05
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_06
+    resourceName: Mutex_06
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_07
+    resourceName: Mutex_07
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_08
+    resourceName: Mutex_08
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_09
+    resourceName: Mutex_09
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_10
+    resourceName: Mutex_10
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_11
+    resourceName: Mutex_11
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_12
+    resourceName: Mutex_12
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_13
+    resourceName: Mutex_13
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_14
+    resourceName: Mutex_14
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_15
+    resourceName: Mutex_15
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_16
+    resourceName: Mutex_16
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_17
+    resourceName: Mutex_17
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_18
+    resourceName: Mutex_18
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_19
+    resourceName: Mutex_19
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_20
+    resourceName: Mutex_20
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_21
+    resourceName: Mutex_21
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_22
+    resourceName: Mutex_22
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_23
+    resourceName: Mutex_23
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_24
+    resourceName: Mutex_24
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: Contender_25
+    resourceName: Mutex_25
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE

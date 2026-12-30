@@ -22,9 +22,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.TextArea;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import org.rainbow.data.Configuration;
@@ -36,7 +38,7 @@ import org.rainbow.simulation.WorkloadGenerator.Preset;
 /**
  * Interactive wizard for generating reproducible, seed-based synthetic workloads
  * (Mixed Batch/Interactive, Real-Time Target Utilization, Priority Inversion,
- * Circular Deadlock, Lock Contention, and AI Prefill+Decode bursts).
+ * Circular Deadlock, Lock Contention, AI Prefill+Decode bursts, and General Random).
  */
 public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
@@ -47,8 +49,8 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 	private final Spinner<Integer> coresSpinner = new Spinner<Integer>(1, 16, 1, 1);
 	private final Slider utilSlider = new Slider(0.40, 1.25, 0.85);
 	private final Label utilValueLabel = new Label("0.85");
-	private final Label utilRowLabel = new Label("Target Utilization (U):");
-	private final HBox utilBox;
+	private final Label utilRowLabel = formLabel("Target Utilization (U):");
+	private final VBox utilBox;
 	private final TextArea previewArea = new TextArea();
 	private Configuration previewConfig;
 
@@ -74,9 +76,9 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 			getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
 		}
 		setTitle("Synthetic Workload Generator");
-		setHeaderText("Generate a reproducible benchmark or teaching scenario");
+		setHeaderText("Choose a workload archetype, tune parameters, and preview before loading");
 		setResizable(true);
-		getDialogPane().setPrefSize(620, 480);
+		getDialogPane().setPrefSize(740, 560);
 
 		ButtonType generateBtn = new ButtonType("Generate & Load", ButtonBar.ButtonData.OK_DONE);
 		getDialogPane().getButtonTypes().setAll(generateBtn, ButtonType.CANCEL);
@@ -86,58 +88,76 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		presetCombo.setMaxWidth(Double.MAX_VALUE);
 
 		presetDescLabel.setWrapText(true);
-		presetDescLabel.setStyle("-fx-opacity: 0.82; -fx-font-size: 12px;");
+		presetDescLabel.setStyle("-fx-opacity: 0.84; -fx-font-size: 12px;");
 
 		seedSpinner.setEditable(true);
-		seedSpinner.setPrefWidth(110);
+		seedSpinner.setPrefWidth(115);
 		Button randSeedBtn = new Button("Randomize");
 		randSeedBtn.setFocusTraversable(false);
 		randSeedBtn.setTooltip(I18n.tooltip("Pick a new random seed"));
 		randSeedBtn.setOnAction(e -> seedSpinner.getValueFactory().setValue(
 				ThreadLocalRandom.current().nextInt(1, 999999)));
-		HBox seedBox = new HBox(8, seedSpinner, randSeedBtn);
+		Label seedHint = hintLabel("Same seed always generates the exact same scenario");
+		HBox seedBox = new HBox(10, seedSpinner, randSeedBtn, seedHint);
 		seedBox.setAlignment(Pos.CENTER_LEFT);
 
 		procsSpinner.setEditable(true);
-		procsSpinner.setPrefWidth(90);
+		procsSpinner.setPrefWidth(95);
+		HBox procsBox = new HBox(10, procsSpinner, hintLabel("Number of tasks to create (3–24; Deadlock caps at 8)"));
+		procsBox.setAlignment(Pos.CENTER_LEFT);
+
 		coresSpinner.setEditable(true);
-		coresSpinner.setPrefWidth(90);
+		coresSpinner.setPrefWidth(95);
+		HBox coresBox = new HBox(10, coresSpinner, hintLabel("Symmetric SMP CPU cores (1–16)"));
+		coresBox.setAlignment(Pos.CENTER_LEFT);
 
 		utilSlider.setShowTickMarks(true);
 		utilSlider.setMajorTickUnit(0.20);
-		utilSlider.setPrefWidth(220);
-		utilValueLabel.setStyle("-fx-font-weight: bold;");
-		utilBox = new HBox(8, utilSlider, utilValueLabel);
-		utilBox.setAlignment(Pos.CENTER_LEFT);
+		utilSlider.setPrefWidth(240);
+		utilValueLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 38;");
+		HBox utilSliderRow = new HBox(10, utilSlider, utilValueLabel);
+		utilSliderRow.setAlignment(Pos.CENTER_LEFT);
+		Label utilHint = hintLabel("Total RT load U = \u03A3(C/T):  \u22640.78 RMS safe  \u00B7  0.80\u20130.99 EDF zone  \u00B7  >1.00 overload");
+		utilBox = new VBox(3, utilSliderRow, utilHint);
 
 		GridPane form = new GridPane();
-		form.setHgap(12);
+		form.setHgap(14);
 		form.setVgap(10);
-		form.add(new Label("Workload Preset:"), 0, 0);
+
+		ColumnConstraints colLabels = new ColumnConstraints();
+		colLabels.setMinWidth(170);
+		colLabels.setPrefWidth(175);
+		colLabels.setHgrow(Priority.NEVER);
+
+		ColumnConstraints colFields = new ColumnConstraints();
+		colFields.setMinWidth(380);
+		colFields.setHgrow(Priority.ALWAYS);
+		form.getColumnConstraints().addAll(colLabels, colFields);
+
+		form.add(formLabel("Workload Preset:"), 0, 0);
 		form.add(presetCombo, 1, 0);
-		GridPane.setHgrow(presetCombo, Priority.ALWAYS);
 		form.add(presetDescLabel, 1, 1);
 
-		form.add(new Label("Seed:"), 0, 2);
+		form.add(formLabel("Random Seed:"), 0, 2);
 		form.add(seedBox, 1, 2);
-		form.add(new Label("Processes:"), 0, 3);
-		form.add(procsSpinner, 1, 3);
-		form.add(new Label("CPU Cores:"), 0, 4);
-		form.add(coresSpinner, 1, 4);
+		form.add(formLabel("Processes:"), 0, 3);
+		form.add(procsBox, 1, 3);
+		form.add(formLabel("CPU Cores:"), 0, 4);
+		form.add(coresBox, 1, 4);
 		form.add(utilRowLabel, 0, 5);
 		form.add(utilBox, 1, 5);
 
 		previewArea.setEditable(false);
 		previewArea.setWrapText(false);
 		previewArea.setStyle("-fx-font-family: monospace; -fx-font-size: 11.5px;");
-		previewArea.setPrefRowCount(8);
+		previewArea.setPrefRowCount(9);
 		VBox.setVgrow(previewArea, Priority.ALWAYS);
 
 		Label previewTitle = new Label("Live Scenario Preview:");
 		previewTitle.setStyle("-fx-font-weight: bold;");
 
 		VBox root = new VBox(10, form, previewTitle, previewArea);
-		root.setPadding(new Insets(12));
+		root.setPadding(new Insets(14));
 		getDialogPane().setContent(root);
 
 		Runnable refresh = this::refreshPreview;
@@ -157,6 +177,20 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
 		setResultConverter(btn -> btn == generateBtn ? previewConfig : null);
 		refreshPreview();
+	}
+
+	private static Label formLabel(String text) {
+		Label lbl = new Label(text);
+		lbl.setStyle("-fx-font-weight: bold;");
+		lbl.setMinWidth(Region.USE_PREF_SIZE);
+		return lbl;
+	}
+
+	private static Label hintLabel(String text) {
+		Label lbl = new Label(text);
+		lbl.setWrapText(true);
+		lbl.setStyle("-fx-opacity: 0.72; -fx-font-size: 11.5px;");
+		return lbl;
 	}
 
 	private void refreshPreview() {
@@ -184,7 +218,7 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		sb.append("Resources:  ").append(previewConfig.getResources().size())
 				.append("  |  Processes: ").append(previewConfig.getProcesses().size()).append("\n\n");
 		for (SimulatedProcess p : previewConfig.getProcesses()) {
-			sb.append(String.format("  %-12s act=%-3d exec=%-3d prio=%-3d class=%-11s",
+			sb.append(String.format("  %-12s act=%-3d exec=%-3d prio=%-3d class=%-14s",
 					p.getName(), p.getActivationTime(), p.getExecutionTime(),
 					p.getInitialPriority(), p.getSchedulingClass().getDisplayName()));
 			if (p.hasExplicitDeadline()) {

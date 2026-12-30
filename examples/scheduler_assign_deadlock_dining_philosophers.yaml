@@ -1,0 +1,90 @@
+# Rainbow 4.17.0 Resource Assignment & Deadlock Example
+version: "2.0"
+metadata:
+  title: "Dining Philosophers: Classic 4-Way Circular Deadlock"
+  category: Resource Assignment & Deadlock
+  description: >
+    Edsger Dijkstra's classic Dining Philosophers problem: each philosopher picks up their left
+    fork first and then requests their right fork under Round Robin (quantum = 1), producing a
+    textbook 4-way circular wait deadlock. Inspect the cycle banner in Resource assignment and
+    Statistics -> Insights, or break symmetry by changing Phil4 to acquire Fork1 before Fork4.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: Phil1
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil2
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil3
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil4
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+resources:
+  - name: Fork1
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork2
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork3
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork4
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+accesses:
+  - processName: Phil1
+    resourceName: Fork1
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil1
+    resourceName: Fork2
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil2
+    resourceName: Fork2
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil2
+    resourceName: Fork3
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil3
+    resourceName: Fork3
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil3
+    resourceName: Fork4
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil4
+    resourceName: Fork4
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil4
+    resourceName: Fork1
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE

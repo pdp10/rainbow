@@ -1,0 +1,33 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "SJF: Shortest Job First Minimizing Average Wait"
+  category: Classic CPU Scheduling
+  description: >
+    Demonstrates non-preemptive Shortest Job First (SJF) dispatching the shortest ready burst
+    next, achieving provably minimal average waiting time among non-preemptive policies when
+    all jobs arrive together. Compare Avg Wait against First In First Out (FIFO).
+schedulingPolicy: Shortest Job First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: VideoEncode
+    activationTime: 0
+    executionTime: 12
+    basePriority: 3
+  - name: PingProbe
+    activationTime: 0
+    executionTime: 2
+    basePriority: 3
+  - name: IndexQuery
+    activationTime: 0
+    executionTime: 4
+    basePriority: 3
+  - name: ReportGen
+    activationTime: 0
+    executionTime: 6
+    basePriority: 3
+resources: []
+accesses: []

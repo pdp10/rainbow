@@ -206,4 +206,5 @@ words:
   preemptions: "Megszakítások"
   aiExamples: "AI és GPU Klaszterek"
   diagnosticsExamples: "Diagnosztika és szélsőséges esetek"
+  perfExamples: "Teljesítmény és terhelésteszt"
   fourQuadrantLayout: "4-Negyedes Elrendezés"

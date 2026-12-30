@@ -1,21 +1,33 @@
-# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
-version: '2.0'
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "FIFO / FCFS: Arrival-Order Batch Execution"
+  category: Classic CPU Scheduling
+  description: >
+    Textbook First In First Out (FCFS) workload where processes run non-preemptively in exact
+    arrival order. Notice how a long early job (CompileJob) delays shorter interactive requests
+    arriving right behind it. Compare against SJF, SRTF, and Round Robin in Compare Policies.
 schedulingPolicy: First In First Out
 assignmentPolicy: First In First Out
-timeSlice: 1
+timeSlice: 2
 concurrencyProtocol: NONE
+cpuCores: 1
 processes:
-- name: P0
-  activationTime: 1
-  executionTime: 4
-  basePriority: 0
-- name: P1
-  activationTime: 2
-  executionTime: 3
-  basePriority: 0
-- name: P2
-  activationTime: 0
-  executionTime: 2
-  basePriority: 0
+  - name: CompileJob
+    activationTime: 0
+    executionTime: 10
+    basePriority: 3
+  - name: ShellCmd
+    activationTime: 1
+    executionTime: 2
+    basePriority: 5
+  - name: EditorSave
+    activationTime: 2
+    executionTime: 3
+    basePriority: 5
+  - name: MailSync
+    activationTime: 4
+    executionTime: 4
+    basePriority: 4
 resources: []
 accesses: []

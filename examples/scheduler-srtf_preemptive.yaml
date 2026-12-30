@@ -1,0 +1,37 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "SRTF: Preemptive Shortest Remaining Time First"
+  category: Classic CPU Scheduling
+  description: >
+    Shows how preemptive SRTF interrupts a long-running compute job (MatrixSolve) whenever a
+    shorter interactive burst arrives, minimizing overall average waiting and turnaround times.
+    Inspect preemption markers on the Execution timeline.
+schedulingPolicy: Shortest Remaining Time First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: MatrixSolve
+    activationTime: 0
+    executionTime: 12
+    basePriority: 4
+  - name: ApiHealth
+    activationTime: 2
+    executionTime: 2
+    basePriority: 4
+  - name: AuthCheck
+    activationTime: 3
+    executionTime: 3
+    basePriority: 4
+  - name: CacheWarm
+    activationTime: 6
+    executionTime: 2
+    basePriority: 4
+  - name: MetricsFlush
+    activationTime: 8
+    executionTime: 4
+    basePriority: 4
+resources: []
+accesses: []

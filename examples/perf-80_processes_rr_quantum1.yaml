@@ -1,0 +1,337 @@
+# Rainbow 4.17.0 Performance & Stress Testing Example
+version: "2.0"
+metadata:
+  title: "Stress: 80 Processes, Fine-Grained Round Robin (q=1)"
+  category: Performance & Stress Testing
+  description: >
+    Heavy single-core time-sharing stress test with 80 processes and quantum = 1 (~3,800 ticks
+    and >3,500 context switches). Exercises Gantt canvas virtualization, Event Log indexing,
+    and step-function RLE priority chart compression.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: Task_01
+    activationTime: 0
+    executionTime: 53
+    basePriority: 2
+  - name: Task_02
+    activationTime: 1
+    executionTime: 41
+    basePriority: 3
+  - name: Task_03
+    activationTime: 2
+    executionTime: 52
+    basePriority: 4
+  - name: Task_04
+    activationTime: 3
+    executionTime: 46
+    basePriority: 5
+  - name: Task_05
+    activationTime: 4
+    executionTime: 49
+    basePriority: 6
+  - name: Task_06
+    activationTime: 5
+    executionTime: 36
+    basePriority: 7
+  - name: Task_07
+    activationTime: 6
+    executionTime: 56
+    basePriority: 8
+  - name: Task_08
+    activationTime: 7
+    executionTime: 51
+    basePriority: 9
+  - name: Task_09
+    activationTime: 8
+    executionTime: 41
+    basePriority: 10
+  - name: Task_10
+    activationTime: 9
+    executionTime: 54
+    basePriority: 11
+  - name: Task_11
+    activationTime: 10
+    executionTime: 42
+    basePriority: 12
+  - name: Task_12
+    activationTime: 11
+    executionTime: 44
+    basePriority: 13
+  - name: Task_13
+    activationTime: 12
+    executionTime: 50
+    basePriority: 14
+  - name: Task_14
+    activationTime: 13
+    executionTime: 57
+    basePriority: 15
+  - name: Task_15
+    activationTime: 14
+    executionTime: 60
+    basePriority: 1
+  - name: Task_16
+    activationTime: 15
+    executionTime: 41
+    basePriority: 2
+  - name: Task_17
+    activationTime: 16
+    executionTime: 45
+    basePriority: 3
+  - name: Task_18
+    activationTime: 17
+    executionTime: 49
+    basePriority: 4
+  - name: Task_19
+    activationTime: 18
+    executionTime: 37
+    basePriority: 5
+  - name: Task_20
+    activationTime: 19
+    executionTime: 43
+    basePriority: 6
+  - name: Task_21
+    activationTime: 20
+    executionTime: 41
+    basePriority: 7
+  - name: Task_22
+    activationTime: 21
+    executionTime: 40
+    basePriority: 8
+  - name: Task_23
+    activationTime: 22
+    executionTime: 37
+    basePriority: 9
+  - name: Task_24
+    activationTime: 23
+    executionTime: 49
+    basePriority: 10
+  - name: Task_25
+    activationTime: 24
+    executionTime: 59
+    basePriority: 11
+  - name: Task_26
+    activationTime: 25
+    executionTime: 52
+    basePriority: 12
+  - name: Task_27
+    activationTime: 26
+    executionTime: 46
+    basePriority: 13
+  - name: Task_28
+    activationTime: 27
+    executionTime: 41
+    basePriority: 14
+  - name: Task_29
+    activationTime: 28
+    executionTime: 50
+    basePriority: 15
+  - name: Task_30
+    activationTime: 29
+    executionTime: 60
+    basePriority: 1
+  - name: Task_31
+    activationTime: 30
+    executionTime: 45
+    basePriority: 2
+  - name: Task_32
+    activationTime: 31
+    executionTime: 42
+    basePriority: 3
+  - name: Task_33
+    activationTime: 32
+    executionTime: 55
+    basePriority: 4
+  - name: Task_34
+    activationTime: 33
+    executionTime: 60
+    basePriority: 5
+  - name: Task_35
+    activationTime: 34
+    executionTime: 47
+    basePriority: 6
+  - name: Task_36
+    activationTime: 35
+    executionTime: 48
+    basePriority: 7
+  - name: Task_37
+    activationTime: 36
+    executionTime: 41
+    basePriority: 8
+  - name: Task_38
+    activationTime: 37
+    executionTime: 37
+    basePriority: 9
+  - name: Task_39
+    activationTime: 38
+    executionTime: 48
+    basePriority: 10
+  - name: Task_40
+    activationTime: 39
+    executionTime: 49
+    basePriority: 11
+  - name: Task_41
+    activationTime: 0
+    executionTime: 44
+    basePriority: 12
+  - name: Task_42
+    activationTime: 1
+    executionTime: 41
+    basePriority: 13
+  - name: Task_43
+    activationTime: 2
+    executionTime: 38
+    basePriority: 14
+  - name: Task_44
+    activationTime: 3
+    executionTime: 55
+    basePriority: 15
+  - name: Task_45
+    activationTime: 4
+    executionTime: 54
+    basePriority: 1
+  - name: Task_46
+    activationTime: 5
+    executionTime: 56
+    basePriority: 2
+  - name: Task_47
+    activationTime: 6
+    executionTime: 45
+    basePriority: 3
+  - name: Task_48
+    activationTime: 7
+    executionTime: 56
+    basePriority: 4
+  - name: Task_49
+    activationTime: 8
+    executionTime: 43
+    basePriority: 5
+  - name: Task_50
+    activationTime: 9
+    executionTime: 47
+    basePriority: 6
+  - name: Task_51
+    activationTime: 10
+    executionTime: 60
+    basePriority: 7
+  - name: Task_52
+    activationTime: 11
+    executionTime: 47
+    basePriority: 8
+  - name: Task_53
+    activationTime: 12
+    executionTime: 42
+    basePriority: 9
+  - name: Task_54
+    activationTime: 13
+    executionTime: 48
+    basePriority: 10
+  - name: Task_55
+    activationTime: 14
+    executionTime: 37
+    basePriority: 11
+  - name: Task_56
+    activationTime: 15
+    executionTime: 47
+    basePriority: 12
+  - name: Task_57
+    activationTime: 16
+    executionTime: 58
+    basePriority: 13
+  - name: Task_58
+    activationTime: 17
+    executionTime: 56
+    basePriority: 14
+  - name: Task_59
+    activationTime: 18
+    executionTime: 48
+    basePriority: 15
+  - name: Task_60
+    activationTime: 19
+    executionTime: 35
+    basePriority: 1
+  - name: Task_61
+    activationTime: 20
+    executionTime: 49
+    basePriority: 2
+  - name: Task_62
+    activationTime: 21
+    executionTime: 41
+    basePriority: 3
+  - name: Task_63
+    activationTime: 22
+    executionTime: 52
+    basePriority: 4
+  - name: Task_64
+    activationTime: 23
+    executionTime: 38
+    basePriority: 5
+  - name: Task_65
+    activationTime: 24
+    executionTime: 46
+    basePriority: 6
+  - name: Task_66
+    activationTime: 25
+    executionTime: 60
+    basePriority: 7
+  - name: Task_67
+    activationTime: 26
+    executionTime: 35
+    basePriority: 8
+  - name: Task_68
+    activationTime: 27
+    executionTime: 46
+    basePriority: 9
+  - name: Task_69
+    activationTime: 28
+    executionTime: 57
+    basePriority: 10
+  - name: Task_70
+    activationTime: 29
+    executionTime: 46
+    basePriority: 11
+  - name: Task_71
+    activationTime: 30
+    executionTime: 35
+    basePriority: 12
+  - name: Task_72
+    activationTime: 31
+    executionTime: 43
+    basePriority: 13
+  - name: Task_73
+    activationTime: 32
+    executionTime: 53
+    basePriority: 14
+  - name: Task_74
+    activationTime: 33
+    executionTime: 39
+    basePriority: 15
+  - name: Task_75
+    activationTime: 34
+    executionTime: 36
+    basePriority: 1
+  - name: Task_76
+    activationTime: 35
+    executionTime: 48
+    basePriority: 2
+  - name: Task_77
+    activationTime: 36
+    executionTime: 40
+    basePriority: 3
+  - name: Task_78
+    activationTime: 37
+    executionTime: 43
+    basePriority: 4
+  - name: Task_79
+    activationTime: 38
+    executionTime: 37
+    basePriority: 5
+  - name: Task_80
+    activationTime: 39
+    executionTime: 59
+    basePriority: 6
+resources: []
+accesses: []

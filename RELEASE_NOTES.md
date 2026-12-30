@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.17.0] - 2026-12-30
+
+### Added
+- **Performance & Stress Testing Example Suite (`examples/perf-*.yaml`, top-level submenu + Example Browser)**:
+  - Added 5 high-load stress benchmarks (`perf-80_processes_rr_quantum1.yaml`, `perf-16_core_smp_100_tasks_eevdf.yaml`, `perf-high_contention_60_tasks_20_locks.yaml`, `perf-periodic_realtime_hyperperiod_240.yaml`, `perf-large_deadlock_cascade_50_tasks.yaml`) exercising maximum processes/cores, fine-grained time-sharing, heavy lock contention, periodic LCM expansion, and deep deadlock cycles.
+  - Added top-level **`Performance & Stress Testing`** submenu localized across all 24 languages (`perfExamples`).
+- **General Random Workload Preset (`WorkloadGenerator.Preset.GENERAL_RANDOM`)**: Added a seeded general-purpose random workload option directly inside the Synthetic Workload Generator.
+
+### Changed
+- **Redesigned Synthetic Workload Generator Dialog (`WorkloadGeneratorDialog`)**: Fixed missing `GridPane` `ColumnConstraints` that truncated left-column labels to `"..."`, added clear inline guidance hints next to every field, and increased comfortable layout sizing (`740 × 560`).
+- **Removed Redundant `Simulation → Random` Menu Item**: Consolidated random scenario generation into **`File → Generate Workload…`** (`Ctrl/Cmd+G`) and re-wired the toolbar dice button directly to the Synthetic Workload Generator.
+- **Curated Classic, Resource Assignment & ICPP Example Suites**: Replaced 45 redundant legacy 2006-era example files with 17 crisp, schema-validated, richly documented YAML v2.0 scenarios (8 Classic CPU Scheduling, 6 Resource Assignment & Deadlock including Dining Philosophers, and 3 ICPP scenarios including Ceiling Violation detection).
+
+---
+
 ## [4.16.0] - 2026-12-30
 
 ### Added

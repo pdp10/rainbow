@@ -514,16 +514,38 @@ class SimulationAndStatisticsTest {
 	@Test
 	void deadlockExampleRunsCleanlyWithMatchingFullStateTraceAndStatistics() throws Exception {
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
-		Configuration cfg = svc.loadYaml(new java.io.File("examples/deadlock.yaml"));
+		Configuration cfg = svc.loadYaml(new java.io.File("examples/perf-large_deadlock_cascade_50_tasks.yaml"));
 		Simulation sim = new Simulation(cfg, null);
 		List<State> fullTrace = sim.getFullStateTrace();
 		assertEquals(sim.getDuration(), fullTrace.size());
 		assertTrue(sim.getDuration() > 0);
 		sim.end();
 		assertEquals(sim.getDuration(), sim.getCurrentTick());
+		assertTrue(sim.getCurrentState().isDeadlock());
 		Statistics stats = sim.computeStatistics();
 		assertEquals(cfg.getProcesses().size(), stats.getProcessesStatistics().size());
 		assertTrue(stats.getCpuUtilizationPercent() > 0.0 && stats.getCpuUtilizationPercent() <= 100.0);
+	}
+
+	@Test
+	void allPerformanceStressExamplesRunCleanlyWithFullStatisticsAndDiagnostics() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.io.File[] perfFiles = new java.io.File("examples").listFiles((d, n) -> n.startsWith("perf-") && n.endsWith(".yaml"));
+		assertNotNull(perfFiles);
+		assertEquals(5, perfFiles.length);
+		for (java.io.File f : perfFiles) {
+			Configuration cfg = svc.loadYaml(f);
+			Simulation sim = new Simulation(cfg, null);
+			assertTrue(sim.getDuration() > 0, "Duration must be > 0 for " + f.getName());
+			assertTrue(sim.getDuration() < org.rainbow.config.RainbowConfig.getMaxLengthSimulation(),
+					"Hit runaway cap on " + f.getName());
+			sim.end();
+			Statistics stats = sim.computeStatistics();
+			assertTrue(stats.getProcessesStatistics().size() >= cfg.getProcesses().size());
+			List<DiagnosticsAnalyzer.DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+					sim.getEffectiveConfiguration(), sim.getFullStateTrace(), stats);
+			assertFalse(findings.isEmpty(), "Diagnostics should emit findings for " + f.getName());
+		}
 	}
 
 	@Test
@@ -534,7 +556,7 @@ class SimulationAndStatisticsTest {
 
 		// 1. Deadlock example produces CRITICAL Deadlock finding with circular wait trail
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
-		Configuration dlCfg = svc.loadYaml(new java.io.File("examples/deadlock.yaml"));
+		Configuration dlCfg = svc.loadYaml(new java.io.File("examples/scheduler_assign_deadlock_dining_philosophers.yaml"));
 		Simulation dlSim = new Simulation(dlCfg, null);
 		dlSim.end();
 		List<DiagnosticsAnalyzer.DiagnosticFinding> dlFindings = DiagnosticsAnalyzer.analyze(

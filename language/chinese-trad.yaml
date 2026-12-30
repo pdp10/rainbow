@@ -206,4 +206,5 @@ words:
   preemptions: "搶佔次數"
   aiExamples: "AI 與 GPU 叢集"
   diagnosticsExamples: "診斷與邊界案例"
+  perfExamples: "效能與壓力測試"
   fourQuadrantLayout: "四象限版面"

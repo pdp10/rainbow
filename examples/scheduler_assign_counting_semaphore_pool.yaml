@@ -1,0 +1,66 @@
+# Rainbow 4.17.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "Counting Semaphore Pool: 5 Workers Sharing 2 DB Connections"
+  category: Resource Assignment
+  description: >
+    Models a bounded 2-slot connection pool (DB_ConnPool, multiplicity = 2) shared by 5 concurrent
+    API workers across 2 CPU cores. Watch the slot pips (● ●) and ordered wait queue on the
+    Resource assignment Card as connections are acquired and handed off.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 2
+processes:
+  - name: ApiWorker1
+    activationTime: 0
+    executionTime: 7
+    basePriority: 6
+  - name: ApiWorker2
+    activationTime: 0
+    executionTime: 7
+    basePriority: 6
+  - name: ApiWorker3
+    activationTime: 1
+    executionTime: 6
+    basePriority: 6
+  - name: ApiWorker4
+    activationTime: 1
+    executionTime: 6
+    basePriority: 6
+  - name: ApiWorker5
+    activationTime: 2
+    executionTime: 5
+    basePriority: 6
+resources:
+  - name: DB_ConnPool
+    preemptive: false
+    multiplicity: 2
+    ceilingPriority: 10
+accesses:
+  - processName: ApiWorker1
+    resourceName: DB_ConnPool
+    requestTime: 1
+    requestDuration: 5
+    mode: WRITE
+  - processName: ApiWorker2
+    resourceName: DB_ConnPool
+    requestTime: 1
+    requestDuration: 5
+    mode: WRITE
+  - processName: ApiWorker3
+    resourceName: DB_ConnPool
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: ApiWorker4
+    resourceName: DB_ConnPool
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: ApiWorker5
+    resourceName: DB_ConnPool
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE

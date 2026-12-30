@@ -106,6 +106,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 				"Real-Time & Safety-Critical",
 				"AI & GPU Clusters",
 				"Diagnostics & Edge Cases",
+				"Performance & Stress Testing",
 				"Classic CPU Scheduling",
 				"Resource Assignment & Deadlock",
 				"ICPP (Priority Ceiling)");
@@ -315,12 +316,13 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		if (name.startsWith("diagnostics-")) {
 			return "Diagnostics & Edge Cases";
 		}
+		if (name.startsWith("perf-")) {
+			return "Performance & Stress Testing";
+		}
 		if (name.startsWith("scheduler_icpp-")) {
 			return "ICPP (Priority Ceiling)";
 		}
-		if (name.startsWith("scheduler_assign_")
-				|| name.equals("deadlock.yaml")
-				|| name.equals("maxi-simulation.yaml")) {
+		if (name.startsWith("scheduler_assign_")) {
 			return "Resource Assignment & Deadlock";
 		}
 		return "Classic CPU Scheduling";

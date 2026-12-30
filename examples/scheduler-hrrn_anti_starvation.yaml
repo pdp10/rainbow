@@ -1,0 +1,41 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "HRRN: Highest Response Ratio Next (Anti-Starvation)"
+  category: Classic CPU Scheduling
+  description: >
+    Demonstrates Highest Response Ratio Next (HRRN), which dynamically boosts waiting jobs via
+    response ratio (waiting + service) / service. Short jobs still run quickly like SJF, while
+    long jobs (AnalyticsETL) naturally age upward and avoid indefinite starvation.
+schedulingPolicy: Highest Remaining Ratio First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BootInit
+    activationTime: 0
+    executionTime: 3
+    basePriority: 5
+  - name: AnalyticsETL
+    activationTime: 1
+    executionTime: 9
+    basePriority: 5
+  - name: QuickLookup1
+    activationTime: 2
+    executionTime: 2
+    basePriority: 5
+  - name: QuickLookup2
+    activationTime: 4
+    executionTime: 2
+    basePriority: 5
+  - name: QuickLookup3
+    activationTime: 6
+    executionTime: 2
+    basePriority: 5
+  - name: QuickLookup4
+    activationTime: 8
+    executionTime: 2
+    basePriority: 5
+resources: []
+accesses: []

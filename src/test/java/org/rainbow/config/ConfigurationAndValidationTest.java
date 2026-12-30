@@ -300,7 +300,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertEquals(89, files.length);
+		assertEquals(66, files.length);
 
 		for (java.io.File f : files) {
 			Configuration loaded = svc.loadYaml(f);
@@ -308,7 +308,7 @@ class ConfigurationAndValidationTest {
 			assertFalse(loaded.getProcesses().isEmpty(), "No processes in " + f.getName());
 		}
 
-		Configuration sample = svc.loadYaml(new java.io.File(examplesDir, "maxi-simulation.yaml"));
+		Configuration sample = svc.loadYaml(new java.io.File(examplesDir, "perf-high_contention_60_tasks_20_locks.yaml"));
 		java.nio.file.Path tmpYaml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".yaml");
 		java.nio.file.Path tmpMd = java.nio.file.Files.createTempFile("rainbow-export", ".md");
 		try {

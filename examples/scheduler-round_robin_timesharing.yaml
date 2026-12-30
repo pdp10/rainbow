@@ -1,0 +1,37 @@
+# Rainbow 4.17.0 Classic CPU Scheduling Example
+version: "2.0"
+metadata:
+  title: "Round Robin: Fair Time-Sharing (Quantum = 2)"
+  category: Classic CPU Scheduling
+  description: >
+    Classic Round Robin time-sharing across 5 concurrent interactive sessions. Experiment with
+    the Quantum and Context Switch Cost spinners in the Quick Policy Bar to observe the tradeoff
+    between responsiveness (small quantum) and context-switch overhead (large quantum).
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: SessionA
+    activationTime: 0
+    executionTime: 6
+    basePriority: 5
+  - name: SessionB
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: SessionC
+    activationTime: 1
+    executionTime: 4
+    basePriority: 5
+  - name: SessionD
+    activationTime: 2
+    executionTime: 7
+    basePriority: 5
+  - name: SessionE
+    activationTime: 3
+    executionTime: 3
+    basePriority: 5
+resources: []
+accesses: []

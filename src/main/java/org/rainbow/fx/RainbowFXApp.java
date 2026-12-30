@@ -72,7 +72,6 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
-import org.rainbow.data.RandomConfigurationGenerator;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
@@ -94,6 +93,7 @@ import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.simulation.DiagnosticsAnalyzer;
 import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationListener;
+import org.rainbow.simulation.WorkloadGenerator;
 import org.rainbow.data.State;
 import org.rainbow.simulation.Statistics;
 
@@ -360,7 +360,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
-		MenuItem mniRandom = boundMenuItem(Language::getRandomLabel, FxIcons.vector("random", 15), e -> createRandomConfiguration());
 		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.vector("edit", 15), e -> modifyConfiguration());
 		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.vector("stats", 15), e -> showCompareDialog());
 		mniCompare.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN));
@@ -370,7 +369,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniPlayStop = boundMenuItem(Language::getPlayAutomaticAdvancementTT, FxIcons.accentVector("play", 15), e -> toggleAutoPlay());
 		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.vector("forward", 15), e -> simForward());
 		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.vector("end", 15), e -> simEnd());
-		simMenu.getItems().addAll(mniRandom, mniModify, mniCompare, mniPythonPolicy, new SeparatorMenuItem(),
+		simMenu.getItems().addAll(mniModify, mniCompare, mniPythonPolicy, new SeparatorMenuItem(),
 				mniStart, mniBack, mniPlayStop, mniForward, mniEnd);
 
 		Menu viewsMenu = boundMenu(Language::getViews);
@@ -446,7 +445,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Button btnOpen = vectorButton("open", false, Language::getLoadSavedConfigurationTT, e -> openConfigurationFile());
 		btnSave = vectorButton("save", false, Language::getSaveConfigurationTT, e -> saveConfiguration());
 		btnModify = vectorButton("edit", false, Language::getModifyConfigurationTT, e -> modifyConfiguration());
-		Button btnRandom = vectorButton("random", false, Language::getRandomLabel, e -> createRandomConfiguration());
+		Button btnGenerate = vectorButton("random", false, () -> "Generate Workload... (Ctrl+G)", e -> openWorkloadGenerator());
 		btnSummary = vectorButton("summary", false, Language::getConfigurationSummary, e -> showSummary());
 
 		btnStart = vectorButton("start", false, Language::getMoveToInitialStateTT, e -> simStart());
@@ -488,7 +487,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnNextEvent.setOnAction(e -> advanceToNextEvent());
 
 		return new ToolBar(
-				btnNew, btnOpen, btnSave, btnModify, btnRandom, btnSummary,
+				btnNew, btnOpen, btnSave, btnModify, btnGenerate, btnSummary,
 				new Separator(),
 				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
 				stepLbl, stepSpinner, speedLbl, speedSpinner,
@@ -614,6 +613,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
 		Menu aiMenu = boundMenu(Language::getAiExamples);
 		Menu diagnosticsMenu = boundMenu(Language::getDiagnosticsExamples);
+		Menu perfMenu = boundMenu(Language::getPerfExamples);
 		Menu classicMenu = boundMenu(Language::getClassicExamples);
 		Menu resourceMenu = boundMenu(Language::getResourceExamples);
 		Menu icppMenu = boundMenu(Language::getIcppExamples);
@@ -637,11 +637,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 					aiMenu.getItems().add(item);
 				} else if (name.startsWith("diagnostics-")) {
 					diagnosticsMenu.getItems().add(item);
+				} else if (name.startsWith("perf-")) {
+					perfMenu.getItems().add(item);
 				} else if (name.startsWith("scheduler_icpp-")) {
 					icppMenu.getItems().add(item);
-				} else if (name.startsWith("scheduler_assign_")
-						|| name.equals("deadlock.yaml")
-						|| name.equals("maxi-simulation.yaml")) {
+				} else if (name.startsWith("scheduler_assign_")) {
 					resourceMenu.getItems().add(item);
 				} else {
 					classicMenu.getItems().add(item);
@@ -649,7 +649,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		}
 		examplesMenu.getItems().addAll(
-				linuxMenu, windowsMenu, macosMenu, realtimeMenu, aiMenu, diagnosticsMenu,
+				linuxMenu, windowsMenu, macosMenu, realtimeMenu, aiMenu, diagnosticsMenu, perfMenu,
 				new SeparatorMenuItem(),
 				classicMenu, resourceMenu, icppMenu);
 		return examplesMenu;
@@ -687,7 +687,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void showPythonPolicyDialog() {
 		if (configuration == null) {
-			createRandomConfiguration();
+			Configuration generated = WorkloadGenerator.generate(
+					WorkloadGenerator.Preset.MIXED_INTERACTIVE_BATCH, 42L, 6, 1, 0.8);
+			loadSimulation(generated, false);
 		}
 		if (configuration == null) {
 			return;
@@ -851,14 +853,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		Optional<Configuration> result = ConfigurationDialog.edit(primaryStage, configuration);
 		result.ifPresent(cfg -> loadSimulation(cfg, false));
-	}
-
-	private void createRandomConfiguration() {
-		if (!confirmSaveIfDirty()) {
-			return;
-		}
-		Configuration cfg = RandomConfigurationGenerator.generate();
-		loadSimulation(cfg, false);
 	}
 
 	private void openWorkloadGenerator() {

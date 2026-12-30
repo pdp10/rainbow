@@ -1,4 +1,4 @@
-# Rainbow 4.16.0 — Developer Manual & Architecture Guide
+# Rainbow 4.17.0 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.16.0**.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.17.0**.
 
 ---
 
@@ -173,7 +173,7 @@ All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagram
 3. Add unit tests in `AssignmentPoliciesTest`.
 
 ### Adding a New Scenario Example
-1. Add a YAML v2.0 file under `examples/` conforming to `schemas/rainbow-configuration.schema.json` (prefix with `linux-`, `windows-`, `macos-`, `realtime-`, `ai-`, `scheduler_icpp-`, or `scheduler_assign_` for automatic menu categorization).
+1. Add a YAML v2.0 file under `examples/` conforming to `schemas/rainbow-configuration.schema.json` (prefix with `linux-`, `windows-`, `macos-`, `realtime-`, `ai-`, `diagnostics-`, `perf-`, `scheduler_icpp-`, or `scheduler_assign_` for automatic menu categorization).
 2. Update the exact example count assertion in `ConfigurationAndValidationTest` and verify `./mvnw -B clean verify` passes.
 
 ---

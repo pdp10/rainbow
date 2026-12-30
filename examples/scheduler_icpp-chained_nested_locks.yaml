@@ -1,0 +1,60 @@
+# Rainbow 4.17.0 ICPP Example
+version: "2.0"
+metadata:
+  title: "ICPP: Nested Multi-Resource Ceilings (Deadlock Freedom)"
+  category: ICPP (Priority Ceiling)
+  description: >
+    Showcases nested locking across two non-preemptive resources with distinct ceilings
+    (SensorBus ceiling = 14, ActuatorLock ceiling = 24). Watch TaskLow elevate stepwise
+    3 -> 14 -> 24 in Statistics -> Active Priority, preventing both priority inversion and
+    circular deadlock without requiring manual global lock ordering.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: ICPP
+cpuCores: 1
+processes:
+  - name: TaskLow
+    activationTime: 0
+    executionTime: 8
+    basePriority: 3
+  - name: TaskMed
+    activationTime: 1
+    executionTime: 4
+    basePriority: 14
+  - name: TaskHigh
+    activationTime: 2
+    executionTime: 3
+    basePriority: 24
+    deadline: 14
+    schedulingClass: SCHED_DEADLINE
+resources:
+  - name: SensorBus
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 14
+  - name: ActuatorLock
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 24
+accesses:
+  - processName: TaskLow
+    resourceName: SensorBus
+    requestTime: 0
+    requestDuration: 6
+    mode: WRITE
+  - processName: TaskLow
+    resourceName: ActuatorLock
+    requestTime: 2
+    requestDuration: 3
+    mode: WRITE
+  - processName: TaskMed
+    resourceName: SensorBus
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE
+  - processName: TaskHigh
+    resourceName: ActuatorLock
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

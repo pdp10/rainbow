@@ -206,4 +206,5 @@ words:
   preemptions: "プリエンプション"
   aiExamples: "AI・GPU クラスター"
   diagnosticsExamples: "診断とエッジケース"
+  perfExamples: "パフォーマンスと負荷テスト"
   fourQuadrantLayout: "4分割レイアウト"

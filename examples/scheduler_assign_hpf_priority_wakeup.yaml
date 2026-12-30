@@ -1,0 +1,57 @@
+# Rainbow 4.17.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "HPF Lock Wakeup: Highest-Priority Waiter Granted First"
+  category: Resource Assignment
+  description: >
+    Demonstrates Highest Priority First resource assignment: when LowHolder releases StorageLock,
+    the blocked queue wakes CriticalTx (priority 20) ahead of earlier lower-priority waiters
+    (BatchSync, NormalWorker). Compare Blocked Wait against First In First Out assignment.
+schedulingPolicy: Round Robin
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: LowHolder
+    activationTime: 0
+    executionTime: 6
+    basePriority: 2
+  - name: BatchSync
+    activationTime: 0
+    executionTime: 5
+    basePriority: 4
+  - name: NormalWorker
+    activationTime: 1
+    executionTime: 5
+    basePriority: 10
+  - name: CriticalTx
+    activationTime: 2
+    executionTime: 4
+    basePriority: 20
+resources:
+  - name: StorageLock
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: LowHolder
+    resourceName: StorageLock
+    requestTime: 0
+    requestDuration: 4
+    mode: WRITE
+  - processName: BatchSync
+    resourceName: StorageLock
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: NormalWorker
+    resourceName: StorageLock
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: CriticalTx
+    resourceName: StorageLock
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE

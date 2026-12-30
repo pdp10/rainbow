@@ -1,0 +1,57 @@
+# Rainbow 4.17.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "FIFO Mutex Queue: Arrival-Ordered Resource Wakeup"
+  category: Resource Assignment
+  description: >
+    Four print jobs contend for an exclusive non-preemptive resource (PrinterSpooler) using
+    First In First Out assignment. Step through the simulation and watch Resource assignment
+    Cards display the exact FIFO wakeup queue and teal Lock-Handoff arrows on the timeline.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: DocJob1
+    activationTime: 0
+    executionTime: 6
+    basePriority: 4
+  - name: DocJob2
+    activationTime: 0
+    executionTime: 5
+    basePriority: 8
+  - name: DocJob3
+    activationTime: 1
+    executionTime: 5
+    basePriority: 12
+  - name: DocJob4
+    activationTime: 2
+    executionTime: 4
+    basePriority: 6
+resources:
+  - name: PrinterSpooler
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 15
+accesses:
+  - processName: DocJob1
+    resourceName: PrinterSpooler
+    requestTime: 1
+    requestDuration: 4
+    mode: WRITE
+  - processName: DocJob2
+    resourceName: PrinterSpooler
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: DocJob3
+    resourceName: PrinterSpooler
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: DocJob4
+    resourceName: PrinterSpooler
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE
