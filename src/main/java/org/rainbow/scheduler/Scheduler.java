@@ -43,6 +43,7 @@ import org.rainbow.config.SystemBounds;
 import org.rainbow.data.*;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
+import org.rainbow.scheduler.assignment.BankersAssign;
 
 /**
  * Abstract discrete-event scheduler coordinating process activation, resource
@@ -351,18 +352,20 @@ public abstract class Scheduler {
 		} else {
 			int[] counts = countHoldersByMode(resource, attributedPcbs);
 			AccessMode reqMode = currentPcb.getPendingAccessMode();
+			AssignmentPolicy policy = assignment.get(resource);
 			if (reqMode == AccessMode.SHARED) {
-				AssignmentPolicy policy = assignment.get(resource);
 				boolean allowShared = (policy == null)
 						? (counts[1] == 0)
 						: policy.canAcquireShared(counts[0], counts[1]);
-				if (allowShared) {
+				if (allowShared && (!(policy instanceof BankersAssign) || isSafeAfterGrant(currentPcb, resource))) {
 					attributedPcbs.addFirst(currentPcb);
 					allocated = true;
 				}
 			} else if (counts[0] == 0 && resource.getMultiplicity() > attributedPcbs.size()) {
-				attributedPcbs.addFirst(currentPcb);
-				allocated = true;
+				if (!(policy instanceof BankersAssign) || isSafeAfterGrant(currentPcb, resource)) {
+					attributedPcbs.addFirst(currentPcb);
+					allocated = true;
+				}
 			}
 		}
 		if (allocated) {
@@ -440,6 +443,10 @@ public abstract class Scheduler {
 		if (policy == null) {
 			return;
 		}
+		if (policy instanceof BankersAssign) {
+			wakeSafeBankerWaiters();
+			return;
+		}
 		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
 		int[] counts = countHoldersByMode(resource, attributedPcbs);
 		for (Request nextRequest : policy.extractOnRelease(counts[0], counts[1])) {
@@ -447,6 +454,148 @@ public abstract class Scheduler {
 			if (waiting != null) {
 				onProcessWoken(waiting);
 				schedulingPolicy.onWakeup(waiting);
+			}
+		}
+	}
+
+	/**
+	 * Runs Dijkstra's Banker's Safety Algorithm to verify whether tentatively granting
+	 * {@code requested} to {@code requester} preserves at least one safe completion sequence
+	 * for all currently active processes.
+	 *
+	 * @param requester process requesting a non-preemptive resource unit
+	 * @param requested target non-preemptive resource
+	 * @return {@code true} if the post-grant state is safe, {@code false} if unsafe
+	 */
+	protected boolean isSafeAfterGrant(PCB requester, Resource requested) {
+		if (requester == null || requested == null || availableResources == null || pcbTable == null) {
+			return true;
+		}
+		List<Resource> npRes = new ArrayList<Resource>();
+		Map<Resource, Integer> resIdx = new HashMap<Resource, Integer>();
+		for (Resource r : availableResources) {
+			if (r instanceof NoPreemptiveResource) {
+				resIdx.put(r, npRes.size());
+				npRes.add(r);
+			}
+		}
+		Integer reqResIdxObj = resIdx.get(requested);
+		if (reqResIdxObj == null || npRes.isEmpty()) {
+			return true;
+		}
+		int reqResIdx = reqResIdxObj.intValue();
+		int m = npRes.size();
+
+		List<PCB> active = new ArrayList<PCB>();
+		for (PCB p : pcbTable.values()) {
+			if (p != null && p.getRemainingTime() > 0) {
+				active.add(p);
+			}
+		}
+		if (!active.contains(requester)) {
+			active.add(requester);
+		}
+		int n = active.size();
+
+		int[] work = new int[m];
+		for (int j = 0; j < m; j++) {
+			LinkedList<PCB> holders = currentAttribution.get(npRes.get(j));
+			int used = (holders != null) ? holders.size() : 0;
+			work[j] = Math.max(0, npRes.get(j).getMultiplicity() - used);
+		}
+		if (work[reqResIdx] <= 0) {
+			return false;
+		}
+		work[reqResIdx]--;
+
+		int[][] alloc = new int[n][m];
+		int[][] need = new int[n][m];
+		for (int i = 0; i < n; i++) {
+			PCB p = active.get(i);
+			boolean isReq = (p == requester);
+			for (int j = 0; j < m; j++) {
+				LinkedList<PCB> holders = currentAttribution.get(npRes.get(j));
+				if (holders != null && holders.contains(p)) {
+					alloc[i][j] = 1;
+				}
+			}
+			if (isReq) {
+				alloc[i][reqResIdx] = Math.max(1, alloc[i][reqResIdx]);
+			}
+			SimulatedProcess sp = p.getSimulatedProcess();
+			if (sp != null && sp.getAccessesList() != null) {
+				int execNow = p.getExecutedTime();
+				for (Access acc : sp.getAccessesList()) {
+					if (acc == null || acc.getResource() == null) {
+						continue;
+					}
+					Integer jObj = resIdx.get(acc.getResource());
+					if (jObj == null) {
+						continue;
+					}
+					int j = jObj.intValue();
+					// Remaining future or pending ungranted request
+					if (acc.getRequestTime() >= execNow && alloc[i][j] == 0) {
+						if (isReq && j == reqResIdx && acc.getRequestTime() == execNow) {
+							continue;
+						}
+						need[i][j] = 1;
+					}
+				}
+			}
+		}
+
+		boolean[] finished = new boolean[n];
+		boolean progress = true;
+		while (progress) {
+			progress = false;
+			for (int i = 0; i < n; i++) {
+				if (finished[i]) {
+					continue;
+				}
+				boolean canFinish = true;
+				for (int j = 0; j < m; j++) {
+					if (need[i][j] > work[j]) {
+						canFinish = false;
+						break;
+					}
+				}
+				if (canFinish) {
+					finished[i] = true;
+					progress = true;
+					for (int j = 0; j < m; j++) {
+						work[j] += alloc[i][j];
+					}
+				}
+			}
+		}
+		for (boolean f : finished) {
+			if (!f) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private void wakeSafeBankerWaiters() {
+		for (Map.Entry<Resource, AssignmentPolicy> entry : assignment.entrySet()) {
+			Resource res = entry.getKey();
+			if (!(entry.getValue() instanceof BankersAssign bankers)) {
+				continue;
+			}
+			LinkedList<PCB> holders = currentAttribution.get(res);
+			int used = (holders != null) ? holders.size() : 0;
+			if (used >= res.getMultiplicity()) {
+				continue;
+			}
+			for (Request req : bankers.getRequestsQueue()) {
+				PCB waiting = pcbTable.get(req.getId());
+				if (waiting != null && isSafeAfterGrant(waiting, res)) {
+					bankers.removeRequest(req);
+					onProcessWoken(waiting);
+					schedulingPolicy.onWakeup(waiting);
+					break;
+				}
 			}
 		}
 	}

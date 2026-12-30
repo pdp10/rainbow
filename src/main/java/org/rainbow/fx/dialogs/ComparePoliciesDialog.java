@@ -5,13 +5,16 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
@@ -20,9 +23,11 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
@@ -31,6 +36,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -41,6 +47,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxSnapshot;
+import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.language.Language;
 import org.rainbow.simulation.PolicyComparator;
@@ -52,22 +59,60 @@ import org.rainbow.simulation.Statistics;
 
 /**
  * Benchmarks the active simulation configuration side-by-side across CPU scheduling policies,
- * resource assignment policies, lock synchronization protocols, or SMP core counts — with
- * one-click Apply Selected and an interactive Visual Gantt Diff (Variant A vs. Variant B).
+ * resource assignment policies, lock synchronization protocols, or SMP core counts — organized
+ * into three spacious full-height tabs:
+ * <ol>
+ * <li><b>Benchmark Table</b> — sortable KPI comparison table with double-click Apply.</li>
+ * <li><b>Benchmark Chart</b> — scrollable horizontal bar chart with metric selector, suite filter,
+ * best-first sorting, persistent tooltips, and 2x HiDPI PNG export.</li>
+ * <li><b>Visual Gantt Diff</b> — synchronized dual Execution timelines (Variant A vs. B) paired
+ * with a color-coded KPI Delta table.</li>
+ * </ol>
  */
 public class ComparePoliciesDialog extends Dialog<Configuration> {
 
+	private enum ChartMetric {
+		AVG_WAIT("Average Waiting Time (ticks)", "Ticks", false),
+		AVG_RESPONSE("Average Response Time (ticks)", "Ticks", false),
+		AVG_TURNAROUND("Average Turnaround Time (ticks)", "Ticks", false),
+		THROUGHPUT("Throughput (%)", "Throughput (%)", true),
+		ALL_LATENCY("All 3 Latency Metrics (Wait / Resp / Turn)", "Ticks", false);
+
+		private final String label;
+		private final String axisUnit;
+		private final boolean higherIsBetter;
+
+		ChartMetric(String label, String axisUnit, boolean higherIsBetter) {
+			this.label = label;
+			this.axisUnit = axisUnit;
+			this.higherIsBetter = higherIsBetter;
+		}
+
+		@Override
+		public String toString() {
+			return label;
+		}
+	}
+
+	private record DeltaRow(String metric, String valA, String valB, String delta, int polarity) {
+	}
+
+	private record DiffRun(int duration, Statistics stats, boolean deadlock) {
+	}
+
 	private final TableView<ComparisonResult> table = new TableView<ComparisonResult>();
-	private final CategoryAxis xAxis = new CategoryAxis();
-	private final NumberAxis yAxis = new NumberAxis();
-	private final BarChart<String, Number> barChart = new BarChart<String, Number>(xAxis, yAxis);
+	private final NumberAxis chartValueAxis = new NumberAxis();
+	private final CategoryAxis chartPolicyAxis = new CategoryAxis();
+	private final BarChart<Number, String> horizontalChart = new BarChart<Number, String>(chartValueAxis, chartPolicyAxis);
+	private final ComboBox<ChartMetric> metricCombo = new ComboBox<ChartMetric>();
+	private final ComboBox<String> suiteFilterCombo = new ComboBox<String>();
+	private final Label suiteFilterLabel = new Label("Suite:");
+	private final CheckBox sortBestCheck = new CheckBox("Sort Best First");
+
 	private final ComboBox<ComparisonMode> modeCombo = new ComboBox<ComparisonMode>();
 	private final Configuration baseConfig;
 	private final boolean darkMode;
 	private List<ComparisonResult> currentResults = List.of();
-
-	private record DeltaRow(String metric, String valA, String valB, String delta, int polarity) {
-	}
 
 	private final ComboBox<String> variantACombo = new ComboBox<String>();
 	private final ComboBox<String> variantBCombo = new ComboBox<String>();
@@ -122,7 +167,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		initOwner(owner);
 		setTitle(Language.getComparePolicies());
 		setResizable(true);
-		getDialogPane().setPrefSize(1020, 720);
+		getDialogPane().setPrefSize(1080, 740);
 
 		applyBtnType = new ButtonType(Language.getApplySelected(), ButtonBar.ButtonData.OK_DONE);
 		getDialogPane().getButtonTypes().setAll(applyBtnType, ButtonType.CLOSE);
@@ -136,8 +181,10 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		Button exportMdBtn = new Button(Language.getExportMarkdownShort());
 		exportMdBtn.setOnAction(e -> exportReport(false));
 
+		// Tab 1: Full-height Benchmark Table
 		TableColumn<ComparisonResult, String> cVariant = new TableColumn<ComparisonResult, String>(Language.getVariantLabel());
 		cVariant.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().variant()));
+		cVariant.setPrefWidth(250);
 		TableColumn<ComparisonResult, String> cDur = new TableColumn<ComparisonResult, String>(Language.getTicksUnit());
 		cDur.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().ticks())));
 		TableColumn<ComparisonResult, String> cStat = new TableColumn<ComparisonResult, String>(Language.getState());
@@ -170,16 +217,68 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			return row;
 		});
 
-		barChart.setAnimated(false);
-		barChart.setLegendVisible(true);
-		xAxis.setLabel(Language.getVariantLabel());
-		yAxis.setLabel(Language.getTicksUnit());
+		// Tab 2: Scrollable Horizontal Benchmark Chart (never rotates or clips policy names!)
+		metricCombo.getItems().setAll(ChartMetric.values());
+		metricCombo.setValue(ChartMetric.AVG_WAIT);
+		metricCombo.setPrefWidth(260);
+		metricCombo.valueProperty().addListener((obs, o, n) -> rebuildHorizontalChart());
 
-		SplitPane benchmarkSplit = new SplitPane(table, barChart);
-		benchmarkSplit.setOrientation(Orientation.VERTICAL);
-		benchmarkSplit.setDividerPositions(0.46);
+		suiteFilterCombo.getItems().setAll(
+				"All Suites",
+				"Classic",
+				"Linux",
+				"Windows",
+				"macOS",
+				"FreeBSD & MINIX",
+				"Proportional / Cloud",
+				"Real-Time",
+				"AI / GPU");
+		suiteFilterCombo.setValue("All Suites");
+		suiteFilterCombo.setPrefWidth(165);
+		suiteFilterCombo.valueProperty().addListener((obs, o, n) -> rebuildHorizontalChart());
 
-		// Visual Gantt Diff tab (Variant A vs. Variant B)
+		sortBestCheck.setSelected(true);
+		sortBestCheck.selectedProperty().addListener((obs, o, n) -> rebuildHorizontalChart());
+
+		Button exportChartPngBtn = new Button("Export Chart PNG...");
+		exportChartPngBtn.setFocusTraversable(false);
+		exportChartPngBtn.setOnAction(e -> {
+			try {
+				FxSnapshot.exportPngWithDialog(
+						horizontalChart,
+						getDialogPane().getScene() != null ? getDialogPane().getScene().getWindow() : null,
+						"Export Benchmark Chart as PNG",
+						"rainbow-policy-benchmark-chart");
+			} catch (IOException ex) {
+				new Alert(Alert.AlertType.ERROR, ex.getMessage(), ButtonType.OK).showAndWait();
+			}
+		});
+
+		Region chartSpacer = new Region();
+		HBox.setHgrow(chartSpacer, Priority.ALWAYS);
+		HBox chartToolbar = new HBox(10,
+				new Label("Metric:"), metricCombo,
+				suiteFilterLabel, suiteFilterCombo,
+				sortBestCheck, chartSpacer, exportChartPngBtn);
+		chartToolbar.setAlignment(Pos.CENTER_LEFT);
+
+		horizontalChart.setAnimated(false);
+		horizontalChart.setLegendVisible(true);
+		horizontalChart.setCategoryGap(6);
+		horizontalChart.setBarGap(2);
+		chartPolicyAxis.setAutoRanging(false);
+		chartPolicyAxis.setTickLabelGap(6);
+		chartValueAxis.setForceZeroInRange(true);
+
+		ScrollPane chartScroll = new ScrollPane(horizontalChart);
+		chartScroll.setFitToWidth(true);
+		chartScroll.setFitToHeight(false);
+		VBox.setVgrow(chartScroll, Priority.ALWAYS);
+
+		VBox chartTabRoot = new VBox(8, chartToolbar, chartScroll);
+		chartTabRoot.setPadding(new Insets(8));
+
+		// Tab 3: Visual Gantt Diff (Variant A vs. Variant B) + KPI Delta Table
 		ganttA.setDarkMode(darkMode);
 		ganttB.setDarkMode(darkMode);
 		ganttA.setCompactMode(true);
@@ -191,8 +290,8 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 
 		setupDeltaTable();
 
-		variantACombo.setPrefWidth(260);
-		variantBCombo.setPrefWidth(260);
+		variantACombo.setPrefWidth(250);
+		variantBCombo.setPrefWidth(250);
 		variantACombo.valueProperty().addListener((obs, o, n) -> {
 			if (!updatingDiffCombos) {
 				refreshGanttDiff();
@@ -204,7 +303,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			}
 		});
 
-		syncTickSlider.setPrefWidth(220);
+		syncTickSlider.setPrefWidth(200);
 		syncTickSlider.valueProperty().addListener((obs, o, n) -> {
 			int t = (int) Math.round(n.doubleValue());
 			ganttA.setCurrentTick(t);
@@ -260,7 +359,8 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		diffTabRoot.setPadding(new Insets(8));
 
 		TabPane tabs = new TabPane(
-				new Tab(Language.getStatistics(), benchmarkSplit),
+				new Tab("Benchmark Table", table),
+				new Tab("Benchmark Chart", chartTabRoot),
 				new Tab(Language.getVisualGanttDiff(), diffTabRoot));
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 		VBox.setVgrow(tabs, Priority.ALWAYS);
@@ -291,13 +391,12 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	}
 
 	private void updateApplyButtonState() {
-		javafx.scene.Node btn = getDialogPane().lookupButton(applyBtnType);
+		Node btn = getDialogPane().lookupButton(applyBtnType);
 		if (btn != null) {
 			btn.setDisable(table.getSelectionModel().getSelectedItem() == null);
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	private void refreshTable(Configuration base, ComparisonMode mode) {
 		currentResults = PolicyComparator.evaluateVariants(base, mode);
 		table.setItems(FXCollections.observableArrayList(currentResults));
@@ -305,21 +404,20 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			table.getSelectionModel().selectFirst();
 		}
 
-		XYChart.Series<String, Number> waitSeries = new XYChart.Series<String, Number>();
-		waitSeries.setName(Language.getAverageWaitingTime());
-		XYChart.Series<String, Number> respSeries = new XYChart.Series<String, Number>();
-		respSeries.setName(Language.getAverageResponseTime());
-		XYChart.Series<String, Number> turnSeries = new XYChart.Series<String, Number>();
-		turnSeries.setName(Language.getAverageTurnAround());
+		boolean showSuiteFilter = (mode == ComparisonMode.CPU_POLICIES);
+		suiteFilterLabel.setVisible(showSuiteFilter);
+		suiteFilterLabel.setManaged(showSuiteFilter);
+		suiteFilterCombo.setVisible(showSuiteFilter);
+		suiteFilterCombo.setManaged(showSuiteFilter);
+		if (!showSuiteFilter) {
+			suiteFilterCombo.setValue("All Suites");
+		}
+		rebuildHorizontalChart();
 
 		List<String> names = new ArrayList<String>(currentResults.size());
 		for (ComparisonResult r : currentResults) {
 			names.add(r.variant());
-			waitSeries.getData().add(new XYChart.Data<String, Number>(r.variant(), Math.max(0.0, r.averageWaitingTime())));
-			respSeries.getData().add(new XYChart.Data<String, Number>(r.variant(), Math.max(0.0, r.averageResponseTime())));
-			turnSeries.getData().add(new XYChart.Data<String, Number>(r.variant(), Math.max(0.0, r.averageTurnAround())));
 		}
-		barChart.getData().setAll(waitSeries, respSeries, turnSeries);
 
 		updatingDiffCombos = true;
 		try {
@@ -341,6 +439,130 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			updatingDiffCombos = false;
 		}
 		refreshGanttDiff();
+	}
+
+	@SuppressWarnings("unchecked")
+	private void rebuildHorizontalChart() {
+		ChartMetric metric = metricCombo.getValue() != null ? metricCombo.getValue() : ChartMetric.AVG_WAIT;
+		String suite = (modeCombo.getValue() == ComparisonMode.CPU_POLICIES && suiteFilterCombo.getValue() != null)
+				? suiteFilterCombo.getValue()
+				: "All Suites";
+
+		List<ComparisonResult> filtered = new ArrayList<ComparisonResult>();
+		for (ComparisonResult r : currentResults) {
+			if ("All Suites".equals(suite) || matchesSuite(r.variant(), suite)) {
+				filtered.add(r);
+			}
+		}
+
+		if (sortBestCheck.isSelected()) {
+			Comparator<ComparisonResult> cmp = switch (metric) {
+			case AVG_WAIT, ALL_LATENCY -> Comparator.comparingDouble(ComparisonResult::averageWaitingTime);
+			case AVG_RESPONSE -> Comparator.comparingDouble(ComparisonResult::averageResponseTime);
+			case AVG_TURNAROUND -> Comparator.comparingDouble(ComparisonResult::averageTurnAround);
+			case THROUGHPUT -> Comparator.comparingDouble(ComparisonResult::throughputPercent).reversed();
+			};
+			// Push deadlocks to the bottom regardless of metric
+			filtered.sort(Comparator.comparing(ComparisonResult::deadlock).thenComparing(cmp));
+		}
+
+		// JavaFX CategoryAxis plots index 0 at bottom and last index at top -> reverse so best is at TOP!
+		List<String> categoriesBottomToTop = new ArrayList<String>(filtered.size());
+		for (int i = filtered.size() - 1; i >= 0; i--) {
+			categoriesBottomToTop.add(filtered.get(i).variant());
+		}
+
+		horizontalChart.getData().clear();
+		chartPolicyAxis.getCategories().setAll(categoriesBottomToTop);
+		chartValueAxis.setLabel(metric.axisUnit);
+
+		int perRowPx = (metric == ChartMetric.ALL_LATENCY) ? 46 : 28;
+		double desiredH = Math.max(380.0, filtered.size() * perRowPx + 95.0);
+		horizontalChart.setMinHeight(desiredH);
+		horizontalChart.setPrefHeight(desiredH);
+
+		if (metric == ChartMetric.ALL_LATENCY) {
+			horizontalChart.setLegendVisible(true);
+			XYChart.Series<Number, String> sWait = new XYChart.Series<Number, String>();
+			sWait.setName(Language.getAverageWaitingTime());
+			XYChart.Series<Number, String> sResp = new XYChart.Series<Number, String>();
+			sResp.setName(Language.getAverageResponseTime());
+			XYChart.Series<Number, String> sTurn = new XYChart.Series<Number, String>();
+			sTurn.setName(Language.getAverageTurnAround());
+
+			for (ComparisonResult r : filtered) {
+				addBarWithTooltip(sWait, Math.max(0.0, r.averageWaitingTime()), r, Language.getAverageWaitingTime(), "t");
+				addBarWithTooltip(sResp, Math.max(0.0, r.averageResponseTime()), r, Language.getAverageResponseTime(), "t");
+				addBarWithTooltip(sTurn, Math.max(0.0, r.averageTurnAround()), r, Language.getAverageTurnAround(), "t");
+			}
+			horizontalChart.getData().addAll(sWait, sResp, sTurn);
+		} else {
+			horizontalChart.setLegendVisible(false);
+			XYChart.Series<Number, String> series = new XYChart.Series<Number, String>();
+			series.setName(metric.label);
+			String unit = metric == ChartMetric.THROUGHPUT ? "%" : "t";
+			for (ComparisonResult r : filtered) {
+				double val = switch (metric) {
+				case AVG_WAIT -> Math.max(0.0, r.averageWaitingTime());
+				case AVG_RESPONSE -> Math.max(0.0, r.averageResponseTime());
+				case AVG_TURNAROUND -> Math.max(0.0, r.averageTurnAround());
+				case THROUGHPUT -> Math.max(0.0, r.throughputPercent());
+				default -> 0.0;
+				};
+				addBarWithTooltip(series, val, r, metric.label, unit);
+			}
+			horizontalChart.getData().add(series);
+		}
+	}
+
+	private static void addBarWithTooltip(
+			XYChart.Series<Number, String> series,
+			double value,
+			ComparisonResult r,
+			String metricLabel,
+			String unit) {
+		XYChart.Data<Number, String> datum = new XYChart.Data<Number, String>(value, r.variant());
+		String tipText = String.format(Locale.ROOT,
+				"%s%n%s: %.2f%s%n%nTicks: %d  |  State: %s%nThroughput: %s  |  Deadlines: %s%nAvg Wait: %s  |  Avg Resp: %s  |  Avg Turn: %s",
+				r.variant(), metricLabel, value, unit,
+				r.ticks(), r.deadlock() ? Language.getDeadlock() : Language.getStatusOk(),
+				r.formattedThroughput(), r.formattedDeadlines(),
+				r.formattedAvgWait(), r.formattedAvgResponse(), r.formattedAvgTurnAround());
+		Tooltip tt = I18n.tooltip(tipText);
+		Node existing = datum.getNode();
+		if (existing != null) {
+			Tooltip.install(existing, tt);
+		}
+		datum.nodeProperty().addListener((obs, oldN, newN) -> {
+			if (oldN != null) {
+				Tooltip.uninstall(oldN, tt);
+			}
+			if (newN != null) {
+				Tooltip.install(newN, tt);
+			}
+		});
+		series.getData().add(datum);
+	}
+
+	private static boolean matchesSuite(String variant, String suite) {
+		String v = variant.toLowerCase(Locale.ROOT);
+		return switch (suite) {
+		case "Linux" -> v.startsWith("linux");
+		case "Windows" -> v.startsWith("windows");
+		case "macOS" -> v.startsWith("macos");
+		case "FreeBSD & MINIX" -> v.startsWith("freebsd") || v.startsWith("minix");
+		case "Proportional / Cloud" -> v.contains("stride") || v.contains("lottery") || v.contains("weighted fair");
+		case "Real-Time" -> v.contains("monotonic") || v.contains("laxity") || v.contains("arinc")
+				|| v.contains("mixed-criticality") || v.contains("deferrable");
+		case "AI / GPU" -> v.startsWith("ai ");
+		case "Classic" -> !v.startsWith("linux") && !v.startsWith("windows") && !v.startsWith("macos")
+				&& !v.startsWith("freebsd") && !v.startsWith("minix")
+				&& !v.contains("stride") && !v.contains("lottery") && !v.contains("weighted fair")
+				&& !v.contains("monotonic") && !v.contains("laxity") && !v.contains("arinc")
+				&& !v.contains("mixed-criticality") && !v.contains("deferrable")
+				&& !v.startsWith("ai ");
+		default -> true;
+		};
 	}
 
 	private static String findActiveVariantName(Configuration base, ComparisonMode mode, List<String> names) {
@@ -388,9 +610,6 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 					dTicks, dWait));
 		}
 		populateDeltaTable(runA, runB);
-	}
-
-	private record DiffRun(int duration, Statistics stats, boolean deadlock) {
 	}
 
 	private void toggleDiffHighlight(String procName) {

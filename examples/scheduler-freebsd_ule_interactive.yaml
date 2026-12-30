@@ -1,0 +1,34 @@
+# Rainbow 4.18.0 OS Scheduling Example
+version: "2.0"
+metadata:
+  title: "FreeBSD ULE: Interactive Score Preempting CPU Batch"
+  category: Classic CPU Scheduling
+  description: >
+    Demonstrates FreeBSD's ULE scheduler (sys/kern/sched_ule.c). Compute-heavy batch jobs decay
+    out of the interactive band as run time grows, while newly arriving or woken interactive UI
+    threads score below INTERACT_THRESH=30 and immediately preempt batch work. Watch active
+    priority changes in Statistics -> Active Priority.
+schedulingPolicy: FreeBSD ULE (Interactive)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BuildBatch
+    activationTime: 0
+    executionTime: 12
+    basePriority: 8
+  - name: ShellUI
+    activationTime: 3
+    executionTime: 2
+    basePriority: 6
+  - name: AudioPulse
+    activationTime: 6
+    executionTime: 2
+    basePriority: 6
+  - name: VideoEncode
+    activationTime: 1
+    executionTime: 10
+    basePriority: 8
+resources: []
+accesses: []

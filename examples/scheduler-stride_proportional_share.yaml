@@ -1,0 +1,32 @@
+# Rainbow 4.18.0 Proportional-Share Scheduling Example
+version: "2.0"
+metadata:
+  title: "Proportional Share: Stride vs. Lottery vs. WFQ / DRR"
+  category: Classic CPU Scheduling
+  description: >
+    Three weighted tenants (Gold=30 tickets, Silver=15 tickets, Bronze=5 tickets via runtimeBudget)
+    share a CPU under deterministic Stride Scheduling. Open Compare Policies -> Benchmark Chart
+    (Proportional / Cloud filter) to compare Stride, Lottery, and Weighted Fair Queuing (WFQ / DRR).
+schedulingPolicy: Stride Scheduling (Proportional Share)
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: TenantGold
+    activationTime: 0
+    executionTime: 12
+    basePriority: 15
+    runtime: 30
+  - name: TenantSilver
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+    runtime: 15
+  - name: TenantBronze
+    activationTime: 0
+    executionTime: 12
+    basePriority: 5
+    runtime: 5
+resources: []
+accesses: []

@@ -50,9 +50,9 @@ class ConfigurationAndValidationTest {
 		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
 		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
 		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
-		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 32);
-		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 24);
-		assertEquals(12, RainbowConfig.getAssignmentPolicies().length);
+		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 38);
+		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 30);
+		assertEquals(14, RainbowConfig.getAssignmentPolicies().length);
 	}
 
 	@Test
@@ -223,7 +223,7 @@ class ConfigurationAndValidationTest {
 	@Test
 	void languageLoadsAll24TranslationsAndFallsBackGracefully() {
 		Language.LanguageItem[] languages = Language.getLanguages();
-		assertEquals(24, languages.length);
+		assertEquals(27, languages.length);
 
 		for (Language.LanguageItem item : languages) {
 			assertTrue(Language.setLanguage(item.getName()),
@@ -300,7 +300,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertEquals(66, files.length);
+		assertEquals(72, files.length);
 
 		for (java.io.File f : files) {
 			Configuration loaded = svc.loadYaml(f);
@@ -500,7 +500,7 @@ class ConfigurationAndValidationTest {
 		for (String prefix : prefixes) {
 			java.io.File[] suiteFiles = examplesDir.listFiles((d, n) -> n.startsWith(prefix) && n.endsWith(".yaml"));
 			assertNotNull(suiteFiles);
-			int expectedCount = "ai-".equals(prefix) ? 6 : 5;
+			int expectedCount = ("ai-".equals(prefix) || "realtime-".equals(prefix)) ? 6 : 5;
 			assertEquals(expectedCount, suiteFiles.length, "Expected " + expectedCount + " example scenarios for prefix " + prefix);
 
 			for (java.io.File f : suiteFiles) {
@@ -529,19 +529,19 @@ class ConfigurationAndValidationTest {
 			}
 		}
 
-		// Verify Compare Policies across all 32 CPU policies and all 12 assignment policies
+		// Verify Compare Policies across all 38 CPU policies and all 14 assignment policies
 		Configuration benchBase = svc.loadYaml(
 				new java.io.File(examplesDir, "realtime-satellite_edf_srp_attitude.yaml"));
 		var cpuRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.CPU_POLICIES);
-		assertEquals(32, cpuRows.size());
+		assertEquals(38, cpuRows.size());
 		for (var row : cpuRows) {
 			assertFalse(row.deadlock(), "Unexpected deadlock in CPU comparison for " + row.variant());
 			assertTrue(row.ticks() > 0, "Expected positive ticks for " + row.variant());
 		}
 		var assignRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.ASSIGNMENT_POLICIES);
-		assertEquals(12, assignRows.size());
+		assertEquals(14, assignRows.size());
 		for (var row : assignRows) {
 			assertFalse(row.deadlock(), "Unexpected deadlock in assignment comparison for " + row.variant());
 		}

@@ -257,6 +257,48 @@ public enum SchedulingPolicyType {
 			return new GangCoScheduling(timeSlice);
 		}
 	},
+	/** FreeBSD ULE interactive score scheduler (sleep/run ratio interactivity band + timeshare decay). */
+	FREEBSD_ULE("FreeBSD ULE (Interactive)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new FreeBSDULEScheduling(timeSlice);
+		}
+	},
+	/** Tanenbaum's MINIX 3 microkernel 16-level strict-priority round-robin scheduler with balance ticks. */
+	MINIX3_MICROKERNEL("MINIX 3 Microkernel (16-Level)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new Minix3Scheduling(timeSlice);
+		}
+	},
+	/** Deterministic proportional-share Stride Scheduling (Waldspurger &amp; Weihl). */
+	STRIDE_SCHEDULING("Stride Scheduling (Proportional Share)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new StrideScheduling(timeSlice);
+		}
+	},
+	/** Probabilistic proportional-share Lottery Scheduling (Waldspurger &amp; Weihl). */
+	LOTTERY_SCHEDULING("Lottery Scheduling (Proportional Share)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LotteryScheduling(timeSlice);
+		}
+	},
+	/** Multi-tenant cloud and I/O Weighted Fair Queuing / Deficit Round Robin (WFQ / DRR). */
+	WEIGHTED_FAIR_QUEUING("Weighted Fair Queuing (WFQ / DRR)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new WeightedFairQueuingScheduling(timeSlice);
+		}
+	},
+	/** Real-Time Deferrable Server reserving periodic capacity for urgent aperiodic events. */
+	RT_DEFERRABLE_SERVER("Real-Time Deferrable Server", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new DeferrableServerScheduling(timeSlice);
+		}
+	},
 	/** User-authored custom scheduling policy executed via a local Python 3 bridge. */
 	CUSTOM_PYTHON("Custom Policy (Python)", true, true, false) {
 		@Override
@@ -363,6 +405,12 @@ public enum SchedulingPolicyType {
 		case AI_LLM_CONTINUOUS_BATCHING -> "vLLM / Sarathi-Serve style continuous batching protecting latency-sensitive AI_DECODE tokens with chunked AI_PREFILL.";
 		case AI_SLO_AWARE_INFERENCE -> "Clockwork-style SLO-aware ML inference running EDF over feasible requests while deferring infeasible overload.";
 		case AI_GANG_COSCHEDULING -> "Distributed AI training Gang Co-Scheduling launching sibling worker ranks together across SMP cores.";
+		case FREEBSD_ULE -> "FreeBSD ULE scheduler computing a sleep/run interactivity score so interactive & I/O threads preempt heavy CPU batch jobs.";
+		case MINIX3_MICROKERNEL -> "Tanenbaum's MINIX 3 16-level strict-priority microkernel scheduler with quantum demotion and periodic sched-server balance boosts.";
+		case STRIDE_SCHEDULING -> "Deterministic proportional-share Stride Scheduling advancing pass += (100000 / tickets) for exact CPU share accuracy.";
+		case LOTTERY_SCHEDULING -> "Probabilistic proportional-share Lottery Scheduling drawing winning tickets each quantum (deterministic seed).";
+		case WEIGHTED_FAIR_QUEUING -> "Weighted Fair Queuing / Deficit Round Robin (WFQ / DRR) allocating starvation-free weighted quantum budgets per round.";
+		case RT_DEFERRABLE_SERVER -> "Real-Time Deferrable Server serving urgent aperiodic events from a bounded periodic capacity budget while protecting hard real-time tasks.";
 		case CUSTOM_PYTHON -> "User-defined custom scheduling policy executed interactively via the local Python 3 bridge.";
 		};
 	}

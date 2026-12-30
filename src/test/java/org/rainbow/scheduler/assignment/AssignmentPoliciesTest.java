@@ -295,4 +295,48 @@ class AssignmentPoliciesTest {
 		drf.insert(new Request(pcbFresh));
 		assertEquals(fresh.getId(), drf.extract().getId());
 	}
+
+	@Test
+	void agingPriorityAssignPreventsLowPriorityStarvation() {
+		AgingPriorityAssign aging = new AgingPriorityAssign();
+		assertNull(aging.extract());
+		aging.insert(null);
+		assertEquals(0, aging.size());
+
+		SimulatedProcess low = new SimulatedProcess("LowWaiter", 0, 5, 2);
+		SimulatedProcess hi1 = new SimulatedProcess("Hi1", 0, 5, 5);
+		SimulatedProcess hi2 = new SimulatedProcess("Hi2", 0, 5, 5);
+		SimulatedProcess hi3 = new SimulatedProcess("Hi3", 0, 5, 5);
+
+		aging.insert(new Request(new PCB(low)));
+		aging.insert(new Request(new PCB(hi1)));
+		// First extract picks Hi1 (5 > 2); LowWaiter ages 2 -> 4
+		assertEquals(hi1.getId(), aging.extract().getId());
+		aging.insert(new Request(new PCB(hi2)));
+		// Second extract picks Hi2 (5 > 4); LowWaiter ages 4 -> 6
+		assertEquals(hi2.getId(), aging.extract().getId());
+		aging.insert(new Request(new PCB(hi3)));
+		// Third extract MUST pick LowWaiter (effective 6 > Hi3's 5)!
+		assertEquals(low.getId(), aging.extract().getId());
+		assertEquals(hi3.getId(), aging.extract().getId());
+	}
+
+	@Test
+	void bankersAlgorithmAvoidsDeadlockOnDiningPhilosophers() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		org.rainbow.data.Configuration deadlockCfg = svc.loadYaml(
+				new java.io.File("examples/scheduler_assign_deadlock_dining_philosophers.yaml"));
+		org.rainbow.simulation.Simulation dlSim = new org.rainbow.simulation.Simulation(deadlockCfg, null);
+		dlSim.end();
+		assertTrue(dlSim.getCurrentState().isDeadlock(), "Dining Philosophers must deadlock under FIFO");
+
+		org.rainbow.data.Configuration bankersCfg = svc.loadYaml(
+				new java.io.File("examples/scheduler_assign_bankers_deadlock_avoidance.yaml"));
+		org.rainbow.simulation.Simulation safeSim = new org.rainbow.simulation.Simulation(bankersCfg, null);
+		safeSim.end();
+		assertFalse(safeSim.getCurrentState().isDeadlock(),
+				"Banker's Algorithm must avoid circular deadlock on Dining Philosophers");
+		assertEquals(4, safeSim.getCurrentState().getTerminated().size(),
+				"All 4 philosophers must complete safely under Banker's Algorithm");
+	}
 }

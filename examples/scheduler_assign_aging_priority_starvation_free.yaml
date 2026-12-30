@@ -1,0 +1,66 @@
+# Rainbow 4.18.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "Aging Priority Lock: Starvation-Free Contended Mutex"
+  category: Resource Assignment
+  description: >
+    Demonstrates Aging Priority (Starvation-Free) resource assignment: LowWaiter blocks early on
+    SharedDB while repeated higher-priority arrivals contend for the lock. Each bypassed grant adds
+    +2 aging credit to waiting requests so LowWaiter is guaranteed bounded wakeup without starving.
+schedulingPolicy: Round Robin
+assignmentPolicy: Aging Priority (Starvation-Free)
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: InitialHolder
+    activationTime: 0
+    executionTime: 5
+    basePriority: 6
+  - name: LowWaiter
+    activationTime: 0
+    executionTime: 5
+    basePriority: 2
+  - name: UrgentA
+    activationTime: 1
+    executionTime: 4
+    basePriority: 8
+  - name: UrgentB
+    activationTime: 2
+    executionTime: 4
+    basePriority: 8
+  - name: UrgentC
+    activationTime: 3
+    executionTime: 4
+    basePriority: 8
+resources:
+  - name: SharedDB
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 15
+accesses:
+  - processName: InitialHolder
+    resourceName: SharedDB
+    requestTime: 0
+    requestDuration: 4
+    mode: WRITE
+  - processName: LowWaiter
+    resourceName: SharedDB
+    requestTime: 0
+    requestDuration: 3
+    mode: WRITE
+  - processName: UrgentA
+    resourceName: SharedDB
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE
+  - processName: UrgentB
+    resourceName: SharedDB
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE
+  - processName: UrgentC
+    resourceName: SharedDB
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

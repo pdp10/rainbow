@@ -125,7 +125,10 @@ public final class Language {
 			new LanguageItem("Hungarian", "hu", "hungarian.yaml", "hungarian"),
 			new LanguageItem("Indonesia", "id", "indonesia.yaml", "indonesia"),
 			new LanguageItem("Persian", "ir", "persian.yaml", "persian"),
-			new LanguageItem("Esperanto", "esp", "esperanto.yaml", "esperanto")
+			new LanguageItem("Esperanto", "esp", "esperanto.yaml", "esperanto"),
+			new LanguageItem("Hindi", "in", "hindi.yaml", "hindi"),
+			new LanguageItem("Turkish", "tr", "turkish.yaml", "turkish"),
+			new LanguageItem("Vietnamese", "vn", "vietnamese.yaml", "vietnamese")
 	};
 
 	/**

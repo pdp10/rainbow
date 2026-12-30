@@ -1,4 +1,4 @@
-# Rainbow 4.17.0 — User Manual
+# Rainbow 4.18.0 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| **Document Version** | 4.17.0 |
-| **Software Release** | Rainbow 4.17.0 (JavaFX 27 Edition) |
+| **Document Version** | 4.18.0 |
+| **Software Release** | Rainbow 4.18.0 (JavaFX 27 Edition) |
 | **Release Date** | December 30, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-**Rainbow 4.17.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+**Rainbow 4.18.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on **Linux**, **macOS**, and **Windows**.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.17.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.18.0-jar-with-dependencies.jar
 ```
 
 ---
@@ -120,13 +120,13 @@ The slim left icon rail toggles every view with active highlights and provides q
 - **Playback & Stepping:** Use the toolbar (`Start`, `Back`, `Play/Pause`, `Forward`, `End`), adjustable **Step** size, **Interval (s)** auto-play speed (`0.1s`–`5.0s`), the bottom **timeline scrubber**, or click any tick on the Execution timeline.
 - **Conditional Event Stepping:** Select an event filter (*Any Event*, *Priority Boost*, *ICPP Violation*, *Deadline Miss*, *Deadlock*) and click **Next Event** to jump straight to the next interesting transition.
 - **Live Status Bar:** Displays `"Simulation at the initial state"` at tick 0, the live **Event Log** entry (`[State] Running — Decision Reason`) during execution, and `"Simulation completed"` (or deadlock alert) at termination.
-- **Compare Policies (`Ctrl+E`):** Benchmarks all compatible CPU policies, assignment policies, lock protocols, or SMP core counts against the active scenario, displays ranked KPIs + a synchronized **Visual Gantt Diff (Policy A vs. Policy B)** with a color-coded **KPI Delta Table** and **Export Diff PNG**, and lets you click **Apply Selected** to load any winner directly into the main workspace.
+- **Compare Policies (`Ctrl+E`):** Benchmarks all compatible CPU policies, assignment policies, lock protocols, or SMP core counts across 3 spacious full-height tabs: **Benchmark Table** (sortable KPIs + double-click Apply), **Benchmark Chart** (scrollable horizontal bar chart with Metric selector, Suite filter, Sort Best-First, persistent tooltips, and 2× HiDPI PNG export), and **Visual Gantt Diff (Policy A vs. Policy B)** with a color-coded KPI Delta Table.
 
 ---
 
 ## 6. Policies & Lock Protocols Reference
 
-### CPU & Accelerator Scheduling Policies (32 Selectable + Custom Python)
+### CPU & Accelerator Scheduling Policies (38 Selectable + Custom Python)
 
 | Suite | Policies |
 | --- | --- |
@@ -134,13 +134,16 @@ The slim left icon rail toggles every view with active highlights and provides q
 | **Linux Kernel (6.6+)** | `Linux CFS (SCHED_OTHER)`, `Linux EEVDF (SCHED_OTHER 6.6+)`, `Linux SCHED_FIFO (Real-Time)`, `Linux SCHED_RR (Real-Time)`, `Linux SCHED_DEADLINE (EDF)`, `Linux Unified (RT + CFS)` |
 | **Microsoft Windows** | `Windows NT Priority (32-Level)` (Real-Time 16–31, Variable 1–15 + wakeup boost & Balance Set Manager), `Windows 11 Foreground / EcoQoS` (3× foreground quantum + Efficiency Mode throttling) |
 | **Apple macOS** | `macOS XNU Mach Timeshare` (CPU-usage decay + Time-Constraint EDF), `macOS QoS Unified (XNU Clutch)` (GCD QoS bands + Turnstile override) |
-| **Safety-Critical Real-Time** | `Rate-Monotonic (RMS)`, `Deadline-Monotonic (DMS)`, `Least Laxity First (LLF)`, `ARINC 653 Partitioned (TDMA)`, `Mixed-Criticality FP (HI/LO)` |
+| **FreeBSD & MINIX 3** | `FreeBSD ULE (Interactive)` (sleep/run interactivity score preempting CPU batch), `MINIX 3 Microkernel (16-Level)` (Tanenbaum 16-queue strict-priority RR + periodic `sched` balance timer) |
+| **Proportional-Share & Cloud** | `Stride Scheduling (Proportional Share)` (deterministic `pass += stride`), `Lottery Scheduling (Proportional Share)` (seeded probabilistic tickets), `Weighted Fair Queuing (WFQ / DRR)` (deficit round-robin multi-tenant weights) |
+| **Safety-Critical Real-Time** | `Rate-Monotonic (RMS)`, `Deadline-Monotonic (DMS)`, `Least Laxity First (LLF)`, `ARINC 653 Partitioned (TDMA)`, `Mixed-Criticality FP (HI/LO)`, `Real-Time Deferrable Server` (periodic capacity for urgent aperiodic events) |
 | **AI & GPU Clusters** | `AI Tiresias (Least-Attained Service)`, `AI LLM Continuous Batching (Chunked Prefill)` (`AI_DECODE` / `AI_PREFILL` / `AI_TRAIN`), `AI SLO-Aware Inference (Clockwork)`, `AI Gang Co-Scheduling (Distributed Training)` |
 | **Custom Scripting** | `Custom Policy (Python)` — author custom schedulers directly in Python 3 (`Simulation → Custom Python Policy...`) |
 
-### Resource Assignment Policies (12 Policies)
+### Resource Assignment Policies (14 Policies)
 
-- **Classic & Fair:** `First In First Out`, `Highest Priority First`, `CFS Fair (Lowest Executed Time)`, `Shortest Remaining Time First`, `Random`.
+- **Classic & Fair:** `First In First Out`, `Highest Priority First`, `Aging Priority (Starvation-Free)` (+2 aging credit per bypassed grant), `CFS Fair (Lowest Executed Time)`, `Shortest Remaining Time First`, `Random`.
+- **Deadlock Avoidance:** `Banker's Algorithm (Deadlock Avoidance)` — runs Dijkstra's safety check before granting non-preemptive locks, deferring unsafe requests to prevent circular deadlocks such as Dining Philosophers.
 - **Reader / Writer:** `Reader-Preferring RW`, `Writer-Preferring RW` (Linux `rw_semaphore`), `Windows SRW Lock (Fair RW)`, `macOS XNU QoS RW Lock`.
 - **OS, Real-Time & AI:** `macOS os_unfair_lock (QoS)`, `EDF (Earliest Deadline First)`, `AI Dominant Resource Fairness (DRF)` (multi-resource GPU/HBM/KV-Cache fair sharing).
 
@@ -163,20 +166,20 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.17.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.18.0-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.17.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.18.0-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.17.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.18.0-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.17.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.18.0-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -255,13 +258,13 @@ Rainbow also includes **5 high-load benchmark scenarios** (`examples/perf-*.yaml
 | `Esc` | Clear Timeline Drag Selection or Process Highlighting |
 | `F1` | Open Keyboard Shortcuts / Help |
 
-### Multi-Language Localization (24 Languages)
+### Multi-Language Localization (27 Languages)
 
-Rainbow ships 24 schema-validated YAML locales under `language/` (English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese Simplified, Chinese Traditional, Arabic, Hungarian, Indonesian, Persian, Esperanto). Switching languages in the **Language** menu updates the live UI immediately.
+Rainbow ships 27 schema-validated YAML locales under `language/` (English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese Simplified, Chinese Traditional, Arabic, Hungarian, Indonesian, Persian, Esperanto, Hindi, Turkish, and Vietnamese). Switching languages in the **Language** menu updates the live UI immediately.
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.17.0`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.18.0`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

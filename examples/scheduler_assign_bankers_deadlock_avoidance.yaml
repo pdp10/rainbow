@@ -1,0 +1,90 @@
+# Rainbow 4.18.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: "Banker's Algorithm: Deadlock-Free Dining Philosophers"
+  category: Resource Assignment & Deadlock
+  description: >
+    Identical 4-philosopher circular fork acquisition to Dining Philosophers, but using Dijkstra's
+    Banker's Algorithm (Deadlock Avoidance) as the Assignment Policy. Before granting Fork4 to
+    Phil4, the Banker safety check detects an unsafe state and defers Phil4 until Phil3 completes
+    and releases its forks — achieving ZERO deadlocks! Compare against First In First Out.
+schedulingPolicy: Round Robin
+assignmentPolicy: Banker's Algorithm (Deadlock Avoidance)
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: Phil1
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil2
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil3
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil4
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+resources:
+  - name: Fork1
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork2
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork3
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork4
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+accesses:
+  - processName: Phil1
+    resourceName: Fork1
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil1
+    resourceName: Fork2
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil2
+    resourceName: Fork2
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil2
+    resourceName: Fork3
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil3
+    resourceName: Fork3
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil3
+    resourceName: Fork4
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil4
+    resourceName: Fork4
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil4
+    resourceName: Fork1
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE

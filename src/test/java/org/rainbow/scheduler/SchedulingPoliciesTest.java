@@ -646,6 +646,59 @@ class SchedulingPoliciesTest {
 		assertEquals(gang0, gang1, "Gang co-scheduling must dispatch sibling workers on SMP cores together");
 	}
 
+	@Test
+	void freeBsdUleMinix3StrideLotteryWfqAndDeferrableServerScheduleCorrectly() {
+		// 1. FreeBSD ULE: newly arriving interactive thread preempts long-running CPU batch
+		SimulatedProcess batch = new SimulatedProcess("Batch", 0, 8, 8);
+		SimulatedProcess ui = new SimulatedProcess("UI", 3, 2, 6);
+		List<String> ule = runTimeline("FreeBSD ULE (Interactive)", 2, batch, ui);
+		assertEquals(10, ule.size());
+		assertEquals("UI", ule.get(3), "Interactive arrival must preempt CPU-bound batch under FreeBSD ULE");
+
+		// 2. MINIX 3 Microkernel: high-priority system server preempts demoted user job
+		SimulatedProcess userJob = new SimulatedProcess("UserJob", 0, 6, 8);
+		SimulatedProcess vfsServer = new SimulatedProcess("VFS", 2, 2, 28);
+		List<String> minix = runTimeline("MINIX 3 Microkernel (16-Level)", 2, userJob, vfsServer);
+		assertEquals(8, minix.size());
+		assertEquals("VFS", minix.get(2), "MINIX 3 system server queue must preempt user queue");
+
+		// 3. Stride Scheduling: higher ticket holder receives proportionally more early ticks
+		SimulatedProcess gold = new SimulatedProcess("Gold", 0, 6, 10);
+		gold.setRuntimeBudget(30);
+		SimulatedProcess bronze = new SimulatedProcess("Bronze", 0, 6, 5);
+		bronze.setRuntimeBudget(10);
+		List<String> stride = runTimeline("Stride Scheduling (Proportional Share)", 1, gold, bronze);
+		assertEquals(12, stride.size());
+		long goldFirst6 = stride.subList(0, 6).stream().filter("Gold"::equals).count();
+		assertTrue(goldFirst6 >= 4, "3:1 ticket ratio must give Gold >=4 of first 6 ticks, got " + goldFirst6);
+
+		// 4. Lottery Scheduling: deterministic completion across all tasks
+		List<String> lottery1 = runTimeline("Lottery Scheduling (Proportional Share)", 1, gold, bronze);
+		List<String> lottery2 = runTimeline("Lottery Scheduling (Proportional Share)", 1, gold, bronze);
+		assertEquals(12, lottery1.size());
+		assertEquals(lottery1, lottery2, "Seeded Lottery Scheduling must be reproducible");
+
+		// 5. Weighted Fair Queuing (WFQ / DRR): higher weight receives larger quantum per round
+		SimulatedProcess heavyW = new SimulatedProcess("HeavyW", 0, 6, 22);
+		SimulatedProcess lightW = new SimulatedProcess("LightW", 0, 6, 1);
+		List<String> wfq = runTimeline("Weighted Fair Queuing (WFQ / DRR)", 1, heavyW, lightW);
+		assertEquals(12, wfq.size());
+		assertEquals("HeavyW", wfq.get(0));
+		assertEquals("HeavyW", wfq.get(1));
+		assertEquals("HeavyW", wfq.get(2));
+		assertEquals("HeavyW", wfq.get(3));
+
+		// 6. Real-Time Deferrable Server: urgent aperiodic task preempts while server budget lasts, then yields
+		SimulatedProcess rt = new SimulatedProcess("RT_Ctrl", 0, 4, 15);
+		rt.setRelativeDeadline(8);
+		SimulatedProcess aperiodic = new SimulatedProcess("Alarm", 1, 4, 10);
+		List<String> ds = runTimeline("Real-Time Deferrable Server", 2, rt, aperiodic);
+		assertEquals(8, ds.size());
+		assertEquals("Alarm", ds.get(1), "Aperiodic alarm should run immediately using Deferrable Server budget");
+		assertEquals("Alarm", ds.get(2), "Server budget C_s=2 covers ticks 1 and 2");
+		assertEquals("RT_Ctrl", ds.get(3), "Once server budget exhausts, hard real-time task must preempt aperiodic");
+	}
+
 	private static final class StubDispatcher implements ProcessDispatcherInterface {
 		private final HashMap<Integer, PCB> table;
 		private PCB current;

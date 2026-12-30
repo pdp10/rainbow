@@ -47,7 +47,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.17.0";
+	public static final String APPLICATION_VERSION = "4.18.0";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -101,7 +101,13 @@ public final class RainbowConfig {
 			"AI Tiresias (Least-Attained Service)",
 			"AI LLM Continuous Batching (Chunked Prefill)",
 			"AI SLO-Aware Inference (Clockwork)",
-			"AI Gang Co-Scheduling (Distributed Training)"
+			"AI Gang Co-Scheduling (Distributed Training)",
+			"FreeBSD ULE (Interactive)",
+			"MINIX 3 Microkernel (16-Level)",
+			"Stride Scheduling (Proportional Share)",
+			"Lottery Scheduling (Proportional Share)",
+			"Weighted Fair Queuing (WFQ / DRR)",
+			"Real-Time Deferrable Server"
 	};
 
 	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
@@ -128,7 +134,13 @@ public final class RainbowConfig {
 			"AI Tiresias (Least-Attained Service)",
 			"AI LLM Continuous Batching (Chunked Prefill)",
 			"AI SLO-Aware Inference (Clockwork)",
-			"AI Gang Co-Scheduling (Distributed Training)"
+			"AI Gang Co-Scheduling (Distributed Training)",
+			"FreeBSD ULE (Interactive)",
+			"MINIX 3 Microkernel (16-Level)",
+			"Stride Scheduling (Proportional Share)",
+			"Lottery Scheduling (Proportional Share)",
+			"Weighted Fair Queuing (WFQ / DRR)",
+			"Real-Time Deferrable Server"
 	};
 
 	private static final String[] ASSIGNMENT_POLICIES = new String[] {
@@ -143,7 +155,9 @@ public final class RainbowConfig {
 			"macOS os_unfair_lock (QoS)",
 			"macOS XNU QoS RW Lock",
 			"EDF (Earliest Deadline First)",
-			"AI Dominant Resource Fairness (DRF)"
+			"AI Dominant Resource Fairness (DRF)",
+			"Banker's Algorithm (Deadlock Avoidance)",
+			"Aging Priority (Starvation-Free)"
 	};
 
 	private RainbowConfig() {

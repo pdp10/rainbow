@@ -1,0 +1,33 @@
+# Rainbow 4.18.0 OS Scheduling Example
+version: "2.0"
+metadata:
+  title: "MINIX 3 Microkernel: 16-Level Queues & Sched Balance"
+  category: Classic CPU Scheduling
+  description: >
+    Models Andrew S. Tanenbaum's MINIX 3 microkernel scheduler (NR_SCHED_QUEUES = 16). System
+    driver servers (VFS_Server, NetDriver) run in top priority queues while user compute jobs
+    demote across queues on quantum exhaustion and periodically re-boost via the sched balance timer.
+schedulingPolicy: MINIX 3 Microkernel (16-Level)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: VFS_Server
+    activationTime: 2
+    executionTime: 3
+    basePriority: 28
+  - name: NetDriver
+    activationTime: 5
+    executionTime: 3
+    basePriority: 25
+  - name: UserCompile
+    activationTime: 0
+    executionTime: 10
+    basePriority: 10
+  - name: UserEditor
+    activationTime: 1
+    executionTime: 6
+    basePriority: 10
+resources: []
+accesses: []

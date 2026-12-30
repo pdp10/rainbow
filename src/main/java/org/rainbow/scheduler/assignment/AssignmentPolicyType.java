@@ -101,6 +101,20 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new DominantResourceFairnessAssign();
 		}
+	},
+	/** Dijkstra's Banker's Algorithm deadlock-avoidance policy checking safe states before granting locks. */
+	BANKERS_AVOIDANCE("Banker's Algorithm (Deadlock Avoidance)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new BankersAssign();
+		}
+	},
+	/** Starvation-free Aging Priority lock wakeup policy boosting bypassed waiters. */
+	AGING_PRIORITY("Aging Priority (Starvation-Free)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new AgingPriorityAssign();
+		}
 	};
 
 	private static final Map<String, AssignmentPolicyType> BY_NAME = new LinkedHashMap<>();

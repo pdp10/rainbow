@@ -4,6 +4,27 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.18.0] - 2026-12-30
+
+### Added
+- **6 New Real-World CPU Scheduling Policies (38 Selectable CPU Policies + Custom Python)**:
+  - **`FreeBSD ULE (Interactive)`**: Interactivity score (sleep/run ratio) preempting CPU-bound batch jobs + timeshare decay.
+  - **`MINIX 3 Microkernel (16-Level)`**: Tanenbaum's 16-queue strict-priority round-robin scheduler with quantum demotion and periodic `sched` server balance boosts.
+  - **`Stride Scheduling (Proportional Share)`**: Deterministic `pass += stride` proportional-share scheduling.
+  - **`Lottery Scheduling (Proportional Share)`**: Deterministic-seeded probabilistic ticket-based proportional share.
+  - **`Weighted Fair Queuing (WFQ / DRR)`**: Starvation-free multi-tenant weighted deficit round-robin scheduler.
+  - **`Real-Time Deferrable Server`**: Bounded periodic server capacity for urgent aperiodic events alongside hard real-time tasks.
+- **2 New Resource Assignment Policies (14 Assignment Policies)**:
+  - **`Banker's Algorithm (Deadlock Avoidance)`**: Runs Dijkstra's safety check in `Scheduler` before granting non-preemptive locks — automatically deferring unsafe requests to prevent circular deadlocks such as Dining Philosophers on both single-core and SMP runs.
+  - **`Aging Priority (Starvation-Free)`**: Boosts bypassed lock waiters (`+2` aging credit per grant) to guarantee starvation-free wakeup.
+- **3 New UI Languages (27 Languages Total)**: Added full schema-validated translations for **Hindi (`हिन्दी`)**, **Turkish (`Türkçe`)**, and **Vietnamese (`Tiếng Việt`)**.
+- **6 New Curated Example Scenarios**: Added dedicated YAML examples for FreeBSD ULE, MINIX 3, Stride/Lottery/WFQ, Real-Time Deferrable Server, Banker's Deadlock-Free Dining Philosophers, and Aging Priority Lock.
+
+### Changed
+- **Overhauled `Compare Policies` Visualization (`ComparePoliciesDialog`)**: Replaced the cramped vertical bar chart with 3 full-height tabs (**`Benchmark Table`**, **`Benchmark Chart`**, **`Visual Gantt Diff`**); the **`Benchmark Chart`** uses a scrollable horizontal `BarChart<Number, String>` with explicit axis category resets, **Metric selector**, **Suite filter**, **Sort Best-First** toggle, persistent hover tooltips, and **2× HiDPI PNG Export**.
+
+---
+
 ## [4.17.0] - 2026-12-30
 
 ### Added

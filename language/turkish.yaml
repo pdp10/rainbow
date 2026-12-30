@@ -1,0 +1,210 @@
+version: '2.0'
+words:
+  assignment: Tutulan
+  averageResponseTime: Ortalama yanıt süresi
+  averageTurnAround: Ortalama dönüş süresi
+  averageWaitingTime: Ortalama bekleme süresi
+  blockedProcesses: Kuyruk
+  configurationFile: Yapılandırma dosyası (*.yaml, *.yml)
+  cpuUsage: CPU Kullanımı
+  cpuUsagePercentage: CPU Kullanımı (%)
+  deadlock: Kilitlenme (Deadlock)
+  deadlockSimulationTerminated: Kilitlenme. Simülasyon sonlandırıldı
+  delay: Gecikme (saniyenin onda biri)
+  graphOfResourcesAssignment: Kaynak ataması
+  graphOfRunningProcesses: Yürütme zaman çizelgesi
+  hideStatistics: İstatistikleri gizle
+  noQueue: Kuyruk yok
+  process: Süreç
+  processes: Süreçler
+  readyQueue: Hazır kuyruğu
+  resource: Kaynak
+  resources: Kaynaklar
+  responseTime: Yanıt süresi
+  showStatistics: İstatistikleri göster
+  simulationAtInitialState: Simülasyon başlangıç durumunda
+  simulationCompleted: Simülasyon tamamlandı
+  state: Durum
+  statistics: İstatistikler
+  statisticsOfProcesses: Süreç istatistikleri
+  statisticsOfTheSimulation: Simülasyon istatistikleri
+  terminated: Sonlandırıldı
+  throughput: İş hacmi
+  turnAround: Dönüş süresi
+  waitingTime: Bekleme süresi
+  blockedState: Engellendi
+  executingState: Çalışıyor
+  readyState: Hazır
+  terminatedState: Sonlandırıldı
+  toActivateState: Etkinleşmek üzere
+  about: 'Hakkında '
+  configurationSummary: Yapılandırma özeti
+  defaultLayout: Varsayılan düzen
+  exit: Çıkış
+  file: Dosya
+  help: Yardım
+  modifyConfiguration: Düzenle
+  newConfiguration: Yeni
+  openConfiguration: Aç
+  save: Kaydet
+  simulation: Simülasyon
+  views: Görünümler
+  loadSavedConfigurationTT: Kayıtlı yapılandırmayı yükle
+  modifyConfigurationTT: Geçerli yapılandırmayı düzenle
+  moveBackwardStepTT: Geri adım at
+  moveForwardStepTT: İleri adım at
+  moveToFinalStateTT: Sona git
+  moveToInitialStateTT: Başa dön
+  openConfigurationTT: Yeni simülasyon yapılandır
+  openHelpWindowTT: Yardım penceresini aç
+  playAutomaticAdvancementTT: Otomatik simülasyonu başlat
+  saveConfigurationTT: Yapılandırmayı kaydet
+  setDelaySimulationTT: Simülasyon adım boyutunu ayarla
+  stopAutomaticAdvancementTT: Otomatik simülasyonu duraklat
+  abort: İptal
+  'no': 'Hayır'
+  saveQ: Bu yapılandırmayı kaydetmek istiyor musunuz?
+  submit: Onayla
+  'yes': 'Evet'
+  activationTime: Etkinleştirme zamanı
+  assignmentPolicy: Atama politikası
+  basePriority: Temel öncelik
+  ceilingPriority: Tavan önceliği
+  chooseTheSchedulingPolicy: Zamanlama politikasını seçin
+  executionTime: Yürütme süresi
+  multiplicity: Çokluk
+  name: Ad
+  processName: Süreç adı
+  preemption: Kesme (Preemption)
+  requestTime: İstek zamanı
+  schedulingPolicy: Zamanlama politikası
+  timeSlice: Zaman dilimi
+  dataInput: Veri girişi
+  accessesToResources: Kaynak kullanımı
+  policies: Politikalar
+  defaultName: Varsayılan ad
+  add: Ekle
+  modify: Düzenle
+  remove: Kaldır
+  accept: Kabul et
+  processParameters: Süreç parametreleri
+  resourceParameters: Kaynak parametreleri
+  preemptive: Kesilebilir
+  ICPP: ICPP
+  accessParameters: Kaynak kullanım parametreleri
+  quantum: Kuantum
+  requestDuration: İstek süresi
+  addNewRowTT: Yeni satır ekle
+  removeSelectedRowTT: Seçili satırı kaldır
+  modifySelectedRowTT: Seçili satırı düzenle
+  ICPPTT: Immediate Ceiling Priority Protocol
+  onlyForTimeSharingPoliciesTT: Yalnızca zaman paylaşımlı politikalar için
+  ER000: Error000 - Rainbow yapılandırma dosyası bulunamadı veya bozuk.\nVarsayılan başlatılıyor
+  ER001: Error001 - Açılan dosya bozuk
+  ER002: Error002 - Dosya kaydedilemedi
+  ER003: Error003 - Simülasyon süresi 15000 tikten uzun
+  ER004: Error004 - Öncelik aralık dışında
+  ER005: Error005 - Yürütme süresi pozitif değil
+  ER006: Error006 - Kaynak istek zamanı geçersiz
+  ER007: Error007 - Çokluk pozitif değil
+  ER008: Error008 - Tavan önceliği aralık dışında
+  ER009: Error009 - Erişim süresi geçersiz
+  language: Dil
+  maximumLayout: Tam ekran düzeni
+  ER010: Error010 - Uyumsuz erişim. Tabloya bakın
+  error: Hata
+  exportMD: Dışa aktar (md)
+  exportYAML: Dışa aktar (yaml)
+  themes: Temalar
+  lafTT: Görünümü uygulamak için yeniden başlatmalısınız
+  zoom: 'Yakınlaştır:'
+  attributedHeld: Atanan (Tutulan)
+  requestBlocked: İstek (Engellendi)
+  cpuIdle: CPU Boşta
+  noContentConfigured: Görüntülenecek içerik yok
+  lockProtocol: Kilit protokolü
+  scenarioTitle: Senaryo başlığı
+  scenarioDescription: Açıklama
+  schedClass: Sınıf
+  deadline: Son teslim
+  period: Periyot
+  runtimeBudget: Çalışma bütçesi
+  accessMode: Mod
+  cpuCores: CPU çekirdeği
+  periodicHorizon: Periyodik ufuk
+  priorityBoosted: Öncelik Artırıldı
+  icppViolation: ICPP İhlali
+  comparePolicies: Politikaları karşılaştır...
+  pythonPolicy: Python Politikası...
+  openExample: Örnek Aç
+  playSpeed: Aralık (sn)
+  userManual: Kullanım Kılavuzu
+  openExternally: Harici Aç
+  linuxExamples: Linux Gerçek Dünya
+  windowsExamples: Windows Gerçek Dünya
+  macosExamples: macOS Gerçek Dünya
+  realtimeExamples: Gerçek Zamanlı ve Kritik Sistemler
+  classicExamples: Klasik CPU Zamanlama
+  resourceExamples: Kaynak Ataması ve Kilitlenme
+  icppExamples: ICPP (Öncelik Tavanı)
+  tickWord: Tik
+  ticksUnit: Tik
+  benchmarkDimension: 'Karşılaştırma Boyutu:'
+  variantLabel: Varyant
+  coreLanes: Çekirdeğe Göre
+  processLanes: Sürece Göre
+  deadlinesOverlay: Son Teslim ve Bekleme
+  systemTheme: Sistem
+  lightTheme: Açık
+  darkTheme: Koyu
+  colorblindPalette: Renk Körlüğüne Uygun Palet
+  exportCsv: İstatistikleri Dışa Aktar (csv)
+  exportGanttPng: Zaman Çizelgesi Görüntüsünü Kaydet (png)
+  yamlEditor: YAML
+  applyYaml: YAML Uygula
+  dragDropHint: Yüklemek için .yaml dosyasını buraya sürükleyin
+  chooseLanguage: Dil Seç...
+  stepLabel: 'Adım:'
+  randomLabel: Rastgele
+  statusInitial: Başlangıç
+  statusRunning: Çalışıyor
+  statusCompleted: Tamamlandı
+  statusLoaded: Yüklendi
+  statusSaved: Kaydedildi
+  statusExported: Dışa aktarıldı
+  deadlineMet: Karşılandı
+  deadlineMissed: Kaçırıldı
+  statusOk: Tamam
+  nextEvent: Sonraki Olay
+  eventAny: Herhangi Bir Olay
+  eventPriorityBoost: Öncelik Artışı
+  eventIcppViolation: ICPP İhlali
+  eventDeadlineMiss: Son Teslim İhlali
+  eventDeadlock: Kilitlenme
+  exportCsvShort: CSV Dışa Aktar
+  contextSwitchCost: Bağlam Değiştirme Maliyeti
+  migrationCost: Çekirdek Taşıma Maliyeti
+  cpuAffinity: CPU İlişkisi
+  exportMarkdownShort: Markdown Dışa Aktar
+  eventLog: "Olay Günlüğü"
+  priorityChartTitle: "Zamana Göre Etkin Öncelik"
+  browseExamples: "Örneklere Göz At..."
+  openRecent: "Son Dosyalar"
+  exportMenu: "Dışa Aktar"
+  exportYamlOutput: "Simülasyon Verisini Dışa Aktar (YAML)..."
+  keyboardShortcuts: "Klavye Kısayolları"
+  yamlSource: "YAML Kaynağı"
+  copyYaml: "YAML Kopyala"
+  applySelected: "Seçileni Uygula"
+  visualGanttDiff: "Görsel Gantt Karşılaştırması (A - B)"
+  cpuUtilization: "CPU Kullanımı"
+  jainsFairness: "Jain Adalet İndeksi"
+  contextSwitches: "Bağlam Değiştirmeleri"
+  readyWait: "Hazır Bekleme"
+  blockedWait: "Kilit Bekleme"
+  slowdown: "Yavaşlama"
+  preemptions: "Kesmeler"
+  aiExamples: "Yapay Zeka ve GPU Kümeleri"
+  diagnosticsExamples: "Tanılama ve Uç Durumlar"
+  perfExamples: "Performans ve Stres Testleri"
+  fourQuadrantLayout: "4 Bölmeli Düzen"

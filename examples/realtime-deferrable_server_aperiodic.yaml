@@ -1,0 +1,40 @@
+# Rainbow 4.18.0 Real-Time Example
+version: "2.0"
+metadata:
+  title: "Real-Time Deferrable Server: Periodic RT + Urgent Aperiodic Events"
+  category: Real-Time & Safety-Critical
+  description: >
+    Demonstrates the classic RTOS Deferrable Server: urgent aperiodic interrupts (AlarmEvent,
+    TelemetryCmd) receive immediate high-priority service while server capacity (C_s = 2 per
+    T_s = 6) lasts, then yield to hard-deadline periodic control loops so zero deadlines are missed.
+schedulingPolicy: Real-Time Deferrable Server
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+periodicHorizon: 18
+processes:
+  - name: ControlLoop
+    activationTime: 0
+    executionTime: 2
+    basePriority: 20
+    deadline: 6
+    period: 6
+    schedulingClass: SCHED_DEADLINE
+  - name: SensorFusion
+    activationTime: 0
+    executionTime: 2
+    basePriority: 15
+    deadline: 9
+    period: 9
+    schedulingClass: SCHED_DEADLINE
+  - name: AlarmEvent
+    activationTime: 1
+    executionTime: 3
+    basePriority: 12
+  - name: TelemetryCmd
+    activationTime: 7
+    executionTime: 2
+    basePriority: 10
+resources: []
+accesses: []

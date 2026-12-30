@@ -1,0 +1,210 @@
+version: '2.0'
+words:
+  assignment: Đang giữ
+  averageResponseTime: Thời gian phản hồi trung bình
+  averageTurnAround: Thời gian hoàn thành trung bình
+  averageWaitingTime: Thời gian chờ trung bình
+  blockedProcesses: Hàng đợi
+  configurationFile: Tệp cấu hình (*.yaml, *.yml)
+  cpuUsage: Sử dụng CPU
+  cpuUsagePercentage: Sử dụng CPU (%)
+  deadlock: Bế tắc (Deadlock)
+  deadlockSimulationTerminated: Bế tắc. Mô phỏng đã kết thúc
+  delay: Độ trễ (1/10 giây)
+  graphOfResourcesAssignment: Phân bổ tài nguyên
+  graphOfRunningProcesses: Dòng thời gian thực thi
+  hideStatistics: Ẩn thống kê
+  noQueue: Không có hàng đợi
+  process: Tiến trình
+  processes: Tiến trình
+  readyQueue: Hàng đợi sẵn sàng
+  resource: Tài nguyên
+  resources: Tài nguyên
+  responseTime: Thời gian phản hồi
+  showStatistics: Hiện thống kê
+  simulationAtInitialState: Mô phỏng ở trạng thái ban đầu
+  simulationCompleted: Mô phỏng hoàn tất
+  state: Trạng thái
+  statistics: Thống kê
+  statisticsOfProcesses: Thống kê tiến trình
+  statisticsOfTheSimulation: Thống kê mô phỏng
+  terminated: Đã kết thúc
+  throughput: Thông lượng
+  turnAround: Thời gian hoàn thành
+  waitingTime: Thời gian chờ
+  blockedState: Bị chặn
+  executingState: Đang chạy
+  readyState: Sẵn sàng
+  terminatedState: Đã kết thúc
+  toActivateState: Chuẩn bị kích hoạt
+  about: 'Giới thiệu '
+  configurationSummary: Tóm tắt cấu hình
+  defaultLayout: Bố cục mặc định
+  exit: Thoát
+  file: Tệp
+  help: Trợ giúp
+  modifyConfiguration: Chỉnh sửa
+  newConfiguration: Mới
+  openConfiguration: Mở
+  save: Lưu
+  simulation: Mô phỏng
+  views: Chế độ xem
+  loadSavedConfigurationTT: Tải cấu hình đã lưu
+  modifyConfigurationTT: Chỉnh sửa cấu hình hiện tại
+  moveBackwardStepTT: Lùi một bước
+  moveForwardStepTT: Tiến một bước
+  moveToFinalStateTT: Đi tới cuối
+  moveToInitialStateTT: Về trạng thái đầu
+  openConfigurationTT: Cấu hình mô phỏng mới
+  openHelpWindowTT: Mở hộp thoại trợ giúp
+  playAutomaticAdvancementTT: Bắt đầu chạy tự động
+  saveConfigurationTT: Lưu cấu hình
+  setDelaySimulationTT: Đặt bước tiến mô phỏng
+  stopAutomaticAdvancementTT: Tạm dừng chạy tự động
+  abort: Hủy
+  'no': 'Không'
+  saveQ: Bạn có muốn lưu cấu hình này không?
+  submit: Xác nhận
+  'yes': 'Có'
+  activationTime: Thời điểm kích hoạt
+  assignmentPolicy: Chính sách phân bổ
+  basePriority: Ưu tiên cơ bản
+  ceilingPriority: Ưu tiên trần
+  chooseTheSchedulingPolicy: Chọn chính sách lập lịch
+  executionTime: Thời gian thực thi
+  multiplicity: Số lượng đơn vị
+  name: Tên
+  processName: Tên tiến trình
+  preemption: Chiếm quyền
+  requestTime: Thời điểm yêu cầu
+  schedulingPolicy: Chính sách lập lịch
+  timeSlice: Lượng tử thời gian
+  dataInput: Nhập dữ liệu
+  accessesToResources: Sử dụng tài nguyên
+  policies: Chính sách
+  defaultName: Tên mặc định
+  add: Thêm
+  modify: Sửa
+  remove: Xóa
+  accept: Chấp nhận
+  processParameters: Tham số tiến trình
+  resourceParameters: Tham số tài nguyên
+  preemptive: Có chiếm quyền
+  ICPP: ICPP
+  accessParameters: Tham số truy cập tài nguyên
+  quantum: Lượng tử
+  requestDuration: Thời lượng giữ
+  addNewRowTT: Thêm hàng mới
+  removeSelectedRowTT: Xóa hàng đã chọn
+  modifySelectedRowTT: Sửa hàng đã chọn
+  ICPPTT: Giao thức Ưu tiên Trần Tức thì (ICPP)
+  onlyForTimeSharingPoliciesTT: Chỉ dành cho chính sách chia sẻ thời gian
+  ER000: Error000 - Không tìm thấy hoặc hỏng tệp cấu hình Rainbow.\nKhởi tạo cấu hình mặc định
+  ER001: Error001 - Tệp mở bị hỏng
+  ER002: Error002 - Không thể lưu tệp
+  ER003: Error003 - Thời lượng mô phỏng vượt quá 15000 nhịp
+  ER004: Error004 - Ưu tiên ngoài phạm vi
+  ER005: Error005 - Thời gian thực thi phải dương
+  ER006: Error006 - Thời điểm yêu cầu tài nguyên không hợp lệ
+  ER007: Error007 - Số lượng đơn vị phải dương
+  ER008: Error008 - Ưu tiên trần ngoài phạm vi
+  ER009: Error009 - Thời lượng truy cập không hợp lệ
+  language: Ngôn ngữ
+  maximumLayout: Bố cục tối đa
+  ER010: Error010 - Truy cập không tương thích. Xem bảng
+  error: Lỗi
+  exportMD: Xuất (md)
+  exportYAML: Xuất (yaml)
+  themes: Giao diện
+  lafTT: Bạn cần khởi động lại để áp dụng giao diện này
+  zoom: 'Thu phóng:'
+  attributedHeld: Đã cấp (Đang giữ)
+  requestBlocked: Yêu cầu (Bị chặn)
+  cpuIdle: CPU Nhàn rỗi
+  noContentConfigured: Không có nội dung để hiển thị
+  lockProtocol: Giao thức khóa
+  scenarioTitle: Tiêu đề kịch bản
+  scenarioDescription: Mô tả
+  schedClass: Lớp lập lịch
+  deadline: Hạn chót
+  period: Chu kỳ
+  runtimeBudget: Ngân sách chạy
+  accessMode: Chế độ
+  cpuCores: Lõi CPU
+  periodicHorizon: Phạm vi chu kỳ
+  priorityBoosted: Đã nâng ưu tiên
+  icppViolation: Vi phạm ICPP
+  comparePolicies: So sánh chính sách...
+  pythonPolicy: Chính sách Python...
+  openExample: Mở ví dụ
+  playSpeed: Khoảng cách (giây)
+  userManual: Hướng dẫn sử dụng
+  openExternally: Mở bên ngoài
+  linuxExamples: Linux Thực tế
+  windowsExamples: Windows Thực tế
+  macosExamples: macOS Thực tế
+  realtimeExamples: Thời gian thực và An toàn
+  classicExamples: Lập lịch CPU Cổ điển
+  resourceExamples: Phân bổ Tài nguyên và Bế tắc
+  icppExamples: ICPP (Ưu tiên Trần)
+  tickWord: Nhịp
+  ticksUnit: Nhịp
+  benchmarkDimension: 'Chiều so sánh:'
+  variantLabel: Biến thể
+  coreLanes: Theo Lõi
+  processLanes: Theo Tiến trình
+  deadlinesOverlay: Hạn chót và Chờ đợi
+  systemTheme: Hệ thống
+  lightTheme: Sáng
+  darkTheme: Tối
+  colorblindPalette: Bảng màu cho người mù màu
+  exportCsv: Xuất thống kê (csv)
+  exportGanttPng: Lưu ảnh dòng thời gian (png)
+  yamlEditor: YAML
+  applyYaml: Áp dụng YAML
+  dragDropHint: Kéo thả tệp .yaml vào đây để tải
+  chooseLanguage: Chọn ngôn ngữ...
+  stepLabel: 'Bước:'
+  randomLabel: Ngẫu nhiên
+  statusInitial: Ban đầu
+  statusRunning: Đang chạy
+  statusCompleted: Hoàn tất
+  statusLoaded: Đã tải
+  statusSaved: Đã lưu
+  statusExported: Đã xuất
+  deadlineMet: Đạt
+  deadlineMissed: Trễ
+  statusOk: Ổn
+  nextEvent: Sự kiện tiếp theo
+  eventAny: Mọi sự kiện
+  eventPriorityBoost: Nâng ưu tiên
+  eventIcppViolation: Vi phạm ICPP
+  eventDeadlineMiss: Trễ hạn chót
+  eventDeadlock: Bế tắc
+  exportCsvShort: Xuất CSV
+  contextSwitchCost: Chi phí chuyển ngữ cảnh
+  migrationCost: Chi phí di chuyển lõi
+  cpuAffinity: Gắn lõi CPU
+  exportMarkdownShort: Xuất Markdown
+  eventLog: "Nhật ký sự kiện"
+  priorityChartTitle: "Ưu tiên hoạt động theo thời gian"
+  browseExamples: "Duyệt ví dụ..."
+  openRecent: "Tệp gần đây"
+  exportMenu: "Xuất"
+  exportYamlOutput: "Xuất dữ liệu mô phỏng (YAML)..."
+  keyboardShortcuts: "Phím tắt"
+  yamlSource: "Mã nguồn YAML"
+  copyYaml: "Sao chép YAML"
+  applySelected: "Áp dụng mục chọn"
+  visualGanttDiff: "So sánh Gantt trực quan (A vs. B)"
+  cpuUtilization: "Hiệu suất CPU"
+  jainsFairness: "Chỉ số công bằng Jain"
+  contextSwitches: "Chuyển ngữ cảnh"
+  readyWait: "Chờ sẵn sàng"
+  blockedWait: "Chờ khóa"
+  slowdown: "Hệ số trễ"
+  preemptions: "Chiếm quyền"
+  aiExamples: "AI và Cụm GPU"
+  diagnosticsExamples: "Chẩn đoán và Trường hợp biên"
+  perfExamples: "Hiệu năng và Kiểm thử tải"
+  fourQuadrantLayout: "Bố cục 4 góc phần tư"

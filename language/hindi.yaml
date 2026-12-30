@@ -1,0 +1,210 @@
+version: '2.0'
+words:
+  assignment: धारित
+  averageResponseTime: औसत प्रतिक्रिया समय
+  averageTurnAround: औसत पूर्णता समय
+  averageWaitingTime: औसत प्रतीक्षा समय
+  blockedProcesses: कतार
+  configurationFile: कॉन्फ़िगरेशन फ़ाइल (*.yaml, *.yml)
+  cpuUsage: CPU उपयोग
+  cpuUsagePercentage: CPU उपयोग (%)
+  deadlock: डेडलॉक
+  deadlockSimulationTerminated: डेडलॉक। सिमुलेशन समाप्त
+  delay: विलंब (सेकंड का दसवाँ भाग)
+  graphOfResourcesAssignment: संसाधन आवंटन
+  graphOfRunningProcesses: निष्पादन समयरेखा
+  hideStatistics: सांख्यिकी छिपाएँ
+  noQueue: कोई कतार नहीं
+  process: प्रक्रिया
+  processes: प्रक्रियाएँ
+  readyQueue: तैयार कतार
+  resource: संसाधन
+  resources: संसाधन
+  responseTime: प्रतिक्रिया समय
+  showStatistics: सांख्यिकी दिखाएँ
+  simulationAtInitialState: सिमुलेशन प्रारंभिक अवस्था में है
+  simulationCompleted: सिमुलेशन पूर्ण हुआ
+  state: अवस्था
+  statistics: सांख्यिकी
+  statisticsOfProcesses: प्रक्रिया सांख्यिकी
+  statisticsOfTheSimulation: सिमुलेशन सांख्यिकी
+  terminated: समाप्त
+  throughput: थ्रूपुट
+  turnAround: पूर्णता समय
+  waitingTime: प्रतीक्षा समय
+  blockedState: अवरुद्ध
+  executingState: चल रहा है
+  readyState: तैयार
+  terminatedState: समाप्त
+  toActivateState: सक्रिय होने वाला
+  about: 'परिचय '
+  configurationSummary: कॉन्फ़िगरेशन सारांश
+  defaultLayout: डिफ़ॉल्ट लेआउट
+  exit: बाहर निकलें
+  file: फ़ाइल
+  help: सहायता
+  modifyConfiguration: संशोधित करें
+  newConfiguration: नया
+  openConfiguration: खोलें
+  save: सहेजें
+  simulation: सिमुलेशन
+  views: दृश्य
+  loadSavedConfigurationTT: सहेजा गया कॉन्फ़िगरेशन लोड करें
+  modifyConfigurationTT: वर्तमान कॉन्फ़िगरेशन संशोधित करें
+  moveBackwardStepTT: एक चरण पीछे जाएँ
+  moveForwardStepTT: एक चरण आगे जाएँ
+  moveToFinalStateTT: अंत पर जाएँ
+  moveToInitialStateTT: प्रारंभ पर जाएँ
+  openConfigurationTT: नया सिमुलेशन कॉन्फ़िगर करें
+  openHelpWindowTT: सहायता संवाद खोलें
+  playAutomaticAdvancementTT: स्वचालित सिमुलेशन प्रारंभ करें
+  saveConfigurationTT: कॉन्फ़िगरेशन सहेजें
+  setDelaySimulationTT: सिमुलेशन चरण आकार सेट करें
+  stopAutomaticAdvancementTT: स्वचालित सिमुलेशन रोकें
+  abort: रद्द करें
+  'no': 'नहीं'
+  saveQ: क्या आप इस कॉन्फ़िगरेशन को सहेजना चाहते हैं?
+  submit: लागू करें
+  'yes': 'हाँ'
+  activationTime: सक्रियण समय
+  assignmentPolicy: आवंटन नीति
+  basePriority: मूल प्राथमिकता
+  ceilingPriority: अधिकतम प्राथमिकता (सीलिंग)
+  chooseTheSchedulingPolicy: शेड्यूलिंग नीति चुनें
+  executionTime: निष्पादन समय
+  multiplicity: बहुलता
+  name: नाम
+  processName: प्रक्रिया का नाम
+  preemption: प्रीएम्प्शन
+  requestTime: अनुरोध समय
+  schedulingPolicy: शेड्यूलिंग नीति
+  timeSlice: समय स्लाइस
+  dataInput: डेटा इनपुट
+  accessesToResources: संसाधन उपयोग
+  policies: नीतियाँ
+  defaultName: डिफ़ॉल्ट नाम
+  add: जोड़ें
+  modify: संशोधित करें
+  remove: हटाएँ
+  accept: स्वीकार करें
+  processParameters: प्रक्रिया पैरामीटर
+  resourceParameters: संसाधन पैरामीटर
+  preemptive: प्रीएम्प्टिव
+  ICPP: ICPP
+  accessParameters: संसाधन उपयोग पैरामीटर
+  quantum: क्वांटम
+  requestDuration: अनुरोध अवधि
+  addNewRowTT: नई पंक्ति जोड़ें
+  removeSelectedRowTT: चयनित पंक्ति हटाएँ
+  modifySelectedRowTT: चयनित पंक्ति संशोधित करें
+  ICPPTT: इमीडिएट सीलिंग प्रायोरिटी प्रोटोकॉल
+  onlyForTimeSharingPoliciesTT: केवल टाइम-शेयरिंग नीतियों के लिए
+  ER000: Error000 - Rainbow कॉन्फ़िगरेशन फ़ाइल नहीं मिली या क्षतिग्रस्त है।\nडिफ़ॉल्ट प्रारंभ किया जा रहा है
+  ER001: Error001 - खोली गई फ़ाइल क्षतिग्रस्त है
+  ER002: Error002 - फ़ाइल सहेजी नहीं गई
+  ER003: Error003 - सिमुलेशन अवधि 15000 टिक्स से अधिक है
+  ER004: Error004 - प्राथमिकता सीमा से बाहर है
+  ER005: Error005 - निष्पादन समय धनात्मक नहीं है
+  ER006: Error006 - संसाधन अनुरोध समय अमान्य है
+  ER007: Error007 - बहुलता धनात्मक नहीं है
+  ER008: Error008 - सीलिंग प्राथमिकता सीमा से बाहर है
+  ER009: Error009 - एक्सेस अवधि अमान्य है
+  language: भाषा
+  maximumLayout: अधिकतम लेआउट
+  ER010: Error010 - असंगत एक्सेस। तालिका देखें
+  error: त्रुटि
+  exportMD: निर्यात (md)
+  exportYAML: निर्यात (yaml)
+  themes: थीम
+  lafTT: इस लुक-एंड-फील को लागू करने के लिए पुनः प्रारंभ करें
+  zoom: 'ज़ूम:'
+  attributedHeld: आवंटित (धारित)
+  requestBlocked: अनुरोध (अवरुद्ध)
+  cpuIdle: CPU निष्क्रिय
+  noContentConfigured: दिखाने के लिए कोई सामग्री नहीं
+  lockProtocol: लॉक प्रोटोकॉल
+  scenarioTitle: परिदृश्य शीर्षक
+  scenarioDescription: विवरण
+  schedClass: वर्ग
+  deadline: समय-सीमा
+  period: आवर्तकाल
+  runtimeBudget: रनटाइम बजट
+  accessMode: मोड
+  cpuCores: CPU कोर
+  periodicHorizon: आवर्ती क्षितिज
+  priorityBoosted: प्राथमिकता बढ़ाई गई
+  icppViolation: ICPP उल्लंघन
+  comparePolicies: नीतियों की तुलना करें...
+  pythonPolicy: Python नीति...
+  openExample: उदाहरण खोलें
+  playSpeed: अंतराल (से.)
+  userManual: उपयोगकर्ता पुस्तिका
+  openExternally: बाहर खोलें
+  linuxExamples: Linux वास्तविक परिदृश्य
+  windowsExamples: Windows वास्तविक परिदृश्य
+  macosExamples: macOS वास्तविक परिदृश्य
+  realtimeExamples: रियल-टाइम और सुरक्षा-महत्वपूर्ण
+  classicExamples: क्लासिक CPU शेड्यूलिंग
+  resourceExamples: संसाधन आवंटन और डेडलॉक
+  icppExamples: ICPP (प्राथमिकता सीलिंग)
+  tickWord: टिक
+  ticksUnit: टिक्स
+  benchmarkDimension: 'बेंचमार्क आयाम:'
+  variantLabel: विकल्प
+  coreLanes: कोर अनुसार
+  processLanes: प्रक्रिया अनुसार
+  deadlinesOverlay: समय-सीमा और प्रतीक्षा
+  systemTheme: सिस्टम
+  lightTheme: हल्का
+  darkTheme: गहरा
+  colorblindPalette: कलरब्लाइंड-सुरक्षित पैलेट
+  exportCsv: सांख्यिकी निर्यात (csv)
+  exportGanttPng: टाइमलाइन छवि सहेजें (png)
+  yamlEditor: YAML
+  applyYaml: YAML लागू करें
+  dragDropHint: लोड करने के लिए .yaml फ़ाइल यहाँ छोड़ें
+  chooseLanguage: भाषा चुनें...
+  stepLabel: 'चरण:'
+  randomLabel: यादृच्छिक
+  statusInitial: प्रारंभिक
+  statusRunning: चल रहा है
+  statusCompleted: पूर्ण
+  statusLoaded: लोड किया गया
+  statusSaved: सहेजा गया
+  statusExported: निर्यातित
+  deadlineMet: पूर्ण
+  deadlineMissed: चूक
+  statusOk: ठीक
+  nextEvent: अगली घटना
+  eventAny: कोई भी घटना
+  eventPriorityBoost: प्राथमिकता वृद्धि
+  eventIcppViolation: ICPP उल्लंघन
+  eventDeadlineMiss: समय-सीमा चूक
+  eventDeadlock: डेडलॉक
+  exportCsvShort: CSV निर्यात
+  contextSwitchCost: कॉन्टेक्स्ट स्विच लागत
+  migrationCost: माइग्रेशन लागत
+  cpuAffinity: CPU एफिनिटी
+  exportMarkdownShort: Markdown निर्यात
+  eventLog: "घटना लॉग"
+  priorityChartTitle: "समय के साथ सक्रिय प्राथमिकता"
+  browseExamples: "उदाहरण ब्राउज़ करें..."
+  openRecent: "हाल ही की फ़ाइलें"
+  exportMenu: "निर्यात"
+  exportYamlOutput: "सिमुलेशन डेटा निर्यात करें (YAML)..."
+  keyboardShortcuts: "कीबोर्ड शॉर्टकट"
+  yamlSource: "YAML स्रोत"
+  copyYaml: "YAML कॉपी करें"
+  applySelected: "चयनित लागू करें"
+  visualGanttDiff: "दृश्य गैंट तुलना (A बनाम B)"
+  cpuUtilization: "CPU उपयोगिता"
+  jainsFairness: "जैन निष्पक्षता सूचकांक"
+  contextSwitches: "कॉन्टेक्स्ट स्विच"
+  readyWait: "तैयार प्रतीक्षा"
+  blockedWait: "लॉक प्रतीक्षा"
+  slowdown: "मंदी (स्लोडाउन)"
+  preemptions: "प्रीएम्प्शन"
+  aiExamples: "AI और GPU क्लस्टर"
+  diagnosticsExamples: "निदान और विशेष स्थितियाँ"
+  perfExamples: "प्रदर्शन और तनाव परीक्षण"
+  fourQuadrantLayout: "4-चतुर्थांश लेआउट"
