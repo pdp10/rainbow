@@ -295,4 +295,13 @@ public class Simulation {
 	public State getCurrentState() {
 		return currentState;
 	}
+
+	/**
+	 * Returns the full precomputed tick-by-tick state trace for this exact simulation run.
+	 *
+	 * @return unmodifiable list of {@link State} snapshots covering ticks {@code 1..getDuration()}
+	 */
+	public List<State> getFullStateTrace() {
+		return Collections.unmodifiableList(evolution.expandAllStates());
+	}
 }

@@ -4,6 +4,19 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.9.2] - 2026-12-30
+
+### Changed
+- **Lock Contention Cards Default in Resource Allocation Graph**: Made **`Cards`** the default presentation mode in `ResourcesGraphPane` (with a crisp segmented **`Cards` | `Graph`** toggle in the header and automatic `settings.json` migration from `1.0` → `1.1`). Lock Cards now sort resources by urgency (**`DEADLOCK` → `CONTENDED` → `HELD` → `FREE`**) and collapse excess free resources behind a 1-click pill on large scenarios.
+
+### Fixed
+- **Fixed Freeze / Crash on Large Deadlock Scenarios (`examples/deadlock.yaml`, `maxi-simulation.yaml`)**:
+  - **Step-Function RLE + Lazy Rendering in `StatisticsPane`**: Compressed `Active Priority Over Time` trajectories to emit points only on priority transitions instead of every tick (reducing 88 processes × ~4,000 ticks from ~352,000 JavaFX `XYChart.Data` nodes down to ~176 nodes), and deferred `BarChart`/`LineChart` rebuilds until their tab is selected.
+  - **Eliminated Re-Entrant ScrollPane Layout Loop in `ResourcesGraphPane`**: Guarded `rebuild()` against re-entrancy, coalesced viewport resize rebuilds via `Platform.runLater(...)`, avoided redundant `scrollPane.setContent(...)` reassignments, and added null guards in deadlock cycle analysis.
+  - **Eliminated Duplicate Random Simulation Run on Load**: Added `Evolution.expandAllStates()` / `Simulation.getFullStateTrace()` so `EventLogPane` reads the exact precomputed states of the active simulation instead of running a second simulation.
+
+---
+
 ## [4.9.1] - 2026-12-30
 
 ### Changed

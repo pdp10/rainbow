@@ -951,47 +951,18 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			dockWorkspace.setViewOpen(VIEW_RAG, hasResources);
 			dockWorkspace.setViewOpen(VIEW_RESOURCES, hasResources);
 		}
-		populateEventLog(cfg);
+		populateEventLog(sim);
 		runningGraphPane.setTotalDuration(sim.getDuration());
 		onSimulationReset();
 		updateControlsState();
 		updatePolicyTooltip();
 	}
 
-	private void populateEventLog(Configuration cfg) {
-		if (eventLogPane == null || cfg == null) {
+	private void populateEventLog(Simulation sim) {
+		if (eventLogPane == null || sim == null) {
 			return;
 		}
-		final List<State> fullStates = new ArrayList<State>();
-		Simulation probe = new Simulation(cfg, new SimulationListener() {
-			@Override
-			public void onSimulationReset() {
-			}
-
-			@Override
-			public void onStateChanged(State state) {
-			}
-
-			@Override
-			public void onRunningTimelineUpdated(List<SimulatedProcess> executed) {
-			}
-
-			@Override
-			public void onStateTimelineUpdated(List<State> states) {
-				fullStates.clear();
-				fullStates.addAll(states);
-			}
-
-			@Override
-			public void onStatisticsUpdated(Statistics statistics) {
-			}
-
-			@Override
-			public void onSimulationTerminated() {
-			}
-		});
-		probe.end();
-		eventLogPane.setFullTrace(fullStates);
+		eventLogPane.setFullTrace(sim.getFullStateTrace());
 	}
 
 	private void seekToTick(int targetTick) {

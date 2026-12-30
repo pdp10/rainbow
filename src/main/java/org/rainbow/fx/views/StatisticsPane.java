@@ -87,6 +87,13 @@ public class StatisticsPane extends BorderPane {
 	private TableColumn<ProcessStatistics, String> colDeadline;
 
 	private Statistics lastStats;
+	private List<SimulatedProcess> lastPriorityProcesses = List.of();
+	private List<State> lastPriorityStates = List.of();
+	private boolean barChartDirty = false;
+	private boolean priorityChartDirty = false;
+	private Tab metricsTab;
+	private Tab priorityTab;
+	private TabPane tabs;
 	private UiSettings uiSettings = new UiSettings();
 	private Runnable onSettingsChanged;
 	private boolean syncingSettings = false;
@@ -246,16 +253,23 @@ public class StatisticsPane extends BorderPane {
 		I18n.bind(tableTab.textProperty(), Language::getProcesses);
 		tableTab.setContent(table);
 
-		Tab metricsTab = new Tab();
+		metricsTab = new Tab();
 		I18n.bind(metricsTab.textProperty(), Language::getStatisticsOfProcesses);
 		metricsTab.setContent(barChart);
 
-		Tab priorityTab = new Tab();
+		priorityTab = new Tab();
 		I18n.bind(priorityTab.textProperty(), Language::getPriorityChartTitle);
 		priorityTab.setContent(priorityChart);
 
-		TabPane tabs = new TabPane(tableTab, metricsTab, priorityTab);
+		tabs = new TabPane(tableTab, metricsTab, priorityTab);
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+		tabs.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+			if (newTab == metricsTab && barChartDirty) {
+				rebuildBarChartSeries(lastStats);
+			} else if (newTab == priorityTab && priorityChartDirty) {
+				rebuildPriorityChart();
+			}
+		});
 		setCenter(tabs);
 	}
 
@@ -313,7 +327,11 @@ public class StatisticsPane extends BorderPane {
 			colPre.setVisible(preset != StatsColumnPreset.BASIC);
 			colDeadline.setVisible(preset != StatsColumnPreset.BASIC);
 		}
-		rebuildBarChartSeries(lastStats);
+		if (tabs != null && tabs.getSelectionModel().getSelectedItem() == metricsTab) {
+			rebuildBarChartSeries(lastStats);
+		} else {
+			barChartDirty = true;
+		}
 	}
 
 	/**
@@ -321,6 +339,10 @@ public class StatisticsPane extends BorderPane {
 	 */
 	public void clear() {
 		lastStats = null;
+		lastPriorityProcesses = List.of();
+		lastPriorityStates = List.of();
+		barChartDirty = false;
+		priorityChartDirty = false;
 		cpuUtilVal.setText("0.00%");
 		throughputVal.setText("0.00%");
 		fairnessVal.setText("1.00");
@@ -335,39 +357,98 @@ public class StatisticsPane extends BorderPane {
 	}
 
 	/**
-	 * Plots each process's active priority trajectory across simulation ticks, highlighting
+	 * Records each process's active priority trajectory across simulation ticks, highlighting
 	 * dynamic priority boosts (Windows AutoBoost, Linux PI, ICPP) and decay (macOS XNU, MLFQ).
+	 * Uses step-function run-length compression and lazy tab rendering so large workloads
+	 * (such as 80+ processes over thousands of ticks) never stall the UI thread.
 	 *
 	 * @param processes configured processes in the simulation
 	 * @param states    per-tick state snapshots executed so far
 	 */
 	public void updatePriorityHistory(List<SimulatedProcess> processes, List<State> states) {
+		this.lastPriorityProcesses = (processes != null) ? processes : List.of();
+		this.lastPriorityStates = (states != null) ? states : List.of();
+		this.priorityChartDirty = true;
+		if (tabs != null && tabs.getSelectionModel().getSelectedItem() == priorityTab) {
+			rebuildPriorityChart();
+		}
+	}
+
+	private void rebuildPriorityChart() {
+		priorityChartDirty = false;
 		priorityChart.getData().clear();
-		if (processes == null || processes.isEmpty() || states == null || states.isEmpty()) {
+		if (lastPriorityProcesses.isEmpty() || lastPriorityStates.isEmpty()) {
 			return;
 		}
-		for (SimulatedProcess p : processes) {
-			XYChart.Series<Number, Number> series = new XYChart.Series<Number, Number>();
-			series.setName(p.getName());
+		final int maxSeries = 24;
+		java.util.List<SimulatedProcess> dynamicProcs = new java.util.ArrayList<SimulatedProcess>();
+		java.util.List<SimulatedProcess> staticProcs = new java.util.ArrayList<SimulatedProcess>();
+		java.util.Map<Integer, java.util.List<int[]>> compressedByPid = new java.util.HashMap<Integer, java.util.List<int[]>>();
+
+		for (SimulatedProcess p : lastPriorityProcesses) {
+			java.util.List<int[]> pts = new java.util.ArrayList<int[]>();
 			int lastVal = Integer.MIN_VALUE;
-			for (int t = 0; t < states.size(); t++) {
-				State st = states.get(t);
+			int lastTick = -1;
+			boolean changed = false;
+			for (int t = 0; t < lastPriorityStates.size(); t++) {
+				State st = lastPriorityStates.get(t);
 				if (st == null) {
 					continue;
 				}
 				Integer active = st.getActivePriorities().get(p.getId());
 				if (active != null) {
 					int val = active.intValue();
-					if (lastVal != Integer.MIN_VALUE && val != lastVal) {
-						series.getData().add(new XYChart.Data<Number, Number>(t, lastVal));
+					if (lastVal == Integer.MIN_VALUE) {
+						pts.add(new int[] { t, val });
+					} else if (val != lastVal) {
+						changed = true;
+						if (lastTick >= 0 && lastTick != t - 1) {
+							pts.add(new int[] { lastTick, lastVal });
+						}
+						pts.add(new int[] { t, lastVal });
+						pts.add(new int[] { t, val });
 					}
-					series.getData().add(new XYChart.Data<Number, Number>(t, val));
 					lastVal = val;
+					lastTick = t;
 				}
 			}
-			if (!series.getData().isEmpty()) {
-				priorityChart.getData().add(series);
+			if (lastVal != Integer.MIN_VALUE && lastTick >= 0) {
+				if (pts.isEmpty() || pts.get(pts.size() - 1)[0] != lastTick) {
+					pts.add(new int[] { lastTick, lastVal });
+				}
+				compressedByPid.put(p.getId(), pts);
+				if (changed) {
+					dynamicProcs.add(p);
+				} else {
+					staticProcs.add(p);
+				}
 			}
+		}
+
+		java.util.List<SimulatedProcess> chosen = new java.util.ArrayList<SimulatedProcess>(maxSeries);
+		for (SimulatedProcess p : dynamicProcs) {
+			if (chosen.size() >= maxSeries) {
+				break;
+			}
+			chosen.add(p);
+		}
+		for (SimulatedProcess p : staticProcs) {
+			if (chosen.size() >= maxSeries) {
+				break;
+			}
+			chosen.add(p);
+		}
+		for (SimulatedProcess p : chosen) {
+			java.util.List<int[]> pts = compressedByPid.get(p.getId());
+			if (pts == null || pts.isEmpty()) {
+				continue;
+			}
+			XYChart.Series<Number, Number> series = new XYChart.Series<Number, Number>();
+			series.setName(p.getName());
+			for (int[] pt : pts) {
+				series.getData().add(new XYChart.Data<Number, Number>(pt[0], pt[1]));
+			}
+			priorityChart.getData().add(series);
 		}
 	}
 
@@ -429,11 +510,15 @@ public class StatisticsPane extends BorderPane {
 		}
 
 		table.setItems(FXCollections.observableArrayList(stats.getProcessesStatistics()));
-		rebuildBarChartSeries(stats);
+		barChartDirty = true;
+		if (tabs != null && tabs.getSelectionModel().getSelectedItem() == metricsTab) {
+			rebuildBarChartSeries(stats);
+		}
 	}
 
 	@SuppressWarnings("unchecked")
 	private void rebuildBarChartSeries(Statistics stats) {
+		barChartDirty = false;
 		barChart.getData().clear();
 		if (stats == null) {
 			return;
@@ -445,7 +530,13 @@ public class StatisticsPane extends BorderPane {
 		XYChart.Series<String, Number> turnSeries = new XYChart.Series<String, Number>();
 		turnSeries.setName(Language.getTurnAround());
 
-		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
+		List<ProcessStatistics> rows = stats.getProcessesStatistics();
+		if (rows.size() > 40) {
+			rows = new java.util.ArrayList<ProcessStatistics>(rows);
+			rows.sort((a, b) -> Integer.compare(b.getWaitingTime(), a.getWaitingTime()));
+			rows = rows.subList(0, 40);
+		}
+		for (ProcessStatistics ps : rows) {
 			String name = ps.getProcess().getName();
 			waitSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getWaitingTime())));
 			respSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getResponseTime())));

@@ -98,19 +98,19 @@ public final class UiSettings {
 		CARDS;
 
 		/**
-		 * Parses a mode token safely, defaulting to {@link #GRAPH}.
+		 * Parses a mode token safely, defaulting to {@link #CARDS}.
 		 *
 		 * @param raw string value
 		 * @return parsed {@link RagViewMode}
 		 */
 		public static RagViewMode fromName(String raw) {
 			if (raw == null || raw.isBlank()) {
-				return GRAPH;
+				return CARDS;
 			}
 			try {
 				return RagViewMode.valueOf(raw.trim().toUpperCase(Locale.ROOT));
 			} catch (IllegalArgumentException ignored) {
-				return GRAPH;
+				return CARDS;
 			}
 		}
 	}
@@ -133,7 +133,7 @@ public final class UiSettings {
 	private double ganttZoom = 1.0;
 
 	// Resource Allocation Graph options
-	private RagViewMode ragViewMode = RagViewMode.GRAPH;
+	private RagViewMode ragViewMode = RagViewMode.CARDS;
 	private boolean ragHideUninvolvedProcesses = true;
 	private boolean ragShowPriorityBadges = true;
 	private boolean ragShowAccessModes = true;
@@ -232,7 +232,14 @@ public final class UiSettings {
 			s.setGanttRowDensity(RowDensity.fromName(strVal(root, "ganttRowDensity")));
 			s.setGanttZoom(doubleVal(root, "ganttZoom", s.ganttZoom));
 
-			s.setRagViewMode(RagViewMode.fromName(strVal(root, "ragViewMode")));
+			String ver = strVal(root, "version");
+			String rawRagMode = strVal(root, "ragViewMode");
+			// Migrate pre-1.1 settings files where GRAPH was the initial default to CARDS
+			if (rawRagMode == null || "1.0".equals(ver)) {
+				s.setRagViewMode(RagViewMode.CARDS);
+			} else {
+				s.setRagViewMode(RagViewMode.fromName(rawRagMode));
+			}
 			s.setRagHideUninvolvedProcesses(boolVal(root, "ragHideUninvolvedProcesses", s.ragHideUninvolvedProcesses));
 			s.setRagShowPriorityBadges(boolVal(root, "ragShowPriorityBadges", s.ragShowPriorityBadges));
 			s.setRagShowAccessModes(boolVal(root, "ragShowAccessModes", s.ragShowAccessModes));
@@ -288,7 +295,7 @@ public final class UiSettings {
 	public String toJson() {
 		StringBuilder sb = new StringBuilder(512);
 		sb.append("{\n");
-		sb.append("  \"version\": \"1.0\",\n");
+		sb.append("  \"version\": \"1.1\",\n");
 		sb.append("  \"policyBarVisible\": ").append(policyBarVisible).append(",\n");
 		sb.append(String.format(Locale.ROOT, "  \"windowWidth\": %.1f,%n", windowWidth));
 		sb.append(String.format(Locale.ROOT, "  \"windowHeight\": %.1f,%n", windowHeight));
@@ -497,7 +504,7 @@ public final class UiSettings {
 	 *
 	 * @param mode presentation mode
 	 */
-	public void setRagViewMode(RagViewMode mode) { this.ragViewMode = (mode != null) ? mode : RagViewMode.GRAPH; }
+	public void setRagViewMode(RagViewMode mode) { this.ragViewMode = (mode != null) ? mode : RagViewMode.CARDS; }
 
 	/**
 	 * Returns whether uninvolved processes are hidden in the RAG diagram.

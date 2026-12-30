@@ -502,4 +502,19 @@ class SimulationAndStatisticsTest {
 		assertEquals(1.0, smpStats.getJainsFairnessIndex(), 0.001);
 		assertEquals(1.0, smpStats.getAverageSlowdown(), 0.001);
 	}
+
+	@Test
+	void deadlockExampleRunsCleanlyWithMatchingFullStateTraceAndStatistics() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		Configuration cfg = svc.loadYaml(new java.io.File("examples/deadlock.yaml"));
+		Simulation sim = new Simulation(cfg, null);
+		List<State> fullTrace = sim.getFullStateTrace();
+		assertEquals(sim.getDuration(), fullTrace.size());
+		assertTrue(sim.getDuration() > 0);
+		sim.end();
+		assertEquals(sim.getDuration(), sim.getCurrentTick());
+		Statistics stats = sim.computeStatistics();
+		assertEquals(cfg.getProcesses().size(), stats.getProcessesStatistics().size());
+		assertTrue(stats.getCpuUtilizationPercent() > 0.0 && stats.getCpuUtilizationPercent() <= 100.0);
+	}
 }

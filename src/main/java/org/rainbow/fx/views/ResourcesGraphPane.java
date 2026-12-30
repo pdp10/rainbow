@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -20,6 +21,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
@@ -54,11 +56,12 @@ public class ResourcesGraphPane extends BorderPane {
 
 	private final Pane graphCanvas = new Pane();
 	private final VBox cardsBox = new VBox(8);
-	private final ScrollPane scrollPane = new ScrollPane(graphCanvas);
+	private final ScrollPane scrollPane = new ScrollPane(cardsBox);
 	private final Label legendCycle = new Label();
 	private final Label deadlockBanner = new Label();
-	private final ToggleButton modeToggleBtn = new ToggleButton();
-	private final CheckMenuItem optHideUninvolved = new CheckMenuItem("Hide Idle Processes");
+	private final ToggleButton btnModeCards = new ToggleButton("Cards");
+	private final ToggleButton btnModeGraph = new ToggleButton("Graph");
+	private final CheckMenuItem optHideUninvolved = new CheckMenuItem("Hide Idle Items");
 	private final CheckMenuItem optPriorityBadges = new CheckMenuItem("Priority Boost Badges");
 	private final CheckMenuItem optAccessModes = new CheckMenuItem("Access Mode Labels (R/W)");
 	private final CheckMenuItem optResourceMeta = new CheckMenuItem("Resource Multiplicity / Ceiling");
@@ -69,6 +72,8 @@ public class ResourcesGraphPane extends BorderPane {
 	private State currentState;
 	private boolean darkMode = false;
 	private boolean syncingSettings = false;
+	private boolean rebuilding = false;
+	private boolean pendingResizeRebuild = false;
 	private UiSettings uiSettings = new UiSettings();
 	private Runnable onSettingsChanged;
 	private String highlightedProcessName = null;
@@ -98,19 +103,34 @@ public class ResourcesGraphPane extends BorderPane {
 		optAccessModes.setSelected(true);
 		optResourceMeta.setSelected(true);
 
-		modeToggleBtn.setFocusTraversable(false);
-		modeToggleBtn.setText("Cards");
-		modeToggleBtn.setTooltip(I18n.tooltip("Switch between Adaptive Resource Allocation Graph and Lock Contention Cards"));
-		modeToggleBtn.setOnAction(e -> {
+		ToggleGroup modeGroup = new ToggleGroup();
+		btnModeCards.setToggleGroup(modeGroup);
+		btnModeGraph.setToggleGroup(modeGroup);
+		btnModeCards.setSelected(true);
+		btnModeCards.setFocusTraversable(false);
+		btnModeGraph.setFocusTraversable(false);
+		btnModeCards.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px;");
+		btnModeGraph.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px;");
+		btnModeCards.setTooltip(I18n.tooltip("Lock Contention Cards view (holders & ordered wait queues)"));
+		btnModeGraph.setTooltip(I18n.tooltip("Adaptive Resource Allocation Graph diagram"));
+		modeGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
+			if (newT == null) {
+				// Keep one mode always selected
+				if (oldT != null) {
+					oldT.setSelected(true);
+				}
+				return;
+			}
 			if (syncingSettings) {
 				return;
 			}
-			RagViewMode next = modeToggleBtn.isSelected() ? RagViewMode.CARDS : RagViewMode.GRAPH;
+			RagViewMode next = (newT == btnModeGraph) ? RagViewMode.GRAPH : RagViewMode.CARDS;
 			uiSettings.setRagViewMode(next);
-			updateModeToggleLabel();
 			notifySettingsChanged();
 			rebuild();
 		});
+		HBox modeToggleBox = new HBox(2, btnModeCards, btnModeGraph);
+		modeToggleBox.setAlignment(Pos.CENTER_RIGHT);
 
 		Runnable syncOpts = () -> {
 			if (syncingSettings) {
@@ -135,7 +155,7 @@ public class ResourcesGraphPane extends BorderPane {
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
-		HBox legend = new HBox(10, legendAlloc, legendRequest, legendCycle, spacer, modeToggleBtn, optsBtn);
+		HBox legend = new HBox(8, legendAlloc, legendRequest, legendCycle, spacer, modeToggleBox, optsBtn);
 		legend.setAlignment(Pos.CENTER_LEFT);
 		legend.setPadding(new Insets(0, 0, 6, 0));
 
@@ -152,16 +172,24 @@ public class ResourcesGraphPane extends BorderPane {
 		cardsBox.setFillWidth(true);
 
 		scrollPane.setFitToWidth(true);
-		scrollPane.setFitToHeight(true);
+		scrollPane.setFitToHeight(false);
 		scrollPane.viewportBoundsProperty().addListener((obs, oldB, newB) -> {
-			if (newB == null || uiSettings.getRagViewMode() != RagViewMode.GRAPH) {
+			if (newB == null || rebuilding || uiSettings.getRagViewMode() != RagViewMode.GRAPH) {
 				return;
 			}
-			if (Math.abs(newB.getWidth() - lastViewportW) >= 4.0
-					|| Math.abs(newB.getHeight() - lastViewportH) >= 4.0) {
+			if (Math.abs(newB.getWidth() - lastViewportW) >= 8.0
+					|| Math.abs(newB.getHeight() - lastViewportH) >= 8.0) {
 				lastViewportW = newB.getWidth();
 				lastViewportH = newB.getHeight();
-				rebuild();
+				if (!pendingResizeRebuild) {
+					pendingResizeRebuild = true;
+					Platform.runLater(() -> {
+						pendingResizeRebuild = false;
+						if (uiSettings.getRagViewMode() == RagViewMode.GRAPH) {
+							rebuild();
+						}
+					});
+				}
 			}
 		});
 		setCenter(scrollPane);
@@ -178,8 +206,9 @@ public class ResourcesGraphPane extends BorderPane {
 		this.onSettingsChanged = onChange;
 		syncingSettings = true;
 		try {
-			modeToggleBtn.setSelected(uiSettings.getRagViewMode() == RagViewMode.CARDS);
-			updateModeToggleLabel();
+			boolean graphMode = uiSettings.getRagViewMode() == RagViewMode.GRAPH;
+			btnModeGraph.setSelected(graphMode);
+			btnModeCards.setSelected(!graphMode);
 			optHideUninvolved.setSelected(uiSettings.isRagHideUninvolvedProcesses());
 			optPriorityBadges.setSelected(uiSettings.isRagShowPriorityBadges());
 			optAccessModes.setSelected(uiSettings.isRagShowAccessModes());
@@ -188,10 +217,6 @@ public class ResourcesGraphPane extends BorderPane {
 			syncingSettings = false;
 		}
 		rebuild();
-	}
-
-	private void updateModeToggleLabel() {
-		modeToggleBtn.setText(modeToggleBtn.isSelected() ? "Graph" : "Cards");
 	}
 
 	private void notifySettingsChanged() {
@@ -257,37 +282,47 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private void rebuild() {
-		CycleAnalysis cycles = (currentState != null && currentState.isDeadlock())
-				? analyzeDeadlockCycles(currentState)
-				: CycleAnalysis.EMPTY;
-		boolean showCycle = !cycles.cycleNodes().isEmpty();
-		legendCycle.setVisible(showCycle);
-		legendCycle.setManaged(showCycle);
-		if (showCycle && !cycles.cycleTrail().isEmpty()) {
-			deadlockBanner.setText(Language.getDeadlock() + ": " + String.join(" \u2192 ", cycles.cycleTrail()));
-			deadlockBanner.setVisible(true);
-			deadlockBanner.setManaged(true);
-		} else {
-			deadlockBanner.setVisible(false);
-			deadlockBanner.setManaged(false);
-		}
-
-		if (resources.isEmpty() && processes.isEmpty()) {
-			graphCanvas.getChildren().clear();
-			Label empty = new Label();
-			I18n.bind(empty.textProperty(), Language::getNoContentConfigured);
-			empty.setLayoutX(16);
-			empty.setLayoutY(16);
-			graphCanvas.getChildren().add(empty);
-			scrollPane.setContent(graphCanvas);
-			scrollPane.setFitToHeight(true);
+		if (rebuilding) {
 			return;
 		}
+		rebuilding = true;
+		try {
+			CycleAnalysis cycles = (currentState != null && currentState.isDeadlock())
+					? analyzeDeadlockCycles(currentState)
+					: CycleAnalysis.EMPTY;
+			boolean showCycle = !cycles.cycleNodes().isEmpty();
+			legendCycle.setVisible(showCycle);
+			legendCycle.setManaged(showCycle);
+			if (showCycle && !cycles.cycleTrail().isEmpty()) {
+				deadlockBanner.setText(Language.getDeadlock() + ": " + String.join(" \u2192 ", cycles.cycleTrail()));
+				deadlockBanner.setVisible(true);
+				deadlockBanner.setManaged(true);
+			} else {
+				deadlockBanner.setVisible(false);
+				deadlockBanner.setManaged(false);
+			}
 
-		if (uiSettings.getRagViewMode() == RagViewMode.CARDS) {
-			rebuildLockCards(cycles);
-		} else {
-			rebuildAdaptiveGraph(cycles);
+			if (resources.isEmpty() && processes.isEmpty()) {
+				graphCanvas.getChildren().clear();
+				Label empty = new Label();
+				I18n.bind(empty.textProperty(), Language::getNoContentConfigured);
+				empty.setLayoutX(16);
+				empty.setLayoutY(16);
+				graphCanvas.getChildren().add(empty);
+				if (scrollPane.getContent() != graphCanvas) {
+					scrollPane.setContent(graphCanvas);
+				}
+				scrollPane.setFitToHeight(true);
+				return;
+			}
+
+			if (uiSettings.getRagViewMode() == RagViewMode.CARDS) {
+				rebuildLockCards(cycles);
+			} else {
+				rebuildAdaptiveGraph(cycles);
+			}
+		} finally {
+			rebuilding = false;
 		}
 	}
 
@@ -303,13 +338,58 @@ public class ResourcesGraphPane extends BorderPane {
 			msg.setStyle("-fx-opacity: 0.7; -fx-padding: 12;");
 			cardsBox.getChildren().add(msg);
 		} else {
-			for (Resource r : resources) {
+			// Sort resources by urgency so DEADLOCK -> CONTENDED -> HELD -> FREE appear first
+			List<Resource> sorted = new ArrayList<Resource>(resources);
+			sorted.sort((a, b) -> Integer.compare(
+					resourcePriorityRank(a, heldByRes, waitByRes, cycles),
+					resourcePriorityRank(b, heldByRes, waitByRes, cycles)));
+
+			boolean collapseFree = optHideUninvolved.isSelected() && sorted.size() > 12;
+			int hiddenFree = 0;
+			int shownCount = 0;
+			for (Resource r : sorted) {
+				int rank = resourcePriorityRank(r, heldByRes, waitByRes, cycles);
+				if (collapseFree && rank == 3 && shownCount >= 8) {
+					hiddenFree++;
+					continue;
+				}
 				cardsBox.getChildren().add(buildLockCard(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()), cycles));
+				shownCount++;
+			}
+			if (hiddenFree > 0) {
+				Label morePill = new Label("+" + hiddenFree + " free resource" + (hiddenFree == 1 ? "" : "s")
+						+ " hidden \u00B7 Click to show all");
+				morePill.getStyleClass().add("rag-idle-pill");
+				morePill.setOnMouseClicked(e -> {
+					optHideUninvolved.setSelected(false);
+					uiSettings.setRagHideUninvolvedProcesses(false);
+					notifySettingsChanged();
+					rebuild();
+				});
+				cardsBox.getChildren().add(morePill);
 			}
 		}
 		scrollPane.setFitToWidth(true);
 		scrollPane.setFitToHeight(false);
-		scrollPane.setContent(cardsBox);
+		if (scrollPane.getContent() != cardsBox) {
+			scrollPane.setContent(cardsBox);
+		}
+	}
+
+	private static int resourcePriorityRank(Resource r, Map<String, ResourceAttribution> heldByRes,
+			Map<String, ResourceAttribution> waitByRes, CycleAnalysis cycles) {
+		if (cycles.cycleNodes().contains("R:" + r.getName())) {
+			return 0; // Deadlocked first
+		}
+		ResourceAttribution wait = waitByRes.get(r.getName());
+		if (wait != null && wait.getProcessList() != null && !wait.getProcessList().isEmpty()) {
+			return 1; // Contended second
+		}
+		ResourceAttribution held = heldByRes.get(r.getName());
+		if (held != null && held.getProcessList() != null && !held.getProcessList().isEmpty()) {
+			return 2; // Held third
+		}
+		return 3; // Free last
 	}
 
 	private VBox buildLockCard(Resource r, ResourceAttribution heldAttr, ResourceAttribution waitAttr,
@@ -686,7 +766,9 @@ public class ResourcesGraphPane extends BorderPane {
 		graphCanvas.setPrefSize(Math.max(100, canvasW - 2), Math.max(100, canvasH - 2));
 		scrollPane.setFitToWidth(canvasW <= vpW + 2);
 		scrollPane.setFitToHeight(canvasH <= vpH + 2);
-		scrollPane.setContent(graphCanvas);
+		if (scrollPane.getContent() != graphCanvas) {
+			scrollPane.setContent(graphCanvas);
+		}
 	}
 
 	private VBox buildAllFreeHintCard(int hiddenCount, double width) {
@@ -900,7 +982,9 @@ public class ResourcesGraphPane extends BorderPane {
 				}
 				String rKey = "R:" + ra.getResource().getName();
 				for (SimulatedProcess p : ra.getProcessList()) {
-					adj.computeIfAbsent(rKey, k -> new ArrayList<String>()).add("P:" + p.getName());
+					if (p != null) {
+						adj.computeIfAbsent(rKey, k -> new ArrayList<String>()).add("P:" + p.getName());
+					}
 				}
 			}
 		}
@@ -911,7 +995,9 @@ public class ResourcesGraphPane extends BorderPane {
 				}
 				String rKey = "R:" + ra.getResource().getName();
 				for (SimulatedProcess p : ra.getProcessList()) {
-					adj.computeIfAbsent("P:" + p.getName(), k -> new ArrayList<String>()).add(rKey);
+					if (p != null) {
+						adj.computeIfAbsent("P:" + p.getName(), k -> new ArrayList<String>()).add(rKey);
+					}
 				}
 			}
 		}

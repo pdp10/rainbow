@@ -133,4 +133,24 @@ public class Evolution {
 	public synchronized int getDuration() {
 		return totalDuration;
 	}
+
+	/**
+	 * Expands the precomputed compressed intervals into a tick-ordered list of states
+	 * matching this exact simulation run without re-running the scheduler.
+	 *
+	 * @return list of {@link State} snapshots of length {@link #getDuration()}
+	 */
+	public synchronized java.util.List<State> expandAllStates() {
+		java.util.ArrayList<State> all = new java.util.ArrayList<State>(totalDuration);
+		int prevEnd = 0;
+		for (int i = 0; i < intervalStates.length; i++) {
+			State st = intervalStates[i];
+			int end = intervalEndTicks[i];
+			for (int t = prevEnd; t < end; t++) {
+				all.add(st);
+			}
+			prevEnd = end;
+		}
+		return all;
+	}
 }
