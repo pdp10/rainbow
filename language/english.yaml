@@ -121,7 +121,7 @@ words:
   attributedHeld: Attributed (Held)
   requestBlocked: Request (Blocked)
   cpuIdle: CPU Idle
-  noContentConfigured: No resources or processes configured.
+  noContentConfigured: No content to display
   lockProtocol: Lock protocol
   scenarioTitle: Scenario title
   scenarioDescription: Description

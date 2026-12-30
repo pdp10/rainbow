@@ -362,7 +362,7 @@ public final class Language {
 		words.put("attributedHeld", "Attributed (Held)");
 		words.put("requestBlocked", "Request (Blocked)");
 		words.put("cpuIdle", "CPU Idle");
-		words.put("noContentConfigured", "No resources or processes configured.");
+		words.put("noContentConfigured", "No content to display");
 		words.put("lockProtocol", "Lock protocol");
 		words.put("scenarioTitle", "Scenario title");
 		words.put("scenarioDescription", "Description");

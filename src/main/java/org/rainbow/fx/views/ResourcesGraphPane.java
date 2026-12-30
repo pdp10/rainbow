@@ -303,16 +303,14 @@ public class ResourcesGraphPane extends BorderPane {
 			}
 
 			if (resources.isEmpty() && processes.isEmpty()) {
-				graphCanvas.getChildren().clear();
 				Label empty = new Label();
 				I18n.bind(empty.textProperty(), Language::getNoContentConfigured);
-				empty.setLayoutX(16);
-				empty.setLayoutY(16);
-				graphCanvas.getChildren().add(empty);
-				if (scrollPane.getContent() != graphCanvas) {
-					scrollPane.setContent(graphCanvas);
-				}
+				empty.setStyle("-fx-opacity: 0.72; -fx-font-size: 13px;");
+				javafx.scene.layout.StackPane emptyBox = new javafx.scene.layout.StackPane(empty);
+				emptyBox.setAlignment(Pos.CENTER);
+				scrollPane.setFitToWidth(true);
 				scrollPane.setFitToHeight(true);
+				scrollPane.setContent(emptyBox);
 				return;
 			}
 

@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.10.3] - 2026-12-30
+
+### Changed
+- **Consistent Empty State on Startup**: Replaced the empty grid/axes drawn in `RunningGraphPane` before a scenario is loaded with a clean centered **`"No content to display"`** placeholder matching `ResourcesGraphPane` (updated `noContentConfigured` in `Language.java` and `language/english.yaml`).
+
+---
+
 ## [4.10.2] - 2026-12-30
 
 ### Fixed

@@ -599,6 +599,19 @@ public class RunningGraphPane extends BorderPane {
 		gc.setFill(bg);
 		gc.fillRect(0, 0, canvasW, canvasH);
 
+		if (processNames.isEmpty()) {
+			updateScrollBarRanges(canvasW, 0, canvasH, 0);
+			String msg = Language.getNoContentConfigured();
+			Font emptyFont = Font.font("SansSerif", 13);
+			gc.setFont(emptyFont);
+			gc.setFill(axisColor);
+			Text probe = new Text(msg);
+			probe.setFont(emptyFont);
+			double tw = probe.getLayoutBounds().getWidth();
+			gc.fillText(msg, Math.max(16, (canvasW - tw) / 2.0), Math.max(24, canvasH / 2.0));
+			return;
+		}
+
 		// Pin the X-axis cleanly near the bottom of the viewport and anchor lanes right above it
 		// so there is never an empty gap beneath the X-axis when there are few processes.
 		double plotBottom = topMargin + plotH;
