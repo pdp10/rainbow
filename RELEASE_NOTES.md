@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.3.0] - 2026-12-30
+
+### Added
+- **Custom Python Scheduling Policy Engine (`PythonScriptScheduling` + `PythonPolicyDialog`)**: Author custom CPU scheduling policies in ~20 lines of Python (`select_next`, optional `should_preempt`, `time_slice`, `policy_name`) and run them live inside Rainbow's JavaFX workspace (**Simulation → Python Policy...** with built-in *Stride*, *Lottery*, and *Aging* templates, `.py` load/save, and live Decision Explainer notes), via the headless CLI (`--python-policy <file.py>`), or benchmarked directly against all 28 built-in OS/RTOS schedulers in **Compare Policies...**.
+- **Python `ScenarioBuilder` & Custom Policy Examples**: Added fluent `ScenarioBuilder` (`add_process`, `add_resource`, `add_access`, `save_yaml`, `uunifast_periodic`) to `python/rainbow_sim` plus 3 standalone custom policy examples (`stride_scheduling.py`, `lottery_scheduling.py`, `aging_priority.py`).
+
+### Changed
+- **2026 Codebase Modernization**: Removed 285 unused legacy 2006 bitmap PNGs (249 country flags + 36 glossy KDE/Crystal icons), migrated `Calendar`/`SimpleDateFormat` to `java.time.ZonedDateTime`/`DateTimeFormatter`, migrated legacy stream wrappers to NIO.2 `java.nio.file.Files`, removed debug `System.out.println` leftovers, and routed config/language diagnostics through `java.lang.System.Logger` so headless CLI `stdout` stays strictly clean.
+
+---
+
 ## [4.2.0] - 2026-12-30
 
 ### Added

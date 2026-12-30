@@ -19,11 +19,11 @@
 package org.rainbow.language;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 import org.yaml.snakeyaml.LoaderOptions;
@@ -41,6 +41,7 @@ public final class Language {
 	private Language() {
 	}
 
+	private static final System.Logger LOG = System.getLogger(Language.class.getName());
 	private static final Map<String, String> words = new HashMap<String, String>();
 	private static final Map<String, String> nativeNames = new HashMap<String, String>();
 
@@ -158,8 +159,7 @@ public final class Language {
 			}
 		}
 		if (matched == null) {
-			System.out.println("language/" + (newLanguage == null ? "null" : newLanguage.toLowerCase())
-					+ ".yaml doesn't exist");
+			LOG.log(System.Logger.Level.DEBUG, "Language bundle not found: {0}", newLanguage);
 			return false;
 		}
 
@@ -167,13 +167,13 @@ public final class Language {
 		try {
 			Object parsed = loadYamlDocument(yamlFile, "/language/" + matched.getFileName());
 			if (parsed == null) {
-				System.out.println(yamlFile.getPath() + " doesn't exist");
+				LOG.log(System.Logger.Level.WARNING, "Language bundle missing: {0}", yamlFile.getPath());
 				return false;
 			}
 			if (!(parsed instanceof Map<?, ?> root)
 					|| !"2.0".equals(root.get("version"))
 					|| !(root.get("words") instanceof Map<?, ?> entries)) {
-				System.out.println("Corrupted file: " + yamlFile.getPath());
+				LOG.log(System.Logger.Level.WARNING, "Corrupted language bundle: {0}", yamlFile.getPath());
 				setEnglishDefaults();
 				return false;
 			}
@@ -184,7 +184,8 @@ public final class Language {
 			}
 			return true;
 		} catch (Exception ex) {
-			System.out.println("Corrupted file: " + yamlFile.getPath());
+			LOG.log(System.Logger.Level.WARNING, "Failed to parse language bundle {0}: {1}",
+					yamlFile.getPath(), ex.getMessage());
 			setEnglishDefaults();
 			return false;
 		}
@@ -213,8 +214,7 @@ public final class Language {
 		options.setAllowDuplicateKeys(false);
 		Yaml yaml = new Yaml(new SafeConstructor(options));
 		if (diskFile.isFile()) {
-			try (Reader reader = new InputStreamReader(
-					new FileInputStream(diskFile), StandardCharsets.UTF_8)) {
+			try (Reader reader = Files.newBufferedReader(diskFile.toPath(), StandardCharsets.UTF_8)) {
 				return yaml.load(reader);
 			}
 		}
@@ -376,6 +376,7 @@ public final class Language {
 		words.put("priorityBoosted", "Priority Boosted");
 		words.put("icppViolation", "ICPP Violation");
 		words.put("comparePolicies", "Compare policies...");
+		words.put("pythonPolicy", "Python Policy...");
 		words.put("openExample", "Open example");
 		words.put("playSpeed", "Interval (s)");
 		words.put("userManual", "User Manual");
@@ -833,6 +834,9 @@ public final class Language {
 	/** Returns localized policy-comparison menu label.
 	 * @return localized text */
 	public static String getComparePolicies() { return word("comparePolicies"); }
+	/** Returns localized custom Python policy dialog menu label.
+	 * @return localized text */
+	public static String getPythonPolicy() { return word("pythonPolicy"); }
 	/** Returns localized open-example menu label.
 	 * @return localized text */
 	public static String getOpenExample() { return word("openExample"); }

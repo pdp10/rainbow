@@ -135,6 +135,7 @@ words:
   priorityBoosted: اولویت افزایش یافت
   icppViolation: نقض ICPP
   comparePolicies: مقایسه سیاست‌ها...
+  pythonPolicy: سیاست پایتون...
   openExample: باز کردن مثال
   playSpeed: فاصله (ثانیه)
   userManual: راهنمای کاربر

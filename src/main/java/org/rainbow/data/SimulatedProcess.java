@@ -225,8 +225,6 @@ public class SimulatedProcess implements Serializable {
 		}
 		boolean removed = false;
 		for (int i = 0; i < accessesList.size(); i++) {
-			System.out.println("resource " + resource + " - accessesList "
-					+ accessesList.get(i).getResource());
 			if (resource.equals(accessesList.get(i).getResource())) {
 				accessesList.remove(i);
 				removed = true;

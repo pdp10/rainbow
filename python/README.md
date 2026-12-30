@@ -19,21 +19,40 @@ python3 python/examples/schedulability_sweep.py
 ## Example Usage
 
 ```python
-from rainbow_sim import RainbowClient, run_scenario, compare_policies, list_policies
+from rainbow_sim import (
+    RainbowClient,
+    ScenarioBuilder,
+    run_scenario,
+    compare_policies,
+    list_policies,
+)
 
-# Inspect all 28 CPU policies, 11 assignment policies, and 6 lock protocols
+# 1. Inspect all 28 CPU policies, 11 assignment policies, and 6 lock protocols
 print(list_policies()["schedulingPolicies"])
 
-# Run a YAML scenario with live overrides + tick-by-tick timeline
+# 2. Generate a scenario in Python, save schema-valid YAML (openable in Rainbow GUI), and run it
+yaml_path = (
+    ScenarioBuilder(scheduling_policy="Round Robin", time_slice=2, title="My Experiment")
+    .add_resource("BusMutex", preemptive=False, multiplicity=1, ceiling_priority=20)
+    .add_process("Low", 0, 5, base_priority=2)
+    .add_process("High", 1, 3, base_priority=20, deadline=8)
+    .add_access("Low", "BusMutex", 0, 3)
+    .add_access("High", "BusMutex", 0, 2)
+    .save_yaml("/tmp/my_experiment.yaml")
+)
+
+# 3. Run with a custom Python scheduling policy & benchmark it against all 28 built-in OS policies!
 res = run_scenario(
-    "examples/realtime-nasa_mars_pathfinder_rms_pi.yaml",
-    protocol="PRIORITY_INHERITANCE",
+    yaml_path,
+    python_policy="python/examples/custom_policies/stride_scheduling.py",
     timeline=True,
 )
-print(res["ticks"], res["deadlinesMet"], res["averageResponseTime"])
-
-# Benchmark all 28 CPU policies side-by-side
-bench = compare_policies("examples/realtime-satellite_edf_srp_attitude.yaml", mode="cpu")
+bench = compare_policies(
+    yaml_path,
+    mode="cpu",
+    python_policy="python/examples/custom_policies/stride_scheduling.py",
+)
+print(len(bench["results"]), "variants benchmarked")
 
 # High-throughput batch sweeps inside a single persistent JVM
 with RainbowClient() as client:

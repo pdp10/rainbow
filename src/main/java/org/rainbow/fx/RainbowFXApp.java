@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.fx.dialogs.ComparePoliciesDialog;
 import org.rainbow.fx.dialogs.LanguagePickerDialog;
+import org.rainbow.fx.dialogs.PythonPolicyDialog;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
@@ -306,12 +307,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniModify = boundMenuItem(Language::getModifyConfiguration, FxIcons.vector("edit", 15), e -> modifyConfiguration());
 		mniCompare = boundMenuItem(Language::getComparePolicies, FxIcons.vector("stats", 15), e -> showCompareDialog());
 		mniCompare.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN));
+		MenuItem mniPythonPolicy = boundMenuItem(Language::getPythonPolicy, FxIcons.vector("code", 15), e -> showPythonPolicyDialog());
 		mniStart = boundMenuItem(Language::getMoveToInitialStateTT, FxIcons.vector("start", 15), e -> simStart());
 		mniBack = boundMenuItem(Language::getMoveBackwardStepTT, FxIcons.vector("backward", 15), e -> simBackward());
 		mniPlayStop = boundMenuItem(Language::getPlayAutomaticAdvancementTT, FxIcons.accentVector("play", 15), e -> toggleAutoPlay());
 		mniForward = boundMenuItem(Language::getMoveForwardStepTT, FxIcons.vector("forward", 15), e -> simForward());
 		mniEnd = boundMenuItem(Language::getMoveToFinalStateTT, FxIcons.vector("end", 15), e -> simEnd());
-		simMenu.getItems().addAll(mniRandom, mniModify, mniCompare, new SeparatorMenuItem(),
+		simMenu.getItems().addAll(mniRandom, mniModify, mniCompare, mniPythonPolicy, new SeparatorMenuItem(),
 				mniStart, mniBack, mniPlayStop, mniForward, mniEnd);
 
 		Menu viewsMenu = boundMenu(Language::getViews);
@@ -546,6 +548,32 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (configuration != null) {
 			new ComparePoliciesDialog(primaryStage, configuration).showAndWait();
 		}
+	}
+
+	private void showPythonPolicyDialog() {
+		if (configuration == null) {
+			createRandomConfiguration();
+		}
+		if (configuration == null) {
+			return;
+		}
+		PythonPolicyDialog dlg = new PythonPolicyDialog(
+				primaryStage,
+				configuration.getPythonPolicyLabel(),
+				configuration.getPythonPolicySource());
+		dlg.showAndWait().ifPresent(spec -> {
+			Configuration updated = configuration.copyWith(
+					SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName(),
+					configuration.getAssignmentPolicy(),
+					configuration.getConcurrencyProtocol(),
+					configuration.getCpuCores());
+			updated.setPythonPolicy(spec.label(), spec.source());
+			try {
+				loadSimulation(updated, false);
+			} catch (RuntimeException ex) {
+				showError(Language.getPythonPolicy(), ex.getMessage());
+			}
+		});
 	}
 
 	private void applyQuickToolbarOverride() {

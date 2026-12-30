@@ -12,6 +12,7 @@ sys.path.insert(0, str(REPO_ROOT / "python"))
 from rainbow_sim import (  # noqa: E402
     RainbowClient,
     RainbowCliError,
+    ScenarioBuilder,
     compare_policies,
     list_policies,
     run_scenario,
@@ -78,6 +79,43 @@ class RainbowSimTest(unittest.TestCase):
     def test_invalid_scenario_raises_rainbow_cli_error(self) -> None:
         with self.assertRaises(RainbowCliError):
             run_scenario({"version": "1.0", "processes": []})
+
+    def test_scenario_builder_saves_valid_yaml_and_runs_custom_python_policy(self) -> None:
+        import tempfile
+
+        builder = (
+            ScenarioBuilder(
+                scheduling_policy="Round Robin",
+                assignment_policy="Highest Priority First",
+                time_slice=2,
+                concurrency_protocol="PRIORITY_INHERITANCE",
+                title="Python Builder Scenario",
+            )
+            .add_resource("BusMutex", preemptive=False, multiplicity=1, ceiling_priority=20)
+            .add_process("Low", 0, 5, base_priority=2)
+            .add_process("High", 1, 3, base_priority=20, deadline=8)
+            .add_access("Low", "BusMutex", 0, 3)
+            .add_access("High", "BusMutex", 0, 2)
+        )
+        stride_script = REPO_ROOT / "python" / "examples" / "custom_policies" / "stride_scheduling.py"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            yaml_path = builder.save_yaml(Path(tmpdir) / "generated.yaml")
+            self.assertTrue(yaml_path.is_file())
+            res = run_scenario(yaml_path, python_policy=stride_script, timeline=True)
+            self.assertTrue(res["ok"])
+            self.assertFalse(res["deadlock"])
+            self.assertEqual(res["schedulingPolicy"], "Custom Policy (Python)")
+
+            # Compare with custom Python policy -> 28 built-in + 1 custom = 29 variants!
+            bench = compare_policies(yaml_path, mode="cpu", python_policy=stride_script)
+            self.assertEqual(len(bench["results"]), 29)
+            self.assertTrue(any("stride_scheduling.py" in r["variant"] for r in bench["results"]))
+
+        # Also verify UUniFast periodic workload generator
+        periodic = ScenarioBuilder.uunifast_periodic([6, 10, 15], target_utilization=0.75, horizon=30)
+        p_res = run_scenario(periodic.to_dict())
+        self.assertTrue(p_res["ok"])
+        self.assertFalse(p_res["deadlock"])
 
 
 if __name__ == "__main__":

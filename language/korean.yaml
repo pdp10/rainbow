@@ -135,6 +135,7 @@ words:
   priorityBoosted: 우선순위 상승
   icppViolation: ICPP 위반
   comparePolicies: 정책 비교...
+  pythonPolicy: Python 정책...
   openExample: 예제 열기
   playSpeed: 간격 (초)
   userManual: 사용자 매뉴얼

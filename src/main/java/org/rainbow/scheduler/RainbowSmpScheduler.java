@@ -236,44 +236,48 @@ public class RainbowSmpScheduler extends Scheduler {
 		LinkedList<State> history = new LinkedList<State>();
 		int maxTicks = Math.max(100, RainbowConfig.getMaxLengthSimulation());
 
-		while (currentTime < maxTicks && (!createdProcesses.isEmpty()
-				|| schedulingPolicy.size() > 0 || hasActiveOrSwitchingCore())) {
-			if (!hasActiveOrSwitchingCore() && schedulingPolicy.size() == 0 && !createdProcesses.isEmpty()) {
-				int nextAt = createdProcesses.getFirst().getActivationTime();
-				if (nextAt > currentTime) {
-					int idleDur = nextAt - currentTime;
-					currentTime = nextAt;
-					appendMergedState(history, computeSmpState(idleDur));
+		try {
+			while (currentTime < maxTicks && (!createdProcesses.isEmpty()
+					|| schedulingPolicy.size() > 0 || hasActiveOrSwitchingCore())) {
+				if (!hasActiveOrSwitchingCore() && schedulingPolicy.size() == 0 && !createdProcesses.isEmpty()) {
+					int nextAt = createdProcesses.getFirst().getActivationTime();
+					if (nextAt > currentTime) {
+						int idleDur = nextAt - currentTime;
+						currentTime = nextAt;
+						appendMergedState(history, computeSmpState(idleDur));
+					}
 				}
+
+				activateArrivals();
+				dispatchAndAcquireResources();
+
+				if (!hasActiveOrSwitchingCore() && createdProcesses.isEmpty() && schedulingPolicy.size() == 0) {
+					break;
+				}
+
+				if (!hasActiveOrSwitchingCore()) {
+					currentTime++;
+					appendMergedState(history, computeSmpState(1));
+					continue;
+				}
+
+				State tickState = computeSmpState(1);
+				appendMergedState(history, tickState);
+				advanceOneTickAcrossCores();
 			}
 
-			activateArrivals();
-			dispatchAndAcquireResources();
-
-			if (!hasActiveOrSwitchingCore() && createdProcesses.isEmpty() && schedulingPolicy.size() == 0) {
-				break;
+			State finalState = computeSmpState(1);
+			if (!pcbTable.isEmpty()) {
+				finalState.setDeadlock(true);
+				finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
+			} else {
+				finalState.setDecisionReason("All processes terminated");
 			}
-
-			if (!hasActiveOrSwitchingCore()) {
-				currentTime++;
-				appendMergedState(history, computeSmpState(1));
-				continue;
-			}
-
-			State tickState = computeSmpState(1);
-			appendMergedState(history, tickState);
-			advanceOneTickAcrossCores();
+			history.add(finalState);
+			return history;
+		} finally {
+			schedulingPolicy.close();
 		}
-
-		State finalState = computeSmpState(1);
-		if (!pcbTable.isEmpty()) {
-			finalState.setDeadlock(true);
-			finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
-		} else {
-			finalState.setDecisionReason("All processes terminated");
-		}
-		history.add(finalState);
-		return history;
 	}
 
 	private boolean hasActiveOrSwitchingCore() {

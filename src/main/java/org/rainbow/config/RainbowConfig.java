@@ -13,22 +13,17 @@
  */
 package org.rainbow.config;
 
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -50,11 +45,12 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.2.0";
+	public static final String APPLICATION_VERSION = "4.3.0";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
 
+	private static final System.Logger LOG = System.getLogger(RainbowConfig.class.getName());
 	private static final String SCHEMA_VERSION = "2.0";
 	private static final String RELATIVE_CONFIG_PATH = "config/config.yaml";
 
@@ -142,14 +138,14 @@ public final class RainbowConfig {
 	private RainbowConfig() {
 	}
 
-	private static File resolveReadFile() {
-		File local = new File(RELATIVE_CONFIG_PATH);
-		if (local.isFile()) {
+	private static Path resolveReadPath() {
+		Path local = Paths.get(RELATIVE_CONFIG_PATH);
+		if (Files.isRegularFile(local)) {
 			return local;
 		}
 		Path userFile = userConfigPath();
 		if (Files.isRegularFile(userFile)) {
-			return userFile.toFile();
+			return userFile;
 		}
 		return local;
 	}
@@ -183,16 +179,15 @@ public final class RainbowConfig {
 	 * @return {@code true} if YAML configuration was parsed and validated without errors
 	 */
 	public static boolean setRainbowConfig() {
-		File yamlFile = resolveReadFile();
+		Path yamlFile = resolveReadPath();
 		try {
 			Object parsed;
 			LoaderOptions loaderOptions = new LoaderOptions();
 			loaderOptions.setAllowDuplicateKeys(false);
 			Yaml yaml = new Yaml(new SafeConstructor(loaderOptions));
 
-			if (yamlFile.isFile()) {
-				try (Reader reader = new InputStreamReader(
-						new FileInputStream(yamlFile), StandardCharsets.UTF_8)) {
+			if (Files.isRegularFile(yamlFile)) {
+				try (Reader reader = Files.newBufferedReader(yamlFile, StandardCharsets.UTF_8)) {
 					parsed = yaml.load(reader);
 				}
 			} else {
@@ -251,8 +246,8 @@ public final class RainbowConfig {
 			String invalidField = candidate.findFirstInvalidField();
 			if (invalidField != null) {
 				lastErrorField = invalidField;
-				System.out.println(yamlFile.getPath() + " contains an error in " + invalidField
-						+ ". See help to configure it correctly.");
+				LOG.log(System.Logger.Level.WARNING, "{0} contains an error in {1}. Restoring defaults.",
+						yamlFile, invalidField);
 				setDefaultRainbowConfig();
 				return false;
 			}
@@ -264,26 +259,25 @@ public final class RainbowConfig {
 			laf = parsedLaf;
 			colorblindPalette = parsedColorblind;
 		} catch (IOException ex) {
-			System.out.println("Some I/O errors was found in the file: " + yamlFile.getPath());
+			LOG.log(System.Logger.Level.WARNING, "I/O error reading config file {0}: {1}",
+					yamlFile, ex.getMessage());
 			setDefaultRainbowConfig();
 			return false;
 		} catch (Exception ex) {
-			System.out.println("Corrupted file: " + yamlFile.getPath());
+			LOG.log(System.Logger.Level.WARNING, "Invalid config file {0}: {1}",
+					yamlFile, ex.getMessage());
 			setDefaultRainbowConfig();
 			return false;
 		}
 
 		if (!validateLanguage()) {
-			System.out.println(yamlFile.getPath()
-					+ " contains an error in the language configuration. See help to configure it correctly.");
+			LOG.log(System.Logger.Level.WARNING, "{0} contains an invalid language setting.", yamlFile);
 		}
 		if (!validateTheme()) {
-			System.out.println(yamlFile.getPath()
-					+ " contains an error in the theme configuration. See help to configure it correctly.");
+			LOG.log(System.Logger.Level.WARNING, "{0} contains an invalid theme setting.", yamlFile);
 		}
 		if (!validateLookAndFeel()) {
-			System.out.println(yamlFile.getPath()
-					+ " contains an error in the look and feel configuration. See help to configure it correctly.");
+			LOG.log(System.Logger.Level.WARNING, "{0} contains an invalid look_and_feel setting.", yamlFile);
 		}
 		return true;
 	}
@@ -328,7 +322,7 @@ public final class RainbowConfig {
 		theme = "Light";
 		colorblindPalette = false;
 		laf = "JavaFX";
-		System.out.println("Setting the default configuration of Rainbow.");
+		LOG.log(System.Logger.Level.INFO, "Restored default Rainbow configuration.");
 	}
 
 	private static boolean validateTheme() {
@@ -373,7 +367,7 @@ public final class RainbowConfig {
 				return true;
 			}
 		}
-		System.out.println("The language " + language + " doesn't exist");
+		LOG.log(System.Logger.Level.WARNING, "Language {0} does not exist; falling back to default.", language);
 		language = Language.getLanguages()[0].getName();
 		return false;
 	}
@@ -435,7 +429,7 @@ public final class RainbowConfig {
 		}
 		if (!found) {
 			language = Language.getLanguages()[0].getName();
-			System.out.println("The language " + newLanguage + " doesn't exist");
+			LOG.log(System.Logger.Level.WARNING, "Language {0} does not exist; falling back to default.", newLanguage);
 		}
 		return saveConfiguration();
 	}
@@ -443,8 +437,7 @@ public final class RainbowConfig {
 	private static boolean saveConfiguration() {
 		Path targetPath = resolveWritePath();
 		boolean saved = true;
-		Calendar now = Calendar.getInstance();
-		SimpleDateFormat formatter = new SimpleDateFormat("E yyyy.MM.dd 'at' hh:mm:ss a zzz");
+		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		SystemBounds b = boundsRef.get();
 
 		Map<String, Object> bounds = new LinkedHashMap<String, Object>();
@@ -485,18 +478,17 @@ public final class RainbowConfig {
 			if (targetPath.getParent() != null) {
 				Files.createDirectories(targetPath.getParent());
 			}
-			try (Writer writer = new BufferedWriter(new OutputStreamWriter(
-					new FileOutputStream(targetPath.toFile()), StandardCharsets.UTF_8))) {
+			try (Writer writer = Files.newBufferedWriter(targetPath, StandardCharsets.UTF_8)) {
 				writer.write("# yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json\n");
-				writer.write("# Updated on: " + formatter.format(now.getTime()) + "\n");
+				writer.write("# Updated on: " + timestamp + "\n");
 				yaml.dump(root, writer);
 			}
 		} catch (IOException e) {
-			System.out.println("Cannot save the new configuration file of Rainbow.");
+			LOG.log(System.Logger.Level.WARNING, "Cannot save Rainbow configuration: {0}", e.getMessage());
 			saved = false;
 		}
 		if (saved) {
-			System.out.println("A new configuration file was saved in the file  " + targetPath);
+			LOG.log(System.Logger.Level.DEBUG, "Saved Rainbow configuration to {0}", targetPath);
 		}
 		return saved;
 	}
@@ -535,7 +527,7 @@ public final class RainbowConfig {
 		String invalid = candidate.findFirstInvalidField();
 		if (invalid != null) {
 			lastErrorField = invalid;
-			System.out.println("Cannot save the new configuration file of Rainbow.");
+			LOG.log(System.Logger.Level.WARNING, "Invalid Rainbow config field {0}; restoring defaults.", invalid);
 			setDefaultRainbowConfig();
 			validateLanguage();
 			validateLookAndFeel();

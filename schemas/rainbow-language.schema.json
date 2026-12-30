@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-language.schema.json",
-  "title": "Rainbow 4.2.0 UI Language Bundle",
+  "title": "Rainbow 4.3.0 UI Language Bundle",
   "description": "Schema for localized UI strings in language/*.yaml.",
   "type": "object",
   "required": [
@@ -152,6 +152,7 @@
         "priorityBoosted",
         "icppViolation",
         "comparePolicies",
+        "pythonPolicy",
         "openExample",
         "playSpeed",
         "userManual",
@@ -742,6 +743,10 @@
           "minLength": 1
         },
         "comparePolicies": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pythonPolicy": {
           "type": "string",
           "minLength": 1
         },

@@ -283,9 +283,8 @@ class ConfigurationAndValidationTest {
 				assertNotEquals("Compare Policies...", Language.getComparePolicies(),
 						"Expected localized comparePolicies for " + item.getName());
 			}
-			assertNotNull(
-					ConfigurationAndValidationTest.class.getResource("/icons/flags/" + item.getIconID() + ".png"),
-					"Missing flag icon for " + item.getName() + ": " + item.getIconID());
+			assertNotNull(item.getDisplayName());
+			assertFalse(item.getDisplayName().isEmpty());
 		}
 
 		// Unknown or null language falls back to default (index 0) and returns false

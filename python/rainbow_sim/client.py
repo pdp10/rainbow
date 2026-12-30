@@ -150,6 +150,8 @@ class RainbowClient:
         cores: int | None = None,
         timeslice: int | None = None,
         timeline: bool = False,
+        python_policy: str | os.PathLike[str] | None = None,
+        python_policy_source: str | None = None,
     ) -> dict[str, Any]:
         """Run a single simulation scenario (YAML path or Python dict) and return JSON metrics."""
         payload = _scenario_to_payload(scenario)
@@ -165,6 +167,10 @@ class RainbowClient:
             payload["timeslice"] = int(timeslice)
         if timeline:
             payload["timeline"] = True
+        if python_policy is not None:
+            payload["pythonPolicy"] = str(Path(python_policy).expanduser().resolve())
+        if python_policy_source is not None:
+            payload["pythonPolicySource"] = python_policy_source
         return self._send_batch_request(payload)
 
     def compare(
@@ -177,6 +183,8 @@ class RainbowClient:
         protocol: str | None = None,
         cores: int | None = None,
         timeslice: int | None = None,
+        python_policy: str | os.PathLike[str] | None = None,
+        python_policy_source: str | None = None,
     ) -> dict[str, Any]:
         """Benchmark variants across ``cpu``, ``assignment``, ``protocols``, or ``smp``."""
         payload = _scenario_to_payload(scenario)
@@ -191,6 +199,10 @@ class RainbowClient:
             payload["cores"] = int(cores)
         if timeslice is not None:
             payload["timeslice"] = int(timeslice)
+        if python_policy is not None:
+            payload["pythonPolicy"] = str(Path(python_policy).expanduser().resolve())
+        if python_policy_source is not None:
+            payload["pythonPolicySource"] = python_policy_source
         return self._send_batch_request(payload)
 
     def batch_run(self, requests: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -241,6 +253,8 @@ def run_scenario(
     cores: int | None = None,
     timeslice: int | None = None,
     timeline: bool = False,
+    python_policy: str | os.PathLike[str] | None = None,
+    python_policy_source: str | None = None,
 ) -> dict[str, Any]:
     """One-shot helper running a single scenario YAML path or dict."""
     with RainbowClient(jar_path=jar_path) as client:
@@ -252,6 +266,8 @@ def run_scenario(
             cores=cores,
             timeslice=timeslice,
             timeline=timeline,
+            python_policy=python_policy,
+            python_policy_source=python_policy_source,
         )
 
 
@@ -265,6 +281,8 @@ def compare_policies(
     protocol: str | None = None,
     cores: int | None = None,
     timeslice: int | None = None,
+    python_policy: str | os.PathLike[str] | None = None,
+    python_policy_source: str | None = None,
 ) -> dict[str, Any]:
     """One-shot helper benchmarking policy variants for a scenario."""
     with RainbowClient(jar_path=jar_path) as client:
@@ -276,6 +294,8 @@ def compare_policies(
             protocol=protocol,
             cores=cores,
             timeslice=timeslice,
+            python_policy=python_policy,
+            python_policy_source=python_policy_source,
         )
 
 

@@ -166,4 +166,11 @@ public interface SchedulingPolicy extends Serializable {
 		return "";
 	}
 
+	/**
+	 * Releases any external resources held by this policy (for example a persistent Python
+	 * worker process used by {@link PythonScriptScheduling}) once simulation execution finishes.
+	 */
+	public default void close() {
+	}
+
 }

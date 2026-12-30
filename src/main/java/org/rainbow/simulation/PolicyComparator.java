@@ -124,6 +124,17 @@ public final class PolicyComparator {
 						type.getDisplayName(), base.getAssignmentPolicy(), proto, base.getCpuCores());
 				results.add(runVariant(type.getDisplayName(), candidate));
 			}
+			if (base.hasPythonPolicy()) {
+				String pyLabel = base.getPythonPolicyLabel().isEmpty()
+						? SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName()
+						: "Python: " + base.getPythonPolicyLabel();
+				Configuration pyCandidate = base.copyWith(
+						SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName(),
+						base.getAssignmentPolicy(),
+						base.getConcurrencyProtocol(),
+						base.getCpuCores());
+				results.add(runVariant(pyLabel, pyCandidate));
+			}
 		}
 		case ASSIGNMENT_POLICIES -> {
 			for (AssignmentPolicyType type : AssignmentPolicyType.values()) {

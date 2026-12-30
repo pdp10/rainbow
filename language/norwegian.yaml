@@ -135,6 +135,7 @@ words:
   priorityBoosted: Prioritet hevet
   icppViolation: ICPP-brudd
   comparePolicies: Sammenlign retningslinjer...
+  pythonPolicy: Python-policy...
   openExample: Åpne eksempel
   playSpeed: Intervall (s)
   userManual: Brukerhåndbok

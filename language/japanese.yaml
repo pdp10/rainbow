@@ -135,6 +135,7 @@ words:
   priorityBoosted: 優先度上昇
   icppViolation: ICPP 違反
   comparePolicies: ポリシーを比較...
+  pythonPolicy: Python ポリシー...
   openExample: サンプルを開く
   playSpeed: 間隔 (秒)
   userManual: ユーザーマニュアル

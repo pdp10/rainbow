@@ -93,6 +93,15 @@ public class Configuration implements Serializable {
 	private int migrationCost = 0;
 
 	/**
+	 * Optional user-supplied Python scheduling policy source code (explicitly chosen via UI or CLI;
+	 * transient and never parsed automatically from untrusted YAML files).
+	 */
+	private transient String pythonPolicySource = "";
+
+	/** Optional display label or filename for the active custom Python scheduling policy. */
+	private transient String pythonPolicyLabel = "";
+
+	/**
 	 * A list of processes.
 	 */
 	private ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
@@ -356,7 +365,46 @@ public class Configuration implements Serializable {
 		copy.setTitle(title);
 		copy.setCategory(category);
 		copy.setDescription(description);
+		copy.setPythonPolicy(pythonPolicyLabel, pythonPolicySource);
 		return copy;
+	}
+
+	/**
+	 * Returns the explicitly attached Python scheduling policy source code, or an empty string if unset.
+	 *
+	 * @return Python policy source text (never {@code null})
+	 */
+	public String getPythonPolicySource() {
+		return pythonPolicySource != null ? pythonPolicySource : "";
+	}
+
+	/**
+	 * Returns the label or filename of the explicitly attached Python scheduling policy.
+	 *
+	 * @return Python policy label (never {@code null})
+	 */
+	public String getPythonPolicyLabel() {
+		return pythonPolicyLabel != null ? pythonPolicyLabel : "";
+	}
+
+	/**
+	 * Indicates whether an explicit custom Python scheduling policy script is attached.
+	 *
+	 * @return {@code true} if non-blank Python policy source is configured
+	 */
+	public boolean hasPythonPolicy() {
+		return pythonPolicySource != null && !pythonPolicySource.isBlank();
+	}
+
+	/**
+	 * Attaches (or clears when blank/{@code null}) an explicit user-chosen Python scheduling policy.
+	 *
+	 * @param label  friendly label or script filename
+	 * @param source Python policy source code
+	 */
+	public void setPythonPolicy(String label, String source) {
+		this.pythonPolicyLabel = (label != null) ? label.trim() : "";
+		this.pythonPolicySource = (source != null) ? source : "";
 	}
 
 	/**

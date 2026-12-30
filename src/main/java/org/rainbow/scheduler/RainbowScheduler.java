@@ -338,22 +338,26 @@ public class RainbowScheduler extends Scheduler {
 	@Override
 	public LinkedList<State> run() {
 		LinkedList<State> history = new LinkedList<State>();
-		while (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
-				|| currentPcb != null) {
-			handleProcessActivationEvent(history);
-			handleProcessExtractionEvent(history);
-			handleSchedulerAdvancementEvent(history);
-			handleProcessTerminationEvent();
-			handleResourceReleaseEvent();
+		try {
+			while (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
+					|| currentPcb != null) {
+				handleProcessActivationEvent(history);
+				handleProcessExtractionEvent(history);
+				handleSchedulerAdvancementEvent(history);
+				handleProcessTerminationEvent();
+				handleResourceReleaseEvent();
+			}
+			State finalState = computeState(1);
+			if (pcbTable.size() > 0) {
+				finalState.setDeadlock(true);
+				finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
+			} else {
+				finalState.setDecisionReason("All processes terminated");
+			}
+			history.add(finalState);
+			return history;
+		} finally {
+			schedulingPolicy.close();
 		}
-		State finalState = computeState(1);
-		if (pcbTable.size() > 0) {
-			finalState.setDeadlock(true);
-			finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
-		} else {
-			finalState.setDecisionReason("All processes terminated");
-		}
-		history.add(finalState);
-		return history;
 	}
 }

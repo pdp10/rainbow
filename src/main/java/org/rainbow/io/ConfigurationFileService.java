@@ -1,19 +1,15 @@
 package org.rainbow.io;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -506,10 +502,10 @@ public class ConfigurationFileService {
 			throw new IllegalArgumentException("configuration and file must not be null");
 		}
 		String yamlBody = toYamlString(configuration);
-		try (Writer output = new BufferedWriter(new OutputStreamWriter(
-				new FileOutputStream(file), StandardCharsets.UTF_8))) {
-			output.write("# Rainbow 4.2.0 Configuration\n");
-			output.write("# Created on: " + Calendar.getInstance().getTime().toString() + "\n");
+		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
+			output.write("# Rainbow 4.3.0 Configuration\n");
+			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}
 	}
@@ -528,8 +524,7 @@ public class ConfigurationFileService {
 		}
 		ArrayList<SimulatedProcess> processes = configuration.getProcesses();
 		ArrayList<Resource> resources = configuration.getResources();
-		try (Writer output = new BufferedWriter(new OutputStreamWriter(
-				new FileOutputStream(file), StandardCharsets.UTF_8))) {
+		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
 			String heading = configuration.getTitle().isEmpty()
 					? "Rainbow Configuration Summary"
 					: configuration.getTitle();

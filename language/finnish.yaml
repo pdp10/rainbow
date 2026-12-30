@@ -135,6 +135,7 @@ words:
   priorityBoosted: Prioriteetti korotettu
   icppViolation: ICPP-rikkomus
   comparePolicies: Vertaa käytäntöjä...
+  pythonPolicy: Python-käytäntö...
   openExample: Avaa esimerkki
   playSpeed: Väli (s)
   userManual: Käyttöopas

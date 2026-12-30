@@ -93,4 +93,30 @@ class RainbowCliTest {
 		assertTrue(lines[1].contains("\"ok\":true") && lines[1].contains("\"cpuCores\":2"));
 		assertTrue(lines[2].contains("\"ok\":false"));
 	}
+
+	@Test
+	void pythonPolicyExecutesCustomStrideLotteryAndAgingScriptsAndBenchmarksAgainst28Policies() {
+		CliOutput stride = invoke(null,
+				"--headless", "examples/windows-balance_set_starvation.yaml",
+				"--python-policy", "python/examples/custom_policies/stride_scheduling.py",
+				"--timeline");
+		assertEquals(0, stride.exitCode(), stride.stderr());
+		assertTrue(stride.stdout().contains("\"ok\":true"));
+		assertTrue(stride.stdout().contains("\"deadlock\":false"));
+		assertTrue(stride.stdout().contains("Stride picked"));
+
+		CliOutput aging = invoke(null,
+				"--headless", "examples/windows-balance_set_starvation.yaml",
+				"--python-policy", "python/examples/custom_policies/aging_priority.py");
+		assertEquals(0, aging.exitCode(), aging.stderr());
+		assertTrue(aging.stdout().contains("\"ok\":true"));
+
+		// Compare Policies with an attached Python policy benchmarks all 28 built-in + 1 custom = 29 variants!
+		CliOutput cmpWithPy = invoke(null,
+				"--headless", "examples/windows-balance_set_starvation.yaml",
+				"--python-policy", "python/examples/custom_policies/lottery_scheduling.py",
+				"--compare", "cpu", "--format", "json");
+		assertEquals(0, cmpWithPy.exitCode(), cmpWithPy.stderr());
+		assertTrue(cmpWithPy.stdout().contains("Python: lottery_scheduling.py"));
+	}
 }

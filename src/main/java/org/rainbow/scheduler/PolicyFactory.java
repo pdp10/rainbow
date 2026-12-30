@@ -49,6 +49,12 @@ public final class PolicyFactory {
 					effective.minPriority(), effective.maxPriority(), effective.maxLevelInMFpolicies());
 		}
 		SchedulingPolicyType type = SchedulingPolicyType.fromName(configuration.getSchedulingPolicy());
+		if (type == SchedulingPolicyType.CUSTOM_PYTHON) {
+			return new PythonScriptScheduling(
+					configuration.getTimeSlice(),
+					configuration.getPythonPolicyLabel(),
+					configuration.getPythonPolicySource());
+		}
 		return type.create(configuration.getTimeSlice(),
 				effective.minPriority(), effective.maxPriority(), effective.maxLevelInMFpolicies());
 	}

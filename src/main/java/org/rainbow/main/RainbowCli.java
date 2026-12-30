@@ -16,6 +16,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -67,7 +69,7 @@ public final class RainbowCli {
 			}
 			switch (arg) {
 			case "--headless", "--list-policies", "--batch-stdin", "--compare",
-					"--help", "-h", "--version", "-v" -> {
+					"--python-policy", "--help", "-h", "--version", "-v" -> {
 				return true;
 			}
 			default -> {
@@ -102,6 +104,7 @@ public final class RainbowCli {
 		String schedOverride = null;
 		String assignOverride = null;
 		String protocolOverride = null;
+		String pythonPolicyPath = null;
 		Integer coresOverride = null;
 		Integer timeSliceOverride = null;
 
@@ -128,6 +131,7 @@ public final class RainbowCli {
 				case "--scheduling" -> schedOverride = requireNext(args, ++i, a);
 				case "--assignment" -> assignOverride = requireNext(args, ++i, a);
 				case "--protocol" -> protocolOverride = requireNext(args, ++i, a);
+				case "--python-policy" -> pythonPolicyPath = requireNext(args, ++i, a);
 				case "--cores" -> coresOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
 				case "--timeslice" -> timeSliceOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
 				case "--timeline" -> includeTimeline = true;
@@ -156,7 +160,8 @@ public final class RainbowCli {
 
 			ConfigurationFileService svc = new ConfigurationFileService();
 			Configuration cfg = loadConfiguration(svc, inputPath, in);
-			cfg = applyOverrides(cfg, schedOverride, assignOverride, protocolOverride, coresOverride, timeSliceOverride);
+			cfg = applyOverrides(cfg, schedOverride, assignOverride, protocolOverride,
+					coresOverride, timeSliceOverride, pythonPolicyPath, null);
 
 			if (compareMode != null) {
 				PolicyComparator.ComparisonMode mode = parseComparisonMode(compareMode);
@@ -200,7 +205,9 @@ public final class RainbowCli {
 			String assignOverride,
 			String protocolOverride,
 			Integer coresOverride,
-			Integer timeSliceOverride) {
+			Integer timeSliceOverride,
+			String pythonPolicyPath,
+			String pythonPolicySource) throws IOException {
 		String sched = (schedOverride != null && !schedOverride.isBlank())
 				? schedOverride : base.getSchedulingPolicy();
 		String assign = (assignOverride != null && !assignOverride.isBlank())
@@ -211,6 +218,19 @@ public final class RainbowCli {
 		Configuration copy = base.copyWith(sched, assign, proto, cores);
 		if (timeSliceOverride != null && timeSliceOverride.intValue() >= 1) {
 			copy.setTimeSlice(timeSliceOverride.intValue());
+		}
+		if (pythonPolicyPath != null && !pythonPolicyPath.isBlank()) {
+			Path scriptPath = Path.of(pythonPolicyPath);
+			String src = Files.readString(scriptPath, StandardCharsets.UTF_8);
+			copy.setPythonPolicy(scriptPath.getFileName().toString(), src);
+			if (schedOverride == null || schedOverride.isBlank()) {
+				copy.setSchedulingPolicy(SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName());
+			}
+		} else if (pythonPolicySource != null && !pythonPolicySource.isBlank()) {
+			copy.setPythonPolicy("inline.py", pythonPolicySource);
+			if (schedOverride == null || schedOverride.isBlank()) {
+				copy.setSchedulingPolicy(SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName());
+			}
 		}
 		return copy;
 	}
@@ -258,12 +278,14 @@ public final class RainbowCli {
 					String sched = asString(req.get("scheduling"));
 					String assign = asString(req.get("assignment"));
 					String proto = asString(req.get("protocol"));
+					String pyPath = asString(req.get("pythonPolicy"));
+					String pySource = asString(req.get("pythonPolicySource"));
 					Integer cores = asInt(req.get("cores"));
 					Integer ts = asInt(req.get("timeslice"));
 					boolean timeline = Boolean.TRUE.equals(req.get("timeline"));
 					String compare = asString(req.get("compare"));
 
-					cfg = applyOverrides(cfg, sched, assign, proto, cores, ts);
+					cfg = applyOverrides(cfg, sched, assign, proto, cores, ts, pyPath, pySource);
 					if (compare != null && !compare.isBlank()) {
 						PolicyComparator.ComparisonMode mode = parseComparisonMode(compare);
 						List<PolicyComparator.ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
@@ -568,6 +590,7 @@ public final class RainbowCli {
 		out.println("  --scheduling <name>        Override CPU scheduling policy");
 		out.println("  --assignment <name>        Override resource assignment policy");
 		out.println("  --protocol <token>         Override lock protocol (NONE, ICPP, PRIORITY_INHERITANCE, WINDOWS_AUTOBOOST, SRP, NPCS)");
+		out.println("  --python-policy <file.py>  Run a custom user-authored Python 3 scheduling policy");
 		out.println("  --cores <1..16>            Override SMP CPU core count");
 		out.println("  --timeslice <N>            Override scheduler quantum in ticks");
 		out.println("  --timeline                 Include tick-by-tick execution timeline in JSON output");

@@ -228,6 +228,13 @@ public enum SchedulingPolicyType {
 		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
 			return new MixedCriticalityScheduling();
 		}
+	},
+	/** User-authored custom scheduling policy executed via a local Python 3 bridge. */
+	CUSTOM_PYTHON("Custom Policy (Python)", true, true, false) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new PythonScriptScheduling(timeSlice, "", "");
+		}
 	};
 
 	private static final Map<String, SchedulingPolicyType> BY_NAME = new LinkedHashMap<>();

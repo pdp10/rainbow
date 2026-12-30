@@ -135,6 +135,7 @@ words:
   priorityBoosted: 優先權已提升
   icppViolation: ICPP 違規
   comparePolicies: 比較原則...
+  pythonPolicy: Python 自訂排程策略...
   openExample: 開啟範例
   playSpeed: 間隔 (秒)
   userManual: 使用手冊
