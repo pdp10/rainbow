@@ -49,7 +49,7 @@ jobs:
               jsonschema.validate(yaml.safe_load(f), names_schema)
 
           langs = sorted(p for p in glob.glob("language/*.yaml") if not p.endswith("languageNames.yaml"))
-          assert len(langs) == 24, f"Expected 24 language bundles, found {len(langs)}"
+          assert len(langs) == 27, f"Expected 27 language bundles, found {len(langs)}"
           for p in langs:
               with open(p, encoding="utf-8") as f:
                   jsonschema.validate(yaml.safe_load(f), lang_schema)
@@ -89,7 +89,7 @@ jobs:
 
       - name: Verify packaged JAR and launcher
         run: |
-          test -f target/rainbow-4.18.0-jar-with-dependencies.jar
+          test -f target/rainbow-4.18.1-jar-with-dependencies.jar
           if command -v xvfb-run >/dev/null 2>&1; then
             set +e
             xvfb-run -a timeout 4s ./rainbow.sh

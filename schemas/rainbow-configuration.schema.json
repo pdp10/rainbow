@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-configuration.schema.json",
-  "title": "Rainbow 4.18.0 Simulation Configuration",
+  "title": "Rainbow 4.18.1 Simulation Configuration",
   "description": "Schema for Rainbow OS scheduling, resource allocation, SMP multi-core, and Linux real-time scenario configurations in YAML format.",
   "type": "object",
   "required": [

@@ -4,6 +4,14 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.18.1] - 2026-12-30
+
+### Fixed
+- **GitHub Actions CI (`Build & Test (Java 25)` strict Javadoc)**: Escaped HTML entity `&amp;` in `WorkloadGenerator.Preset.LOCK_CONTENTION` Javadoc (which caused `-Xdoclint:all` to fail with `error: bad HTML entity`), escaped `&gt;` in `SchedulingPolicyType.LINUX_UNIFIED`, and documented all 9 record components of `EventLogPane.EventRow`.
+- **GitHub Actions CI (`Validate YAML Configurations & Schemas`)**: Updated the expected language bundle count assertion in `.github/workflows/ci.yml` from `24` to `27` to match the newly added Hindi, Turkish, and Vietnamese locales.
+
+---
+
 ## [4.18.0] - 2026-12-30
 
 ### Added

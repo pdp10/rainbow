@@ -46,7 +46,7 @@ public final class WorkloadGenerator {
 		DEADLOCK_CYCLE(
 				"Circular Resource Deadlock",
 				"Cyclic lock acquisition across N processes and N exclusive resources — guaranteed deadlock for RAG & Diagnostics inspection."),
-		/** Multiple concurrent workers contending heavily on shared locks (R/W & Exclusive). */
+		/** Multiple concurrent workers contending heavily on shared locks (R/W &amp; Exclusive). */
 		LOCK_CONTENTION(
 				"Heavy Lock Contention (Reader-Writer / Mutex)",
 				"High-contention shared resources with mixed read/write accesses — exposes lock bottlenecks and Reader-Writer benefits."),

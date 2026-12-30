@@ -17,5 +17,5 @@ rem with this program; if not, write to the Free Software Foundation, Inc.,
 rem 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 pushd "%~dp0"
-java --enable-native-access=ALL-UNNAMED -jar target\rainbow-4.18.0-jar-with-dependencies.jar %*
+java --enable-native-access=ALL-UNNAMED -jar target\rainbow-4.18.1-jar-with-dependencies.jar %*
 popd

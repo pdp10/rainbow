@@ -159,7 +159,7 @@ public enum SchedulingPolicyType {
 			return new LinuxDeadlineScheduling();
 		}
 	},
-	/** Unified multi-band Linux kernel scheduler (DEADLINE > RT > CFS Fair > IDLE). */
+	/** Unified multi-band Linux kernel scheduler (DEADLINE &gt; RT &gt; CFS Fair &gt; IDLE). */
 	LINUX_UNIFIED("Linux Unified (RT + CFS)", true, true, true) {
 		@Override
 		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {

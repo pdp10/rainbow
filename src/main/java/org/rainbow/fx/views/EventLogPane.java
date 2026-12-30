@@ -33,7 +33,19 @@ import org.rainbow.language.Language;
  */
 public class EventLogPane extends BorderPane {
 
-	/** Immutable trace row representing a single simulation tick. */
+	/**
+	 * Immutable trace row representing a single simulation tick.
+	 *
+	 * @param tick          simulation time tick
+	 * @param running       running process label (or idle marker)
+	 * @param flags         formatted alert/event flag summary
+	 * @param reason        human-readable scheduler decision explanation
+	 * @param contextSwitch whether a context switch occurred on this tick
+	 * @param priorityBoost whether a priority inheritance/ceiling boost occurred
+	 * @param icppViolation whether an ICPP ceiling violation occurred
+	 * @param deadlineMiss  whether a real-time deadline miss occurred
+	 * @param deadlock      whether deadlock was detected on this tick
+	 */
 	public record EventRow(
 			int tick,
 			String running,
