@@ -9,6 +9,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
@@ -24,6 +25,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import org.rainbow.config.UiSettings;
@@ -586,9 +588,22 @@ public class StatisticsPane extends BorderPane {
 		}
 		for (ProcessStatistics ps : rows) {
 			String name = ps.getProcess().getName();
-			cpuSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getCPUUsage())));
-			readySeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getReadyWaitTime())));
-			blockedSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getBlockedWaitTime())));
+			int cpu = Math.max(0, ps.getCPUUsage());
+			int ready = Math.max(0, ps.getReadyWaitTime());
+			int blocked = Math.max(0, ps.getBlockedWaitTime());
+			int total = cpu + ready + blocked;
+
+			XYChart.Data<String, Number> cpuDatum = new XYChart.Data<String, Number>(name, cpu);
+			XYChart.Data<String, Number> readyDatum = new XYChart.Data<String, Number>(name, ready);
+			XYChart.Data<String, Number> blockedDatum = new XYChart.Data<String, Number>(name, blocked);
+
+			installBarTooltip(cpuDatum, formatBreakdownTooltip(name, "CPU Executed", cpu, cpu, ready, blocked, total));
+			installBarTooltip(readyDatum, formatBreakdownTooltip(name, Language.getReadyWait(), ready, cpu, ready, blocked, total));
+			installBarTooltip(blockedDatum, formatBreakdownTooltip(name, Language.getBlockedWait(), blocked, cpu, ready, blocked, total));
+
+			cpuSeries.getData().add(cpuDatum);
+			readySeries.getData().add(readyDatum);
+			blockedSeries.getData().add(blockedDatum);
 		}
 		if (optSeriesCpu.isSelected()) {
 			breakdownChart.getData().add(cpuSeries);
@@ -599,5 +614,35 @@ public class StatisticsPane extends BorderPane {
 		if (optSeriesBlocked.isSelected()) {
 			breakdownChart.getData().add(blockedSeries);
 		}
+	}
+
+	private static String formatBreakdownTooltip(
+			String processName, String segmentLabel, int segmentValue,
+			int cpu, int ready, int blocked, int total) {
+		double segPct = (total > 0) ? (100.0 * segmentValue / total) : 0.0;
+		double cpuPct = (total > 0) ? (100.0 * cpu / total) : 0.0;
+		double readyPct = (total > 0) ? (100.0 * ready / total) : 0.0;
+		double blockedPct = (total > 0) ? (100.0 * blocked / total) : 0.0;
+		return processName + " \u2014 " + segmentLabel + ": " + segmentValue + " ticks (" + FMT.format(segPct) + "%)\n\n"
+				+ "CPU Executed: " + cpu + " ticks (" + FMT.format(cpuPct) + "%)\n"
+				+ Language.getReadyWait() + ": " + ready + " ticks (" + FMT.format(readyPct) + "%)\n"
+				+ Language.getBlockedWait() + ": " + blocked + " ticks (" + FMT.format(blockedPct) + "%)\n"
+				+ "Total: " + total + " ticks";
+	}
+
+	private static void installBarTooltip(XYChart.Data<String, Number> datum, String text) {
+		Tooltip tooltip = I18n.tooltip(text);
+		Node existing = datum.getNode();
+		if (existing != null) {
+			Tooltip.install(existing, tooltip);
+		}
+		datum.nodeProperty().addListener((obs, oldNode, newNode) -> {
+			if (oldNode != null) {
+				Tooltip.uninstall(oldNode, tooltip);
+			}
+			if (newNode != null) {
+				Tooltip.install(newNode, tooltip);
+			}
+		});
 	}
 }

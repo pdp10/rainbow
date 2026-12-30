@@ -1,4 +1,4 @@
-# Rainbow 4.12.0 — Developer Manual & Architecture Guide
+# Rainbow 4.12.1 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.12.0**.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.12.1**.
 
 ---
 

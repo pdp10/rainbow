@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.12.1] - 2026-12-30
+
+### Added
+- **Interactive Tooltips on `Time Breakdown` Stacked Bars (`StatisticsPane`)**: Hovering over any **CPU Executed**, **Ready Wait**, or **Blocked Wait** bar segment now displays a persistent (non-auto-hiding) tooltip highlighting that segment's exact tick count and share alongside the process's complete CPU / Ready / Blocked / Total time breakdown.
+
+---
+
 ## [4.12.0] - 2026-12-30
 
 ### Added
