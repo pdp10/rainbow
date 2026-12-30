@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.7.0] - 2026-12-30
+
+### Changed
+- **Uncluttered Industry-Standard Workspace Layout (Timeline + Full-Width Bottom Drawer)**:
+  - Replaced the cramped equal 2×2 default grid with a profiler-style layout: **Hero Gantt Timeline (`66%`)** + **Resource Allocation Graph (`34%`)** on top, and a **full-width tabbed bottom drawer** (`Processes` | `Statistics` | `Event Log` | `Resources`).
+  - **Smart Context-Aware Resource Views**: On pure CPU-scheduling scenarios with no shared resources, the Resource Allocation Graph and Resources table automatically collapse so the Gantt timeline spans 100% width; they reopen automatically whenever a scenario configures shared resources (and remain toggleable anytime under `Views`).
+  - **Progressive Disclosure**: Moved `Ready Queue` and `Terminated` to optional views (unchecked by default in `Views`, still one-click toggleable and freely dockable). Added `Views → 4-Quadrant Layout` preset for ultrawide displays (`layout.version=2` seamlessly migrates legacy layout files).
+- **Decluttered `StatisticsPane`**: Replaced the 2-row tall KPI block and cramped side-by-side table/chart split with a single slim 8-card KPI strip (`~50 px` tall) and full-width internal tabs (`Processes` table | `Metrics Bar Chart` | `Active Priority Over Time`), eliminating the need to maximize Statistics.
+
+---
+
 ## [4.6.0] - 2026-12-30
 
 ### Added

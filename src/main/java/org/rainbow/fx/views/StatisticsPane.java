@@ -12,15 +12,13 @@ import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
-import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.ColumnConstraints;
-import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import org.rainbow.data.SimulatedProcess;
@@ -31,9 +29,9 @@ import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Statistics;
 
 /**
- * Modern analytics panel displaying summary KPI cards (CPU utilization, throughput,
- * Jain's fairness, context switches, tail latencies, slowdown, and deadline compliance),
- * a detailed per-process metrics table, a metrics bar chart, and an active-priority trajectory chart.
+ * Uncluttered analytics panel combining a single slim KPI summary strip with
+ * full-width internal tabs for the per-process metrics table, comparison bar chart,
+ * and active-priority trajectory chart.
  */
 public class StatisticsPane extends BorderPane {
 
@@ -64,23 +62,13 @@ public class StatisticsPane extends BorderPane {
 	private final TableView<ProcessStatistics> table = new TableView<ProcessStatistics>();
 
 	/**
-	 * Creates the Statistics panel combining KPI cards, per-process table, metrics chart,
-	 * and active-priority timeline chart.
+	 * Creates the Statistics panel with a compact single-row KPI strip and full-width sub-tabs
+	 * for Table, Metrics Bar Chart, and Active Priority Over Time.
 	 */
 	@SuppressWarnings("unchecked")
 	public StatisticsPane() {
-		setPadding(new Insets(8));
+		setPadding(new Insets(6));
 
-		GridPane kpiGrid = new GridPane();
-		kpiGrid.setHgap(8);
-		kpiGrid.setVgap(8);
-		kpiGrid.setPadding(new Insets(0, 0, 10, 0));
-		for (int c = 0; c < 4; c++) {
-			ColumnConstraints cc = new ColumnConstraints();
-			cc.setPercentWidth(25);
-			cc.setHgrow(Priority.ALWAYS);
-			kpiGrid.getColumnConstraints().add(cc);
-		}
 		VBox cCpu = kpiCard(Language::getCpuUtilization, cpuUtilVal);
 		Tooltip.install(cCpu, cpuUtilTip);
 		VBox cThru = kpiCard(Language::getThroughput, throughputVal);
@@ -94,9 +82,9 @@ public class StatisticsPane extends BorderPane {
 		Tooltip.install(cTurn, turnTip);
 		VBox cDl = kpiCard(Language::getDeadline, deadlinesVal);
 
-		kpiGrid.addRow(0, cCpu, cThru, cFair, cSw);
-		kpiGrid.addRow(1, cWait, cResp, cTurn, cDl);
-		setTop(kpiGrid);
+		HBox kpiStrip = new HBox(6, cCpu, cThru, cFair, cSw, cWait, cResp, cTurn, cDl);
+		kpiStrip.setPadding(new Insets(0, 0, 6, 0));
+		setTop(kpiStrip);
 
 		barChart.setAnimated(false);
 		barChart.setLegendVisible(true);
@@ -172,20 +160,21 @@ public class StatisticsPane extends BorderPane {
 		I18n.bind(prioXAxis.labelProperty(), Language::getTickWord);
 		I18n.bind(prioYAxis.labelProperty(), Language::getBasePriority);
 
+		Tab tableTab = new Tab();
+		I18n.bind(tableTab.textProperty(), Language::getProcesses);
+		tableTab.setContent(table);
+
 		Tab metricsTab = new Tab();
-		I18n.bind(metricsTab.textProperty(), Language::getStatistics);
+		I18n.bind(metricsTab.textProperty(), Language::getStatisticsOfProcesses);
 		metricsTab.setContent(barChart);
 
 		Tab priorityTab = new Tab();
 		I18n.bind(priorityTab.textProperty(), Language::getPriorityChartTitle);
 		priorityTab.setContent(priorityChart);
 
-		TabPane chartTabs = new TabPane(metricsTab, priorityTab);
-		chartTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-
-		SplitPane split = new SplitPane(table, chartTabs);
-		split.setDividerPositions(0.56);
-		setCenter(split);
+		TabPane tabs = new TabPane(tableTab, metricsTab, priorityTab);
+		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+		setCenter(tabs);
 	}
 
 	private static VBox kpiCard(Supplier<String> titleSupplier, Label valueLabel) {
@@ -193,8 +182,10 @@ public class StatisticsPane extends BorderPane {
 		I18n.bind(title.textProperty(), titleSupplier);
 		title.getStyleClass().add("kpi-title");
 		valueLabel.getStyleClass().add("kpi-value");
-		VBox card = new VBox(3, title, valueLabel);
+		VBox card = new VBox(2, title, valueLabel);
 		card.getStyleClass().add("kpi-card");
+		HBox.setHgrow(card, Priority.ALWAYS);
+		card.setMinWidth(0);
 		card.setMaxWidth(Double.MAX_VALUE);
 		return card;
 	}
@@ -279,34 +270,32 @@ public class StatisticsPane extends BorderPane {
 		throughputVal.setText(FMT.format(stats.getThroughput()) + "%");
 		fairnessVal.setText(FMT.format(stats.getJainsFairnessIndex()));
 
-		String swText = String.valueOf(stats.getContextSwitches());
-		if (stats.getTotalPreemptions() > 0) {
-			swText += " (" + stats.getTotalPreemptions() + " pre)";
-		}
-		switchesVal.setText(swText);
+		switchesVal.setText(String.valueOf(stats.getContextSwitches()));
 		switchesTip.setText("Context switches: " + stats.getContextSwitches()
 				+ "\nInvoluntary preemptions: " + stats.getTotalPreemptions()
 				+ "\nSMP core migrations: " + stats.getTotalMigrations()
 				+ "\nPriority-boost ticks: " + stats.getPriorityBoostTicks());
 
-		avgWaitVal.setText(FMT.format(stats.getAverageWaitingTime()) + " (max " + stats.getMaxWaitingTime() + ")");
-		waitTip.setText("Total ready-queue wait: " + stats.getTotalReadyWaitTime()
-				+ " ticks\nTotal lock-blocked wait: " + stats.getTotalBlockedWaitTime() + " ticks");
+		avgWaitVal.setText(FMT.format(stats.getAverageWaitingTime()) + " / " + stats.getMaxWaitingTime());
+		waitTip.setText("Avg wait: " + FMT.format(stats.getAverageWaitingTime())
+				+ " | Max wait: " + stats.getMaxWaitingTime()
+				+ "\nReady-queue wait: " + stats.getTotalReadyWaitTime()
+				+ " ticks\nLock-blocked wait: " + stats.getTotalBlockedWaitTime() + " ticks");
 
-		String maxR = stats.getMaxResponseTime() >= 0 ? " (max " + stats.getMaxResponseTime() + ")" : "";
+		String maxR = stats.getMaxResponseTime() >= 0 ? " / " + stats.getMaxResponseTime() : "";
 		avgRespVal.setText(FMT.format(stats.getAverageResponseTime()) + maxR);
 
 		String sdText = stats.getAverageSlowdown() > 0 ? " (" + FMT.format(stats.getAverageSlowdown()) + "x)" : "";
 		avgTurnVal.setText(FMT.format(stats.getAverageTurnAround()) + sdText);
-		turnTip.setText("Avg slowdown: " + FMT.format(stats.getAverageSlowdown()) + "x"
+		turnTip.setText("Avg turnaround: " + FMT.format(stats.getAverageTurnAround())
+				+ "\nAvg slowdown: " + FMT.format(stats.getAverageSlowdown()) + "x"
 				+ "\nMax slowdown: " + FMT.format(stats.getMaxSlowdown()) + "x");
 
 		if (stats.getDeadlinesTotal() > 0) {
 			String tardy = stats.getMaxDeadlineTardiness() > 0
-					? " (+" + stats.getMaxDeadlineTardiness() + " max)"
+					? " (+" + stats.getMaxDeadlineTardiness() + ")"
 					: "";
-			deadlinesVal.setText(stats.getDeadlinesMet() + "/" + stats.getDeadlinesTotal()
-					+ " (" + FMT.format(stats.getDeadlineHitRatePercent()) + "%)" + tardy);
+			deadlinesVal.setText(stats.getDeadlinesMet() + "/" + stats.getDeadlinesTotal() + tardy);
 		} else {
 			deadlinesVal.setText("--");
 		}

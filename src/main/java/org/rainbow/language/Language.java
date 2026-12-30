@@ -446,6 +446,7 @@ public final class Language {
 		words.put("slowdown", "Slowdown");
 		words.put("preemptions", "Preemptions");
 		words.put("aiExamples", "AI & GPU Clusters");
+		words.put("fourQuadrantLayout", "4-Quadrant Layout");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -1063,4 +1064,7 @@ public final class Language {
 	/** Returns localized AI & GPU Clusters examples submenu label.
 	 * @return localized text */
 	public static String getAiExamples() { return word("aiExamples"); }
+	/** Returns localized 4-Quadrant Layout preset menu label.
+	 * @return localized text */
+	public static String getFourQuadrantLayout() { return word("fourQuadrantLayout"); }
 }

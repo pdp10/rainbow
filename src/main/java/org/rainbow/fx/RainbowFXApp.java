@@ -204,7 +204,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 
 		rootPane = new BorderPane();
-		scene = new Scene(rootPane, 1180, 800);
+		scene = new Scene(rootPane, 1240, 820);
 		applyTheme(RainbowConfig.getTheme());
 		buildUI();
 		installDragAndDrop();
@@ -255,22 +255,25 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		resourcesGraphPane.setDarkMode(dark);
 
 		dockWorkspace = new DockWorkspace();
+		// Option A: Hero Gantt timeline (66%) + optional RAG side panel (34%),
+		// plus full-width tabbed bottom drawer (Processes, Statistics, Event Log, Resources).
+		// Ready Queue and Terminated remain available as optional views under Views.
 		dockWorkspace.registerView(VIEW_RUNNING, Language::getGraphOfRunningProcesses,
-				() -> FxIcons.vector("gantt", 15), runningGraphPane, ZoneSlot.TOP_LEFT);
+				() -> FxIcons.vector("gantt", 15), runningGraphPane, ZoneSlot.TOP_LEFT, true);
 		dockWorkspace.registerView(VIEW_RAG, Language::getGraphOfResourcesAssignment,
-				() -> FxIcons.vector("graph", 15), resourcesGraphPane, ZoneSlot.TOP_RIGHT);
+				() -> FxIcons.vector("graph", 15), resourcesGraphPane, ZoneSlot.TOP_RIGHT, true);
 		dockWorkspace.registerView(VIEW_PROCESSES, Language::getProcesses,
-				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_READY, Language::getReadyQueue,
-				() -> FxIcons.vector("table", 15), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_RESOURCES, Language::getResources,
-				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
-				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT);
-		dockWorkspace.registerView(VIEW_EVENT_LOG, Language::getEventLog,
-				() -> FxIcons.vector("log", 15), eventLogPane, ZoneSlot.BOTTOM_LEFT);
+				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT, true);
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
-				() -> FxIcons.vector("stats", 15), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
+				() -> FxIcons.vector("stats", 15), statisticsPane, ZoneSlot.BOTTOM_LEFT, true);
+		dockWorkspace.registerView(VIEW_EVENT_LOG, Language::getEventLog,
+				() -> FxIcons.vector("log", 15), eventLogPane, ZoneSlot.BOTTOM_LEFT, true);
+		dockWorkspace.registerView(VIEW_RESOURCES, Language::getResources,
+				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT, true);
+		dockWorkspace.registerView(VIEW_READY, Language::getReadyQueue,
+				() -> FxIcons.vector("table", 15), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT, false);
+		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
+				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT, false);
 
 		VBox topChrome = new VBox(
 				buildMenuBar(), buildToolBar(), buildPolicyToolBar(), buildExplainerBar(), buildScenarioBanner());
@@ -348,10 +351,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		CheckMenuItem vEventLog = createViewCheckItem(VIEW_EVENT_LOG, Language::getEventLog);
 		CheckMenuItem vStats = createViewCheckItem(VIEW_STATISTICS, Language::getStatistics);
 		MenuItem vDefaultLayout = boundMenuItem(Language::getDefaultLayout, null, e -> dockWorkspace.applyDefaultLayout());
+		MenuItem vQuadLayout = boundMenuItem(Language::getFourQuadrantLayout, null,
+				e -> dockWorkspace.applyFourQuadrantLayout(VIEW_STATISTICS));
 		MenuItem vMaximumLayout = boundMenuItem(Language::getMaximumLayout, null, e -> dockWorkspace.applyMaximumLayout());
 		viewsMenu.getItems().addAll(vRunning, vRag, new SeparatorMenuItem(),
-				vProcs, vReady, vRes, vTerm, vEventLog, vStats, new SeparatorMenuItem(),
-				vDefaultLayout, vMaximumLayout);
+				vProcs, vStats, vEventLog, vRes, vReady, vTerm, new SeparatorMenuItem(),
+				vDefaultLayout, vQuadLayout, vMaximumLayout);
 
 		Menu langMenu = buildLanguageMenu();
 
@@ -909,6 +914,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.configurationSaved = saved;
 		clearHighlightedProcess();
 		initViewsForConfiguration(sim.getEffectiveConfiguration());
+		// Auto-hide RAG and Resources views on pure CPU scenarios so Gantt gets full width;
+		// automatically reopen them when a scenario configures shared resources.
+		if (dockWorkspace != null) {
+			boolean hasResources = !sim.getEffectiveConfiguration().getResources().isEmpty();
+			dockWorkspace.setViewOpen(VIEW_RAG, hasResources);
+			dockWorkspace.setViewOpen(VIEW_RESOURCES, hasResources);
+		}
 		populateEventLog(cfg);
 		runningGraphPane.setTotalDuration(sim.getDuration());
 		updateScenarioBanner(cfg);

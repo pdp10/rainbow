@@ -54,6 +54,10 @@ public final class DockWorkspace extends BorderPane {
 		BOTTOM_RIGHT
 	}
 
+	private static final String LAYOUT_SCHEMA_VERSION = "2";
+	private static final double DEFAULT_TOP_DIVIDER = 0.66;
+	private static final double DEFAULT_MAIN_DIVIDER = 0.54;
+
 	private final DockZone topLeft;
 	private final DockZone topRight;
 	private final DockZone bottomLeft;
@@ -81,14 +85,14 @@ public final class DockWorkspace extends BorderPane {
 		bottomRight = new DockZone("bottomRight", this);
 
 		topSplit = new SplitPane(topLeft, topRight);
-		topSplit.setDividerPositions(0.5);
+		topSplit.setDividerPositions(DEFAULT_TOP_DIVIDER);
 
 		bottomSplit = new SplitPane(bottomLeft, bottomRight);
 		bottomSplit.setDividerPositions(0.5);
 
 		mainSplit = new SplitPane(topSplit, bottomSplit);
 		mainSplit.setOrientation(Orientation.VERTICAL);
-		mainSplit.setDividerPositions(0.48);
+		mainSplit.setDividerPositions(DEFAULT_MAIN_DIVIDER);
 
 		minimizedBar = new HBox(6);
 		minimizedBar.setAlignment(Pos.CENTER_LEFT);
@@ -148,10 +152,31 @@ public final class DockWorkspace extends BorderPane {
 	 */
 	public DockableView registerView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory,
 			Node content, ZoneSlot defaultSlot) {
+		return registerView(id, titleSupplier, iconFactory, content, defaultSlot, true);
+	}
+
+	/**
+	 * Registers a view with a reactive localized title supplier, vector icon factory, and
+	 * default visibility flag (allowing optional views to stay closed until opened from {@code Views}).
+	 *
+	 * @param id            unique stable view identifier
+	 * @param titleSupplier reactive supplier for tab, bar, and floating stage titles
+	 * @param iconFactory   factory creating fresh icon {@link Node} instances per container
+	 * @param content       JavaFX content node for the view
+	 * @param defaultSlot   default quadrant for initial and reset layouts
+	 * @param defaultOpen   {@code true} if visible in the default layout, {@code false} if optional
+	 * @return the registered {@link DockableView}
+	 */
+	public DockableView registerView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory,
+			Node content, ZoneSlot defaultSlot, boolean defaultOpen) {
 		DockZone zone = zoneFor(defaultSlot);
-		DockableView view = new DockableView(id, titleSupplier, iconFactory, content, this, zone);
+		DockableView view = new DockableView(id, titleSupplier, iconFactory, content, this, zone, defaultOpen);
 		views.put(id, view);
-		zone.addView(view);
+		if (defaultOpen) {
+			zone.addView(view);
+		} else {
+			view.detachTabContent();
+		}
 		refreshLayout();
 		return view;
 	}
@@ -440,14 +465,51 @@ public final class DockWorkspace extends BorderPane {
 			if (view.isFloating()) {
 				view.closeFloatingWindowOnly();
 			}
+			boolean open = view.isDefaultOpen();
+			view.setHomeZone(view.getDefaultZone());
+			view.setOpen(open);
+			view.setMinimized(false);
+			view.setMaximized(false);
+			if (open) {
+				view.getDefaultZone().addView(view);
+			} else {
+				view.detachTabContent();
+			}
+		}
+		topSplit.setDividerPositions(DEFAULT_TOP_DIVIDER);
+		bottomSplit.setDividerPositions(0.5);
+		mainSplit.setDividerPositions(DEFAULT_MAIN_DIVIDER);
+		refreshLayout();
+		fireStateChanged();
+	}
+
+	/**
+	 * Arranges all views in a classic 2x2 four-quadrant layout, placing {@code bottomRightViewId}
+	 * (for example Statistics) in the bottom-right quadrant for wide displays.
+	 *
+	 * @param bottomRightViewId view ID to dock in {@link ZoneSlot#BOTTOM_RIGHT}
+	 */
+	public void applyFourQuadrantLayout(String bottomRightViewId) {
+		if (maximizedView != null) {
+			restoreFromMaximize();
+		}
+		for (DockZone zone : List.of(topLeft, topRight, bottomLeft, bottomRight)) {
+			zone.getTabs().clear();
+		}
+		for (DockableView view : views.values()) {
+			if (view.isFloating()) {
+				view.closeFloatingWindowOnly();
+			}
+			DockZone target = view.getId().equals(bottomRightViewId) ? bottomRight : view.getDefaultZone();
+			view.setHomeZone(target);
 			view.setOpen(true);
 			view.setMinimized(false);
 			view.setMaximized(false);
-			view.getDefaultZone().addView(view);
+			target.addView(view);
 		}
-		topSplit.setDividerPositions(0.5);
-		bottomSplit.setDividerPositions(0.5);
-		mainSplit.setDividerPositions(0.48);
+		topSplit.setDividerPositions(0.55);
+		bottomSplit.setDividerPositions(0.45);
+		mainSplit.setDividerPositions(0.50);
 		refreshLayout();
 		fireStateChanged();
 	}
@@ -512,6 +574,7 @@ public final class DockWorkspace extends BorderPane {
 			return;
 		}
 		Properties props = new Properties();
+		props.setProperty("layout.version", LAYOUT_SCHEMA_VERSION);
 		for (DockableView view : views.values()) {
 			String p = "view." + view.getId();
 			DockZone z = view.getHomeZone() != null ? view.getHomeZone() : view.getDefaultZone();
@@ -535,7 +598,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(layoutFile.getParent());
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 4.6.0 Workspace Layout");
+			props.store(out, "Rainbow 4.7.0 Workspace Layout");
 		}
 	}
 
@@ -554,6 +617,9 @@ public final class DockWorkspace extends BorderPane {
 		try (InputStream in = Files.newInputStream(layoutFile)) {
 			props.load(in);
 		} catch (IOException ex) {
+			return false;
+		}
+		if (!LAYOUT_SCHEMA_VERSION.equals(props.getProperty("layout.version"))) {
 			return false;
 		}
 		if (maximizedView != null) {
@@ -587,9 +653,9 @@ public final class DockWorkspace extends BorderPane {
 				view.detachTabContent();
 			}
 		}
-		applySavedDivider(topSplit, props.getProperty("split.top"), 0.5);
+		applySavedDivider(topSplit, props.getProperty("split.top"), DEFAULT_TOP_DIVIDER);
 		applySavedDivider(bottomSplit, props.getProperty("split.bottom"), 0.5);
-		applySavedDivider(mainSplit, props.getProperty("split.main"), 0.48);
+		applySavedDivider(mainSplit, props.getProperty("split.main"), DEFAULT_MAIN_DIVIDER);
 		refreshLayout();
 		fireStateChanged();
 		return true;
@@ -624,7 +690,7 @@ public final class DockWorkspace extends BorderPane {
 		double[] savedMain = mainSplit.getDividerPositions();
 		mainSplit.getItems().setAll(mainItems);
 		if (mainItems.size() == 2) {
-			mainSplit.setDividerPositions(savedMain.length == 1 ? savedMain[0] : 0.48);
+			mainSplit.setDividerPositions(savedMain.length == 1 ? savedMain[0] : DEFAULT_MAIN_DIVIDER);
 		}
 
 		if (maximizedView == null) {
@@ -656,7 +722,8 @@ public final class DockWorkspace extends BorderPane {
 			double[] saved = split.getDividerPositions();
 			split.getItems().setAll(desired);
 			if (desired.size() == 2) {
-				split.setDividerPositions(saved.length == 1 ? saved[0] : 0.5);
+				double fallback = (split == topSplit) ? DEFAULT_TOP_DIVIDER : 0.5;
+				split.setDividerPositions(saved.length == 1 ? saved[0] : fallback);
 			}
 		}
 	}

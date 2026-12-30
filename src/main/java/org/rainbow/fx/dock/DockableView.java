@@ -53,23 +53,24 @@ public final class DockableView {
 	private DockZone homeZone;
 	private DockZone defaultZone;
 	private Stage floatingStage;
-	private boolean open = true;
+	private final boolean defaultOpen;
+	private boolean open;
 	private boolean minimized;
 	private boolean maximized;
 
 	DockableView(String id, Supplier<String> titleSupplier, ImageView icon, Node content,
 			DockWorkspace workspace, DockZone defaultZone) {
-		this(id, titleSupplier, icon != null ? icon.getImage() : null, null, content, workspace, defaultZone);
+		this(id, titleSupplier, icon != null ? icon.getImage() : null, null, content, workspace, defaultZone, true);
 	}
 
 	DockableView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory, Node content,
-			DockWorkspace workspace, DockZone defaultZone) {
-		this(id, titleSupplier, null, iconFactory, content, workspace, defaultZone);
+			DockWorkspace workspace, DockZone defaultZone, boolean defaultOpen) {
+		this(id, titleSupplier, null, iconFactory, content, workspace, defaultZone, defaultOpen);
 	}
 
 	private DockableView(String id, Supplier<String> titleSupplier, Image iconImage,
 			Supplier<Node> iconFactory, Node content,
-			DockWorkspace workspace, DockZone defaultZone) {
+			DockWorkspace workspace, DockZone defaultZone, boolean defaultOpen) {
 		this.id = id;
 		this.titleSupplier = titleSupplier;
 		this.iconImage = iconImage;
@@ -78,6 +79,8 @@ public final class DockableView {
 		this.workspace = workspace;
 		this.defaultZone = defaultZone;
 		this.homeZone = defaultZone;
+		this.defaultOpen = defaultOpen;
+		this.open = defaultOpen;
 
 		this.tab = new Tab();
 		this.tab.setClosable(false);
@@ -275,6 +278,10 @@ public final class DockableView {
 	 */
 	public String getId() {
 		return id;
+	}
+
+	boolean isDefaultOpen() {
+		return defaultOpen;
 	}
 
 	/**
