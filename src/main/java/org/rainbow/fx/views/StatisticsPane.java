@@ -55,10 +55,10 @@ public class StatisticsPane extends BorderPane {
 	private final Label avgTurnVal = new Label("0.00");
 	private final Label deadlinesVal = new Label("--");
 
-	private final Tooltip cpuUtilTip = new Tooltip();
-	private final Tooltip switchesTip = new Tooltip();
-	private final Tooltip waitTip = new Tooltip();
-	private final Tooltip turnTip = new Tooltip();
+	private final Tooltip cpuUtilTip = I18n.configureTooltip(new Tooltip());
+	private final Tooltip switchesTip = I18n.configureTooltip(new Tooltip());
+	private final Tooltip waitTip = I18n.configureTooltip(new Tooltip());
+	private final Tooltip turnTip = I18n.configureTooltip(new Tooltip());
 
 	private final CategoryAxis xAxis = new CategoryAxis();
 	private final NumberAxis yAxis = new NumberAxis();
@@ -155,7 +155,7 @@ public class StatisticsPane extends BorderPane {
 
 		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
 		optsBtn.setFocusTraversable(false);
-		optsBtn.setTooltip(new Tooltip("Statistics view options"));
+		optsBtn.setTooltip(I18n.tooltip("Statistics view options"));
 		optsBtn.getItems().addAll(
 				optShowKpi,
 				new SeparatorMenuItem(),

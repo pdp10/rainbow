@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.9.0] - 2026-12-30
+
+### Changed
+- **Non-Auto-Hiding Tooltips Across the Entire GUI**: Configured all tooltips via `I18n.configureTooltip` with `Duration.INDEFINITE` (and explicit cursor-tracking non-auto-hiding telemetry popups in `RunningGraphPane`), so tooltips stay visible as long as the pointer remains hovered and hide only when the mouse moves away.
+- **Reclaimed Top Workspace Chrome**: Removed the redundant top tick-decision explainer strip and scenario description banner from `RainbowFXApp` and moved the active scheduling policy's algorithm description (`SchedulingPolicyType.getDescription()`), loaded scenario title/description, and current tick's scheduler decision into a persistent hover tooltip on the **Scheduling Policy** dropdown (including per-policy tooltips inside the dropdown list).
+- **Gantt Timeline X-Axis Anchoring (`RunningGraphPane`)**: Pinned the X-axis cleanly near the bottom of the viewport and anchored process/core lanes directly above it, eliminating dead empty space below the X-axis on scenarios with few processes while keeping click-to-seek and hover hit-testing precisely aligned.
+- **Redesigned Resource Allocation Graph (`ResourcesGraphPane` — Option A)**:
+  - **Adaptive Auto-Fit Graph Mode**: Automatically orients **Left (Resources) ↔ Right (Processes)** in narrow side panels and **Top ↔ Bottom** in wide layouts, scaling cleanly to the viewport with zero wasted whitespace, smooth Bézier curves, visual multiplicity slot pips (`● ○`), Gantt-matched process color dots, deadlock cycle trail banner (`P1 → R2 → P2 → R1 → P1`), and idle processes collapsed by default behind a 1-click `"+N idle processes"` chip.
+  - **1-Click Lock Contention Cards Mode (`Graph` / `Cards` toggle, persisted in `settings.json`)**: Displays each resource as a compact contention card listing current holders (`R`/`W`, priority boost) and the waiting queue in exact scheduler wakeup order (`1.`, `2.`, …).
+
+---
+
 ## [4.8.0] - 2026-12-30
 
 ### Added

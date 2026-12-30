@@ -90,6 +90,31 @@ public final class UiSettings {
 		}
 	}
 
+	/** Presentation mode for the Resource Allocation Graph view. */
+	public enum RagViewMode {
+		/** Adaptive auto-fit bipartite Resource-Process diagram with Bézier arrows. */
+		GRAPH,
+		/** Compact lock-centric contention cards showing holders and ordered wait queues. */
+		CARDS;
+
+		/**
+		 * Parses a mode token safely, defaulting to {@link #GRAPH}.
+		 *
+		 * @param raw string value
+		 * @return parsed {@link RagViewMode}
+		 */
+		public static RagViewMode fromName(String raw) {
+			if (raw == null || raw.isBlank()) {
+				return GRAPH;
+			}
+			try {
+				return RagViewMode.valueOf(raw.trim().toUpperCase(Locale.ROOT));
+			} catch (IllegalArgumentException ignored) {
+				return GRAPH;
+			}
+		}
+	}
+
 	private static final System.Logger LOG = System.getLogger(UiSettings.class.getName());
 
 	// Window & top chrome
@@ -108,7 +133,8 @@ public final class UiSettings {
 	private double ganttZoom = 1.0;
 
 	// Resource Allocation Graph options
-	private boolean ragHideUninvolvedProcesses = false;
+	private RagViewMode ragViewMode = RagViewMode.GRAPH;
+	private boolean ragHideUninvolvedProcesses = true;
 	private boolean ragShowPriorityBadges = true;
 	private boolean ragShowAccessModes = true;
 	private boolean ragShowResourceMeta = true;
@@ -206,6 +232,7 @@ public final class UiSettings {
 			s.setGanttRowDensity(RowDensity.fromName(strVal(root, "ganttRowDensity")));
 			s.setGanttZoom(doubleVal(root, "ganttZoom", s.ganttZoom));
 
+			s.setRagViewMode(RagViewMode.fromName(strVal(root, "ragViewMode")));
 			s.setRagHideUninvolvedProcesses(boolVal(root, "ragHideUninvolvedProcesses", s.ragHideUninvolvedProcesses));
 			s.setRagShowPriorityBadges(boolVal(root, "ragShowPriorityBadges", s.ragShowPriorityBadges));
 			s.setRagShowAccessModes(boolVal(root, "ragShowAccessModes", s.ragShowAccessModes));
@@ -273,6 +300,7 @@ public final class UiSettings {
 		sb.append("  \"ganttShowBlockLabels\": ").append(ganttShowBlockLabels).append(",\n");
 		sb.append("  \"ganttRowDensity\": \"").append(ganttRowDensity.name()).append("\",\n");
 		sb.append(String.format(Locale.ROOT, "  \"ganttZoom\": %.3f,%n", ganttZoom));
+		sb.append("  \"ragViewMode\": \"").append(ragViewMode.name()).append("\",\n");
 		sb.append("  \"ragHideUninvolvedProcesses\": ").append(ragHideUninvolvedProcesses).append(",\n");
 		sb.append("  \"ragShowPriorityBadges\": ").append(ragShowPriorityBadges).append(",\n");
 		sb.append("  \"ragShowAccessModes\": ").append(ragShowAccessModes).append(",\n");
@@ -456,6 +484,20 @@ public final class UiSettings {
 	 * @param z zoom factor
 	 */
 	public void setGanttZoom(double z) { this.ganttZoom = Math.max(0.6, Math.min(2.5, z)); }
+
+	/**
+	 * Returns the preferred presentation mode for the Resource Allocation Graph pane.
+	 *
+	 * @return {@link RagViewMode}
+	 */
+	public RagViewMode getRagViewMode() { return ragViewMode; }
+
+	/**
+	 * Sets the preferred presentation mode for the Resource Allocation Graph pane.
+	 *
+	 * @param mode presentation mode
+	 */
+	public void setRagViewMode(RagViewMode mode) { this.ragViewMode = (mode != null) ? mode : RagViewMode.GRAPH; }
 
 	/**
 	 * Returns whether uninvolved processes are hidden in the RAG diagram.

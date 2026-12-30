@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-simulation-output.schema.json",
-  "title": "Rainbow 4.8.0 Simulation Output Report",
+  "title": "Rainbow 4.9.0 Simulation Output Report",
   "description": "Self-contained YAML/JSON export consolidating the input Rainbow configuration, aggregate simulation KPIs, per-process metrics, and full tick-by-tick execution trace.",
   "type": "object",
   "additionalProperties": false,

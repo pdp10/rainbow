@@ -241,8 +241,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		coresSpinner.setEditable(true);
 		contextSwitchSpinner.setEditable(true);
 		migrationSpinner.setEditable(true);
-		quantumSpinner.setTooltip(new Tooltip(Language.getOnlyForTimeSharingPoliciesTT()));
-		protocolCombo.setTooltip(new Tooltip(Language.getICPPTT()));
+		quantumSpinner.setTooltip(org.rainbow.fx.util.I18n.tooltip(Language.getOnlyForTimeSharingPoliciesTT()));
+		protocolCombo.setTooltip(org.rainbow.fx.util.I18n.tooltip(Language.getICPPTT()));
 
 		grid.addRow(0, new Label(Language.getSchedulingPolicy()), schedCombo);
 		grid.addRow(1, new Label(Language.getAssignmentPolicy()), assignCombo);

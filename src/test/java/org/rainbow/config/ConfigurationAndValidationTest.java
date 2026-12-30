@@ -577,7 +577,8 @@ class ConfigurationAndValidationTest {
 			custom.setGanttShowBlockLabels(false);
 			custom.setGanttRowDensity(UiSettings.RowDensity.SPACIOUS);
 			custom.setGanttZoom(1.75);
-			custom.setRagHideUninvolvedProcesses(true);
+			custom.setRagViewMode(UiSettings.RagViewMode.CARDS);
+			custom.setRagHideUninvolvedProcesses(false);
 			custom.setRagShowPriorityBadges(false);
 			custom.setRagShowAccessModes(false);
 			custom.setRagShowResourceMeta(false);
@@ -602,7 +603,8 @@ class ConfigurationAndValidationTest {
 			assertFalse(loaded.isGanttShowBlockLabels());
 			assertEquals(UiSettings.RowDensity.SPACIOUS, loaded.getGanttRowDensity());
 			assertEquals(1.75, loaded.getGanttZoom(), 0.01);
-			assertTrue(loaded.isRagHideUninvolvedProcesses());
+			assertEquals(UiSettings.RagViewMode.CARDS, loaded.getRagViewMode());
+			assertFalse(loaded.isRagHideUninvolvedProcesses());
 			assertFalse(loaded.isRagShowPriorityBadges());
 			assertFalse(loaded.isRagShowAccessModes());
 			assertFalse(loaded.isRagShowResourceMeta());
@@ -621,11 +623,12 @@ class ConfigurationAndValidationTest {
 			assertEquals(UiSettings.RowDensity.NORMAL, fallback.getGanttRowDensity());
 
 			java.nio.file.Files.writeString(tmpSettings,
-					"{\"ganttZoom\": 99.0, \"ganttRowDensity\": \"UNKNOWN\", \"statsColumnPreset\": \"BOGUS\", \"windowWidth\": 100}");
+					"{\"ganttZoom\": 99.0, \"ganttRowDensity\": \"UNKNOWN\", \"ragViewMode\": \"NOPE\", \"statsColumnPreset\": \"BOGUS\", \"windowWidth\": 100}");
 			UiSettings clamped = UiSettings.load(tmpSettings);
 			assertEquals(2.5, clamped.getGanttZoom(), 0.001);
 			assertEquals(960.0, clamped.getWindowWidth(), 0.001);
 			assertEquals(UiSettings.RowDensity.NORMAL, clamped.getGanttRowDensity());
+			assertEquals(UiSettings.RagViewMode.GRAPH, clamped.getRagViewMode());
 			assertEquals(UiSettings.StatsColumnPreset.FULL, clamped.getStatsColumnPreset());
 		} finally {
 			java.nio.file.Files.deleteIfExists(tmpSettings);

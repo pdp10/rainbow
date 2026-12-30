@@ -175,21 +175,71 @@
 }
 
 .rag-resource-card {
-    -fx-background-color: #eff6ff;
+    -fx-background-color: #f8fafc;
     -fx-border-color: #3b82f6;
     -fx-border-width: 1.5;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-padding: 8 12 8 12;
+    -fx-border-radius: 7;
+    -fx-background-radius: 7;
+    -fx-padding: 4 8 4 8;
 }
 
 .rag-process-card {
-    -fx-background-color: #fefce8;
-    -fx-border-color: #eab308;
-    -fx-border-width: 1.5;
-    -fx-border-radius: 20;
-    -fx-background-radius: 20;
-    -fx-padding: 8 16 8 16;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1.4;
+    -fx-border-radius: 16;
+    -fx-background-radius: 16;
+    -fx-padding: 3 8 3 8;
+    -fx-cursor: hand;
+}
+
+.rag-lock-card {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #cbd5e1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 7 10 7 10;
+}
+
+.rag-chip {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #cbd5e1;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 2 7 2 6;
+    -fx-cursor: hand;
+}
+
+.rag-chip:hover {
+    -fx-background-color: #e2e8f0;
+}
+
+.rag-deadlock-banner {
+    -fx-background-color: #fee2e2;
+    -fx-border-color: #ef4444;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #991b1b;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 4 8 4 8;
+}
+
+.rag-idle-pill {
+    -fx-background-color: #f1f5f9;
+    -fx-border-color: #cbd5e1;
+    -fx-border-style: dashed;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: #475569;
+    -fx-font-size: 10.5px;
+    -fx-padding: 3 9 3 9;
+    -fx-cursor: hand;
+}
+
+.rag-idle-pill:hover {
+    -fx-background-color: #e2e8f0;
 }
 
 .primary-button {

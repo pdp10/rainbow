@@ -42,6 +42,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -131,19 +132,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Label statusPill;
 	private Label statusLabel;
 	private Label tickLabel;
-	private Label explainerLabel;
-	private HBox explainerBar;
+	private String lastDecisionReason = "";
+	private Tooltip quickSchedTooltip;
 	private Slider tickScrubber;
 	private boolean updatingScrubber = false;
 	private Spinner<Integer> stepSpinner;
 	private Spinner<Double> speedSpinner;
 	private ComboBox<EventFilter> nextEventCombo;
 	private Button btnNextEvent;
-
-	private HBox scenarioBanner;
-	private Label scenarioCategoryBadge;
-	private Label scenarioTitleLabel;
-	private Label scenarioDescLabel;
 
 	private Button btnSave;
 	private Button btnModify;
@@ -292,8 +288,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		policyToolBar = buildPolicyToolBar();
 		applyPolicyBarVisibility(uiSettings.isPolicyBarVisible(), false);
-		VBox topChrome = new VBox(
-				buildMenuBar(), buildToolBar(), policyToolBar, buildExplainerBar(), buildScenarioBanner());
+		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), policyToolBar);
 		VBox activityRail = buildActivityRail();
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
 		dockWorkspace.loadLayout(layoutFilePath());
@@ -481,7 +476,22 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		quickSchedCombo = new ComboBox<String>();
 		quickSchedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
 		quickSchedCombo.setPrefWidth(220);
-		quickSchedCombo.setTooltip(I18n.tooltip(Language::getSchedulingPolicy));
+		quickSchedTooltip = I18n.tooltip(Language.getSchedulingPolicy());
+		quickSchedCombo.setTooltip(quickSchedTooltip);
+		quickSchedCombo.setCellFactory(listView -> new ListCell<String>() {
+			@Override
+			protected void updateItem(String item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+					setTooltip(null);
+				} else {
+					setText(item);
+					SchedulingPolicyType type = SchedulingPolicyType.fromName(item);
+					setTooltip(I18n.tooltip(item + "\n" + type.getDescription()));
+				}
+			}
+		});
 		quickSchedCombo.setOnAction(e -> applyQuickToolbarOverride());
 
 		quickAssignCombo = new ComboBox<String>();
@@ -717,47 +727,44 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return btn;
 	}
 
-	private HBox buildScenarioBanner() {
-		scenarioCategoryBadge = new Label();
-		scenarioCategoryBadge.getStyleClass().addAll("status-pill", "status-pill-neutral");
-		scenarioTitleLabel = new Label();
-		scenarioTitleLabel.getStyleClass().add("banner-title");
-		scenarioDescLabel = new Label();
-		scenarioDescLabel.getStyleClass().add("banner-desc");
-		scenarioDescLabel.setMaxWidth(Double.MAX_VALUE);
-		HBox.setHgrow(scenarioDescLabel, Priority.ALWAYS);
-
-		Button dismissBtn = new Button("×");
-		dismissBtn.setFocusTraversable(false);
-		dismissBtn.setStyle("-fx-background-color: transparent; -fx-font-weight: bold; -fx-padding: 0 6 0 6;");
-		dismissBtn.setOnAction(e -> {
-			scenarioBanner.setVisible(false);
-			scenarioBanner.setManaged(false);
-		});
-
-		scenarioBanner = new HBox(10, scenarioCategoryBadge, scenarioTitleLabel, scenarioDescLabel, dismissBtn);
-		scenarioBanner.getStyleClass().add("scenario-banner");
-		scenarioBanner.setAlignment(Pos.CENTER_LEFT);
-		scenarioBanner.setVisible(false);
-		scenarioBanner.setManaged(false);
-		return scenarioBanner;
-	}
-
-	private void updateScenarioBanner(Configuration cfg) {
-		if (scenarioBanner == null) {
+	private void updatePolicyTooltip() {
+		if (quickSchedTooltip == null) {
 			return;
 		}
-		if (cfg == null || (cfg.getTitle().isBlank() && cfg.getCategory().isBlank() && cfg.getDescription().isBlank())) {
-			scenarioBanner.setVisible(false);
-			scenarioBanner.setManaged(false);
+		String policyName = (configuration != null && configuration.getSchedulingPolicy() != null)
+				? configuration.getSchedulingPolicy()
+				: (quickSchedCombo != null ? quickSchedCombo.getValue() : null);
+		if (policyName == null || policyName.isBlank()) {
+			quickSchedTooltip.setText(Language.getSchedulingPolicy());
 			return;
 		}
-		String cat = cfg.getCategory().isBlank() ? Language.getScenarioTitle() : cfg.getCategory();
-		scenarioCategoryBadge.setText(cat);
-		scenarioTitleLabel.setText(cfg.getTitle());
-		scenarioDescLabel.setText(cfg.getDescription().isBlank() ? "" : "— " + cfg.getDescription());
-		scenarioBanner.setVisible(true);
-		scenarioBanner.setManaged(true);
+		SchedulingPolicyType type = SchedulingPolicyType.fromName(policyName);
+		StringBuilder sb = new StringBuilder();
+		sb.append(policyName).append('\n').append(type.getDescription());
+		if (configuration != null) {
+			boolean hasTitle = !configuration.getTitle().isBlank();
+			boolean hasDesc = !configuration.getDescription().isBlank();
+			boolean hasCat = !configuration.getCategory().isBlank();
+			if (hasTitle || hasDesc) {
+				sb.append("\n\n");
+				if (hasCat) {
+					sb.append('[').append(configuration.getCategory()).append("] ");
+				}
+				if (hasTitle) {
+					sb.append(configuration.getTitle());
+				}
+				if (hasDesc) {
+					if (hasTitle || hasCat) {
+						sb.append('\n');
+					}
+					sb.append(configuration.getDescription());
+				}
+			}
+		}
+		if (lastDecisionReason != null && !lastDecisionReason.isBlank()) {
+			sb.append("\n\nCurrent tick: ").append(lastDecisionReason);
+		}
+		quickSchedTooltip.setText(sb.toString());
 	}
 
 	private HBox buildStatusBar() {
@@ -947,9 +954,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		populateEventLog(cfg);
 		runningGraphPane.setTotalDuration(sim.getDuration());
-		updateScenarioBanner(cfg);
 		onSimulationReset();
 		updateControlsState();
+		updatePolicyTooltip();
 	}
 
 	private void populateEventLog(Configuration cfg) {
@@ -1119,33 +1126,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private HBox buildExplainerBar() {
-		explainerLabel = new Label();
-		explainerLabel.setMaxWidth(Double.MAX_VALUE);
-		HBox.setHgrow(explainerLabel, Priority.ALWAYS);
-		explainerBar = new HBox(8, explainerLabel);
-		explainerBar.setPadding(new Insets(3, 10, 3, 10));
-		explainerBar.setAlignment(Pos.CENTER_LEFT);
-		explainerBar.setStyle("-fx-background-color: rgba(128,128,128,0.08); -fx-font-size: 11px;");
-		explainerBar.setVisible(false);
-		explainerBar.setManaged(false);
-		return explainerBar;
-	}
-
 	private void updateExplainerBar(String reason) {
-		if (explainerBar == null || explainerLabel == null) {
-			return;
-		}
-		if (reason == null || reason.isBlank()) {
-			explainerBar.setVisible(false);
-			explainerBar.setManaged(false);
-			explainerLabel.setText("");
-		} else {
-			explainerLabel.setText(reason);
-			explainerLabel.setTooltip(new Tooltip(reason));
-			explainerBar.setVisible(true);
-			explainerBar.setManaged(true);
-		}
+		lastDecisionReason = (reason == null) ? "" : reason.trim();
+		updatePolicyTooltip();
 	}
 
 	private void simEnd() {

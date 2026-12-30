@@ -323,6 +323,51 @@ public enum SchedulingPolicyType {
 	}
 
 	/**
+	 * Returns a concise human-readable description of this scheduling policy's algorithm and behavior.
+	 *
+	 * @return non-empty policy description
+	 */
+	public String getDescription() {
+		return switch (this) {
+		case FIFO -> "Non-preemptive First-In First-Out queue dispatching processes strictly in arrival order.";
+		case SJF -> "Non-preemptive Shortest Job First selecting the ready process with the smallest total CPU burst.";
+		case SRTF -> "Preemptive Shortest Remaining Time First always running the process with minimal remaining execution time.";
+		case ROUND_ROBIN -> "Time-sharing Round Robin rotating ready processes after each fixed time slice (quantum).";
+		case PRIORITY_ROUND_ROBIN -> "Non-preemptive priority-ordered Round Robin cycling processes within the highest priority level.";
+		case PREEMPTIVE_PRIORITY_ROUND_ROBIN -> "Preemptive priority Round Robin immediately preempting lower-priority processes when higher-priority work arrives.";
+		case LINUX -> "Legacy Linux-inspired dynamic-priority time-sharing scheduler.";
+		case UNIX -> "Classic UNIX priority-decay round-robin scheduler lowering priority as CPU usage accumulates.";
+		case HPF -> "Non-preemptive Highest Priority First dispatching the ready process with the highest numeric priority.";
+		case PREEMPTIVE_HPF -> "Preemptive Highest Priority First immediately switching to any newly ready higher-priority process.";
+		case HRRN -> "Non-preemptive Highest Response Ratio Next balancing waiting time against execution time to prevent starvation.";
+		case MF -> "Non-preemptive Multilevel Feedback Queue demoting CPU-bound processes across priority queues.";
+		case PREEMPTIVE_MF -> "Preemptive Multilevel Feedback Queue demoting processes across priority tiers while preempting lower tiers.";
+		case MFDQ -> "Multilevel Feedback Queue with exponentially increasing dynamic quanta at lower priority levels.";
+		case PREEMPTIVE_MFDQ -> "Preemptive Multilevel Feedback Queue with dynamic per-level quanta.";
+		case LINUX_CFS -> "Linux Completely Fair Scheduler (SCHED_OTHER) minimizing virtual runtime weighted by nice/priority.";
+		case LINUX_EEVDF -> "Linux 6.6+ Earliest Eligible Virtual Deadline First balancing fair lag eligibility with short-slice virtual deadlines.";
+		case LINUX_RT_FIFO -> "Linux Real-Time SCHED_FIFO running highest-priority real-time tasks until completion, blocking, or preemption.";
+		case LINUX_RT_RR -> "Linux Real-Time SCHED_RR adding round-robin time-slicing among equal-priority real-time tasks.";
+		case LINUX_DEADLINE -> "Linux SCHED_DEADLINE (Earliest Deadline First) prioritizing the active task with the earliest absolute deadline.";
+		case LINUX_UNIFIED -> "Unified Linux multi-class hierarchy: SCHED_DEADLINE > Real-Time (FIFO/RR) > CFS Fair > SCHED_IDLE.";
+		case WINDOWS_NT_PRIORITY -> "Microsoft Windows NT 32-level fixed real-time (16–31) + dynamic variable (1–15) priority dispatcher with Balance Set Manager.";
+		case WINDOWS_11_FOREGROUND_ECOQOS -> "Windows 11 workstation policy giving foreground threads boosted quanta and throttling EcoQoS Efficiency Mode tasks.";
+		case MACOS_XNU_TIMESHARE -> "Apple macOS XNU Mach timeshare scheduler dynamically decaying priority as recent CPU usage grows.";
+		case MACOS_QOS_UNIFIED -> "Apple macOS XNU Clutch / GCD QoS scheduler prioritizing User-Interactive > User-Initiated > Utility > Background bands.";
+		case RATE_MONOTONIC -> "Hard real-time Rate-Monotonic Scheduling (RMS) assigning higher fixed priority to shorter-period periodic tasks.";
+		case DEADLINE_MONOTONIC -> "Hard real-time Deadline-Monotonic Scheduling (DMS) assigning higher fixed priority to shorter relative deadlines.";
+		case LEAST_LAXITY_FIRST -> "Dynamic real-time Least Laxity First (LLF) prioritizing the task with the smallest remaining slack before its deadline.";
+		case ARINC_653_PARTITIONED -> "Safety-critical ARINC 653 time-triggered TDMA partitioning enforcing strict temporal isolation across criticality partitions.";
+		case MIXED_CRITICALITY_FP -> "Adaptive Mixed-Criticality (HI/LO) fixed-priority scheduler shedding LO-criticality tasks on HI overrun/pressure.";
+		case AI_TIRESIAS_LAS -> "AI GPU cluster Tiresias (Least-Attained Service) prioritizing jobs with minimal attained GPU time without knowing job lengths.";
+		case AI_LLM_CONTINUOUS_BATCHING -> "vLLM / Sarathi-Serve style continuous batching protecting latency-sensitive AI_DECODE tokens with chunked AI_PREFILL.";
+		case AI_SLO_AWARE_INFERENCE -> "Clockwork-style SLO-aware ML inference running EDF over feasible requests while deferring infeasible overload.";
+		case AI_GANG_COSCHEDULING -> "Distributed AI training Gang Co-Scheduling launching sibling worker ranks together across SMP cores.";
+		case CUSTOM_PYTHON -> "User-defined custom scheduling policy executed interactively via the local Python 3 bridge.";
+		};
+	}
+
+	/**
 	 * Instantiates a fresh {@link SchedulingPolicy} configured with the supplied parameters.
 	 *
 	 * @param timeSlice time quantum in ticks (for time-sharing policies)

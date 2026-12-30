@@ -5,11 +5,13 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.Consumer;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -17,44 +19,53 @@ import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
-import javafx.scene.shape.Line;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.CubicCurve;
 import javafx.scene.shape.Polygon;
 import org.rainbow.config.UiSettings;
+import org.rainbow.config.UiSettings.RagViewMode;
 import org.rainbow.data.AccessMode;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
+import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.language.Language;
-import org.rainbow.data.State;
 
 /**
- * Interactive Resource Allocation Graph showing resources, processes,
- * attributions (held), and blocked requests.
+ * Interactive Resource Allocation Graph and Lock Contention Cards view showing resources,
+ * multiplicity slots, holders, ordered waiting queues, priority boosts, and deadlock cycles.
  */
 public class ResourcesGraphPane extends BorderPane {
 
 	private final Pane graphCanvas = new Pane();
+	private final VBox cardsBox = new VBox(8);
 	private final ScrollPane scrollPane = new ScrollPane(graphCanvas);
 	private final Label legendCycle = new Label();
-	private final CheckMenuItem optHideUninvolved = new CheckMenuItem("Hide Uninvolved Processes");
+	private final Label deadlockBanner = new Label();
+	private final ToggleButton modeToggleBtn = new ToggleButton();
+	private final CheckMenuItem optHideUninvolved = new CheckMenuItem("Hide Idle Processes");
 	private final CheckMenuItem optPriorityBadges = new CheckMenuItem("Priority Boost Badges");
 	private final CheckMenuItem optAccessModes = new CheckMenuItem("Access Mode Labels (R/W)");
 	private final CheckMenuItem optResourceMeta = new CheckMenuItem("Resource Multiplicity / Ceiling");
 
 	private List<Resource> resources = new ArrayList<Resource>();
 	private List<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
+	private Map<Integer, Integer> processIndexById = new HashMap<Integer, Integer>();
 	private State currentState;
 	private boolean darkMode = false;
 	private boolean syncingSettings = false;
@@ -62,26 +73,45 @@ public class ResourcesGraphPane extends BorderPane {
 	private Runnable onSettingsChanged;
 	private String highlightedProcessName = null;
 	private Consumer<String> onProcessSelected;
+	private double lastViewportW = -1;
+	private double lastViewportH = -1;
 
 	/**
-	 * Creates the Resource Allocation Graph pane with legend and scrollable canvas.
+	 * Creates the Resource Allocation Graph pane with adaptive auto-fit Graph mode
+	 * and 1-click Lock Contention Cards mode.
 	 */
 	public ResourcesGraphPane() {
 		getStyleClass().add("card-pane");
-		Label legendRequest = new Label();
-		I18n.bind(legendRequest.textProperty(), () -> "● " + Language.getRequestBlocked());
-		legendRequest.setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold;");
 		Label legendAlloc = new Label();
-		I18n.bind(legendAlloc.textProperty(), () -> "● " + Language.getAttributedHeld());
-		legendAlloc.setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold;");
-		I18n.bind(legendCycle.textProperty(), () -> "● " + Language.getDeadlock());
-		legendCycle.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+		I18n.bind(legendAlloc.textProperty(), () -> "\u25CF " + Language.getAttributedHeld());
+		legendAlloc.setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold; -fx-font-size: 11px;");
+		Label legendRequest = new Label();
+		I18n.bind(legendRequest.textProperty(), () -> "\u25CF " + Language.getRequestBlocked());
+		legendRequest.setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold; -fx-font-size: 11px;");
+		I18n.bind(legendCycle.textProperty(), () -> "\u25CF " + Language.getDeadlock());
+		legendCycle.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold; -fx-font-size: 11px;");
 		legendCycle.setVisible(false);
 		legendCycle.setManaged(false);
-		optHideUninvolved.setSelected(false);
+
+		optHideUninvolved.setSelected(true);
 		optPriorityBadges.setSelected(true);
 		optAccessModes.setSelected(true);
 		optResourceMeta.setSelected(true);
+
+		modeToggleBtn.setFocusTraversable(false);
+		modeToggleBtn.setText("Cards");
+		modeToggleBtn.setTooltip(I18n.tooltip("Switch between Adaptive Resource Allocation Graph and Lock Contention Cards"));
+		modeToggleBtn.setOnAction(e -> {
+			if (syncingSettings) {
+				return;
+			}
+			RagViewMode next = modeToggleBtn.isSelected() ? RagViewMode.CARDS : RagViewMode.GRAPH;
+			uiSettings.setRagViewMode(next);
+			updateModeToggleLabel();
+			notifySettingsChanged();
+			rebuild();
+		});
+
 		Runnable syncOpts = () -> {
 			if (syncingSettings) {
 				return;
@@ -90,9 +120,7 @@ public class ResourcesGraphPane extends BorderPane {
 			uiSettings.setRagShowPriorityBadges(optPriorityBadges.isSelected());
 			uiSettings.setRagShowAccessModes(optAccessModes.isSelected());
 			uiSettings.setRagShowResourceMeta(optResourceMeta.isSelected());
-			if (onSettingsChanged != null) {
-				onSettingsChanged.run();
-			}
+			notifySettingsChanged();
 			rebuild();
 		};
 		optHideUninvolved.setOnAction(e -> syncOpts.run());
@@ -102,18 +130,40 @@ public class ResourcesGraphPane extends BorderPane {
 
 		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
 		optsBtn.setFocusTraversable(false);
-		optsBtn.setTooltip(new Tooltip("Resource graph options"));
+		optsBtn.setTooltip(I18n.tooltip("Resource graph options"));
 		optsBtn.getItems().addAll(optHideUninvolved, optPriorityBadges, optAccessModes, optResourceMeta);
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
-		HBox legend = new HBox(14, legendAlloc, legendRequest, legendCycle, spacer, optsBtn);
+		HBox legend = new HBox(10, legendAlloc, legendRequest, legendCycle, spacer, modeToggleBtn, optsBtn);
 		legend.setAlignment(Pos.CENTER_LEFT);
-		legend.setPadding(new Insets(0, 0, 8, 0));
-		setTop(legend);
+		legend.setPadding(new Insets(0, 0, 6, 0));
+
+		deadlockBanner.getStyleClass().add("rag-deadlock-banner");
+		deadlockBanner.setWrapText(true);
+		deadlockBanner.setMaxWidth(Double.MAX_VALUE);
+		deadlockBanner.setVisible(false);
+		deadlockBanner.setManaged(false);
+
+		VBox topBox = new VBox(4, legend, deadlockBanner);
+		setTop(topBox);
+
+		cardsBox.setPadding(new Insets(4, 6, 8, 4));
+		cardsBox.setFillWidth(true);
 
 		scrollPane.setFitToWidth(true);
 		scrollPane.setFitToHeight(true);
+		scrollPane.viewportBoundsProperty().addListener((obs, oldB, newB) -> {
+			if (newB == null || uiSettings.getRagViewMode() != RagViewMode.GRAPH) {
+				return;
+			}
+			if (Math.abs(newB.getWidth() - lastViewportW) >= 4.0
+					|| Math.abs(newB.getHeight() - lastViewportH) >= 4.0) {
+				lastViewportW = newB.getWidth();
+				lastViewportH = newB.getHeight();
+				rebuild();
+			}
+		});
 		setCenter(scrollPane);
 	}
 
@@ -128,6 +178,8 @@ public class ResourcesGraphPane extends BorderPane {
 		this.onSettingsChanged = onChange;
 		syncingSettings = true;
 		try {
+			modeToggleBtn.setSelected(uiSettings.getRagViewMode() == RagViewMode.CARDS);
+			updateModeToggleLabel();
 			optHideUninvolved.setSelected(uiSettings.isRagHideUninvolvedProcesses());
 			optPriorityBadges.setSelected(uiSettings.isRagShowPriorityBadges());
 			optAccessModes.setSelected(uiSettings.isRagShowAccessModes());
@@ -136,6 +188,16 @@ public class ResourcesGraphPane extends BorderPane {
 			syncingSettings = false;
 		}
 		rebuild();
+	}
+
+	private void updateModeToggleLabel() {
+		modeToggleBtn.setText(modeToggleBtn.isSelected() ? "Graph" : "Cards");
+	}
+
+	private void notifySettingsChanged() {
+		if (onSettingsChanged != null) {
+			onSettingsChanged.run();
+		}
 	}
 
 	/**
@@ -157,12 +219,16 @@ public class ResourcesGraphPane extends BorderPane {
 	public void initialize(List<Resource> resources, List<SimulatedProcess> processes) {
 		this.resources = (resources == null) ? new ArrayList<Resource>() : new ArrayList<Resource>(resources);
 		this.processes = (processes == null) ? new ArrayList<SimulatedProcess>() : new ArrayList<SimulatedProcess>(processes);
+		this.processIndexById.clear();
+		for (int i = 0; i < this.processes.size(); i++) {
+			this.processIndexById.put(this.processes.get(i).getId(), i);
+		}
 		this.currentState = null;
 		rebuild();
 	}
 
 	/**
-	 * Redraws allocation and request edges for the supplied simulation state.
+	 * Redraws allocation and request edges (or Lock Cards) for the supplied simulation state.
 	 *
 	 * @param state current simulation state snapshot, or {@code null} for initial state
 	 */
@@ -172,7 +238,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	/**
-	 * Registers a callback invoked when the user clicks a process card in the RAG diagram.
+	 * Registers a callback invoked when the user clicks a process card or chip in this pane.
 	 *
 	 * @param listener process selection handler
 	 */
@@ -181,7 +247,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	/**
-	 * Highlights edges and node card for {@code processName}, dimming unrelated edges.
+	 * Highlights edges and node cards for {@code processName}, dimming unrelated items.
 	 *
 	 * @param processName process name to highlight, or {@code null} to clear
 	 */
@@ -191,140 +257,340 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private void rebuild() {
-		graphCanvas.getChildren().clear();
-
 		CycleAnalysis cycles = (currentState != null && currentState.isDeadlock())
 				? analyzeDeadlockCycles(currentState)
 				: CycleAnalysis.EMPTY;
-		boolean showCycleLegend = !cycles.cycleNodes().isEmpty();
-		legendCycle.setVisible(showCycleLegend);
-		legendCycle.setManaged(showCycleLegend);
+		boolean showCycle = !cycles.cycleNodes().isEmpty();
+		legendCycle.setVisible(showCycle);
+		legendCycle.setManaged(showCycle);
+		if (showCycle && !cycles.cycleTrail().isEmpty()) {
+			deadlockBanner.setText(Language.getDeadlock() + ": " + String.join(" \u2192 ", cycles.cycleTrail()));
+			deadlockBanner.setVisible(true);
+			deadlockBanner.setManaged(true);
+		} else {
+			deadlockBanner.setVisible(false);
+			deadlockBanner.setManaged(false);
+		}
 
 		if (resources.isEmpty() && processes.isEmpty()) {
+			graphCanvas.getChildren().clear();
 			Label empty = new Label();
 			I18n.bind(empty.textProperty(), Language::getNoContentConfigured);
-			empty.setLayoutX(20);
-			empty.setLayoutY(20);
+			empty.setLayoutX(16);
+			empty.setLayoutY(16);
 			graphCanvas.getChildren().add(empty);
+			scrollPane.setContent(graphCanvas);
+			scrollPane.setFitToHeight(true);
 			return;
 		}
 
-		double cardWidth = 135;
-		double resHeight = 64;
-		double procWidth = 110;
-		double procHeight = 42;
-		double spacing = 24;
-		double topY = 24;
-		double bottomY = 210;
-
-		Map<String, double[]> resAnchors = new LinkedHashMap<String, double[]>();
-		for (int i = 0; i < resources.size(); i++) {
-			Resource r = resources.get(i);
-			double x = 24 + i * (cardWidth + spacing);
-
-			VBox card = new VBox(2);
-			card.setAlignment(Pos.CENTER);
-			card.setPrefSize(cardWidth, resHeight);
-			card.setLayoutX(x);
-			card.setLayoutY(topY);
-			card.getStyleClass().add("rag-resource-card");
-			card.setStyle(cycles.cycleNodes().contains("R:" + r.getName())
-					? "-fx-border-color: #dc2626; -fx-border-width: 2.5;"
-					: "");
-
-			Label title = new Label(r.getName());
-			title.setStyle("-fx-font-weight: bold;");
-			card.getChildren().add(title);
-			if (optResourceMeta.isSelected()) {
-				String meta = "M: " + r.getMultiplicity();
-				if (r instanceof NoPreemptiveResource) {
-					meta += "  •  C: " + ((NoPreemptiveResource) r).getCeilingPriority();
-				} else if (r instanceof PreemptiveResource) {
-					meta += "  •  P";
-				}
-				Label sub = new Label(meta);
-				sub.setStyle("-fx-font-size: 11px;");
-				card.getChildren().add(sub);
-			}
-
-			String tip = r.getName() + "\n" + Language.getMultiplicity() + ": " + r.getMultiplicity()
-					+ "\n" + Language.getPreemptive() + ": " + (r instanceof PreemptiveResource);
-			if (r instanceof NoPreemptiveResource) {
-				tip += "\n" + Language.getCeilingPriority() + ": "
-						+ ((NoPreemptiveResource) r).getCeilingPriority();
-			}
-			Tooltip.install(card, new Tooltip(tip));
-
-			graphCanvas.getChildren().add(card);
-			resAnchors.put(r.getName(), new double[] { x + cardWidth / 2.0, topY + resHeight });
+		if (uiSettings.getRagViewMode() == RagViewMode.CARDS) {
+			rebuildLockCards(cycles);
+		} else {
+			rebuildAdaptiveGraph(cycles);
 		}
+	}
+
+	private void rebuildLockCards(CycleAnalysis cycles) {
+		cardsBox.getChildren().clear();
+		Map<String, ResourceAttribution> heldByRes = indexByResourceName(
+				currentState != null ? currentState.getAttributedResources() : null);
+		Map<String, ResourceAttribution> waitByRes = indexByResourceName(
+				currentState != null ? currentState.getBlockedQueues() : null);
+
+		if (resources.isEmpty()) {
+			Label msg = new Label("No shared resources configured in this scenario.");
+			msg.setStyle("-fx-opacity: 0.7; -fx-padding: 12;");
+			cardsBox.getChildren().add(msg);
+		} else {
+			for (Resource r : resources) {
+				cardsBox.getChildren().add(buildLockCard(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()), cycles));
+			}
+		}
+		scrollPane.setFitToWidth(true);
+		scrollPane.setFitToHeight(false);
+		scrollPane.setContent(cardsBox);
+	}
+
+	private VBox buildLockCard(Resource r, ResourceAttribution heldAttr, ResourceAttribution waitAttr,
+			CycleAnalysis cycles) {
+		List<SimulatedProcess> holders = (heldAttr != null && heldAttr.getProcessList() != null)
+				? heldAttr.getProcessList() : List.of();
+		List<SimulatedProcess> waiters = (waitAttr != null && waitAttr.getProcessList() != null)
+				? waitAttr.getProcessList() : List.of();
+		boolean inDeadlock = cycles.cycleNodes().contains("R:" + r.getName());
+		boolean contended = !waiters.isEmpty();
+		boolean held = !holders.isEmpty();
+
+		String accent = inDeadlock ? "#dc2626"
+				: (contended ? "#d97706" : (held ? "#2563eb" : "#16a34a"));
+		String statusText = inDeadlock ? "DEADLOCK"
+				: (contended ? "CONTENDED" : (held ? "HELD" : "FREE"));
+		String pillClass = inDeadlock ? "status-pill-danger"
+				: (contended ? "status-pill-warn" : (held ? "status-pill-neutral" : "status-pill-ok"));
+
+		Label nameLbl = new Label(r.getName());
+		nameLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 12.5px;");
+
+		HBox pips = buildSlotPips(r.getMultiplicity(), holders.size(), accent);
+		Label countLbl = new Label(holders.size() + "/" + r.getMultiplicity());
+		countLbl.setStyle("-fx-font-size: 10.5px; -fx-opacity: 0.78;");
+
+		Region sp = new Region();
+		HBox.setHgrow(sp, Priority.ALWAYS);
+
+		HBox header = new HBox(6, nameLbl, pips, countLbl);
+		if (optResourceMeta.isSelected()) {
+			String metaText = (r instanceof NoPreemptiveResource npr)
+					? "C:" + npr.getCeilingPriority()
+					: (r instanceof PreemptiveResource ? "Preemptive" : "");
+			if (!metaText.isEmpty()) {
+				Label metaLbl = new Label(metaText);
+				metaLbl.setStyle("-fx-font-size: 10px; -fx-opacity: 0.75;");
+				header.getChildren().add(metaLbl);
+			}
+		}
+		Label statusPill = new Label(statusText);
+		statusPill.getStyleClass().addAll("status-pill", pillClass);
+		statusPill.setStyle("-fx-font-size: 9.5px; -fx-padding: 1 6 1 6;");
+		header.getChildren().addAll(sp, statusPill);
+		header.setAlignment(Pos.CENTER_LEFT);
+
+		VBox card = new VBox(5, header);
+		card.getStyleClass().add("rag-lock-card");
+		card.setStyle("-fx-border-color: " + accent + "; -fx-border-width: 1 1 1 4;");
+		Tooltip.install(card, I18n.tooltip(buildResourceTooltip(r, holders.size(), waiters.size())));
+
+		// Held-by row
+		FlowPane heldFlow = new FlowPane(5, 4);
+		heldFlow.setAlignment(Pos.CENTER_LEFT);
+		Label heldPrefix = new Label("Held:");
+		heldPrefix.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-opacity: 0.72;");
+		heldFlow.getChildren().add(heldPrefix);
+		if (holders.isEmpty()) {
+			Label none = new Label("None (available)");
+			none.setStyle("-fx-font-size: 10.5px; -fx-opacity: 0.6;");
+			heldFlow.getChildren().add(none);
+		} else {
+			for (int i = 0; i < holders.size(); i++) {
+				SimulatedProcess p = holders.get(i);
+				AccessMode mode = heldAttr.getModeAt(i);
+				boolean edgeCycle = cycles.cycleEdges().contains("R:" + r.getName() + "->P:" + p.getName());
+				heldFlow.getChildren().add(buildProcessChip(p, 0, mode, false, edgeCycle));
+			}
+		}
+		card.getChildren().add(heldFlow);
+
+		// Ordered waiting queue row (only shown when waiters exist)
+		if (!waiters.isEmpty()) {
+			FlowPane waitFlow = new FlowPane(5, 4);
+			waitFlow.setAlignment(Pos.CENTER_LEFT);
+			Label waitPrefix = new Label("Queue:");
+			waitPrefix.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #d97706;");
+			waitFlow.getChildren().add(waitPrefix);
+			for (int i = 0; i < waiters.size(); i++) {
+				SimulatedProcess p = waiters.get(i);
+				AccessMode mode = waitAttr.getModeAt(i);
+				boolean edgeCycle = cycles.cycleEdges().contains("P:" + p.getName() + "->R:" + r.getName());
+				waitFlow.getChildren().add(buildProcessChip(p, i + 1, mode, true, edgeCycle));
+			}
+			card.getChildren().add(waitFlow);
+		}
+
+		return card;
+	}
+
+	private HBox buildProcessChip(SimulatedProcess p, int queuePos, AccessMode mode,
+			boolean waiting, boolean inCycle) {
+		Color pColor = colorForProcess(p);
+		Circle dot = new Circle(4.0, pColor);
+		StringBuilder text = new StringBuilder();
+		if (queuePos > 0) {
+			text.append(queuePos).append(". ");
+		}
+		text.append(p.getName());
+		if (optAccessModes.isSelected() && mode != null) {
+			text.append(mode == AccessMode.SHARED ? " [R]" : " [W]");
+		}
+		Label lbl = new Label(text.toString());
+		lbl.setStyle("-fx-font-size: 11px; -fx-font-weight: bold;");
+
+		HBox chip = new HBox(4, dot, lbl);
+		chip.setAlignment(Pos.CENTER_LEFT);
+		chip.getStyleClass().add("rag-chip");
+
+		int basePrio = p.getInitialPriority();
+		Integer activePrio = (currentState != null) ? currentState.getActivePriorities().get(p.getId()) : null;
+		if (optPriorityBadges.isSelected() && activePrio != null && activePrio.intValue() != basePrio) {
+			Label boost = new Label("\u2191" + activePrio);
+			boost.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #d97706;");
+			chip.getChildren().add(boost);
+		}
+
+		boolean isHl = highlightedProcessName != null && highlightedProcessName.equals(p.getName());
+		if (inCycle) {
+			chip.setStyle("-fx-border-color: #dc2626; -fx-border-width: 1.5;");
+		} else if (isHl) {
+			chip.setStyle("-fx-border-color: #2563eb; -fx-border-width: 1.8;");
+		} else if (waiting) {
+			chip.setStyle("-fx-border-color: #d97706; -fx-border-style: dashed;");
+		}
+		if (highlightedProcessName != null && !isHl) {
+			chip.setOpacity(0.4);
+		}
+		chip.setOnMouseClicked(ev -> {
+			if (onProcessSelected != null) {
+				onProcessSelected.accept(p.getName());
+			}
+		});
+		Tooltip.install(chip, I18n.tooltip(buildProcessTooltip(p)));
+		return chip;
+	}
+
+	private void rebuildAdaptiveGraph(CycleAnalysis cycles) {
+		graphCanvas.getChildren().clear();
+
+		Bounds vb = scrollPane.getViewportBounds();
+		double vpW = (vb != null && vb.getWidth() > 40) ? vb.getWidth() : 360.0;
+		double vpH = (vb != null && vb.getHeight() > 40) ? vb.getHeight() : 280.0;
+		lastViewportW = vpW;
+		lastViewportH = vpH;
+
+		Map<String, ResourceAttribution> heldByRes = indexByResourceName(
+				currentState != null ? currentState.getAttributedResources() : null);
+		Map<String, ResourceAttribution> waitByRes = indexByResourceName(
+				currentState != null ? currentState.getBlockedQueues() : null);
 
 		Set<Integer> involvedProcIds = collectInvolvedProcessIds(currentState);
 		List<SimulatedProcess> visibleProcs = new ArrayList<SimulatedProcess>();
 		for (SimulatedProcess p : processes) {
-			if (!optHideUninvolved.isSelected() || currentState == null || involvedProcIds.contains(p.getId())) {
+			if (!optHideUninvolved.isSelected() || involvedProcIds.contains(p.getId())) {
 				visibleProcs.add(p);
 			}
 		}
+		int hiddenCount = processes.size() - visibleProcs.size();
 
+		// Portrait / narrow side-pane -> Left (Resources) <-> Right (Processes)
+		// Wide / horizontal pane -> Top (Resources) <-> Bottom (Processes)
+		boolean leftToRight = vpW < vpH * 1.45;
+
+		double pad = 12.0;
+		double footerH = (hiddenCount > 0) ? 28.0 : 4.0;
+		double usableH = Math.max(120.0, vpH - pad * 2 - footerH);
+		double usableW = Math.max(220.0, vpW - pad * 2);
+
+		Map<String, double[]> resAnchors = new LinkedHashMap<String, double[]>();
 		Map<String, double[]> procAnchors = new LinkedHashMap<String, double[]>();
-		for (int i = 0; i < visibleProcs.size(); i++) {
-			SimulatedProcess p = visibleProcs.get(i);
-			double x = 24 + i * (procWidth + spacing);
 
-			VBox node = new VBox();
-			node.setAlignment(Pos.CENTER);
-			node.setPrefSize(procWidth, procHeight);
-			node.setLayoutX(x);
-			node.setLayoutY(bottomY);
-			node.getStyleClass().add("rag-process-card");
-			boolean isCycleNode = cycles.cycleNodes().contains("P:" + p.getName());
-			boolean isHighlighted = highlightedProcessName != null && highlightedProcessName.equals(p.getName());
-			if (isCycleNode) {
-				node.setStyle("-fx-border-color: #dc2626; -fx-border-width: 2.5;");
-			} else if (isHighlighted) {
-				node.setStyle("-fx-border-color: #2563eb; -fx-border-width: 2.5;");
-			} else if (highlightedProcessName != null) {
-				node.setOpacity(0.45);
+		double canvasW = vpW;
+		double canvasH = vpH;
+
+		if (leftToRight) {
+			double resW = Math.max(106.0, Math.min(148.0, usableW * 0.40));
+			double procW = Math.max(96.0, Math.min(138.0, usableW * 0.36));
+			double resH = optResourceMeta.isSelected() ? 48.0 : 38.0;
+			double procH = 38.0;
+			double gapY = 10.0;
+
+			double resTotalH = resources.size() * resH + Math.max(0, resources.size() - 1) * gapY;
+			double procCount = Math.max(1, visibleProcs.size());
+			double procTotalH = procCount * procH + Math.max(0, procCount - 1) * gapY;
+			double contentH = Math.max(usableH, Math.max(resTotalH, procTotalH));
+			canvasH = Math.max(vpH, contentH + pad * 2 + footerH);
+			canvasW = Math.max(vpW, resW + procW + 64.0 + pad * 2);
+
+			double resX = pad;
+			double procX = canvasW - pad - procW;
+
+			double resStartY = pad + Math.max(0, (contentH - resTotalH) / 2.0);
+			for (int i = 0; i < resources.size(); i++) {
+				Resource r = resources.get(i);
+				double y = resStartY + i * (resH + gapY);
+				VBox card = buildGraphResourceNode(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()),
+						cycles, resW, resH);
+				card.setLayoutX(resX);
+				card.setLayoutY(y);
+				graphCanvas.getChildren().add(card);
+				resAnchors.put(r.getName(), new double[] { resX + resW, y + resH / 2.0 });
 			}
-			node.setOnMouseClicked(ev -> {
-				if (onProcessSelected != null) {
-					onProcessSelected.accept(p.getName());
+
+			if (visibleProcs.isEmpty()) {
+				VBox emptyCard = buildAllFreeHintCard(hiddenCount, procW);
+				emptyCard.setLayoutX(procX);
+				emptyCard.setLayoutY(pad + Math.max(0, (contentH - 56.0) / 2.0));
+				graphCanvas.getChildren().add(emptyCard);
+			} else {
+				double procStartY = pad + Math.max(0, (contentH - procTotalH) / 2.0);
+				for (int i = 0; i < visibleProcs.size(); i++) {
+					SimulatedProcess p = visibleProcs.get(i);
+					double y = procStartY + i * (procH + gapY);
+					VBox node = buildGraphProcessNode(p, cycles, procW, procH);
+					node.setLayoutX(procX);
+					node.setLayoutY(y);
+					graphCanvas.getChildren().add(node);
+					procAnchors.put(p.getName(), new double[] { procX, y + procH / 2.0 });
 				}
-			});
+			}
+		} else {
+			double gapX = 12.0;
+			double resW = Math.max(108.0, Math.min(142.0,
+					(usableW - Math.max(0, resources.size() - 1) * gapX) / Math.max(1, resources.size())));
+			double procW = Math.max(94.0, Math.min(126.0,
+					(usableW - Math.max(0, visibleProcs.size() - 1) * gapX) / Math.max(1, visibleProcs.size())));
+			double resH = optResourceMeta.isSelected() ? 48.0 : 38.0;
+			double procH = 38.0;
 
-			Label title = new Label(p.getName());
-			title.setStyle("-fx-font-weight: bold;");
-			node.getChildren().add(title);
+			double resRowW = resources.size() * resW + Math.max(0, resources.size() - 1) * gapX;
+			double procRowW = Math.max(1, visibleProcs.size()) * procW
+					+ Math.max(0, visibleProcs.size() - 1) * gapX;
+			canvasW = Math.max(vpW, Math.max(resRowW, procRowW) + pad * 2);
 
-			int basePrio = p.getInitialPriority();
-			Integer activePrio = (currentState != null)
-					? currentState.getActivePriorities().get(p.getId())
-					: null;
-			if (optPriorityBadges.isSelected() && activePrio != null && activePrio.intValue() != basePrio) {
-				Label prioTag = new Label("P: " + basePrio + " \u2192 " + activePrio + " \u2191");
-				prioTag.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #d97706;");
-				node.getChildren().add(prioTag);
+			double vSpan = Math.max(58.0, Math.min(108.0, usableH - resH - procH));
+			double totalH = resH + vSpan + procH;
+			double topY = pad + Math.max(0, (usableH - totalH) / 2.0);
+			double bottomY = topY + resH + vSpan;
+			canvasH = Math.max(vpH, bottomY + procH + pad + footerH);
+
+			double resStartX = Math.max(pad, (canvasW - resRowW) / 2.0);
+			for (int i = 0; i < resources.size(); i++) {
+				Resource r = resources.get(i);
+				double x = resStartX + i * (resW + gapX);
+				VBox card = buildGraphResourceNode(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()),
+						cycles, resW, resH);
+				card.setLayoutX(x);
+				card.setLayoutY(topY);
+				graphCanvas.getChildren().add(card);
+				resAnchors.put(r.getName(), new double[] { x + resW / 2.0, topY + resH });
 			}
 
-			String prioDesc = (activePrio != null && activePrio.intValue() != basePrio)
-					? basePrio + " -> " + activePrio
-					: String.valueOf(basePrio);
-			Tooltip.install(node, new Tooltip(
-					p.getName() + "\n" + Language.getActivationTime() + ": " + p.getActivationTime()
-							+ "\n" + Language.getExecutionTime() + ": " + p.getExecutionTime()
-							+ "\n" + Language.getBasePriority() + ": " + prioDesc));
-
-			graphCanvas.getChildren().add(node);
-			procAnchors.put(p.getName(), new double[] { x + procWidth / 2.0, bottomY });
+			if (visibleProcs.isEmpty()) {
+				VBox emptyCard = buildAllFreeHintCard(hiddenCount, Math.min(240.0, usableW));
+				emptyCard.setLayoutX(Math.max(pad, (canvasW - Math.min(240.0, usableW)) / 2.0));
+				emptyCard.setLayoutY(bottomY - 6);
+				graphCanvas.getChildren().add(emptyCard);
+			} else {
+				double procStartX = Math.max(pad, (canvasW - procRowW) / 2.0);
+				for (int i = 0; i < visibleProcs.size(); i++) {
+					SimulatedProcess p = visibleProcs.get(i);
+					double x = procStartX + i * (procW + gapX);
+					VBox node = buildGraphProcessNode(p, cycles, procW, procH);
+					node.setLayoutX(x);
+					node.setLayoutY(bottomY);
+					graphCanvas.getChildren().add(node);
+					procAnchors.put(p.getName(), new double[] { x + procW / 2.0, bottomY });
+				}
+			}
 		}
 
+		// Render smooth Bézier allocation & request edges behind/cleanly connected to nodes
 		Group arrowsLayer = new Group();
 		if (currentState != null) {
 			Color allocColor = darkMode ? Color.web("#60a5fa") : Color.web("#2563eb");
 			Color sharedColor = darkMode ? Color.web("#2dd4bf") : Color.web("#0d9488");
 			Color reqColor = darkMode ? Color.web("#fbbf24") : Color.web("#d97706");
 
+			// Track pair keys so dual alloc+request edges curve slightly apart
+			Set<String> allocatedPairs = new HashSet<String>();
 			if (currentState.getAttributedResources() != null) {
 				for (ResourceAttribution ra : currentState.getAttributedResources()) {
 					if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
@@ -339,19 +605,21 @@ public class ResourcesGraphPane extends BorderPane {
 						SimulatedProcess p = held.get(idx);
 						double[] pPt = procAnchors.get(p.getName());
 						if (pPt != null) {
+							allocatedPairs.add(ra.getResource().getName() + "|" + p.getName());
 							AccessMode mode = ra.getModeAt(idx);
 							boolean inCycle = cycles.cycleEdges().contains(
 									"R:" + ra.getResource().getName() + "->P:" + p.getName());
 							Color edgeColor = inCycle
 									? Color.web("#dc2626")
 									: (mode == AccessMode.SHARED ? sharedColor : allocColor);
-							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2,
-									edgeColor, false, inCycle ? 3.2 : 2.0,
+							Group arrow = createCurvedArrow(
+									rPt[0], rPt[1], pPt[0], pPt[1], leftToRight, -6.0,
+									edgeColor, false, inCycle ? 3.0 : 2.0,
 									optAccessModes.isSelected() ? (mode == AccessMode.SHARED ? "R" : "W") : null);
 							if (highlightedProcessName != null && !highlightedProcessName.equals(p.getName())) {
 								arrow.setOpacity(0.22);
 							}
-							Tooltip.install(arrow, new Tooltip(
+							Tooltip.install(arrow, I18n.tooltip(
 									ra.getResource().getName() + " \u2192 " + p.getName()
 											+ " (" + mode.getToken()
 											+ (inCycle ? ", " + Language.getDeadlock() : "") + ")"));
@@ -378,16 +646,19 @@ public class ResourcesGraphPane extends BorderPane {
 							AccessMode mode = ra.getModeAt(idx);
 							boolean inCycle = cycles.cycleEdges().contains(
 									"P:" + p.getName() + "->R:" + ra.getResource().getName());
+							double offset = allocatedPairs.contains(ra.getResource().getName() + "|" + p.getName())
+									? 10.0 : 4.0;
 							Color edgeColor = inCycle ? Color.web("#dc2626") : reqColor;
-							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2,
-									edgeColor, true, inCycle ? 3.2 : 2.0,
+							Group arrow = createCurvedArrow(
+									pPt[0], pPt[1], rPt[0], rPt[1], leftToRight, offset,
+									edgeColor, true, inCycle ? 3.0 : 2.0,
 									optAccessModes.isSelected() ? (mode == AccessMode.SHARED ? "R?" : "W?") : null);
 							if (highlightedProcessName != null && !highlightedProcessName.equals(p.getName())) {
 								arrow.setOpacity(0.22);
 							}
-							Tooltip.install(arrow, new Tooltip(
+							Tooltip.install(arrow, I18n.tooltip(
 									p.getName() + " \u2192 " + ra.getResource().getName()
-											+ " (" + mode.getToken() + ", "
+											+ " (#" + (idx + 1) + " in queue, " + mode.getToken() + ", "
 											+ (inCycle ? Language.getDeadlock() : Language.getBlockedState()) + ")"));
 							arrowsLayer.getChildren().add(arrow);
 						}
@@ -397,10 +668,193 @@ public class ResourcesGraphPane extends BorderPane {
 		}
 
 		graphCanvas.getChildren().add(arrowsLayer);
-		double minW = Math.max(480,
-				24 + Math.max(resources.size() * (cardWidth + spacing),
-						visibleProcs.size() * (procWidth + spacing)));
-		graphCanvas.setPrefSize(minW, bottomY + procHeight + 28);
+
+		if (hiddenCount > 0 && !visibleProcs.isEmpty()) {
+			Label idlePill = new Label("+" + hiddenCount + " idle process" + (hiddenCount == 1 ? "" : "es") + " hidden \u00B7 Show all");
+			idlePill.getStyleClass().add("rag-idle-pill");
+			idlePill.setOnMouseClicked(e -> {
+				optHideUninvolved.setSelected(false);
+				uiSettings.setRagHideUninvolvedProcesses(false);
+				notifySettingsChanged();
+				rebuild();
+			});
+			idlePill.setLayoutX(pad);
+			idlePill.setLayoutY(canvasH - footerH + 2);
+			graphCanvas.getChildren().add(idlePill);
+		}
+
+		graphCanvas.setPrefSize(Math.max(100, canvasW - 2), Math.max(100, canvasH - 2));
+		scrollPane.setFitToWidth(canvasW <= vpW + 2);
+		scrollPane.setFitToHeight(canvasH <= vpH + 2);
+		scrollPane.setContent(graphCanvas);
+	}
+
+	private VBox buildAllFreeHintCard(int hiddenCount, double width) {
+		Label l1 = new Label(currentState == null ? "Initial state (no locks held)" : "All resources free");
+		l1.setStyle("-fx-font-weight: bold; -fx-font-size: 11px;");
+		Label l2 = new Label(hiddenCount > 0
+				? hiddenCount + " idle process" + (hiddenCount == 1 ? "" : "es") + " \u00B7 Click to show"
+				: "No active requests");
+		l2.setStyle("-fx-font-size: 10px; -fx-opacity: 0.75;");
+		VBox box = new VBox(2, l1, l2);
+		box.setAlignment(Pos.CENTER);
+		box.setPrefWidth(width);
+		box.setPadding(new Insets(8, 10, 8, 10));
+		box.getStyleClass().add("rag-idle-pill");
+		if (hiddenCount > 0) {
+			box.setOnMouseClicked(e -> {
+				optHideUninvolved.setSelected(false);
+				uiSettings.setRagHideUninvolvedProcesses(false);
+				notifySettingsChanged();
+				rebuild();
+			});
+		}
+		return box;
+	}
+
+	private VBox buildGraphResourceNode(Resource r, ResourceAttribution heldAttr, ResourceAttribution waitAttr,
+			CycleAnalysis cycles, double width, double height) {
+		int heldCount = (heldAttr != null && heldAttr.getProcessList() != null) ? heldAttr.getProcessList().size() : 0;
+		int waitCount = (waitAttr != null && waitAttr.getProcessList() != null) ? waitAttr.getProcessList().size() : 0;
+		boolean inCycle = cycles.cycleNodes().contains("R:" + r.getName());
+		String border = inCycle ? "#dc2626"
+				: (waitCount > 0 ? "#d97706" : (heldCount > 0 ? "#2563eb" : "#16a34a"));
+
+		Label title = new Label(r.getName());
+		title.setStyle("-fx-font-weight: bold; -fx-font-size: 11.5px;");
+		HBox pips = buildSlotPips(r.getMultiplicity(), heldCount, border);
+		HBox topRow = new HBox(5, title, pips);
+		topRow.setAlignment(Pos.CENTER);
+
+		VBox card = new VBox(2, topRow);
+		card.setAlignment(Pos.CENTER);
+		card.setPrefSize(width, height);
+		card.setMinSize(width, height);
+		card.setMaxSize(width, height);
+		card.getStyleClass().add("rag-resource-card");
+		card.setStyle("-fx-border-color: " + border + "; -fx-border-width: " + (inCycle ? "2.4;" : "1.6;")
+				+ " -fx-padding: 4 8 4 8;");
+
+		if (optResourceMeta.isSelected()) {
+			String meta = heldCount + "/" + r.getMultiplicity();
+			if (r instanceof NoPreemptiveResource npr) {
+				meta += " \u00B7 C:" + npr.getCeilingPriority();
+			} else if (r instanceof PreemptiveResource) {
+				meta += " \u00B7 P";
+			}
+			Label sub = new Label(meta);
+			sub.setStyle("-fx-font-size: 10px; -fx-opacity: 0.8;");
+			card.getChildren().add(sub);
+		}
+
+		Tooltip.install(card, I18n.tooltip(buildResourceTooltip(r, heldCount, waitCount)));
+		return card;
+	}
+
+	private VBox buildGraphProcessNode(SimulatedProcess p, CycleAnalysis cycles, double width, double height) {
+		Color pColor = colorForProcess(p);
+		Circle dot = new Circle(4.5, pColor);
+		Label title = new Label(p.getName());
+		title.setStyle("-fx-font-weight: bold; -fx-font-size: 11.5px;");
+
+		HBox row1 = new HBox(5, dot, title);
+		row1.setAlignment(Pos.CENTER);
+
+		VBox node = new VBox(1, row1);
+		node.setAlignment(Pos.CENTER);
+		node.setPrefSize(width, height);
+		node.setMinSize(width, height);
+		node.setMaxSize(width, height);
+		node.getStyleClass().add("rag-process-card");
+		node.setStyle("-fx-padding: 3 8 3 8;");
+
+		boolean isCycleNode = cycles.cycleNodes().contains("P:" + p.getName());
+		boolean isHighlighted = highlightedProcessName != null && highlightedProcessName.equals(p.getName());
+		if (isCycleNode) {
+			node.setStyle("-fx-padding: 3 8 3 8; -fx-border-color: #dc2626; -fx-border-width: 2.4;");
+		} else if (isHighlighted) {
+			node.setStyle("-fx-padding: 3 8 3 8; -fx-border-color: #2563eb; -fx-border-width: 2.4;");
+		} else if (highlightedProcessName != null) {
+			node.setOpacity(0.42);
+		}
+		node.setOnMouseClicked(ev -> {
+			if (onProcessSelected != null) {
+				onProcessSelected.accept(p.getName());
+			}
+		});
+
+		int basePrio = p.getInitialPriority();
+		Integer activePrio = (currentState != null) ? currentState.getActivePriorities().get(p.getId()) : null;
+		if (optPriorityBadges.isSelected() && activePrio != null && activePrio.intValue() != basePrio) {
+			Label prioTag = new Label("P:" + basePrio + "\u2192" + activePrio + "\u2191");
+			prioTag.setStyle("-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-text-fill: #d97706;");
+			node.getChildren().add(prioTag);
+		}
+
+		Tooltip.install(node, I18n.tooltip(buildProcessTooltip(p)));
+		return node;
+	}
+
+	private HBox buildSlotPips(int multiplicity, int heldCount, String fillHex) {
+		HBox pips = new HBox(3);
+		pips.setAlignment(Pos.CENTER);
+		int shown = Math.min(Math.max(1, multiplicity), 6);
+		int filled = Math.min(shown, Math.max(0, heldCount));
+		Color fill = Color.web(fillHex);
+		Color emptyStroke = darkMode ? Color.web("#94a3b8") : Color.web("#64748b");
+		for (int i = 0; i < shown; i++) {
+			Circle c = new Circle(3.2);
+			if (i < filled) {
+				c.setFill(fill);
+				c.setStroke(fill);
+			} else {
+				c.setFill(Color.TRANSPARENT);
+				c.setStroke(emptyStroke);
+				c.setStrokeWidth(1.1);
+			}
+			pips.getChildren().add(c);
+		}
+		return pips;
+	}
+
+	private Color colorForProcess(SimulatedProcess p) {
+		int idx = processIndexById.getOrDefault(p.getId(), 0);
+		return ProcessColorPalette.colorForIndex(idx, Math.max(1, processes.size()));
+	}
+
+	private String buildResourceTooltip(Resource r, int heldCount, int waitCount) {
+		String tip = r.getName()
+				+ "\n" + Language.getMultiplicity() + ": " + heldCount + " / " + r.getMultiplicity() + " held"
+				+ (waitCount > 0 ? "  (" + waitCount + " waiting)" : "")
+				+ "\n" + Language.getPreemptive() + ": " + (r instanceof PreemptiveResource);
+		if (r instanceof NoPreemptiveResource npr) {
+			tip += "\n" + Language.getCeilingPriority() + ": " + npr.getCeilingPriority();
+		}
+		return tip;
+	}
+
+	private String buildProcessTooltip(SimulatedProcess p) {
+		int basePrio = p.getInitialPriority();
+		Integer activePrio = (currentState != null) ? currentState.getActivePriorities().get(p.getId()) : null;
+		String prioDesc = (activePrio != null && activePrio.intValue() != basePrio)
+				? basePrio + " \u2192 " + activePrio + " \u2191"
+				: String.valueOf(basePrio);
+		return p.getName() + " (" + p.getSchedulingClass().getDisplayName() + ")"
+				+ "\n" + Language.getActivationTime() + ": " + p.getActivationTime()
+				+ "  |  " + Language.getExecutionTime() + ": " + p.getExecutionTime()
+				+ "\n" + Language.getBasePriority() + ": " + prioDesc;
+	}
+
+	private static Map<String, ResourceAttribution> indexByResourceName(List<ResourceAttribution> list) {
+		Map<String, ResourceAttribution> map = new HashMap<String, ResourceAttribution>();
+		if (list != null) {
+			for (ResourceAttribution ra : list) {
+				if (ra != null && ra.getResource() != null) {
+					map.put(ra.getResource().getName(), ra);
+				}
+			}
+		}
+		return map;
 	}
 
 	private static Set<Integer> collectInvolvedProcessIds(State state) {
@@ -433,12 +887,12 @@ public class ResourcesGraphPane extends BorderPane {
 		return ids;
 	}
 
-	private record CycleAnalysis(Set<String> cycleNodes, Set<String> cycleEdges) {
-		static final CycleAnalysis EMPTY = new CycleAnalysis(Set.of(), Set.of());
+	private record CycleAnalysis(Set<String> cycleNodes, Set<String> cycleEdges, List<String> cycleTrail) {
+		static final CycleAnalysis EMPTY = new CycleAnalysis(Set.of(), Set.of(), List.of());
 	}
 
 	private static CycleAnalysis analyzeDeadlockCycles(State state) {
-		Map<String, List<String>> adj = new HashMap<String, List<String>>();
+		Map<String, List<String>> adj = new LinkedHashMap<String, List<String>>();
 		if (state.getAttributedResources() != null) {
 			for (ResourceAttribution ra : state.getAttributedResources()) {
 				if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
@@ -461,7 +915,7 @@ public class ResourcesGraphPane extends BorderPane {
 				}
 			}
 		}
-		Set<String> cycleNodes = new HashSet<String>();
+		Set<String> cycleNodes = new LinkedHashSet<String>();
 		Set<String> cycleEdges = new HashSet<String>();
 		for (Map.Entry<String, List<String>> entry : adj.entrySet()) {
 			String from = entry.getKey();
@@ -473,7 +927,42 @@ public class ResourcesGraphPane extends BorderPane {
 				}
 			}
 		}
-		return new CycleAnalysis(cycleNodes, cycleEdges);
+		List<String> trail = extractReadableCycleTrail(adj, cycleNodes, cycleEdges);
+		return new CycleAnalysis(cycleNodes, cycleEdges, trail);
+	}
+
+	private static List<String> extractReadableCycleTrail(Map<String, List<String>> adj,
+			Set<String> cycleNodes, Set<String> cycleEdges) {
+		if (cycleNodes.isEmpty()) {
+			return List.of();
+		}
+		String start = cycleNodes.stream().filter(k -> k.startsWith("P:")).findFirst()
+				.orElse(cycleNodes.iterator().next());
+		List<String> path = new ArrayList<String>();
+		Set<String> visited = new HashSet<String>();
+		String curr = start;
+		while (curr != null && visited.add(curr)) {
+			path.add(stripPrefix(curr));
+			String next = null;
+			for (String cand : adj.getOrDefault(curr, List.of())) {
+				if (cycleEdges.contains(curr + "->" + cand)) {
+					if (cand.equals(start)) {
+						path.add(stripPrefix(start));
+						return path;
+					}
+					if (!visited.contains(cand)) {
+						next = cand;
+						break;
+					}
+				}
+			}
+			curr = next;
+		}
+		return path;
+	}
+
+	private static String stripPrefix(String key) {
+		return (key != null && key.length() > 2 && key.charAt(1) == ':') ? key.substring(2) : key;
 	}
 
 	private static boolean canReach(Map<String, List<String>> adj, String start, String target) {
@@ -498,17 +987,39 @@ public class ResourcesGraphPane extends BorderPane {
 		return false;
 	}
 
-	private static Group createArrow(double x1, double y1, double x2, double y2,
-			Color color, boolean dashed, double strokeWidth, String badgeText) {
-		Line line = new Line(x1, y1, x2, y2);
-		line.setStroke(color);
-		line.setStrokeWidth(strokeWidth);
-		if (dashed) {
-			line.getStrokeDashArray().addAll(6.0, 4.0);
+	private static Group createCurvedArrow(double x1, double y1, double x2, double y2,
+			boolean leftToRight, double curveOffset, Color color, boolean dashed,
+			double strokeWidth, String badgeText) {
+		double ctrl1X;
+		double ctrl1Y;
+		double ctrl2X;
+		double ctrl2Y;
+		if (leftToRight) {
+			double span = Math.max(28.0, Math.abs(x2 - x1) * 0.45);
+			double dir = (x2 >= x1) ? 1.0 : -1.0;
+			ctrl1X = x1 + dir * span;
+			ctrl1Y = y1 + curveOffset;
+			ctrl2X = x2 - dir * span;
+			ctrl2Y = y2 + curveOffset;
+		} else {
+			double span = Math.max(26.0, Math.abs(y2 - y1) * 0.45);
+			double dir = (y2 >= y1) ? 1.0 : -1.0;
+			ctrl1X = x1 + curveOffset;
+			ctrl1Y = y1 + dir * span;
+			ctrl2X = x2 + curveOffset;
+			ctrl2Y = y2 - dir * span;
 		}
 
-		double angle = Math.atan2(y2 - y1, x2 - x1);
-		double headLen = 10;
+		CubicCurve curve = new CubicCurve(x1, y1, ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, x2, y2);
+		curve.setFill(Color.TRANSPARENT);
+		curve.setStroke(color);
+		curve.setStrokeWidth(strokeWidth);
+		if (dashed) {
+			curve.getStrokeDashArray().addAll(5.5, 3.5);
+		}
+
+		double angle = Math.atan2(y2 - ctrl2Y, x2 - ctrl2X);
+		double headLen = 8.5;
 		double ax1 = x2 - headLen * Math.cos(angle - Math.PI / 7);
 		double ay1 = y2 - headLen * Math.sin(angle - Math.PI / 7);
 		double ax2 = x2 - headLen * Math.cos(angle + Math.PI / 7);
@@ -517,13 +1028,16 @@ public class ResourcesGraphPane extends BorderPane {
 		Polygon head = new Polygon(x2, y2, ax1, ay1, ax2, ay2);
 		head.setFill(color);
 
-		Group group = new Group(line, head);
+		Group group = new Group(curve, head);
 		if (badgeText != null && !badgeText.isEmpty()) {
+			// Cubic Bézier midpoint at t = 0.5
+			double midX = 0.125 * x1 + 0.375 * ctrl1X + 0.375 * ctrl2X + 0.125 * x2;
+			double midY = 0.125 * y1 + 0.375 * ctrl1Y + 0.375 * ctrl2Y + 0.125 * y2;
 			Label tag = new Label(badgeText);
 			tag.setStyle("-fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 0 3 0 3; "
-					+ "-fx-background-color: rgba(15,23,42,0.75); -fx-text-fill: #f8fafc; -fx-background-radius: 3;");
-			tag.setLayoutX((x1 + x2) / 2.0 - 8);
-			tag.setLayoutY((y1 + y2) / 2.0 - 7);
+					+ "-fx-background-color: rgba(15,23,42,0.82); -fx-text-fill: #f8fafc; -fx-background-radius: 3;");
+			tag.setLayoutX(midX - 8);
+			tag.setLayoutY(midY - 7);
 			group.getChildren().add(tag);
 		}
 		return group;

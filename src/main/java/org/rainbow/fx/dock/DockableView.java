@@ -172,7 +172,7 @@ public final class DockableView {
 		btn.getStyleClass().add("dock-tool-btn");
 		btn.setFocusTraversable(false);
 		if (tooltip != null) {
-			btn.setTooltip(new Tooltip(tooltip));
+			btn.setTooltip(org.rainbow.fx.util.I18n.tooltip(tooltip));
 		}
 		btn.setOnAction(e -> {
 			action.run();

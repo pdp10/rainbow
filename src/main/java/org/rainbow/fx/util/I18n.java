@@ -7,6 +7,7 @@ import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.Property;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.scene.control.Tooltip;
+import javafx.util.Duration;
 
 /**
  * Reactive localization helper binding JavaFX text properties to {@link org.rainbow.language.Language}
@@ -43,13 +44,42 @@ public final class I18n {
 	}
 
 	/**
-	 * Creates a {@link Tooltip} whose text updates reactively when the language changes.
+	 * Configures a {@link Tooltip} so it stays visible indefinitely until the pointer moves away
+	 * instead of auto-dismissing after JavaFX's default 5-second timeout.
+	 *
+	 * @param tt tooltip to configure
+	 * @return the configured {@link Tooltip}
+	 */
+	public static Tooltip configureTooltip(Tooltip tt) {
+		if (tt != null) {
+			tt.setShowDelay(Duration.millis(220));
+			tt.setShowDuration(Duration.INDEFINITE);
+			tt.setHideDelay(Duration.millis(80));
+			tt.setWrapText(true);
+			tt.setMaxWidth(460);
+		}
+		return tt;
+	}
+
+	/**
+	 * Creates a static {@link Tooltip} configured to remain visible until the mouse moves away.
+	 *
+	 * @param text tooltip text
+	 * @return configured {@link Tooltip}
+	 */
+	public static Tooltip tooltip(String text) {
+		return configureTooltip(new Tooltip(text));
+	}
+
+	/**
+	 * Creates a {@link Tooltip} whose text updates reactively when the language changes
+	 * and stays visible until the mouse moves away.
 	 *
 	 * @param supplier translation lookup supplier
 	 * @return bound {@link Tooltip}
 	 */
 	public static Tooltip tooltip(Supplier<String> supplier) {
-		Tooltip tt = new Tooltip();
+		Tooltip tt = configureTooltip(new Tooltip());
 		bind(tt.textProperty(), supplier);
 		return tt;
 	}

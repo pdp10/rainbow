@@ -115,7 +115,7 @@ public class EventLogPane extends BorderPane {
 
 		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
 		optsBtn.setFocusTraversable(false);
-		optsBtn.setTooltip(new Tooltip("Event Log options"));
+		optsBtn.setTooltip(I18n.tooltip("Event Log options"));
 		optsBtn.getItems().addAll(optHideIdle, optAutoFollow);
 
 		HBox toolbar = new HBox(8, filterCombo, searchField, countLabel, optsBtn);

@@ -3,9 +3,9 @@
 [![CI](https://github.com/pdp10/rainbow/actions/workflows/ci.yml/badge.svg)](https://github.com/pdp10/rainbow/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-orange.svg)
-![Version 4.8.0](https://img.shields.io/badge/Version-4.8.0-2563eb.svg)
+![Version 4.9.0](https://img.shields.io/badge/Version-4.9.0-2563eb.svg)
 
-**Rainbow 4.8.0** is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, and priority-inversion protocols (including Immediate Ceiling Priority Protocol — ICPP). It features an interactive **JavaFX 27** desktop interface with a fully dockable 4-quadrant workspace, real-time Gantt & Resource Allocation Graphs, per-process metrics, **Light / Dark** themes, and **24 languages**.
+**Rainbow 4.9.0** is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, and priority-inversion protocols (including Immediate Ceiling Priority Protocol — ICPP). It features an interactive **JavaFX 27** desktop interface with a fully dockable 4-quadrant workspace, real-time Gantt & Resource Allocation Graphs, per-process metrics, **Light / Dark** themes, and **24 languages**.
 
 ---
 
@@ -41,7 +41,7 @@
 ./mvnw javadoc:javadoc
 ```
 
-### Launch Rainbow 4.8.0
+### Launch Rainbow 4.9.0
 
 ```bash
 # On Linux / macOS:
@@ -51,7 +51,7 @@
 rainbow.bat
 
 # Or directly via Maven / Java:
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.8.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.9.0-jar-with-dependencies.jar
 ```
 
 ---
