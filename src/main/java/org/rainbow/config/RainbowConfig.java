@@ -47,7 +47,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.5.2";
+	public static final String APPLICATION_VERSION = "4.6.0";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -97,7 +97,11 @@ public final class RainbowConfig {
 			"Deadline-Monotonic (DMS)",
 			"Least Laxity First (LLF)",
 			"ARINC 653 Partitioned (TDMA)",
-			"Mixed-Criticality FP (HI/LO)"
+			"Mixed-Criticality FP (HI/LO)",
+			"AI Tiresias (Least-Attained Service)",
+			"AI LLM Continuous Batching (Chunked Prefill)",
+			"AI SLO-Aware Inference (Clockwork)",
+			"AI Gang Co-Scheduling (Distributed Training)"
 	};
 
 	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
@@ -120,7 +124,11 @@ public final class RainbowConfig {
 			"Deadline-Monotonic (DMS)",
 			"Least Laxity First (LLF)",
 			"ARINC 653 Partitioned (TDMA)",
-			"Mixed-Criticality FP (HI/LO)"
+			"Mixed-Criticality FP (HI/LO)",
+			"AI Tiresias (Least-Attained Service)",
+			"AI LLM Continuous Batching (Chunked Prefill)",
+			"AI SLO-Aware Inference (Clockwork)",
+			"AI Gang Co-Scheduling (Distributed Training)"
 	};
 
 	private static final String[] ASSIGNMENT_POLICIES = new String[] {
@@ -134,7 +142,8 @@ public final class RainbowConfig {
 			"Windows SRW Lock (Fair RW)",
 			"macOS os_unfair_lock (QoS)",
 			"macOS XNU QoS RW Lock",
-			"EDF (Earliest Deadline First)"
+			"EDF (Earliest Deadline First)",
+			"AI Dominant Resource Fairness (DRF)"
 	};
 
 	private RainbowConfig() {

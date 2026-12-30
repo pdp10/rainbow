@@ -204,3 +204,4 @@ words:
   blockedWait: "Blockiert-Wartezeit"
   slowdown: "Verlangsamung"
   preemptions: "Verdrängungen"
+  aiExamples: "KI & GPU-Cluster"

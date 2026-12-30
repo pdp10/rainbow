@@ -4,6 +4,20 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.6.0] - 2026-12-30
+
+### Added
+- **AI & GPU Cluster Scheduling Suite (32 selectable CPU/accelerator policies, 12 resource assignment policies)**:
+  - `AI Tiresias (Least-Attained Service)` (`TiresiasLASScheduling`): GPU training cluster scheduler prioritizing lowest attained service (`executedTime`) without requiring known remaining durations.
+  - `AI LLM Continuous Batching (Chunked Prefill)` (`LLMContinuousBatchingScheduling`): vLLM / Sarathi-Serve style serving separating latency-sensitive `AI_DECODE` (TPOT) from chunked `AI_PREFILL` (TTFT) and background `AI_TRAIN`.
+  - `AI SLO-Aware Inference (Clockwork)` (`SLOAwareInferenceScheduling`): EDF over feasible latency-SLO requests with automatic deferral of infeasible requests to protect overall SLO attainment %.
+  - `AI Gang Co-Scheduling (Distributed Training)` (`GangCoScheduling`): Co-schedules distributed worker gangs (`DDP_Rank0..Rank3`) simultaneously across SMP cores to avoid `AllReduce` barrier fragmentation.
+  - `AI Dominant Resource Fairness (DRF)` (`DominantResourceFairnessAssign`): Multi-resource fair-sharing wakeup policy over contended GPUs, HBM/VRAM pools, KV-Cache, and NVLink.
+- **AI Scheduling Classes & 6 New Scenarios**: Added `AI_DECODE`, `AI_PREFILL`, and `AI_TRAIN` to `SchedulingClass` and `schemas/rainbow-configuration.schema.json`, plus 6 YAML v2.0 scenarios (`examples/ai-*.yaml`, 78 total examples) under a new localized **`AI & GPU Clusters`** submenu and Example Browser suite across all 24 languages.
+- **Adaptive ML Custom Policy Example**: Added zero-dependency online RL bandit scheduler `python/examples/custom_policies/ucb_bandit_scheduler.py` (`UCB1 Online Bandit`).
+
+---
+
 ## [4.5.2] - 2026-12-30
 
 ### Changed

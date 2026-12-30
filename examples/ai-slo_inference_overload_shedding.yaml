@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "SLO-Aware Inference (Clockwork): Overload Deferral"
+  category: "AI & GPU Clusters"
+  description: "Demonstrates Clockwork / AlpaServe SLO-aware serving under overload: an infeasible late vision request is automatically deferred behind healthy tight-SLO inference requests so maximum SLO attainment % is preserved instead of domino misses."
+schedulingPolicy: "AI SLO-Aware Inference (Clockwork)"
+assignmentPolicy: "EDF (Earliest Deadline First)"
+timeSlice: 1
+concurrencyProtocol: NONE
+processes:
+  - name: "Infeasible_HeavyVision"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 15
+    schedulingClass: AI_PREFILL
+    deadline: 4
+  - name: "Voice_ASR_SLO"
+    activationTime: 0
+    executionTime: 2
+    basePriority: 12
+    schedulingClass: AI_DECODE
+    deadline: 3
+  - name: "Copilot_Token_SLO"
+    activationTime: 1
+    executionTime: 2
+    basePriority: 12
+    schedulingClass: AI_DECODE
+    deadline: 4
+  - name: "Fraud_Score_SLO"
+    activationTime: 2
+    executionTime: 2
+    basePriority: 12
+    schedulingClass: AI_DECODE
+    deadline: 5
+  - name: "Offline_Batch_Embed"
+    activationTime: 0
+    executionTime: 3
+    basePriority: 2
+    schedulingClass: AI_TRAIN
+resources: []
+accesses: []

@@ -204,3 +204,4 @@ words:
   blockedWait: "Blokkolt Várakozás"
   slowdown: "Lassulás"
   preemptions: "Megszakítások"
+  aiExamples: "AI és GPU Klaszterek"

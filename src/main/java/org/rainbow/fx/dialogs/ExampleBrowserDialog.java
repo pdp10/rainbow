@@ -101,6 +101,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 				"Windows",
 				"macOS",
 				"Real-Time & Safety-Critical",
+				"AI & GPU Clusters",
 				"Classic CPU Scheduling",
 				"Resource Assignment & Deadlock",
 				"ICPP (Priority Ceiling)");
@@ -303,6 +304,9 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		}
 		if (name.startsWith("realtime-")) {
 			return "Real-Time & Safety-Critical";
+		}
+		if (name.startsWith("ai-")) {
+			return "AI & GPU Clusters";
 		}
 		if (name.startsWith("scheduler_icpp-")) {
 			return "ICPP (Priority Ceiling)";

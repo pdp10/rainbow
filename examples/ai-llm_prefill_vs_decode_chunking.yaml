@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "LLM Continuous Batching: Chunked Prefill vs. Decode TPOT"
+  category: "AI & GPU Clusters"
+  description: "Simulates vLLM / Sarathi-Serve LLM serving: a long 10-tick document prompt prefill is chunked (q=2) so latency-sensitive interactive decode steps preempt immediately and hit their TPOT SLOs while background embedding indexing runs last."
+schedulingPolicy: "AI LLM Continuous Batching (Chunked Prefill)"
+assignmentPolicy: "AI Dominant Resource Fairness (DRF)"
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+  - name: "LongDoc_Prefill"
+    activationTime: 0
+    executionTime: 10
+    basePriority: 10
+    schedulingClass: AI_PREFILL
+  - name: "ShortChat_Prefill"
+    activationTime: 1
+    executionTime: 3
+    basePriority: 10
+    schedulingClass: AI_PREFILL
+    deadline: 10
+  - name: "Stream_Decode1"
+    activationTime: 2
+    executionTime: 2
+    basePriority: 20
+    schedulingClass: AI_DECODE
+    deadline: 6
+  - name: "Stream_Decode2"
+    activationTime: 5
+    executionTime: 2
+    basePriority: 20
+    schedulingClass: AI_DECODE
+    deadline: 5
+  - name: "Embed_Index_Batch"
+    activationTime: 0
+    executionTime: 4
+    basePriority: 2
+    schedulingClass: AI_TRAIN
+resources: []
+accesses: []

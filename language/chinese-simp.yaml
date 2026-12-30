@@ -204,3 +204,4 @@ words:
   blockedWait: "阻塞等待"
   slowdown: "减速比"
   preemptions: "抢占次数"
+  aiExamples: "AI 与 GPU 集群"

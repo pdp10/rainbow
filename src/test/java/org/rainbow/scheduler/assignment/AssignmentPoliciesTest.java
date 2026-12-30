@@ -265,4 +265,34 @@ class AssignmentPoliciesTest {
 		assertEquals(sooner.getId(), edfAssign.extract().getId());
 		assertEquals(later.getId(), edfAssign.extract().getId());
 	}
+
+	@Test
+	void dominantResourceFairnessAssignGrantsLowestDominantShareAndHandlesNullOrEmpty() {
+		DominantResourceFairnessAssign drf = new DominantResourceFairnessAssign();
+		assertNull(drf.extract());
+		drf.insert(null);
+		assertEquals(0, drf.size());
+
+		SimulatedProcess heavy = new SimulatedProcess("HeavyTrain", 0, 10, 15);
+		PCB pcbHeavy = new PCB(heavy);
+		pcbHeavy.increaseExecutedTime(6); // 60% CPU share already consumed
+
+		SimulatedProcess light = new SimulatedProcess("LightInfer", 0, 10, 5);
+		PCB pcbLight = new PCB(light);
+		pcbLight.increaseExecutedTime(1); // 10% CPU share consumed
+
+		drf.insert(new Request(pcbHeavy));
+		drf.insert(new Request(pcbLight));
+		// LightInfer has lower dominant share (0.1 vs 0.6) -> wakes first despite lower priority
+		assertEquals(light.getId(), drf.extract().getId());
+		assertEquals(heavy.getId(), drf.extract().getId());
+		assertNull(drf.extract());
+
+		// After equal grants, a brand-new requester with 0 grants wakes ahead of prior recipients
+		SimulatedProcess fresh = new SimulatedProcess("FreshWorker", 0, 10, 1);
+		PCB pcbFresh = new PCB(fresh);
+		drf.insert(new Request(pcbLight));
+		drf.insert(new Request(pcbFresh));
+		assertEquals(fresh.getId(), drf.extract().getId());
+	}
 }

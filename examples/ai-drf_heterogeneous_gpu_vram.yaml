@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Dominant Resource Fairness (DRF): GPU & HBM/VRAM Pool"
+  category: "AI & GPU Clusters"
+  description: "Models Apache Mesos / Ray Dominant Resource Fairness (DRF) across contended HBM/VRAM and NVLink resources: heavy training workers cannot starve lightweight inference and data-preprocessing jobs waiting on the same accelerator pool."
+schedulingPolicy: "AI Tiresias (Least-Attained Service)"
+assignmentPolicy: "AI Dominant Resource Fairness (DRF)"
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+cpuCores: 2
+processes:
+  - name: "HeavyTrain_A"
+    activationTime: 0
+    executionTime: 8
+    basePriority: 12
+    schedulingClass: AI_TRAIN
+  - name: "HeavyTrain_B"
+    activationTime: 0
+    executionTime: 8
+    basePriority: 12
+    schedulingClass: AI_TRAIN
+  - name: "LightInfer_C"
+    activationTime: 2
+    executionTime: 4
+    basePriority: 10
+    schedulingClass: AI_DECODE
+    deadline: 12
+  - name: "DataLoader_D"
+    activationTime: 2
+    executionTime: 4
+    basePriority: 10
+    schedulingClass: AI_PREFILL
+    deadline: 12
+resources:
+  - name: "HBM_Pool"
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+  - name: "NVLink_Bus"
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: "HeavyTrain_A"
+    resourceName: "HBM_Pool"
+    requestTime: 0
+    requestDuration: 3
+  - processName: "HeavyTrain_B"
+    resourceName: "HBM_Pool"
+    requestTime: 1
+    requestDuration: 3
+  - processName: "LightInfer_C"
+    resourceName: "HBM_Pool"
+    requestTime: 0
+    requestDuration: 2
+  - processName: "DataLoader_D"
+    resourceName: "NVLink_Bus"
+    requestTime: 0
+    requestDuration: 2
+  - processName: "HeavyTrain_A"
+    resourceName: "NVLink_Bus"
+    requestTime: 4
+    requestDuration: 2

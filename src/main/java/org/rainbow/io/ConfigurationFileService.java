@@ -70,7 +70,8 @@ public class ConfigurationFileService {
 			"MAC_TIME_CONSTRAINT", "MAC_USER_INTERACTIVE", "MAC_USER_INITIATED",
 			"MAC_UTILITY", "MAC_BACKGROUND",
 			"RT_HI_CRIT", "RT_LO_CRIT",
-			"RT_PARTITION_A", "RT_PARTITION_B", "RT_PARTITION_C");
+			"RT_PARTITION_A", "RT_PARTITION_B", "RT_PARTITION_C",
+			"AI_DECODE", "AI_PREFILL", "AI_TRAIN");
 
 	private static final Set<String> ACCESS_MODE_TOKENS = Set.of(
 			"WRITE", "EXCLUSIVE", "READ", "SHARED");
@@ -516,7 +517,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.5.2 Configuration\n");
+			output.write("# Rainbow 4.6.0 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}

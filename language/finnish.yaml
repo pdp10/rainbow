@@ -204,3 +204,4 @@ words:
   blockedWait: "Estetty-odotus"
   slowdown: "Hidastuma"
   preemptions: "Keskeytykset"
+  aiExamples: "Tekoäly ja GPU-klusterit"

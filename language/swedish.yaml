@@ -204,3 +204,4 @@ words:
   blockedWait: "Blockerad väntan"
   slowdown: "Fördröjningsfaktor"
   preemptions: "Avbrott"
+  aiExamples: "AI & GPU-kluster"

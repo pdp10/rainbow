@@ -94,6 +94,13 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new EDFAssign();
 		}
+	},
+	/** AI cluster Dominant Resource Fairness (DRF) multi-resource fair-sharing wakeup policy. */
+	AI_DRF("AI Dominant Resource Fairness (DRF)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new DominantResourceFairnessAssign();
+		}
 	};
 
 	private static final Map<String, AssignmentPolicyType> BY_NAME = new LinkedHashMap<>();

@@ -204,3 +204,4 @@ words:
   blockedWait: "차단 대기"
   slowdown: "지연 배율"
   preemptions: "선점 횟수"
+  aiExamples: "AI 및 GPU 클러스터"

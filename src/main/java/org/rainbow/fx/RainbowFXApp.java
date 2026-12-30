@@ -539,6 +539,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu windowsMenu = boundMenu(Language::getWindowsExamples);
 		Menu macosMenu = boundMenu(Language::getMacosExamples);
 		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
+		Menu aiMenu = boundMenu(Language::getAiExamples);
 		Menu classicMenu = boundMenu(Language::getClassicExamples);
 		Menu resourceMenu = boundMenu(Language::getResourceExamples);
 		Menu icppMenu = boundMenu(Language::getIcppExamples);
@@ -558,6 +559,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 					macosMenu.getItems().add(item);
 				} else if (name.startsWith("realtime-")) {
 					realtimeMenu.getItems().add(item);
+				} else if (name.startsWith("ai-")) {
+					aiMenu.getItems().add(item);
 				} else if (name.startsWith("scheduler_icpp-")) {
 					icppMenu.getItems().add(item);
 				} else if (name.startsWith("scheduler_assign_")
@@ -570,7 +573,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		}
 		examplesMenu.getItems().addAll(
-				linuxMenu, windowsMenu, macosMenu, realtimeMenu,
+				linuxMenu, windowsMenu, macosMenu, realtimeMenu, aiMenu,
 				new SeparatorMenuItem(),
 				classicMenu, resourceMenu, icppMenu);
 		return examplesMenu;

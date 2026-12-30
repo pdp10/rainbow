@@ -23,12 +23,14 @@ class RainbowSimTest(unittest.TestCase):
     def test_list_policies_reports_all_suites(self) -> None:
         info = list_policies()
         self.assertTrue(info["ok"])
-        self.assertGreaterEqual(len(info["schedulingPolicies"]), 28)
-        self.assertEqual(len(info["assignmentPolicies"]), 11)
+        self.assertGreaterEqual(len(info["schedulingPolicies"]), 32)
+        self.assertEqual(len(info["assignmentPolicies"]), 12)
         self.assertEqual(len(info["concurrencyProtocols"]), 6)
         self.assertIn("Windows NT Priority (32-Level)", info["schedulingPolicies"])
         self.assertIn("macOS QoS Unified (XNU Clutch)", info["schedulingPolicies"])
         self.assertIn("ARINC 653 Partitioned (TDMA)", info["schedulingPolicies"])
+        self.assertIn("AI Tiresias (Least-Attained Service)", info["schedulingPolicies"])
+        self.assertIn("AI Dominant Resource Fairness (DRF)", info["assignmentPolicies"])
 
     def test_run_scenario_from_yaml_path_and_timeline(self) -> None:
         scenario = REPO_ROOT / "examples" / "realtime-nasa_mars_pathfinder_rms_pi.yaml"
@@ -51,7 +53,7 @@ class RainbowSimTest(unittest.TestCase):
         scenario = REPO_ROOT / "examples" / "realtime-satellite_edf_srp_attitude.yaml"
         bench = compare_policies(scenario, mode="cpu")
         self.assertTrue(bench["ok"])
-        self.assertEqual(len(bench["results"]), 28)
+        self.assertEqual(len(bench["results"]), 32)
         for row in bench["results"]:
             self.assertFalse(row["deadlock"], f"Unexpected deadlock for {row['variant']}")
 
@@ -113,9 +115,9 @@ class RainbowSimTest(unittest.TestCase):
             self.assertFalse(res["deadlock"])
             self.assertEqual(res["schedulingPolicy"], "Custom Policy (Python)")
 
-            # Compare with custom Python policy -> 28 built-in + 1 custom = 29 variants!
+            # Compare with custom Python policy -> 32 built-in + 1 custom = 33 variants!
             bench = compare_policies(yaml_path, mode="cpu", python_policy=stride_script)
-            self.assertEqual(len(bench["results"]), 29)
+            self.assertEqual(len(bench["results"]), 33)
             self.assertTrue(any("stride_scheduling.py" in r["variant"] for r in bench["results"]))
 
         # Also verify UUniFast periodic workload generator
@@ -184,6 +186,19 @@ class RainbowSimTest(unittest.TestCase):
         )
         with self.assertRaises(RainbowCliError):
             run_scenario(bad_builder.to_dict())
+
+    def test_ai_suite_scenarios_and_ucb_bandit_python_policy(self) -> None:
+        ai_scenario = REPO_ROOT / "examples" / "ai-llm_prefill_vs_decode_chunking.yaml"
+        res = run_scenario(ai_scenario, timeline=True)
+        self.assertTrue(res["ok"])
+        self.assertFalse(res["deadlock"])
+        self.assertEqual(res["deadlinesMet"], res["deadlinesTotal"])
+
+        ucb_script = REPO_ROOT / "python" / "examples" / "custom_policies" / "ucb_bandit_scheduler.py"
+        ucb_res = run_scenario(ai_scenario, python_policy=ucb_script, timeline=True)
+        self.assertTrue(ucb_res["ok"])
+        self.assertFalse(ucb_res["deadlock"])
+        self.assertTrue(any("UCB1 picked" in step["decisionReason"] for step in ucb_res["timeline"]))
 
 
 if __name__ == "__main__":

@@ -58,7 +58,13 @@ public enum SchedulingClass {
 	/** ARINC 653 Partition B (secondary guidance / actuation partition). */
 	RT_PARTITION_B("RT_PARTITION_B"),
 	/** ARINC 653 Partition C (telemetry / diagnostics / maintenance partition). */
-	RT_PARTITION_C("RT_PARTITION_C");
+	RT_PARTITION_C("RT_PARTITION_C"),
+	/** AI/LLM latency-sensitive token decode phase (TPOT SLA). */
+	AI_DECODE("AI_DECODE"),
+	/** AI/LLM compute-heavy prompt prefill / ingestion phase (TTFT SLA). */
+	AI_PREFILL("AI_PREFILL"),
+	/** AI throughput-oriented training, fine-tuning, or distributed worker task. */
+	AI_TRAIN("AI_TRAIN");
 
 	private final String displayName;
 

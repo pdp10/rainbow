@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Tiresias LAS: Short Fine-Tune vs. Huge LLM Pretraining"
+  category: "AI & GPU Clusters"
+  description: "Models Microsoft Research Tiresias (Least-Attained Service) on a shared GPU cluster: a massive 14-tick pretraining run has already consumed GPU time when short LoRA fine-tuning and evaluation jobs arrive and immediately preempt without knowing remaining durations."
+schedulingPolicy: "AI Tiresias (Least-Attained Service)"
+assignmentPolicy: "AI Dominant Resource Fairness (DRF)"
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+  - name: "LLM_Pretrain_70B"
+    activationTime: 0
+    executionTime: 14
+    basePriority: 10
+    schedulingClass: AI_TRAIN
+  - name: "LoRA_FineTune"
+    activationTime: 3
+    executionTime: 3
+    basePriority: 10
+    schedulingClass: AI_TRAIN
+    deadline: 10
+  - name: "Eval_Benchmark"
+    activationTime: 5
+    executionTime: 2
+    basePriority: 10
+    schedulingClass: AI_TRAIN
+    deadline: 10
+  - name: "Hyperparam_Probe"
+    activationTime: 7
+    executionTime: 2
+    basePriority: 10
+    schedulingClass: AI_TRAIN
+    deadline: 12
+resources: []
+accesses: []

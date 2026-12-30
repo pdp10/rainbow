@@ -564,6 +564,88 @@ class SchedulingPoliciesTest {
 				"Radar", "Radar", "Telemetry", "Telemetry", "Telemetry"), timeline);
 	}
 
+	@Test
+	void aiTiresiasLasPreemptsLongTrainingJobWhenShortJobArrivesWithZeroAttainedService() {
+		SimulatedProcess bigTrain = new SimulatedProcess("BigTrain", 0, 8, 10);
+		bigTrain.setSchedulingClass(SchedulingClass.AI_TRAIN);
+		SimulatedProcess shortEval = new SimulatedProcess("ShortEval", 3, 2, 10);
+		shortEval.setSchedulingClass(SchedulingClass.AI_TRAIN);
+
+		List<String> timeline = runTimeline("AI Tiresias (Least-Attained Service)", 2, bigTrain, shortEval);
+		// BigTrain runs t=0..3 (attained=3), ShortEval arrives at t=3 (attained=0) -> preempts & finishes t=3..5!
+		assertEquals("ShortEval", timeline.get(3));
+		assertEquals("ShortEval", timeline.get(4));
+		assertEquals(10, timeline.size());
+
+		// Negative/empty checks
+		TiresiasLASScheduling empty = new TiresiasLASScheduling(0);
+		assertEquals(1, empty.getTimeSlice());
+		assertNull(empty.extract());
+		assertNull(empty.peekReady());
+		empty.insert(null);
+		assertEquals(0, empty.size());
+	}
+
+	@Test
+	void aiLlmContinuousBatchingProtectsDecodeTpotOverChunkedPrefillAndTraining() {
+		SimulatedProcess longPrefill = new SimulatedProcess("LongPrefill", 0, 6, 10);
+		longPrefill.setSchedulingClass(SchedulingClass.AI_PREFILL);
+		SimulatedProcess decode = new SimulatedProcess("DecodeStep", 1, 2, 20);
+		decode.setSchedulingClass(SchedulingClass.AI_DECODE);
+		SimulatedProcess bgTrain = new SimulatedProcess("BgTrain", 0, 2, 2);
+		bgTrain.setSchedulingClass(SchedulingClass.AI_TRAIN);
+
+		List<String> timeline = runTimeline("AI LLM Continuous Batching (Chunked Prefill)", 2,
+				longPrefill, decode, bgTrain);
+		// t=0: LongPrefill starts; t=1: DecodeStep arrives -> preempts immediately (t=1..3);
+		// LongPrefill finishes before BgTrain!
+		assertEquals("DecodeStep", timeline.get(1));
+		assertEquals("DecodeStep", timeline.get(2));
+		assertEquals("BgTrain", timeline.get(timeline.size() - 1));
+	}
+
+	@Test
+	void aiSloAwareInferenceDefersInfeasibleRequestToProtectHealthySlos() {
+		// Infeasible at t=0: exec=5 > deadline=3 -> must be deferred behind HealthySLO (exec=2, dl=3)!
+		SimulatedProcess infeasible = new SimulatedProcess("TooLate", 0, 5, 20);
+		infeasible.setRelativeDeadline(3);
+		SimulatedProcess healthy = new SimulatedProcess("HealthySLO", 0, 2, 5);
+		healthy.setRelativeDeadline(3);
+
+		List<String> timeline = runTimeline("AI SLO-Aware Inference (Clockwork)", 1, infeasible, healthy);
+		assertEquals("HealthySLO", timeline.get(0));
+		assertEquals("HealthySLO", timeline.get(1));
+		assertEquals("TooLate", timeline.get(2));
+	}
+
+	@Test
+	void aiGangCoSchedulingCoSchedulesDistributedWorkersTogetherAcrossSmpCores() {
+		SimulatedProcess ddp0 = new SimulatedProcess("DDP_Rank0", 0, 4, 10);
+		SimulatedProcess ddp1 = new SimulatedProcess("DDP_Rank1", 0, 4, 10);
+		SimulatedProcess eval0 = new SimulatedProcess("Eval_W0", 0, 4, 10);
+		SimulatedProcess eval1 = new SimulatedProcess("Eval_W1", 0, 4, 10);
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(List.of(ddp0, ddp1, eval0, eval1));
+		Configuration cfg = new Configuration(
+				"AI Dominant Resource Fairness (DRF)",
+				"AI Gang Co-Scheduling (Distributed Training)",
+				procs, new ArrayList<Resource>(), 2);
+		cfg.setCpuCores(2);
+		LinkedList<State> states = new RainbowSmpScheduler(cfg).run();
+		assertFalse(states.isEmpty());
+		assertFalse(states.getLast().isDeadlock());
+		assertEquals(4, states.getLast().getTerminated().size());
+
+		// Tick 0 should co-schedule both workers from the same gang together on Core 0 and Core 1!
+		List<SimulatedProcess> tick0Cores = states.getFirst().getRunningProcesses();
+		assertEquals(2, tick0Cores.size());
+		assertNotNull(tick0Cores.get(0));
+		assertNotNull(tick0Cores.get(1));
+		String gang0 = GangCoScheduling.gangKey(new PCB(tick0Cores.get(0)));
+		String gang1 = GangCoScheduling.gangKey(new PCB(tick0Cores.get(1)));
+		assertEquals(gang0, gang1, "Gang co-scheduling must dispatch sibling workers on SMP cores together");
+	}
+
 	private static final class StubDispatcher implements ProcessDispatcherInterface {
 		private final HashMap<Integer, PCB> table;
 		private PCB current;

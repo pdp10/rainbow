@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "KV-Cache Memory Pool Contention & Priority Inheritance"
+  category: "AI & GPU Clusters"
+  description: "Models KV-cache paged memory contention between a background prefill holding the KV-cache allocator lock, an interactive decode stream blocked on it, and a medium-priority batch job — mitigated cleanly via Priority Inheritance."
+schedulingPolicy: "AI LLM Continuous Batching (Chunked Prefill)"
+assignmentPolicy: "AI Dominant Resource Fairness (DRF)"
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+processes:
+  - name: "BgTrain_KVHolder"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 4
+    schedulingClass: AI_TRAIN
+  - name: "Live_Decode_Stream"
+    activationTime: 1
+    executionTime: 3
+    basePriority: 22
+    schedulingClass: AI_DECODE
+    deadline: 9
+  - name: "Batch_Prefill_Med"
+    activationTime: 2
+    executionTime: 3
+    basePriority: 12
+    schedulingClass: AI_PREFILL
+resources:
+  - name: "KV_Cache_Pool"
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 25
+accesses:
+  - processName: "BgTrain_KVHolder"
+    resourceName: "KV_Cache_Pool"
+    requestTime: 0
+    requestDuration: 3
+  - processName: "Live_Decode_Stream"
+    resourceName: "KV_Cache_Pool"
+    requestTime: 0
+    requestDuration: 2

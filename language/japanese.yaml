@@ -204,3 +204,4 @@ words:
   blockedWait: "ブロック待ち"
   slowdown: "遅延倍率"
   preemptions: "プリエンプション"
+  aiExamples: "AI・GPU クラスター"

@@ -229,6 +229,34 @@ public enum SchedulingPolicyType {
 			return new MixedCriticalityScheduling();
 		}
 	},
+	/** AI GPU cluster Tiresias Least-Attained Service (LAS) scheduler. */
+	AI_TIRESIAS_LAS("AI Tiresias (Least-Attained Service)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new TiresiasLASScheduling(timeSlice);
+		}
+	},
+	/** AI LLM continuous batching scheduler with chunked prefill and decode-first TPOT protection. */
+	AI_LLM_CONTINUOUS_BATCHING("AI LLM Continuous Batching (Chunked Prefill)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LLMContinuousBatchingScheduling(timeSlice);
+		}
+	},
+	/** AI SLO-aware ML inference scheduler (Clockwork / EDF with infeasible-job deferral). */
+	AI_SLO_AWARE_INFERENCE("AI SLO-Aware Inference (Clockwork)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new SLOAwareInferenceScheduling();
+		}
+	},
+	/** AI distributed training Gang Co-Scheduling policy (Slurm / Volcano / DDP). */
+	AI_GANG_COSCHEDULING("AI Gang Co-Scheduling (Distributed Training)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new GangCoScheduling(timeSlice);
+		}
+	},
 	/** User-authored custom scheduling policy executed via a local Python 3 bridge. */
 	CUSTOM_PYTHON("Custom Policy (Python)", true, true, false) {
 		@Override

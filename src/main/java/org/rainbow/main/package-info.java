@@ -1,4 +1,4 @@
 /**
- * Application entry point for launching Rainbow 4.5.2.
+ * Application entry point for launching Rainbow 4.6.0.
  */
 package org.rainbow.main;

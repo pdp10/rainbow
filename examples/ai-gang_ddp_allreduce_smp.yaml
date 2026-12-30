@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Distributed PyTorch DDP: 4-GPU Gang Co-Scheduling"
+  category: "AI & GPU Clusters"
+  description: "Simulates Slurm / Volcano Gang Co-Scheduling on a 4-GPU SMP node: DDP_Rank0..Rank3 belong to the same distributed gang and are co-scheduled simultaneously in lockstep before rotating to the Eval gang, avoiding AllReduce barrier stalls."
+schedulingPolicy: "AI Gang Co-Scheduling (Distributed Training)"
+assignmentPolicy: "AI Dominant Resource Fairness (DRF)"
+timeSlice: 3
+concurrencyProtocol: NONE
+cpuCores: 4
+processes:
+  - name: "DDP_Rank0"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 12
+    schedulingClass: AI_TRAIN
+  - name: "DDP_Rank1"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 12
+    schedulingClass: AI_TRAIN
+  - name: "DDP_Rank2"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 12
+    schedulingClass: AI_TRAIN
+  - name: "DDP_Rank3"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 12
+    schedulingClass: AI_TRAIN
+  - name: "Eval_Worker0"
+    activationTime: 1
+    executionTime: 4
+    basePriority: 10
+    schedulingClass: AI_PREFILL
+  - name: "Eval_Worker1"
+    activationTime: 1
+    executionTime: 4
+    basePriority: 10
+    schedulingClass: AI_PREFILL
+resources: []
+accesses: []

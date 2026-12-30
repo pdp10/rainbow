@@ -82,9 +82,9 @@ public class Arinc653PartitionedScheduling extends TimeSharing implements Intera
 	public static int partitionOf(PCB pcb) {
 		SchedulingClass cls = pcb.getSchedulingClass();
 		return switch (cls) {
-		case RT_PARTITION_A, RT_HI_CRIT, DEADLINE, MAC_TIME_CONSTRAINT, WIN_REALTIME -> 0;
-		case RT_PARTITION_B, FIFO, RR, WIN_FOREGROUND, MAC_USER_INTERACTIVE, MAC_USER_INITIATED -> 1;
-		case RT_PARTITION_C, RT_LO_CRIT, BATCH, IDLE, WIN_ECOQOS, MAC_UTILITY, MAC_BACKGROUND -> 2;
+		case RT_PARTITION_A, RT_HI_CRIT, DEADLINE, MAC_TIME_CONSTRAINT, WIN_REALTIME, AI_DECODE -> 0;
+		case RT_PARTITION_B, FIFO, RR, WIN_FOREGROUND, MAC_USER_INTERACTIVE, MAC_USER_INITIATED, AI_PREFILL -> 1;
+		case RT_PARTITION_C, RT_LO_CRIT, BATCH, IDLE, WIN_ECOQOS, MAC_UTILITY, MAC_BACKGROUND, AI_TRAIN -> 2;
 		case OTHER, WIN_NORMAL, AUTO -> {
 			int prio = pcb.getSimulatedProcess().getInitialPriority();
 			if (prio >= 15) {

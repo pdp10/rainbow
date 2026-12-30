@@ -204,3 +204,4 @@ words:
   blockedWait: "Очікування (Блокув.)"
   slowdown: "Сповільнення"
   preemptions: "Витіснення"
+  aiExamples: "ШІ та GPU-кластери"
