@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.10.5] - 2026-12-30
+
+### Changed
+- **OS-Native Neutral Charcoal Dark Theme**: Replaced the bluish slate/navy dark palette (`#0f172a` / `#1e293b`) in `rainbow-dark.css`, `RunningGraphPane`, and `ResourcesGraphPane` with a neutral charcoal palette (`#1e1e1e` / `#252526` / `#2a2a2c`, neutral `#38383a` dividers, crisp `#e5e5e7` text, and `#3584e4` native blue accents) that blends seamlessly with GNOME Adwaita Dark, Ubuntu Yaru Dark, macOS Dark Mode, and Windows 11 Dark.
+
+---
+
 ## [4.10.4] - 2026-12-30
 
 ### Changed

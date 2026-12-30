@@ -883,7 +883,7 @@ public class ResourcesGraphPane extends BorderPane {
 		int shown = Math.min(Math.max(1, multiplicity), 6);
 		int filled = Math.min(shown, Math.max(0, heldCount));
 		Color fill = Color.web(fillHex);
-		Color emptyStroke = darkMode ? Color.web("#94a3b8") : Color.web("#64748b");
+		Color emptyStroke = darkMode ? Color.web("#98989d") : Color.web("#64748b");
 		for (int i = 0; i < shown; i++) {
 			Circle c = new Circle(3.2);
 			if (i < filled) {
@@ -1121,7 +1121,7 @@ public class ResourcesGraphPane extends BorderPane {
 			double midY = 0.125 * y1 + 0.375 * ctrl1Y + 0.375 * ctrl2Y + 0.125 * y2;
 			Label tag = new Label(badgeText);
 			tag.setStyle("-fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 0 3 0 3; "
-					+ "-fx-background-color: rgba(15,23,42,0.82); -fx-text-fill: #f8fafc; -fx-background-radius: 3;");
+					+ "-fx-background-color: rgba(30,30,32,0.88); -fx-text-fill: #f2f2f7; -fx-background-radius: 3;");
 			tag.setLayoutX(midX - 8);
 			tag.setLayoutY(midY - 7);
 			group.getChildren().add(tag);

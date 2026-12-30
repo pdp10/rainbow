@@ -590,11 +590,11 @@ public class RunningGraphPane extends BorderPane {
 		double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
 
 		GraphicsContext gc = canvas.getGraphicsContext2D();
-		Color bg = darkMode ? Color.web("#0f172a") : Color.web("#ffffff");
-		Color rowAlt = darkMode ? Color.web("#162033") : Color.web("#f8fafc");
-		Color gridColor = darkMode ? Color.web("#334155") : Color.web("#e2e8f0");
-		Color axisColor = darkMode ? Color.web("#94a3b8") : Color.web("#475569");
-		Color textColor = darkMode ? Color.web("#e2e8f0") : Color.web("#0f172a");
+		Color bg = darkMode ? Color.web("#1e1e1e") : Color.web("#ffffff");
+		Color rowAlt = darkMode ? Color.web("#252526") : Color.web("#f8fafc");
+		Color gridColor = darkMode ? Color.web("#333335") : Color.web("#e2e8f0");
+		Color axisColor = darkMode ? Color.web("#98989d") : Color.web("#475569");
+		Color textColor = darkMode ? Color.web("#e5e5e7") : Color.web("#0f172a");
 
 		gc.setFill(bg);
 		gc.fillRect(0, 0, canvasW, canvasH);
@@ -801,7 +801,7 @@ public class RunningGraphPane extends BorderPane {
 		if (stateTimeline.isEmpty() || firstTick >= maxStateTick) {
 			return;
 		}
-		Color readyBand = darkMode ? Color.rgb(148, 163, 184, 0.22) : Color.rgb(148, 163, 184, 0.28);
+		Color readyBand = darkMode ? Color.rgb(175, 175, 180, 0.20) : Color.rgb(148, 163, 184, 0.28);
 		Color blockedBand = darkMode ? Color.rgb(245, 158, 11, 0.32) : Color.rgb(245, 158, 11, 0.30);
 
 		for (int t = Math.max(0, firstTick); t < maxStateTick; t++) {

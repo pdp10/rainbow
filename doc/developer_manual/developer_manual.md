@@ -1,4 +1,4 @@
-# Rainbow 4.10.4 Developer Manual
+# Rainbow 4.10.5 Developer Manual
 
 - **Author:** Piero Dalle Pezze
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This guide is intended for contributors maintaining or extending **Rainbow 4.10.4**.
+This guide is intended for contributors maintaining or extending **Rainbow 4.10.5**.
 
 ---
 
@@ -30,7 +30,7 @@ cd rainbow
 # Compile and run all JUnit 6 unit tests (headless)
 ./mvnw test
 
-# Build the self-contained runnable assembly JAR (target/rainbow-4.10.4-jar-with-dependencies.jar)
+# Build the self-contained runnable assembly JAR (target/rainbow-4.10.5-jar-with-dependencies.jar)
 ./mvnw package
 
 # Generate and validate strict Javadocs (-Xdoclint:all)
