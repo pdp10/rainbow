@@ -176,6 +176,14 @@ class ScenarioBuilder:
         title: str = "Generated Periodic Real-Time Workload",
     ) -> "ScenarioBuilder":
         """Generate a periodic real-time workload with UUniFast utilization splitting."""
+        if not periods:
+            raise ValueError("periods must contain at least one positive integer period (>= 2)")
+        if any(int(p) < 2 for p in periods):
+            raise ValueError("every period must be >= 2 ticks")
+        if target_utilization <= 0:
+            raise ValueError("target_utilization must be positive")
+        if horizon <= 0:
+            raise ValueError("horizon must be positive")
         rng = random.Random(seed)
         builder = cls(
             scheduling_policy=scheduling_policy,

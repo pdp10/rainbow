@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.3.1] - 2026-12-30
+
+### Added
+- **Comprehensive Unsuccessful-Path Unit Test Coverage (103 Java + 10 Python tests)**:
+  - Added `PythonScriptSchedulingTest` covering syntax errors, missing `select_next`, runtime exceptions inside `select_next`/`should_preempt`/`time_slice`, out-of-bounds/negative/unknown-name/`None` return clamping, unexpected worker exit, and blank-script FIFO fallback.
+  - Expanded `RainbowCliTest` with negative-path coverage for unknown CLI flags, missing flag values, invalid numeric arguments, missing/invalid YAML files, unsupported `--compare` modes and `--format` values, broken `--python-policy` scripts, and malformed/failing `--batch-stdin` JSONL items without aborting subsequent valid items.
+  - Expanded `SchedulerAndICPPTest` verifying Windows AutoBoost strictly caps variable-band holders at ceiling `15` even against Real-Time waiters (priority `24`), `null` config rejection across SMP/AutoBoost/SRP/NPCS schedulers, and circular deadlock detection on multi-core SMP.
+  - Expanded `python/tests/test_rainbow_sim.py` covering missing JAR (`FileNotFoundError`), invalid scenario types (`TypeError`), missing files, invalid compare modes, broken Python policy scripts, persistent client recovery after errors, and `ScenarioBuilder` invalid inputs.
+
+### Changed
+- **`SchedulingPolicy` implements `AutoCloseable`**: Enables idiomatic `try-with-resources` lifecycle cleanup for external policy resources such as `PythonScriptScheduling`.
+- **`ScenarioBuilder.uunifast_periodic` input validation**: Fails fast with `ValueError` for empty periods, periods `< 2`, non-positive utilization, or non-positive horizon.
+
+---
+
 ## [4.3.0] - 2026-12-30
 
 ### Added

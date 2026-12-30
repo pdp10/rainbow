@@ -117,6 +117,67 @@ class RainbowSimTest(unittest.TestCase):
         self.assertTrue(p_res["ok"])
         self.assertFalse(p_res["deadlock"])
 
+    def test_missing_jar_and_invalid_argument_types_raise_clear_errors(self) -> None:
+        with self.assertRaises(FileNotFoundError):
+            RainbowClient(jar_path="/nonexistent/path/to/rainbow.jar")
+        with self.assertRaises(TypeError):
+            run_scenario(12345)  # type: ignore[arg-type]
+
+    def test_missing_file_invalid_compare_mode_and_broken_python_policies_raise_cli_error(self) -> None:
+        with self.assertRaises(RainbowCliError):
+            run_scenario(REPO_ROOT / "examples" / "does_not_exist.yaml")
+
+        scenario = REPO_ROOT / "examples" / "windows-balance_set_starvation.yaml"
+        with self.assertRaises(RainbowCliError):
+            compare_policies(scenario, mode="unsupported_mode")
+
+        with self.assertRaises(RainbowCliError):
+            run_scenario(scenario, python_policy=REPO_ROOT / "python" / "does_not_exist.py")
+
+        with self.assertRaises(RainbowCliError) as ctx_syntax:
+            run_scenario(scenario, python_policy_source="def select_next(r, t, c:\n    return 0\n")
+        self.assertIn("SyntaxError", str(ctx_syntax.exception))
+
+        with self.assertRaises(RainbowCliError) as ctx_missing:
+            run_scenario(scenario, python_policy_source="def unrelated(): return 0\n")
+        self.assertIn("select_next", str(ctx_missing.exception))
+
+        with self.assertRaises(RainbowCliError) as ctx_runtime:
+            run_scenario(
+                scenario,
+                python_policy_source="def select_next(ready, tick, ctx):\n    raise RuntimeError('kaboom')\n",
+            )
+        self.assertIn("kaboom", str(ctx_runtime.exception))
+
+    def test_persistent_client_recovers_after_failed_request(self) -> None:
+        valid = REPO_ROOT / "examples" / "scheduler-fifo.yaml"
+        with RainbowClient() as client:
+            with self.assertRaises(RainbowCliError):
+                client.run({"version": "1.0", "processes": []})
+            # Same persistent JVM must stay healthy for subsequent requests
+            res = client.run(valid)
+            self.assertTrue(res["ok"])
+            self.assertFalse(res["deadlock"])
+
+    def test_scenario_builder_unsuccessful_inputs_and_invalid_access_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            ScenarioBuilder.uunifast_periodic([])
+        with self.assertRaises(ValueError):
+            ScenarioBuilder.uunifast_periodic([1, 6])
+        with self.assertRaises(ValueError):
+            ScenarioBuilder.uunifast_periodic([6, 10], target_utilization=0.0)
+        with self.assertRaises(ValueError):
+            ScenarioBuilder.uunifast_periodic([6, 10], horizon=0)
+
+        # Access referencing an undefined resource must be rejected by Rainbow's YAML validator
+        bad_builder = (
+            ScenarioBuilder()
+            .add_process("P1", 0, 4, base_priority=2)
+            .add_access("P1", "MissingResource", 0, 2)
+        )
+        with self.assertRaises(RainbowCliError):
+            run_scenario(bad_builder.to_dict())
+
 
 if __name__ == "__main__":
     unittest.main()

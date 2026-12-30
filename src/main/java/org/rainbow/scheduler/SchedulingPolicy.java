@@ -41,7 +41,7 @@ import org.rainbow.data.*;
  * @author Piero Dalle Pezze
  * @version 1.1
  */
-public interface SchedulingPolicy extends Serializable {
+public interface SchedulingPolicy extends Serializable, AutoCloseable {
 
 	/**
 	 * It executes the process in execution for a time passed as parameter.
@@ -170,6 +170,7 @@ public interface SchedulingPolicy extends Serializable {
 	 * Releases any external resources held by this policy (for example a persistent Python
 	 * worker process used by {@link PythonScriptScheduling}) once simulation execution finishes.
 	 */
+	@Override
 	public default void close() {
 	}
 

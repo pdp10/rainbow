@@ -119,4 +119,101 @@ class RainbowCliTest {
 		assertEquals(0, cmpWithPy.exitCode(), cmpWithPy.stderr());
 		assertTrue(cmpWithPy.stdout().contains("Python: lottery_scheduling.py"));
 	}
+
+	@Test
+	void cliRejectsUnknownOptionsMissingValuesAndInvalidNumericArguments() {
+		CliOutput unknown = invoke(null, "--unknown-flag");
+		assertEquals(1, unknown.exitCode());
+		assertTrue(unknown.stderr().contains("Unknown CLI option"));
+
+		CliOutput missingInput = invoke(null, "--input");
+		assertEquals(1, missingInput.exitCode());
+		assertTrue(missingInput.stderr().contains("Missing value after --input"));
+
+		CliOutput missingCompare = invoke(null, "--headless", "examples/scheduler-fifo.yaml", "--compare");
+		assertEquals(1, missingCompare.exitCode());
+		assertTrue(missingCompare.stderr().contains("Missing value after --compare"));
+
+		CliOutput missingScenario = invoke(null, "--headless");
+		assertEquals(1, missingScenario.exitCode());
+		assertTrue(missingScenario.stderr().contains("Missing scenario YAML path"));
+
+		CliOutput badCores = invoke(null, "--headless", "examples/scheduler-fifo.yaml", "--cores", "not-a-number");
+		assertEquals(1, badCores.exitCode());
+		assertTrue(badCores.stderr().contains("Rainbow CLI error"));
+
+		CliOutput badSlice = invoke(null, "--headless", "examples/scheduler-fifo.yaml", "--timeslice", "abc");
+		assertEquals(1, badSlice.exitCode());
+		assertTrue(badSlice.stderr().contains("Rainbow CLI error"));
+	}
+
+	@Test
+	void cliRejectsMissingFilesInvalidYamlUnsupportedCompareModesAndFormats() {
+		CliOutput missingFile = invoke(null, "--headless", "examples/does-not-exist.yaml");
+		assertEquals(1, missingFile.exitCode());
+		assertTrue(missingFile.stderr().contains("Rainbow CLI error"));
+
+		CliOutput invalidYaml = invoke("version: \"1.0\"\nprocesses: []\n", "--headless", "--input", "-");
+		assertEquals(1, invalidYaml.exitCode());
+		assertTrue(invalidYaml.stderr().contains("Rainbow CLI error"));
+
+		CliOutput badCompare = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml", "--compare", "invalid_mode");
+		assertEquals(1, badCompare.exitCode());
+		assertTrue(badCompare.stderr().contains("Unsupported --compare mode"));
+
+		CliOutput badSingleFormat = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml", "--format", "xml");
+		assertEquals(1, badSingleFormat.exitCode());
+		assertTrue(badSingleFormat.stderr().contains("Unsupported format: xml"));
+
+		CliOutput badCompareFormat = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml", "--compare", "cpu", "--format", "xml");
+		assertEquals(1, badCompareFormat.exitCode());
+		assertTrue(badCompareFormat.stderr().contains("Unsupported format: xml"));
+	}
+
+	@Test
+	void cliRejectsMissingOrBrokenPythonPolicyScripts() throws Exception {
+		CliOutput missingScript = invoke(null,
+				"--headless", "examples/windows-balance_set_starvation.yaml",
+				"--python-policy", "python/examples/custom_policies/does_not_exist.py");
+		assertEquals(1, missingScript.exitCode());
+		assertTrue(missingScript.stderr().contains("Rainbow CLI error"));
+
+		java.nio.file.Path brokenPy = java.nio.file.Files.createTempFile("rainbow-broken-policy-", ".py");
+		try {
+			java.nio.file.Files.writeString(brokenPy, "def select_next(ready, tick, ctx:\n    return 0\n",
+					StandardCharsets.UTF_8);
+			CliOutput syntaxErr = invoke(null,
+					"--headless", "examples/windows-balance_set_starvation.yaml",
+					"--python-policy", brokenPy.toString());
+			assertEquals(1, syntaxErr.exitCode());
+			assertTrue(syntaxErr.stderr().contains("Python policy error"), syntaxErr.stderr());
+		} finally {
+			java.nio.file.Files.deleteIfExists(brokenPy);
+		}
+	}
+
+	@Test
+	void batchStdinHandlesMalformedLinesInvalidModesAndBrokenPythonPoliciesWithoutAbortingStream() {
+		String jsonl = """
+				not valid { json
+				[1, 2, 3]
+				{"cores": 2}
+				{"file":"examples/scheduler-fifo.yaml","compare":"bogus"}
+				{"file":"examples/windows-balance_set_starvation.yaml","pythonPolicySource":"def nope(): pass"}
+				{"file":"examples/scheduler-fifo.yaml"}
+				""";
+		CliOutput res = invoke(jsonl, "--batch-stdin");
+		assertEquals(0, res.exitCode());
+		String[] lines = res.stdout().trim().split("\\R");
+		assertEquals(6, lines.length);
+		assertTrue(lines[0].contains("\"ok\":false"));
+		assertTrue(lines[1].contains("\"ok\":false") && lines[1].contains("JSON object"));
+		assertTrue(lines[2].contains("\"ok\":false") && lines[2].contains("either 'yaml' or 'file'"));
+		assertTrue(lines[3].contains("\"ok\":false") && lines[3].contains("Unsupported --compare mode"));
+		assertTrue(lines[4].contains("\"ok\":false") && lines[4].contains("select_next"));
+		assertTrue(lines[5].contains("\"ok\":true"), "Valid request after errors must still succeed: " + lines[5]);
+	}
 }

@@ -570,4 +570,81 @@ class SchedulerAndICPPTest {
 				"StarTracker", "StarTracker", "StarTracker",
 				"Thruster", "Thruster", "StarTracker", "StarTracker"), npcsTimeline);
 	}
+
+	@Test
+	void windowsAutoBoostCapsVariableHolderAtCeiling15EvenAgainstRealTimeWaiter() {
+		NoPreemptiveResource lock = new NoPreemptiveResource("KernelLock", 1, 24);
+		SimulatedProcess lowVar = new SimulatedProcess("LowVar", 0, 5, 4);
+		lowVar.setSchedulingClass(org.rainbow.data.SchedulingClass.WIN_NORMAL);
+		assertTrue(lowVar.addNewAccessRequest(lock, 0, 3, AccessMode.EXCLUSIVE));
+
+		SimulatedProcess rtWaiter = new SimulatedProcess("RtAudio", 1, 2, 24);
+		rtWaiter.setSchedulingClass(org.rainbow.data.SchedulingClass.WIN_REALTIME);
+		assertTrue(rtWaiter.addNewAccessRequest(lock, 0, 2, AccessMode.EXCLUSIVE));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(lowVar);
+		procs.add(rtWaiter);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(lock);
+
+		Configuration cfg = new Configuration(
+				"Highest Priority First", "Windows NT Priority (32-Level)", procs, resources, 3);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.WINDOWS_AUTOBOOST);
+
+		LinkedList<State> states = new RainbowWindowsAutoBoostScheduler(cfg).run();
+		int maxObservedLowPrio = 0;
+		for (State s : states) {
+			Integer lowPrio = s.getActivePriorities().get(lowVar.getId());
+			if (lowPrio != null) {
+				maxObservedLowPrio = Math.max(maxObservedLowPrio, lowPrio);
+				assertTrue(lowPrio <= RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING,
+						"Variable holder must never cross NT ceiling 15 even when RT waiter (prio 24) blocks");
+			}
+		}
+		assertEquals(RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING, maxObservedLowPrio,
+				"Variable holder should be boosted to exactly ceiling 15 against RT waiter");
+		assertFalse(states.getLast().isDeadlock());
+		assertEquals(2, states.getLast().getTerminated().size());
+	}
+
+	@Test
+	void smpAndProtocolSchedulersRejectNullConfigAndDetectSmpDeadlock() {
+		assertThrows(IllegalArgumentException.class, () -> new RainbowSmpScheduler(null));
+		assertThrows(IllegalArgumentException.class, () -> new RainbowWindowsAutoBoostScheduler(null));
+		assertThrows(IllegalArgumentException.class, () -> new RainbowSRPScheduler(null));
+		assertThrows(IllegalArgumentException.class, () -> new RainbowNPCSScheduler(null));
+
+		Configuration emptySmp = new Configuration(
+				"First In First Out", "First In First Out",
+				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>(), 2);
+		emptySmp.setCpuCores(2);
+		LinkedList<State> emptyStates = new RainbowSmpScheduler(emptySmp).run();
+		assertEquals(1, emptyStates.size());
+		assertFalse(emptyStates.getFirst().isDeadlock());
+
+		// Circular deadlock across 2 SMP cores
+		NoPreemptiveResource r1 = new NoPreemptiveResource("R1", 1, 10);
+		NoPreemptiveResource r2 = new NoPreemptiveResource("R2", 1, 10);
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 5, 5);
+		assertTrue(p1.addNewAccessRequest(r1, 0, 4));
+		assertTrue(p1.addNewAccessRequest(r2, 1, 2));
+		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 5, 5);
+		assertTrue(p2.addNewAccessRequest(r2, 0, 4));
+		assertTrue(p2.addNewAccessRequest(r1, 1, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(p1);
+		procs.add(p2);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(r1);
+		resources.add(r2);
+
+		Configuration deadlockSmp = new Configuration(
+				"First In First Out", "Round Robin", procs, resources, 1);
+		deadlockSmp.setCpuCores(2);
+		LinkedList<State> dlStates = new RainbowSmpScheduler(deadlockSmp).run();
+		assertFalse(dlStates.isEmpty());
+		assertTrue(dlStates.getLast().isDeadlock(), "SMP scheduler must detect circular deadlock");
+	}
 }
