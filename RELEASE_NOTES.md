@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.6] - 2026-12-30
+
+### Changed
+- Removed the embedded package UML diagram image from `README.md` (diagrams remain linked under `doc/uml_class_diagrams/`).
+
+---
+
 ## [4.19.5] - 2026-12-30
 
 ### Changed

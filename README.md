@@ -4,11 +4,11 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-orange.svg)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776ab.svg)
-![Version 4.19.5](https://img.shields.io/badge/Version-4.19.5-2563eb.svg)
+![Version 4.19.6](https://img.shields.io/badge/Version-4.19.6-2563eb.svg)
 
-Rainbow 4.19.5 is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, deadlock prevention and avoidance, and priority-inversion protocols across single-core and SMP multi-core (`1..16` CPUs) systems. It combines an interactive JavaFX 27 desktop workspace (with light/dark themes and 27 languages) with a headless CLI and a zero-dependency Python 3.13+ SDK for automated benchmarking and custom scheduler prototyping.
+Rainbow 4.19.6 is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, deadlock prevention and avoidance, and priority-inversion protocols across single-core and SMP multi-core (`1..16` CPUs) systems. It combines an interactive JavaFX 27 desktop workspace (with light/dark themes and 27 languages) with a headless CLI and a zero-dependency Python 3.13+ SDK for automated benchmarking and custom scheduler prototyping.
 
-![Rainbow 4.19.5 in execution: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
+![Rainbow 4.19.6 in execution: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
 
 ---
 
@@ -61,7 +61,7 @@ Prebuilt archives for Linux, macOS, and Windows are published on the [GitHub Rel
 python3 -W error -m unittest discover -s python/tests -v
 ```
 
-### Launch Rainbow 4.19.5
+### Launch Rainbow 4.19.6
 
 ```bash
 # Desktop GUI (Linux / macOS)
@@ -71,18 +71,18 @@ python3 -W error -m unittest discover -s python/tests -v
 rainbow.bat
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.5-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.6-jar-with-dependencies.jar
 ```
 
 ### Headless CLI Quick Start
 
 ```bash
 # Run a scenario headlessly with diagnostics and full YAML output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.5-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.6-jar-with-dependencies.jar \
   --headless examples/linux-periodic_edf_rt_control.yaml --diagnostics --format yaml
 
 # Benchmark all 45 CPU policies + a custom Python policy
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.5-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.6-jar-with-dependencies.jar \
   --headless examples/realtime-nasa_mars_pathfinder_rms_pi.yaml \
   --compare-cpu --python-policy python/examples/custom_policies/stride_scheduling.py
 ```
@@ -96,8 +96,6 @@ java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.5-jar-with-depe
 - **Python SDK Guide**: [`python/README.md`](python/README.md)
 - **UML Diagrams**: [`doc/uml_class_diagrams/`](doc/uml_class_diagrams/) (Package, Data Model, Scheduler & Assignment, Simulation Engine, JavaFX UI & Docking, and Runtime Sequence)
 - **Release Notes**: [`RELEASE_NOTES.md`](RELEASE_NOTES.md)
-
-![Rainbow 4.19.5 Package Architecture](doc/uml_class_diagrams/UML_Package_Architecture.png)
 
 ---
 
