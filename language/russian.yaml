@@ -159,7 +159,7 @@ words:
   darkTheme: Тёмная
   colorblindPalette: Палитра для дальтоников
   exportCsv: Экспорт статистики (csv)
-  exportGanttPng: Сохранить Gantt (png)
+  exportGanttPng: "Сохранить снимок рабочей области (png)"
   yamlEditor: YAML
   applyYaml: Применить YAML
   dragDropHint: Перетащите .yaml файл для загрузки

@@ -159,7 +159,7 @@ words:
   darkTheme: Dark
   colorblindPalette: Colorblind-Safe Palette
   exportCsv: Export Statistics (csv)
-  exportGanttPng: Save Gantt Snapshot (png)
+  exportGanttPng: "Save Workspace Screenshot (png)"
   yamlEditor: YAML
   applyYaml: Apply YAML
   dragDropHint: Drop .yaml configuration file to load

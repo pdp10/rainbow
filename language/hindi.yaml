@@ -159,7 +159,7 @@ words:
   darkTheme: गहरा
   colorblindPalette: कलरब्लाइंड-सुरक्षित पैलेट
   exportCsv: सांख्यिकी निर्यात (csv)
-  exportGanttPng: टाइमलाइन छवि सहेजें (png)
+  exportGanttPng: "कार्यक्षेत्र स्क्रीनशॉट सहेजें (png)"
   yamlEditor: YAML
   applyYaml: YAML लागू करें
   dragDropHint: लोड करने के लिए .yaml फ़ाइल यहाँ छोड़ें

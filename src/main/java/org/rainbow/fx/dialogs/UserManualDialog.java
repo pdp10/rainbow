@@ -276,7 +276,7 @@ public class UserManualDialog extends Dialog<Void> {
 			} catch (IOException ignored) {
 			}
 		}
-		return "# Rainbow 4.19.1 " + tab.label + "\n\nDocumentation file `" + tab.localPath
+		return "# Rainbow 4.19.2 " + tab.label + "\n\nDocumentation file `" + tab.localPath
 				+ "` is available online at:\n\n[" + tab.remoteUrl + "](" + tab.remoteUrl + ")\n";
 	}
 

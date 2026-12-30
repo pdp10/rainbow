@@ -159,7 +159,7 @@ words:
   darkTheme: 深色
   colorblindPalette: 色盲友好调色板
   exportCsv: 导出统计 (csv)
-  exportGanttPng: 保存甘特图 (png)
+  exportGanttPng: "保存工作区截图 (png)"
   yamlEditor: YAML
   applyYaml: 应用 YAML
   dragDropHint: 拖放 .yaml 配置文件以加载

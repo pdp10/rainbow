@@ -159,7 +159,7 @@ words:
   darkTheme: Ciemny
   colorblindPalette: Paleta dla daltonistów
   exportCsv: Eksportuj statystyki (csv)
-  exportGanttPng: Zapisz wykres Gantta (png)
+  exportGanttPng: "Zapisz zrzut obszaru roboczego (png)"
   yamlEditor: YAML
   applyYaml: Zastosuj YAML
   dragDropHint: Upuść plik .yaml, aby wczytać

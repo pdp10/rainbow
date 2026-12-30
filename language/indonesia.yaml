@@ -159,7 +159,7 @@ words:
   darkTheme: Gelap
   colorblindPalette: Palet Ramah Buta Warna
   exportCsv: Ekspor Statistik (csv)
-  exportGanttPng: Simpan Gantt (png)
+  exportGanttPng: "Simpan Tangkapan Layar Ruang Kerja (png)"
   yamlEditor: YAML
   applyYaml: Terapkan YAML
   dragDropHint: Seret berkas .yaml untuk memuat

@@ -159,7 +159,7 @@ words:
   darkTheme: Escuro
   colorblindPalette: Paleta acessível
   exportCsv: Exportar estatísticas (csv)
-  exportGanttPng: Guardar Gantt (png)
+  exportGanttPng: "Salvar captura da área de trabalho (png)"
   yamlEditor: YAML
   applyYaml: Aplicar YAML
   dragDropHint: Largue um ficheiro .yaml para carregar

@@ -159,7 +159,7 @@ words:
   darkTheme: 다크
   colorblindPalette: 색약 친화 색상
   exportCsv: 통계 내보내기 (csv)
-  exportGanttPng: 간트 차트 저장 (png)
+  exportGanttPng: "작업 영역 스크린샷 저장 (png)"
   yamlEditor: YAML
   applyYaml: YAML 적용
   dragDropHint: .yaml 설정 파일을 끌어다 놓으세요

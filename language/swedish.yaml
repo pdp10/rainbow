@@ -159,7 +159,7 @@ words:
   darkTheme: Mörk
   colorblindPalette: Färgblindanpassad palett
   exportCsv: Exportera statistik (csv)
-  exportGanttPng: Spara Gantt-bild (png)
+  exportGanttPng: "Spara arbetsyte-skärmdump (png)"
   yamlEditor: YAML
   applyYaml: Använd YAML
   dragDropHint: Släpp .yaml-fil för att ladda

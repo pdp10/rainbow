@@ -159,7 +159,7 @@ words:
   darkTheme: Σκοτεινό
   colorblindPalette: Παλέτα προσβασιμότητας
   exportCsv: Εξαγωγή στατιστικών (csv)
-  exportGanttPng: Αποθήκευση Gantt (png)
+  exportGanttPng: "Αποθήκευση στιγμιότυπου χώρου εργασίας (png)"
   yamlEditor: YAML
   applyYaml: Εφαρμογή YAML
   dragDropHint: Αποθέστε αρχείο .yaml για φόρτωση

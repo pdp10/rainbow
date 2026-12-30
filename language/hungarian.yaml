@@ -159,7 +159,7 @@ words:
   darkTheme: Sötét
   colorblindPalette: Színtévesztő paletta
   exportCsv: Statisztika exportálása (csv)
-  exportGanttPng: Gantt mentése (png)
+  exportGanttPng: "Munkaterület képernyőkép mentése (png)"
   yamlEditor: YAML
   applyYaml: YAML alkalmazása
   dragDropHint: Húzzon ide .yaml fájlt a betöltéshez

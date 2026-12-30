@@ -159,7 +159,7 @@ words:
   darkTheme: Koyu
   colorblindPalette: Renk Körlüğüne Uygun Palet
   exportCsv: İstatistikleri Dışa Aktar (csv)
-  exportGanttPng: Zaman Çizelgesi Görüntüsünü Kaydet (png)
+  exportGanttPng: "Çalışma Alanı Ekran Görüntüsünü Kaydet (png)"
   yamlEditor: YAML
   applyYaml: YAML Uygula
   dragDropHint: Yüklemek için .yaml dosyasını buraya sürükleyin

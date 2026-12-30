@@ -159,7 +159,7 @@ words:
   darkTheme: Malhela
   colorblindPalette: Daltonisma paletro
   exportCsv: Eksporti statistikon (csv)
-  exportGanttPng: Konservi Gantt-bildon (png)
+  exportGanttPng: "Konservi ekrankopion de laborspaco (png)"
   yamlEditor: YAML
   applyYaml: Apliki YAML
   dragDropHint: Demetu .yaml-dosieron por ŝargi

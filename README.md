@@ -3,11 +3,11 @@
 [![CI](https://github.com/pdp10/rainbow/actions/workflows/ci.yml/badge.svg)](https://github.com/pdp10/rainbow/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-orange.svg)
-![Version 4.19.1](https://img.shields.io/badge/Version-4.19.1-2563eb.svg)
+![Version 4.19.2](https://img.shields.io/badge/Version-4.19.2-2563eb.svg)
 
-**Rainbow 4.19.1** is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, and priority-inversion protocols (including Immediate Ceiling Priority Protocol — ICPP). It features an interactive **JavaFX 27** desktop interface with a fully dockable workspace, live Execution timeline, Resource assignment cards & graphs, per-process & system KPIs, **Light / Dark / System** themes, and **27 languages**.
+**Rainbow 4.19.2** is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, and priority-inversion protocols (including Immediate Ceiling Priority Protocol — ICPP). It features an interactive **JavaFX 27** desktop interface with a fully dockable workspace, live Execution timeline, Resource assignment cards & graphs, per-process & system KPIs, **Light / Dark / System** themes, and **27 languages**.
 
-![Rainbow 4.19.1 in execution: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
+![Rainbow 4.19.2 in execution: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
 
 ---
 
@@ -43,7 +43,7 @@
 ./mvnw javadoc:javadoc
 ```
 
-### Launch Rainbow 4.19.1
+### Launch Rainbow 4.19.2
 
 ```bash
 # On Linux / macOS:
@@ -53,7 +53,7 @@
 rainbow.bat
 
 # Or directly via Maven / Java:
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.1-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.2-jar-with-dependencies.jar
 ```
 
 ---

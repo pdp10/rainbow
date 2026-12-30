@@ -335,7 +335,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		mniExportYaml = boundMenuItem(Language::getExportYamlOutput, FxIcons.vector("export", 15), e -> exportYamlOutput());
 		mniExportYaml.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
-		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportGanttPng());
+		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportWorkspaceScreenshot());
 
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
 			if (confirmSaveIfDirty()) {
@@ -954,24 +954,23 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private void exportGanttPng() {
-		if (runningGraphPane == null || configuration == null) {
+	private void exportWorkspaceScreenshot() {
+		if (primaryStage == null || configuration == null) {
 			return;
 		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportGanttPng());
-		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportGanttPng(), "*.png"));
-		File chosen = chooser.showSaveDialog(primaryStage);
-		if (chosen == null) {
+		javafx.scene.Node target = (primaryStage.getScene() != null && primaryStage.getScene().getRoot() != null)
+				? primaryStage.getScene().getRoot()
+				: dockWorkspace;
+		if (target == null) {
 			return;
-		}
-		if (!chosen.getName().toLowerCase().endsWith(".png")) {
-			chosen = new File(chosen.getAbsolutePath() + ".png");
 		}
 		try {
-			FxSnapshot.savePng(runningGraphPane, chosen);
-			setStatus(Language.getExportGanttPng() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusSaved());
+			File chosen = FxSnapshot.exportPngWithDialog(
+					target, primaryStage, Language.getExportGanttPng(), "rainbow-workspace");
+			if (chosen != null) {
+				setStatus(Language.getExportGanttPng() + ": " + chosen.getName(),
+						"status-pill-ok", Language.getStatusSaved());
+			}
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
 		}

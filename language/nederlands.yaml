@@ -159,7 +159,7 @@ words:
   darkTheme: Donker
   colorblindPalette: Kleurenblind-palet
   exportCsv: Statistieken exporteren (csv)
-  exportGanttPng: Gantt opslaan (png)
+  exportGanttPng: "Werkruimte-schermafbeelding opslaan (png)"
   yamlEditor: YAML
   applyYaml: YAML toepassen
   dragDropHint: Sleep een .yaml-bestand om te laden

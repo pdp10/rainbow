@@ -159,7 +159,7 @@ words:
   darkTheme: Tối
   colorblindPalette: Bảng màu cho người mù màu
   exportCsv: Xuất thống kê (csv)
-  exportGanttPng: Lưu ảnh dòng thời gian (png)
+  exportGanttPng: "Lưu ảnh chụp không gian làm việc (png)"
   yamlEditor: YAML
   applyYaml: Áp dụng YAML
   dragDropHint: Kéo thả tệp .yaml vào đây để tải

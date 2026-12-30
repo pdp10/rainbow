@@ -159,7 +159,7 @@ words:
   darkTheme: داكن
   colorblindPalette: لوحة ألوان ميسرة
   exportCsv: تصدير الإحصاءات (csv)
-  exportGanttPng: حفظ مخطط جانت (png)
+  exportGanttPng: "حفظ لقطة مساحة العمل (png)"
   yamlEditor: YAML
   applyYaml: تطبيق YAML
   dragDropHint: أسقط ملف .yaml للتحميل

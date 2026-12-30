@@ -159,7 +159,7 @@ words:
   darkTheme: Tumma
   colorblindPalette: Värisokeille sopiva paletti
   exportCsv: Vie tilastot (csv)
-  exportGanttPng: Tallenna Gantt-kuva (png)
+  exportGanttPng: "Tallenna työtilan kuvakaappaus (png)"
   yamlEditor: YAML
   applyYaml: Käytä YAML:ia
   dragDropHint: Pudota .yaml-tiedosto ladataksesi

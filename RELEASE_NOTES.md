@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.2] - 2026-12-30
+
+### Changed
+- **Repurposed `File → Save Workspace Screenshot (png)`**: Replaced the redundant single-plot `Save Gantt Snapshot (png)` menu item with a full-workspace 2× HiDPI lossless PNG capture (`rainbow-workspace.png`) covering the policy bar, all open docked views, and the live status bar — updated across all 27 languages.
+
+---
+
 ## [4.19.1] - 2026-12-30
 
 ### Changed

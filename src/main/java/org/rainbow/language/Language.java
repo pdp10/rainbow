@@ -405,7 +405,7 @@ public final class Language {
 		words.put("darkTheme", "Dark");
 		words.put("colorblindPalette", "Colorblind-Safe Palette");
 		words.put("exportCsv", "Export Statistics (csv)");
-		words.put("exportGanttPng", "Save Gantt Snapshot (png)");
+		words.put("exportGanttPng", "Save Workspace Screenshot (png)");
 		words.put("yamlEditor", "YAML");
 		words.put("applyYaml", "Apply YAML");
 		words.put("dragDropHint", "Drop .yaml configuration file to load");
