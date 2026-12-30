@@ -496,7 +496,15 @@ class SimulationAndStatisticsTest {
 
 		Statistics smpStats = Statistics.fromMultiCoreTimeline(finalState, smpTimeline, null);
 		assertEquals(100.0, smpStats.getCpuUtilizationPercent(), 0.001);
+		assertEquals(0.0, smpStats.getCpuIdlePercent(), 0.001);
+		assertEquals(100.0, smpStats.getCoreLoadBalancePercent(), 0.001);
 		assertEquals(List.of(100.0, 100.0), smpStats.getPerCoreUtilizationPercent());
+		assertEquals(2, smpStats.getCompletedProcesses());
+		assertEquals(2, smpStats.getTotalSimulatedTicks());
+		assertEquals(0, smpStats.getP95WaitingTime());
+		assertEquals(0, smpStats.getP95ResponseTime());
+		assertEquals(2, smpStats.getP95TurnAround());
+		assertEquals(0.0, smpStats.getBlockedWaitRatioPercent(), 0.001);
 		assertEquals(2, smpStats.getContextSwitches());
 		assertEquals(2, smpStats.getTotalMigrations());
 		assertEquals(1.0, smpStats.getJainsFairnessIndex(), 0.001);

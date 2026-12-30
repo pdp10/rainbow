@@ -157,22 +157,29 @@ public final class SimulationYamlExporter {
 		summary.put("deadlock", deadlock);
 		summary.put("throughputPercent", round4(stats.getThroughput()));
 		summary.put("cpuUsagePercent", round4(stats.getCpuUtilizationPercent()));
+		summary.put("cpuIdlePercent", round4(stats.getCpuIdlePercent()));
+		summary.put("coreLoadBalancePercent", round4(stats.getCoreLoadBalancePercent()));
 		List<Double> perCore = new ArrayList<Double>();
 		for (Double u : stats.getPerCoreUtilizationPercent()) {
 			perCore.add(round4(u));
 		}
 		summary.put("perCoreUtilizationPercent", perCore);
+		summary.put("completedProcesses", stats.getCompletedProcesses());
 		summary.put("jainsFairnessIndex", round4(stats.getJainsFairnessIndex()));
 		summary.put("contextSwitches", stats.getContextSwitches());
 		summary.put("totalPreemptions", stats.getTotalPreemptions());
 		summary.put("totalMigrations", stats.getTotalMigrations());
 		summary.put("averageWaitingTime", round4(stats.getAverageWaitingTime()));
+		summary.put("p95WaitingTime", stats.getP95WaitingTime());
 		summary.put("maxWaitingTime", stats.getMaxWaitingTime());
 		summary.put("totalReadyWaitTime", stats.getTotalReadyWaitTime());
 		summary.put("totalBlockedWaitTime", stats.getTotalBlockedWaitTime());
+		summary.put("blockedWaitRatioPercent", round4(stats.getBlockedWaitRatioPercent()));
 		summary.put("averageResponseTime", round4(stats.getAverageResponseTime()));
+		summary.put("p95ResponseTime", stats.getP95ResponseTime());
 		summary.put("maxResponseTime", stats.getMaxResponseTime());
 		summary.put("averageTurnaroundTime", round4(stats.getAverageTurnAround()));
+		summary.put("p95TurnaroundTime", stats.getP95TurnAround());
 		summary.put("averageSlowdown", round4(stats.getAverageSlowdown()));
 		summary.put("maxSlowdown", round4(stats.getMaxSlowdown()));
 		summary.put("deadlinesMet", stats.getDeadlinesMet());

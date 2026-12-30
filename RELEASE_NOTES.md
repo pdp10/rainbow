@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.11.0] - 2026-12-30
+
+### Added
+- **Expanded KPI Analytics Suite (`Statistics`, `SimulationYamlExporter`, `RainbowCli`)**:
+  - **CPU Idle %**, **SMP Core Load Balance %** (Jain's balance across per-core utilization), **P95 Waiting / Response / Turnaround Tail Latencies**, **Lock-Blocked Wait Share %**, and explicit **Completed Process / Simulated Tick counts**.
+- **`Time Breakdown` Stacked Bar Chart (`StatisticsPane`)**: Replaced the redundant grouped Waiting/Response/Turnaround bar chart with a color-coded **`StackedBarChart`** decomposing each process into **CPU Executed** (blue), **Ready Wait** (slate), and **Blocked Wait** (amber) to expose starvation vs. lock contention at a glance.
+
+### Changed
+- **Redesigned Full-Height `Statistics` View**: Removed the top horizontal KPI card strip and moved all aggregate metrics into a clean, scalable **`Summary`** table tab (`Category | Metric | Value | Detail`, one row per KPI), leaving four crisp full-height tabs (**`Summary` | `Processes` | `Time Breakdown` | `Active Priority`**) with `⚙` options tucked neatly onto the tab bar.
+
+---
+
 ## [4.10.5] - 2026-12-30
 
 ### Changed

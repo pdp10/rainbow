@@ -37,9 +37,14 @@ public class Statistics {
 
 	private double throughput = 0;
 	private double cpuUtilizationPercent = 0;
+	private double cpuIdlePercent = 0;
+	private double coreLoadBalancePercent = 100.0;
 	private double averageTurnAround = 0;
+	private int p95TurnAround = -1;
 	private double averageWaitingTime = 0;
+	private int p95WaitingTime = 0;
 	private double averageResponseTime = 0;
+	private int p95ResponseTime = -1;
 	private int maxWaitingTime = 0;
 	private int maxResponseTime = -1;
 	private double averageSlowdown = 0;
@@ -50,6 +55,9 @@ public class Statistics {
 	private int totalMigrations = 0;
 	private int totalReadyWaitTime = 0;
 	private int totalBlockedWaitTime = 0;
+	private double blockedWaitRatioPercent = 0;
+	private int completedProcesses = 0;
+	private int totalSimulatedTicks = 0;
 	private int deadlinesMet = 0;
 	private int deadlinesTotal = 0;
 	private double deadlineHitRatePercent = 0;
@@ -213,6 +221,22 @@ public class Statistics {
 	}
 
 	private void computeAggregates(int totalTicks, List<State> stateTimeline) {
+		this.totalSimulatedTicks = totalTicks;
+		this.cpuIdlePercent = (totalTicks == 0) ? 0.0 : Math.max(0.0, 100.0 - cpuUtilizationPercent);
+		if (perCoreUtilizationPercent.size() > 1) {
+			double coreSum = 0.0;
+			double coreSum2 = 0.0;
+			for (double u : perCoreUtilizationPercent) {
+				coreSum += u;
+				coreSum2 += u * u;
+			}
+			coreLoadBalancePercent = (coreSum2 > 0.0)
+					? Math.max(0.0, Math.min(100.0, 100.0 * (coreSum * coreSum) / (perCoreUtilizationPercent.size() * coreSum2)))
+					: 100.0;
+		} else {
+			coreLoadBalancePercent = 100.0;
+		}
+
 		int completed = 0;
 		int started = 0;
 		int totalWaiting = 0;
@@ -222,10 +246,14 @@ public class Statistics {
 		double sumX = 0.0;
 		double sumX2 = 0.0;
 		int fairnessN = 0;
+		List<Integer> waitSamples = new ArrayList<Integer>(processStatistics.size());
+		List<Integer> respSamples = new ArrayList<Integer>(processStatistics.size());
+		List<Integer> turnSamples = new ArrayList<Integer>(processStatistics.size());
 
 		for (ProcessStatistics stat : processStatistics) {
 			totalWaiting += stat.getWaitingTime();
 			maxWaitingTime = Math.max(maxWaitingTime, stat.getWaitingTime());
+			waitSamples.add(stat.getWaitingTime());
 			totalReadyWaitTime += stat.getReadyWaitTime();
 			totalBlockedWaitTime += stat.getBlockedWaitTime();
 			totalPreemptions += stat.getPreemptions();
@@ -234,10 +262,12 @@ public class Statistics {
 			if (stat.getResponseTime() != -1) {
 				totalResponse += stat.getResponseTime();
 				maxResponseTime = Math.max(maxResponseTime, stat.getResponseTime());
+				respSamples.add(stat.getResponseTime());
 				started++;
 			}
 			if (stat.getTurnAround() != -1) {
 				totalTurnAround += stat.getTurnAround();
+				turnSamples.add(stat.getTurnAround());
 				double sd = stat.getNormalizedTurnAround();
 				if (sd > 0) {
 					totalSlowdown += sd;
@@ -265,6 +295,19 @@ public class Statistics {
 				fairnessN++;
 			}
 		}
+
+		this.completedProcesses = completed;
+		if (!waitSamples.isEmpty()) {
+			p95WaitingTime = percentile95(waitSamples);
+		}
+		if (!respSamples.isEmpty()) {
+			p95ResponseTime = percentile95(respSamples);
+		}
+		if (!turnSamples.isEmpty()) {
+			p95TurnAround = percentile95(turnSamples);
+		}
+		int totalSplitWait = totalReadyWaitTime + totalBlockedWaitTime;
+		blockedWaitRatioPercent = (totalSplitWait > 0) ? (100.0 * totalBlockedWaitTime / totalSplitWait) : 0.0;
 
 		if (!processStatistics.isEmpty()) {
 			averageWaitingTime = (double) totalWaiting / processStatistics.size();
@@ -295,6 +338,85 @@ public class Statistics {
 				}
 			}
 		}
+	}
+
+	private static int percentile95(List<Integer> values) {
+		Collections.sort(values);
+		int idx = (int) Math.ceil(0.95 * values.size()) - 1;
+		return values.get(Math.max(0, Math.min(values.size() - 1, idx)));
+	}
+
+	/**
+	 * Returns aggregate CPU idle percentage ({@code 100 - cpuUtilizationPercent}) across active ticks.
+	 *
+	 * @return CPU idle percentage ({@code 0..100})
+	 */
+	public double getCpuIdlePercent() {
+		return cpuIdlePercent;
+	}
+
+	/**
+	 * Returns SMP core load balance percentage ({@code 0..100}, Jain's fairness over per-core utilization;
+	 * always {@code 100.0} on single-core runs).
+	 *
+	 * @return core load balance percentage
+	 */
+	public double getCoreLoadBalancePercent() {
+		return coreLoadBalancePercent;
+	}
+
+	/**
+	 * Returns 95th-percentile waiting time across active/completed processes.
+	 *
+	 * @return P95 waiting time in ticks
+	 */
+	public int getP95WaitingTime() {
+		return p95WaitingTime;
+	}
+
+	/**
+	 * Returns 95th-percentile response time across started processes, or {@code -1} if none started.
+	 *
+	 * @return P95 response time in ticks, or {@code -1}
+	 */
+	public int getP95ResponseTime() {
+		return p95ResponseTime;
+	}
+
+	/**
+	 * Returns 95th-percentile turnaround time across completed processes, or {@code -1} if none completed.
+	 *
+	 * @return P95 turnaround time in ticks, or {@code -1}
+	 */
+	public int getP95TurnAround() {
+		return p95TurnAround;
+	}
+
+	/**
+	 * Returns the percentage of total waiting time caused by shared-resource lock blocking ({@code 0..100}).
+	 *
+	 * @return blocked wait share percentage
+	 */
+	public double getBlockedWaitRatioPercent() {
+		return blockedWaitRatioPercent;
+	}
+
+	/**
+	 * Returns the count of processes that reached completion.
+	 *
+	 * @return completed process count
+	 */
+	public int getCompletedProcesses() {
+		return completedProcesses;
+	}
+
+	/**
+	 * Returns the total number of simulated ticks covered by this statistics snapshot.
+	 *
+	 * @return simulated tick count
+	 */
+	public int getTotalSimulatedTicks() {
+		return totalSimulatedTicks;
 	}
 
 	/** Returns mean waiting time across active/completed processes.

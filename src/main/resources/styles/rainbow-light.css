@@ -337,3 +337,10 @@
 .button:disabled .fx-vector-icon-accent {
     -fx-opacity: 0.35;
 }
+
+.time-breakdown-chart .default-color0.chart-bar { -fx-bar-fill: #2563eb; }
+.time-breakdown-chart .default-color1.chart-bar { -fx-bar-fill: #94a3b8; }
+.time-breakdown-chart .default-color2.chart-bar { -fx-bar-fill: #f59e0b; }
+.time-breakdown-chart .default-color0.chart-legend-item-symbol { -fx-background-color: #2563eb; }
+.time-breakdown-chart .default-color1.chart-legend-item-symbol { -fx-background-color: #94a3b8; }
+.time-breakdown-chart .default-color2.chart-legend-item-symbol { -fx-background-color: #f59e0b; }
