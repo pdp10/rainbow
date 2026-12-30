@@ -598,4 +598,25 @@ class SimulationAndStatisticsTest {
 		assertEquals(1, okFindings.size());
 		assertEquals(DiagnosticsAnalyzer.Severity.OK, okFindings.get(0).severity());
 	}
+
+	@Test
+	void workloadGeneratorProducesDeterministicValidScenariosForAllPresets() {
+		assertThrows(IllegalArgumentException.class,
+				() -> WorkloadGenerator.generate(null, 1L, 5, 1, 0.8));
+
+		for (WorkloadGenerator.Preset preset : WorkloadGenerator.Preset.values()) {
+			Configuration c1 = WorkloadGenerator.generate(preset, 42L, 6, 2, 0.85);
+			Configuration c2 = WorkloadGenerator.generate(preset, 42L, 6, 2, 0.85);
+			assertEquals(c1.getProcesses().size(), c2.getProcesses().size());
+			assertEquals(c1.getTitle(), c2.getTitle());
+			assertTrue(c1.getProcesses().size() >= 3);
+
+			Simulation sim = new Simulation(c1, null);
+			sim.end();
+			assertTrue(sim.getDuration() > 0);
+			if (preset == WorkloadGenerator.Preset.DEADLOCK_CYCLE) {
+				assertTrue(sim.getCurrentState().isDeadlock(), "Deadlock preset must trigger deadlock");
+			}
+		}
+	}
 }

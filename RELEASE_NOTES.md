@@ -4,6 +4,19 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.14.0] - 2026-12-30
+
+### Added
+- **Enhanced Side-by-Side Visual Policy Diff (`ComparePoliciesDialog`)**:
+  - Added a live color-coded **KPI Delta Table** (`Metric | A | B | Delta (B − A)`) beside the synchronized dual Execution timelines showing green/red improvements across Ticks, CPU Util %, Throughput %, Avg/P95 Wait, Response, Turnaround, Slowdown, Jain's Fairness, Context Switches, Preemptions, Deadlines, and Deadlock status.
+  - Synced cross-process highlighting between Variant A and Variant B timelines and added **Export Diff PNG…**.
+- **Synthetic Workload Generator Wizard (`WorkloadGenerator`, `WorkloadGeneratorDialog`)**:
+  - Accessible via **`File → Generate Workload…`** (`Ctrl/Cmd+G`), offering 6 deterministic, seed-based presets (*CPU-Bound vs. Interactive Mix*, *Real-Time Deadline Suite with Target Utilization U*, *Priority Inversion Stress Test*, *Circular Resource Deadlock*, *Heavy Lock Contention*, and *AI Prefill + Decode Burst*) with live scenario preview.
+- **Interactive Guided OS Labs (`GuidedLabsDialog`)**:
+  - Accessible via **`Help → Guided OS Labs…`** — a non-modal teaching companion with 5 hands-on case studies (*FCFS Convoy Effect*, *Mars Pathfinder Priority Inversion & ICPP*, *Breaking Liu–Layland RMS with EDF*, *Diagnosing a Resource Deadlock*, and *AI Prefill vs. Decode Serving*), each featuring 1-click Baseline load, prediction prompt with revealable explanation, and 1-click Remedy load.
+
+---
+
 ## [4.13.0] - 2026-12-30
 
 ### Added

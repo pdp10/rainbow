@@ -27,6 +27,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -39,6 +40,7 @@ import javafx.stage.Window;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
+import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.language.Language;
 import org.rainbow.simulation.PolicyComparator;
@@ -64,14 +66,19 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	private final boolean darkMode;
 	private List<ComparisonResult> currentResults = List.of();
 
+	private record DeltaRow(String metric, String valA, String valB, String delta, int polarity) {
+	}
+
 	private final ComboBox<String> variantACombo = new ComboBox<String>();
 	private final ComboBox<String> variantBCombo = new ComboBox<String>();
 	private final RunningGraphPane ganttA = new RunningGraphPane();
 	private final RunningGraphPane ganttB = new RunningGraphPane();
+	private final TableView<DeltaRow> deltaTable = new TableView<DeltaRow>();
 	private final Label diffSummaryLabel = new Label();
 	private final Slider syncTickSlider = new Slider(0, 1, 0);
 	private final Label syncTickLabel = new Label("Tick 0");
 	private boolean updatingDiffCombos = false;
+	private String diffHighlightedProc = null;
 	private final ButtonType applyBtnType;
 
 	/**
@@ -109,6 +116,9 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	public ComparePoliciesDialog(Window owner, Configuration baseConfig, boolean darkMode) {
 		this.baseConfig = baseConfig;
 		this.darkMode = darkMode;
+		if (owner != null && owner.getScene() != null) {
+			getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+		}
 		initOwner(owner);
 		setTitle(Language.getComparePolicies());
 		setResizable(true);
@@ -176,6 +186,10 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		ganttB.setCompactMode(true);
 		ganttA.setOnTickClicked(tick -> syncTickSlider.setValue(tick));
 		ganttB.setOnTickClicked(tick -> syncTickSlider.setValue(tick));
+		ganttA.setOnProcessSelected(this::toggleDiffHighlight);
+		ganttB.setOnProcessSelected(this::toggleDiffHighlight);
+
+		setupDeltaTable();
 
 		variantACombo.setPrefWidth(260);
 		variantBCombo.setPrefWidth(260);
@@ -218,12 +232,31 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		VBox.setVgrow(ganttA, Priority.ALWAYS);
 		VBox paneB = new VBox(4, lblB, ganttB);
 		VBox.setVgrow(ganttB, Priority.ALWAYS);
-		SplitPane diffSplit = new SplitPane(paneA, paneB);
-		diffSplit.setOrientation(Orientation.VERTICAL);
-		diffSplit.setDividerPositions(0.5);
-		VBox.setVgrow(diffSplit, Priority.ALWAYS);
+		SplitPane diffTimelines = new SplitPane(paneA, paneB);
+		diffTimelines.setOrientation(Orientation.VERTICAL);
+		diffTimelines.setDividerPositions(0.5);
 
-		VBox diffTabRoot = new VBox(8, diffToolbar, diffSummaryLabel, diffSplit);
+		SplitPane diffMainSplit = new SplitPane(diffTimelines, deltaTable);
+		diffMainSplit.setOrientation(Orientation.HORIZONTAL);
+		diffMainSplit.setDividerPositions(0.66);
+		VBox.setVgrow(diffMainSplit, Priority.ALWAYS);
+
+		Button exportDiffPngBtn = new Button("Export Diff PNG...");
+		exportDiffPngBtn.setFocusTraversable(false);
+		exportDiffPngBtn.setOnAction(e -> {
+			try {
+				FxSnapshot.exportPngWithDialog(
+						diffMainSplit,
+						getDialogPane().getScene() != null ? getDialogPane().getScene().getWindow() : null,
+						"Export Visual Policy Diff as PNG",
+						"rainbow-policy-diff");
+			} catch (IOException ex) {
+				new Alert(Alert.AlertType.ERROR, ex.getMessage(), ButtonType.OK).showAndWait();
+			}
+		});
+		diffToolbar.getChildren().add(exportDiffPngBtn);
+
+		VBox diffTabRoot = new VBox(8, diffToolbar, diffSummaryLabel, diffMainSplit);
 		diffTabRoot.setPadding(new Insets(8));
 
 		TabPane tabs = new TabPane(
@@ -337,9 +370,9 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		if (cfgA == null || cfgB == null) {
 			return;
 		}
-		int durA = populateGantt(ganttA, cfgA);
-		int durB = populateGantt(ganttB, cfgB);
-		int maxDur = Math.max(1, Math.max(durA, durB));
+		DiffRun runA = populateGantt(ganttA, cfgA);
+		DiffRun runB = populateGantt(ganttB, cfgB);
+		int maxDur = Math.max(1, Math.max(runA.duration(), runB.duration()));
 		syncTickSlider.setMax(maxDur);
 		syncTickSlider.setValue(maxDur);
 
@@ -354,6 +387,115 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 					resB.variant(), resB.ticks(), resB.formattedAvgWait(), resB.formattedDeadlines(),
 					dTicks, dWait));
 		}
+		populateDeltaTable(runA, runB);
+	}
+
+	private record DiffRun(int duration, Statistics stats, boolean deadlock) {
+	}
+
+	private void toggleDiffHighlight(String procName) {
+		if (procName == null || procName.equals(diffHighlightedProc)) {
+			diffHighlightedProc = null;
+		} else {
+			diffHighlightedProc = procName;
+		}
+		ganttA.setHighlightedProcess(diffHighlightedProc);
+		ganttB.setHighlightedProcess(diffHighlightedProc);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void setupDeltaTable() {
+		TableColumn<DeltaRow, String> cMetric = new TableColumn<DeltaRow, String>("Metric");
+		cMetric.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().metric()));
+		cMetric.setPrefWidth(120);
+
+		TableColumn<DeltaRow, String> cA = new TableColumn<DeltaRow, String>("A");
+		cA.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().valA()));
+		cA.setPrefWidth(68);
+
+		TableColumn<DeltaRow, String> cB = new TableColumn<DeltaRow, String>("B");
+		cB.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().valB()));
+		cB.setPrefWidth(68);
+
+		TableColumn<DeltaRow, String> cDelta = new TableColumn<DeltaRow, String>("Delta (B - A)");
+		cDelta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().delta()));
+		cDelta.setPrefWidth(92);
+		cDelta.setCellFactory(col -> new TableCell<DeltaRow, String>() {
+			@Override
+			protected void updateItem(String item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null || getTableRow() == null || getTableRow().getItem() == null) {
+					setText(null);
+					setStyle("");
+				} else {
+					setText(item);
+					int pol = getTableRow().getItem().polarity();
+					if (pol > 0) {
+						setStyle("-fx-font-weight: bold; -fx-text-fill: #16a34a;");
+					} else if (pol < 0) {
+						setStyle("-fx-font-weight: bold; -fx-text-fill: #dc2626;");
+					} else {
+						setStyle("-fx-opacity: 0.78;");
+					}
+				}
+			}
+		});
+
+		deltaTable.getColumns().addAll(cMetric, cA, cB, cDelta);
+		deltaTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+	}
+
+	private void populateDeltaTable(DiffRun a, DiffRun b) {
+		if (a == null || b == null || a.stats() == null || b.stats() == null) {
+			deltaTable.getItems().clear();
+			return;
+		}
+		Statistics sa = a.stats();
+		Statistics sb = b.stats();
+		List<DeltaRow> rows = new ArrayList<DeltaRow>();
+		rows.add(intDelta("Total Ticks", a.duration(), b.duration(), false));
+		rows.add(dblDelta("CPU Util %", sa.getCpuUtilizationPercent(), sb.getCpuUtilizationPercent(), "%", true));
+		rows.add(dblDelta("Throughput %", sa.getThroughput(), sb.getThroughput(), "%", true));
+		rows.add(dblDelta("Avg Wait", sa.getAverageWaitingTime(), sb.getAverageWaitingTime(), "t", false));
+		rows.add(intDelta("P95 Wait", sa.getP95WaitingTime(), sb.getP95WaitingTime(), false));
+		rows.add(dblDelta("Avg Response", sa.getAverageResponseTime(), sb.getAverageResponseTime(), "t", false));
+		rows.add(dblDelta("Avg Turnaround", sa.getAverageTurnAround(), sb.getAverageTurnAround(), "t", false));
+		rows.add(dblDelta("Slowdown", sa.getAverageSlowdown(), sb.getAverageSlowdown(), "x", false));
+		rows.add(dblDelta("Jain's Fairness", sa.getJainsFairnessIndex(), sb.getJainsFairnessIndex(), "", true));
+		rows.add(intDelta("Context Switches", sa.getContextSwitches(), sb.getContextSwitches(), false));
+		rows.add(intDelta("Preemptions", sa.getTotalPreemptions(), sb.getTotalPreemptions(), false));
+		if (sa.getDeadlinesTotal() > 0 || sb.getDeadlinesTotal() > 0) {
+			int dMet = sb.getDeadlinesMet() - sa.getDeadlinesMet();
+			rows.add(new DeltaRow("Deadlines Met",
+					sa.getDeadlinesMet() + "/" + sa.getDeadlinesTotal(),
+					sb.getDeadlinesMet() + "/" + sb.getDeadlinesTotal(),
+					dMet == 0 ? "0" : String.format("%+d", dMet),
+					Integer.compare(dMet, 0)));
+		}
+		int dlPol = (a.deadlock() == b.deadlock()) ? 0 : (a.deadlock() ? 1 : -1);
+		rows.add(new DeltaRow("Deadlock",
+				a.deadlock() ? "YES" : "No",
+				b.deadlock() ? "YES" : "No",
+				a.deadlock() == b.deadlock() ? "Same" : (b.deadlock() ? "Regressed" : "Fixed"),
+				dlPol));
+		deltaTable.setItems(FXCollections.observableArrayList(rows));
+	}
+
+	private static DeltaRow intDelta(String metric, int va, int vb, boolean higherIsBetter) {
+		int diff = vb - va;
+		int pol = (diff == 0) ? 0 : ((diff > 0) == higherIsBetter ? 1 : -1);
+		return new DeltaRow(metric, String.valueOf(va), String.valueOf(vb),
+				diff == 0 ? "0" : String.format("%+d", diff), pol);
+	}
+
+	private static DeltaRow dblDelta(String metric, double va, double vb, String suffix, boolean higherIsBetter) {
+		double diff = vb - va;
+		int pol = (Math.abs(diff) < 0.005) ? 0 : ((diff > 0) == higherIsBetter ? 1 : -1);
+		return new DeltaRow(metric,
+				String.format("%.2f%s", va, suffix),
+				String.format("%.2f%s", vb, suffix),
+				Math.abs(diff) < 0.005 ? "0.00" + suffix : String.format("%+.2f%s", diff, suffix),
+				pol);
 	}
 
 	private ComparisonResult findResult(String variant) {
@@ -365,7 +507,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		return null;
 	}
 
-	private static int populateGantt(RunningGraphPane pane, Configuration cfg) {
+	private static DiffRun populateGantt(RunningGraphPane pane, Configuration cfg) {
 		final List<SimulatedProcess> singleTrace = new ArrayList<SimulatedProcess>();
 		final List<List<SimulatedProcess>> multiTrace = new ArrayList<List<SimulatedProcess>>();
 		final List<State> states = new ArrayList<State>();
@@ -406,16 +548,19 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		};
 		Simulation sim = new Simulation(cfg, collector);
 		sim.end();
+		Statistics stats = sim.computeStatistics();
+		State last = sim.getCurrentState();
 		pane.initialize(sim.getEffectiveConfiguration().getProcesses());
 		pane.setTotalDuration(sim.getDuration());
 		pane.updateStateTimeline(states);
+		pane.updateStatistics(stats);
 		if (cfg.getCpuCores() > 1) {
 			pane.updateMultiCoreTimeline(multiTrace);
 		} else {
 			pane.updateTimeline(singleTrace);
 		}
 		pane.setCurrentTick(sim.getDuration());
-		return sim.getDuration();
+		return new DiffRun(sim.getDuration(), stats, last != null && last.isDeadlock());
 	}
 
 	private void exportReport(boolean csv) {

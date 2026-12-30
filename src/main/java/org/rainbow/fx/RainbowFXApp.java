@@ -76,8 +76,10 @@ import org.rainbow.data.RandomConfigurationGenerator;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
+import org.rainbow.fx.dialogs.GuidedLabsDialog;
 import org.rainbow.fx.dialogs.SummaryDialog;
 import org.rainbow.fx.dialogs.UserManualDialog;
+import org.rainbow.fx.dialogs.WorkloadGeneratorDialog;
 import org.rainbow.fx.dock.DockWorkspace;
 import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
 import org.rainbow.fx.views.EventLogPane;
@@ -349,7 +351,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				Platform.exit();
 			}
 		});
-		fileMenu.getItems().addAll(mniNew, mniOpen, mniBrowseExamples, mniExamples, recentMenu, mniSave,
+		MenuItem mniGenerateWorkload = new MenuItem("Generate Workload...", FxIcons.vector("random", 15));
+		mniGenerateWorkload.setAccelerator(new KeyCodeCombination(KeyCode.G, KeyCombination.SHORTCUT_DOWN));
+		mniGenerateWorkload.setOnAction(e -> openWorkloadGenerator());
+		fileMenu.getItems().addAll(mniNew, mniGenerateWorkload, mniOpen, mniBrowseExamples, mniExamples, recentMenu, mniSave,
 				new SeparatorMenuItem(), mniExportYaml, mniExportPng, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
@@ -424,11 +429,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniDevGuide.setOnAction(e -> openHelp(UserManualDialog.DocTab.DEVELOPER_MANUAL));
 		MenuItem mniReleaseNotes = new MenuItem("Release Notes", FxIcons.vector("summary", 15));
 		mniReleaseNotes.setOnAction(e -> openHelp(UserManualDialog.DocTab.RELEASE_NOTES));
+		MenuItem mniGuidedLabs = new MenuItem("Guided OS Labs...", FxIcons.vector("play", 15));
+		mniGuidedLabs.setOnAction(e -> openGuidedLabs());
 		MenuItem mniShortcuts = boundMenuItem(Language::getKeyboardShortcuts, FxIcons.vector("keyboard", 15), e -> showKeyboardShortcuts());
 		mniShortcuts.setAccelerator(new KeyCodeCombination(KeyCode.F1));
 		MenuItem mniAbout = boundMenuItem(() -> Language.getAbout() + RainbowConfig.getApplicationName(),
 				FxIcons.vector("info", 15), e -> new AboutDialog(primaryStage).showAndWait());
-		helpMenu.getItems().addAll(mniDocs, mniDevGuide, mniReleaseNotes, mniShortcuts, new SeparatorMenuItem(), mniAbout);
+		helpMenu.getItems().addAll(mniDocs, mniGuidedLabs, mniDevGuide, mniReleaseNotes, mniShortcuts, new SeparatorMenuItem(), mniAbout);
 
 		return new MenuBar(fileMenu, simMenu, viewsMenu, langMenu, themeMenu, helpMenu);
 	}
@@ -835,6 +842,25 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		Configuration cfg = RandomConfigurationGenerator.generate();
 		loadSimulation(cfg, false);
+	}
+
+	private void openWorkloadGenerator() {
+		if (!confirmSaveIfDirty()) {
+			return;
+		}
+		WorkloadGeneratorDialog.open(primaryStage).ifPresent(cfg -> {
+			loadSimulation(cfg, false);
+			setStatus("Generated: " + cfg.getTitle(), "status-pill-neutral", Language.getStatusLoaded());
+		});
+	}
+
+	private void openGuidedLabs() {
+		GuidedLabsDialog labs = new GuidedLabsDialog(primaryStage, cfg -> {
+			loadSimulation(cfg, true);
+			simEnd();
+			setStatus("Lab loaded: " + cfg.getTitle(), "status-pill-ok", Language.getStatusCompleted());
+		});
+		labs.show();
 	}
 
 	private void openConfigurationFile() {
