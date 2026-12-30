@@ -140,6 +140,9 @@ words:
   userManual: Användarhandbok
   openExternally: Öppna externt
   linuxExamples: Verkliga Linux-fall
+  windowsExamples: Verkliga Windows-fall
+  macosExamples: Verkliga macOS-fall
+  realtimeExamples: Realtids- och säkerhetskritiska
   classicExamples: Klassisk & ICPP
   tickWord: Tick
   ticksUnit: Tick

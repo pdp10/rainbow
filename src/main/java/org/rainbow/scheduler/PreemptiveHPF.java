@@ -80,7 +80,7 @@ public class PreemptiveHPF extends HPF implements Preemptive {
 	@Override
 	public void insert(PCB ready) {
 		PCB running = dispatcher.getCurrentPcb();
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			dispatcher.preemptCurrentPcb();
 			super.insert(running);
 		}

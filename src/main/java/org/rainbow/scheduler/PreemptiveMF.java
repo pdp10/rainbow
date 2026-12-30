@@ -59,7 +59,7 @@ public class PreemptiveMF extends MF implements Preemptive {
 			promoteOrDemoteLevel(ready);
 		}
 		PCB running = dispatcher.getCurrentPcb();
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemption = true;
 			dispatcher.preemptCurrentPcb();
 			Integer runningId = running.getSimulatedProcess().getId();

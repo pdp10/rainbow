@@ -76,7 +76,7 @@ public class RainbowPIScheduler extends RainbowScheduler {
 			schedulingPolicy.refreshPriority(pcb, oldPrio);
 		}
 		signalNextWaitingProcess(resource);
-		if (pcb == currentPcb && newPrio < oldPrio && schedulingPolicy instanceof Preemptive pre) {
+		if (!removingCurrentPcb && pcb == currentPcb && newPrio < oldPrio && schedulingPolicy instanceof Preemptive pre) {
 			PCB candidate = schedulingPolicy.peekReady();
 			if (candidate != null && pre.shouldPreempt(candidate, pcb)) {
 				dispatcher.preemptCurrentPcb();

@@ -165,6 +165,69 @@ public enum SchedulingPolicyType {
 		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
 			return new LinuxUnifiedScheduling(timeSlice);
 		}
+	},
+	/** Microsoft Windows NT 32-level Variable + Real-Time priority dispatcher with Balance Set Manager. */
+	WINDOWS_NT_PRIORITY("Windows NT Priority (32-Level)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new WindowsNTPriorityScheduling(timeSlice);
+		}
+	},
+	/** Microsoft Windows 11 Workstation Foreground quantum boost + EcoQoS Efficiency Mode scheduler. */
+	WINDOWS_11_FOREGROUND_ECOQOS("Windows 11 Foreground / EcoQoS", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new Windows11ForegroundEcoQoSScheduling(timeSlice);
+		}
+	},
+	/** Apple macOS XNU Mach Timeshare scheduler with CPU-usage priority decay. */
+	MACOS_XNU_TIMESHARE("macOS XNU Mach Timeshare", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new MacOSXnuTimeshareScheduling(timeSlice, minPrio);
+		}
+	},
+	/** Apple macOS QoS Unified (XNU Clutch / Grand Central Dispatch) scheduler. */
+	MACOS_QOS_UNIFIED("macOS QoS Unified (XNU Clutch)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new MacOSQoSUnifiedScheduling(timeSlice);
+		}
+	},
+	/** Hard real-time Rate-Monotonic Scheduling (RMS / RMA, shorter period = higher priority). */
+	RATE_MONOTONIC("Rate-Monotonic (RMS)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new RateMonotonicScheduling();
+		}
+	},
+	/** Hard real-time Deadline-Monotonic Scheduling (DMS, shorter relative deadline = higher priority). */
+	DEADLINE_MONOTONIC("Deadline-Monotonic (DMS)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new DeadlineMonotonicScheduling();
+		}
+	},
+	/** Dynamic real-time Least Laxity First (LLF / Least Slack Time) scheduler. */
+	LEAST_LAXITY_FIRST("Least Laxity First (LLF)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new LeastLaxityFirstScheduling();
+		}
+	},
+	/** Safety-critical ARINC 653 Partitioned Time-Triggered (TDMA) temporal-isolation scheduler. */
+	ARINC_653_PARTITIONED("ARINC 653 Partitioned (TDMA)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new Arinc653PartitionedScheduling(timeSlice);
+		}
+	},
+	/** Adaptive Mixed-Criticality Fixed-Priority (HI/LO mode-switch) scheduler. */
+	MIXED_CRITICALITY_FP("Mixed-Criticality FP (HI/LO)", true, false, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new MixedCriticalityScheduling();
+		}
 	};
 
 	private static final Map<String, SchedulingPolicyType> BY_NAME = new LinkedHashMap<>();

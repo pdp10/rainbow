@@ -50,6 +50,9 @@ public class RainbowScheduler extends Scheduler {
 	/** Last process executed on this CPU (used to charge context-switch overhead). */
 	protected PCB lastExecutedPcb = null;
 
+	/** True while {@link ProcessDispatcher#removeCurrentPcb()} is executing so release hooks avoid double-enqueue. */
+	protected boolean removingCurrentPcb = false;
+
 	class ProcessDispatcher implements ProcessDispatcherInterface {
 
 		@Override
@@ -91,15 +94,36 @@ public class RainbowScheduler extends Scheduler {
 
 		@Override
 		public void removeCurrentPcb() {
-			if (eventTable[EVENT_TERMINATE_PROCESS] == 0) {
-				handleProcessTerminationEvent();
+			removingCurrentPcb = true;
+			try {
+				if (eventTable[EVENT_TERMINATE_PROCESS] == 0) {
+					handleProcessTerminationEvent();
+				}
+				if (eventTable[EVENT_RELEASE_RESOURCE] == 0) {
+					releaseResource(currentPcb);
+				}
+				resetProcessEvents();
+				currentPcb = null;
+			} finally {
+				removingCurrentPcb = false;
 			}
-			if (eventTable[EVENT_RELEASE_RESOURCE] == 0) {
-				releaseResource(currentPcb);
-			}
-			resetProcessEvents();
-			currentPcb = null;
 		}
+
+		@Override
+		public boolean canPreemptCurrent(PCB candidate) {
+			return isPreemptionPermitted(candidate);
+		}
+	}
+
+	/**
+	 * Hook allowing concurrency-protocol subclasses (such as SRP and NPCS) to defer
+	 * preemption while a lock holder executes inside a protected critical section.
+	 *
+	 * @param candidate arriving or woken ready process requesting preemption
+	 * @return {@code true} if preemption of {@link #currentPcb} is allowed
+	 */
+	protected boolean isPreemptionPermitted(PCB candidate) {
+		return true;
 	}
 
 	/**
@@ -236,7 +260,8 @@ public class RainbowScheduler extends Scheduler {
 					}
 				}
 				if (schedulingPolicy instanceof Preemptive pre && schedulingPolicy.peekReady() != null
-						&& pre.shouldPreempt(schedulingPolicy.peekReady(), extracted)) {
+						&& pre.shouldPreempt(schedulingPolicy.peekReady(), extracted)
+						&& isPreemptionPermitted(schedulingPolicy.peekReady())) {
 					schedulingPolicy.insert(extracted);
 					extracted = schedulingPolicy.extract();
 				}

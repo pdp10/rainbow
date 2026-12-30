@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: macOS GCD QoS Unified (XNU Clutch) on Apple Silicon 4-Core SMP
+  category: macOS XNU / SMP Real-World
+  description: >-
+    Models an Apple Silicon 4-core layout (P-cores 0-1, E-cores 2-3 via cpuAffinity) under
+    the XNU Clutch QoS scheduler. WindowServer (User-Interactive) and XcodeCompile
+    (User-Initiated) get tight Clutch bucket virtual deadlines on P-cores while SpotlightIndex
+    and TimeMachine (Utility/Background) progress starvation-free on E-cores.
+schedulingPolicy: macOS QoS Unified (XNU Clutch)
+assignmentPolicy: macOS os_unfair_lock (QoS)
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+cpuCores: 4
+processes:
+- name: WindowServer
+  activationTime: 0
+  executionTime: 6
+  basePriority: 22
+  schedulingClass: MAC_USER_INTERACTIVE
+  deadline: 8
+  cpuAffinity: [0, 1]
+- name: XcodeCompile
+  activationTime: 0
+  executionTime: 10
+  basePriority: 14
+  schedulingClass: MAC_USER_INITIATED
+  cpuAffinity: [0, 1]
+- name: PhotosExport
+  activationTime: 1
+  executionTime: 8
+  basePriority: 4
+  schedulingClass: MAC_UTILITY
+  cpuAffinity: [0, 1, 2, 3]
+- name: SpotlightIndex
+  activationTime: 0
+  executionTime: 8
+  basePriority: -10
+  schedulingClass: MAC_BACKGROUND
+  cpuAffinity: [2, 3]
+- name: TimeMachine
+  activationTime: 2
+  executionTime: 6
+  basePriority: -12
+  schedulingClass: MAC_BACKGROUND
+  cpuAffinity: [2, 3]
+resources: []
+accesses: []

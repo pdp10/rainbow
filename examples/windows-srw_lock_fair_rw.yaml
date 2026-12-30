@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Windows Slim Reader/Writer (SRW) Lock Fair Alternating Contention
+  category: Windows Synchronization / Real-World
+  description: >-
+    Illustrates Windows SRW Lock (AcquireSRWLockShared / AcquireSRWLockExclusive) on a
+    2-core SMP system: concurrent SHARED readers execute in parallel while fair
+    alternating reader-batch / writer handoff prevents starvation for both RegistryWriter
+    and queued readers.
+schedulingPolicy: Windows NT Priority (32-Level)
+assignmentPolicy: Windows SRW Lock (Fair RW)
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 2
+processes:
+- name: RegReaderA
+  activationTime: 0
+  executionTime: 6
+  basePriority: 8
+  schedulingClass: WIN_NORMAL
+- name: RegReaderB
+  activationTime: 0
+  executionTime: 6
+  basePriority: 8
+  schedulingClass: WIN_NORMAL
+- name: RegistryWriter
+  activationTime: 1
+  executionTime: 5
+  basePriority: 9
+  schedulingClass: WIN_NORMAL
+- name: RegReaderC
+  activationTime: 2
+  executionTime: 4
+  basePriority: 8
+  schedulingClass: WIN_NORMAL
+resources:
+- name: RegistryHiveSRW
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 15
+accesses:
+- processName: RegReaderA
+  resourceName: RegistryHiveSRW
+  requestTime: 0
+  requestDuration: 4
+  mode: READ
+- processName: RegReaderB
+  resourceName: RegistryHiveSRW
+  requestTime: 0
+  requestDuration: 4
+  mode: READ
+- processName: RegistryWriter
+  resourceName: RegistryHiveSRW
+  requestTime: 0
+  requestDuration: 3
+  mode: WRITE
+- processName: RegReaderC
+  resourceName: RegistryHiveSRW
+  requestTime: 0
+  requestDuration: 2
+  mode: READ

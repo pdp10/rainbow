@@ -140,6 +140,9 @@ words:
   userManual: Manual de usuario
   openExternally: Abrir externamente
   linuxExamples: Casos reales de Linux
+  windowsExamples: Casos reales de Windows
+  macosExamples: Casos reales de macOS
+  realtimeExamples: Tiempo real y sistemas críticos
   classicExamples: Clásicos e ICPP
   tickWord: Paso
   ticksUnit: Pasos

@@ -310,17 +310,23 @@ public abstract class Scheduler {
 	}
 
 	private String buildDefaultDecisionReason(SimulatedProcess runningProcess) {
+		String note = (schedulingPolicy != null) ? schedulingPolicy.getStatusNote() : "";
+		String base;
 		if (runningProcess != null) {
 			String reason = schedulingPolicyName + " -> " + runningProcess.getName()
 					+ " (prio " + currentPcb.getActivePriority();
 			if (currentPcb.getActivePriority() > runningProcess.getInitialPriority()) {
 				reason += ", boosted from " + runningProcess.getInitialPriority();
+			} else if (currentPcb.getActivePriority() < runningProcess.getInitialPriority()) {
+				reason += ", decayed from " + runningProcess.getInitialPriority();
 			}
-			return reason + ")";
+			base = reason + ")";
+		} else {
+			base = (schedulingPolicy != null && schedulingPolicy.size() > 0)
+					? schedulingPolicyName + " awaiting dispatch"
+					: "CPU idle (no ready processes)";
 		}
-		return (schedulingPolicy != null && schedulingPolicy.size() > 0)
-				? schedulingPolicyName + " awaiting dispatch"
-				: "CPU idle (no ready processes)";
+		return (note != null && !note.isEmpty()) ? (base + " | " + note) : base;
 	}
 
 	/* RESOURCE ALLOCATION */
@@ -440,7 +446,7 @@ public abstract class Scheduler {
 			PCB waiting = pcbTable.get(nextRequest.getId());
 			if (waiting != null) {
 				onProcessWoken(waiting);
-				schedulingPolicy.insert(waiting);
+				schedulingPolicy.onWakeup(waiting);
 			}
 		}
 	}

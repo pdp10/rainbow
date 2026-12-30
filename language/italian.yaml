@@ -140,6 +140,9 @@ words:
   userManual: Manuale utente
   openExternally: Apri esternamente
   linuxExamples: Casi reali Linux
+  windowsExamples: Casi reali Windows
+  macosExamples: Casi reali macOS
+  realtimeExamples: Tempo reale e sistemi critici
   classicExamples: Classici e ICPP
   tickWord: Tick
   ticksUnit: Tick

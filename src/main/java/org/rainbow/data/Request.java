@@ -66,6 +66,12 @@ public class Request implements Serializable {
 	/** Scaled CFS/EEVDF virtual runtime at the instant of blocking. */
 	private long virtualRuntime;
 
+	/** Effective absolute deadline of the requesting process at the instant of blocking. */
+	private int absoluteDeadline;
+
+	/** Scheduling class / QoS tier of the requesting process at the instant of blocking. */
+	private SchedulingClass schedulingClass = SchedulingClass.AUTO;
+
 	/**
 	 * It creates a request of a process.
 	 * 
@@ -80,6 +86,8 @@ public class Request implements Serializable {
 		executedTime = process.getExecutedTime();
 		remainingTime = process.getRemainingTime();
 		virtualRuntime = process.getVirtualRuntime();
+		absoluteDeadline = process.getSimulatedProcess().getEffectiveAbsoluteDeadline();
+		schedulingClass = process.getSchedulingClass();
 	}
 
 	/**
@@ -144,5 +152,23 @@ public class Request implements Serializable {
 	 */
 	public long getVirtualRuntime() {
 		return virtualRuntime;
+	}
+
+	/**
+	 * Returns the effective absolute deadline of the requesting process when it blocked.
+	 *
+	 * @return effective absolute deadline tick
+	 */
+	public int getAbsoluteDeadline() {
+		return absoluteDeadline;
+	}
+
+	/**
+	 * Returns the scheduling class / QoS tier of the requesting process when it blocked.
+	 *
+	 * @return scheduling class (never {@code null})
+	 */
+	public SchedulingClass getSchedulingClass() {
+		return schedulingClass != null ? schedulingClass : SchedulingClass.AUTO;
 	}
 }

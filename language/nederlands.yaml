@@ -140,6 +140,9 @@ words:
   userManual: Gebruikershandleiding
   openExternally: Extern openen
   linuxExamples: Linux-praktijkcases
+  windowsExamples: Windows-praktijkcases
+  macosExamples: macOS-praktijkcases
+  realtimeExamples: Realtime & veiligheidskritisch
   classicExamples: Klassiek & ICPP
   tickWord: Tik
   ticksUnit: Tikken

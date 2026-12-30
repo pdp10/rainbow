@@ -381,6 +381,9 @@ public final class Language {
 		words.put("userManual", "User Manual");
 		words.put("openExternally", "Open Externally");
 		words.put("linuxExamples", "Linux Real-World");
+		words.put("windowsExamples", "Windows Real-World");
+		words.put("macosExamples", "macOS Real-World");
+		words.put("realtimeExamples", "Real-Time & Safety-Critical");
 		words.put("classicExamples", "Classic & ICPP");
 		words.put("tickWord", "Tick");
 		words.put("ticksUnit", "Ticks");
@@ -843,6 +846,15 @@ public final class Language {
 	/** Returns localized Linux real-world examples submenu label.
 	 * @return localized text */
 	public static String getLinuxExamples() { return word("linuxExamples"); }
+	/** Returns localized Windows real-world examples submenu label.
+	 * @return localized text */
+	public static String getWindowsExamples() { return word("windowsExamples"); }
+	/** Returns localized macOS real-world examples submenu label.
+	 * @return localized text */
+	public static String getMacosExamples() { return word("macosExamples"); }
+	/** Returns localized real-time &amp; safety-critical examples submenu label.
+	 * @return localized text */
+	public static String getRealtimeExamples() { return word("realtimeExamples"); }
 	/** Returns localized classic &amp; ICPP examples submenu label.
 	 * @return localized text */
 	public static String getClassicExamples() { return word("classicExamples"); }

@@ -23,8 +23,8 @@ public final class PolicyComparator {
 		CPU_POLICIES("Compare CPU Scheduling Policies"),
 		/** Compares all resource assignment policies using current CPU scheduler and protocol. */
 		ASSIGNMENT_POLICIES("Compare Resource Assignment Policies"),
-		/** Compares None vs ICPP vs Linux Priority Inheritance (rt_mutex). */
-		LOCK_PROTOCOLS("Compare Lock Protocols (None vs ICPP vs PI)"),
+		/** Compares None, ICPP, PI, Windows AutoBoost, SRP, and NPCS lock protocols. */
+		LOCK_PROTOCOLS("Compare Lock Protocols (ICPP / PI / AutoBoost / SRP / NPCS)"),
 		/** Compares SMP scaling across 1, 2, 4, and 8 CPU cores. */
 		SMP_SCALING("Compare Multi-Core Scaling (1, 2, 4, 8 Cores)");
 

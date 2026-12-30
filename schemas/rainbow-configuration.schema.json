@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-configuration.schema.json",
-  "title": "Rainbow 4.0.0 Simulation Configuration",
+  "title": "Rainbow 4.1.0 Simulation Configuration",
   "description": "Schema for Rainbow OS scheduling, resource allocation, SMP multi-core, and Linux real-time scenario configurations in YAML format.",
   "type": "object",
   "required": [
@@ -56,7 +56,16 @@
         "Linux SCHED_FIFO (Real-Time)",
         "Linux SCHED_RR (Real-Time)",
         "Linux SCHED_DEADLINE (EDF)",
-        "Linux Unified (RT + CFS)"
+        "Linux Unified (RT + CFS)",
+        "Windows NT Priority (32-Level)",
+        "Windows 11 Foreground / EcoQoS",
+        "macOS XNU Mach Timeshare",
+        "macOS QoS Unified (XNU Clutch)",
+        "Rate-Monotonic (RMS)",
+        "Deadline-Monotonic (DMS)",
+        "Least Laxity First (LLF)",
+        "ARINC 653 Partitioned (TDMA)",
+        "Mixed-Criticality FP (HI/LO)"
       ],
       "description": "CPU scheduling algorithm."
     },
@@ -69,7 +78,11 @@
         "CFS Fair (Lowest Executed Time)",
         "Shortest Remaining Time First",
         "Reader-Preferring RW",
-        "Writer-Preferring RW"
+        "Writer-Preferring RW",
+        "Windows SRW Lock (Fair RW)",
+        "macOS os_unfair_lock (QoS)",
+        "macOS XNU QoS RW Lock",
+        "EDF (Earliest Deadline First)"
       ],
       "description": "Blocked resource wakeup assignment policy."
     },
@@ -83,7 +96,10 @@
       "enum": [
         "NONE",
         "ICPP",
-        "PRIORITY_INHERITANCE"
+        "PRIORITY_INHERITANCE",
+        "WINDOWS_AUTOBOOST",
+        "SRP",
+        "NPCS"
       ],
       "default": "NONE",
       "description": "Resource lock protocol."
@@ -157,7 +173,21 @@
               "SCHED_RR",
               "RR",
               "SCHED_DEADLINE",
-              "DEADLINE"
+              "DEADLINE",
+              "WIN_REALTIME",
+              "WIN_FOREGROUND",
+              "WIN_NORMAL",
+              "WIN_ECOQOS",
+              "MAC_TIME_CONSTRAINT",
+              "MAC_USER_INTERACTIVE",
+              "MAC_USER_INITIATED",
+              "MAC_UTILITY",
+              "MAC_BACKGROUND",
+              "RT_HI_CRIT",
+              "RT_LO_CRIT",
+              "RT_PARTITION_A",
+              "RT_PARTITION_B",
+              "RT_PARTITION_C"
             ]
           },
           "deadline": {

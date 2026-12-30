@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Satellite Attitude Control with EDF, Stack Resource Policy (SRP) & LLF
+  category: Real-Time / Aerospace
+  description: >-
+    Models a spacecraft attitude-control computer running Earliest Deadline First (EDF)
+    with Baker's Stack Resource Policy (SRP) and EDF resource wakeup on a shared
+    ReactionWheelBus. StarTracker (deadline 14) acquires the bus first; SRP raises the
+    system ceiling to defer ThrusterControl preemption until release, guaranteeing zero
+    deadlock and single blocking. Open Compare Policies to benchmark EDF vs LLF and RMS.
+schedulingPolicy: Linux SCHED_DEADLINE (EDF)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 1
+concurrencyProtocol: SRP
+processes:
+- name: StarTracker
+  activationTime: 0
+  executionTime: 6
+  basePriority: 8
+  schedulingClass: DEADLINE
+  deadline: 14
+- name: ThrusterControl
+  activationTime: 2
+  executionTime: 3
+  basePriority: 25
+  schedulingClass: DEADLINE
+  deadline: 8
+- name: SolarTelemetry
+  activationTime: 3
+  executionTime: 4
+  basePriority: 14
+  schedulingClass: DEADLINE
+  deadline: 11
+resources:
+- name: ReactionWheelBus
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 25
+accesses:
+- processName: StarTracker
+  resourceName: ReactionWheelBus
+  requestTime: 1
+  requestDuration: 3
+- processName: ThrusterControl
+  resourceName: ReactionWheelBus
+  requestTime: 0
+  requestDuration: 2

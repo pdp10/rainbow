@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: macOS Core Audio Time-Constraint Real-Time Deadlines
+  category: macOS XNU / Real-World
+  description: >-
+    Models macOS Core Audio THREAD_TIME_CONSTRAINT_POLICY periodic audio buffers (period 8,
+    deadline 4) strictly preempting User-Initiated DAW UI and Background iCloud sync under
+    macOS QoS Unified (XNU Clutch) over a 24-tick periodic horizon.
+schedulingPolicy: macOS QoS Unified (XNU Clutch)
+assignmentPolicy: macOS os_unfair_lock (QoS)
+timeSlice: 2
+concurrencyProtocol: NONE
+periodicHorizon: 24
+processes:
+- name: CoreAudioIO
+  activationTime: 0
+  executionTime: 2
+  basePriority: 35
+  schedulingClass: MAC_TIME_CONSTRAINT
+  deadline: 4
+  period: 8
+- name: LogicProUI
+  activationTime: 0
+  executionTime: 10
+  basePriority: 15
+  schedulingClass: MAC_USER_INITIATED
+- name: iCloudSync
+  activationTime: 1
+  executionTime: 8
+  basePriority: -10
+  schedulingClass: MAC_BACKGROUND
+resources: []
+accesses: []

@@ -414,6 +414,156 @@ class SchedulingPoliciesTest {
 		assertEquals(List.of("CfsJob", "RtJob", "RtJob", "CfsJob", "CfsJob", "IdleJob", "IdleJob"), timeline);
 	}
 
+	@Test
+	void windowsNtPriorityAppliesBalanceSetStarvationRescueAndRtPreemption() {
+		SimulatedProcess workerA = new SimulatedProcess("WorkerA", 0, 8, 10);
+		workerA.setSchedulingClass(SchedulingClass.WIN_NORMAL);
+		SimulatedProcess low = new SimulatedProcess("LowIdx", 0, 3, 4);
+		low.setSchedulingClass(SchedulingClass.WIN_NORMAL);
+		SimulatedProcess rt = new SimulatedProcess("RtAudio", 2, 2, 20);
+		rt.setSchedulingClass(SchedulingClass.WIN_REALTIME);
+
+		List<String> timeline = runTimeline("Windows NT Priority (32-Level)", 2, workerA, low, rt);
+		// RT audio preempts at t=2..4; after starvation threshold (>= 6 ticks), LowIdx gets Balance Set boost to prio 15
+		assertEquals("RtAudio", timeline.get(2));
+		assertEquals("RtAudio", timeline.get(3));
+		int firstLow = timeline.indexOf("LowIdx");
+		int lastWorkerA = timeline.lastIndexOf("WorkerA");
+		assertTrue(firstLow > 0 && firstLow < lastWorkerA,
+				"Balance Set Manager should rescue LowIdx before WorkerA exhausts all CPU: " + timeline);
+	}
+
+	@Test
+	void windows11ForegroundGetsExtendedQuantumAndEcoQoSIsCapped() {
+		SimulatedProcess fg = new SimulatedProcess("FgApp", 0, 6, 8);
+		fg.setSchedulingClass(SchedulingClass.WIN_FOREGROUND);
+		SimulatedProcess eco = new SimulatedProcess("EcoBg", 0, 4, 10);
+		eco.setSchedulingClass(SchedulingClass.WIN_ECOQOS);
+
+		// Even though EcoBg has basePriority 10, EcoQoS caps it at <= 4 while FgApp gets prio 9 & 3x quantum
+		List<String> timeline = runTimeline("Windows 11 Foreground / EcoQoS", 2, fg, eco);
+		assertEquals(List.of("FgApp", "FgApp", "FgApp", "FgApp", "FgApp", "FgApp",
+				"EcoBg", "EcoBg", "EcoBg", "EcoBg"), timeline);
+	}
+
+	@Test
+	void macosXnuMachTimeshareDecaysCpuHogPriorityInFavorOfInteractiveTask() {
+		SimulatedProcess hog = new SimulatedProcess("CpuHog", 0, 8, 12);
+		SimulatedProcess ui = new SimulatedProcess("UiApp", 2, 4, 12);
+
+		List<String> timeline = runTimeline("macOS XNU Mach Timeshare", 2, hog, ui);
+		// CpuHog burns 2 ticks -> cpuUsage=2 -> priority decays from 12 to 11; UiApp arrives at t=2 at prio 12 and runs immediately
+		assertEquals("CpuHog", timeline.get(0));
+		assertEquals("CpuHog", timeline.get(1));
+		assertEquals("UiApp", timeline.get(2));
+		assertEquals("UiApp", timeline.get(3));
+	}
+
+	@Test
+	void macosQoSUnifiedEnforcesTimeConstraintAndClutchQosOrdering() {
+		SimulatedProcess bg = new SimulatedProcess("BgSync", 0, 4, -10);
+		bg.setSchedulingClass(SchedulingClass.MAC_BACKGROUND);
+		SimulatedProcess ui = new SimulatedProcess("UiAnim", 0, 4, 22);
+		ui.setSchedulingClass(SchedulingClass.MAC_USER_INTERACTIVE);
+		SimulatedProcess audio = new SimulatedProcess("CoreAudio", 1, 2, 35);
+		audio.setSchedulingClass(SchedulingClass.MAC_TIME_CONSTRAINT);
+		audio.setRelativeDeadline(4);
+
+		List<String> timeline = runTimeline("macOS QoS Unified (XNU Clutch)", 2, bg, ui, audio);
+		// t=0: UiAnim starts ahead of BgSync; t=1..3: CoreAudio preempts; BgSync completes cleanly
+		assertEquals("UiAnim", timeline.get(0));
+		assertEquals("CoreAudio", timeline.get(1));
+		assertEquals("CoreAudio", timeline.get(2));
+		assertEquals(10, timeline.size());
+	}
+
+	@Test
+	void rateMonotonicAndDeadlineMonotonicPrioritizeByPeriodAndRelativeDeadline() {
+		SimulatedProcess slowPeriod = new SimulatedProcess("Slow", 0, 4, 20);
+		slowPeriod.setPeriod(20);
+		slowPeriod.setRelativeDeadline(20);
+		SimulatedProcess fastPeriod = new SimulatedProcess("Fast", 1, 2, 5);
+		fastPeriod.setPeriod(8);
+		fastPeriod.setRelativeDeadline(8);
+
+		// RMS ignores higher basePriority of Slow and strictly favors Fast (period 8 < 20)
+		List<String> rmsTimeline = runTimeline("Rate-Monotonic (RMS)", 1, slowPeriod, fastPeriod);
+		assertEquals(List.of("Slow", "Fast", "Fast", "Slow", "Slow", "Slow"), rmsTimeline);
+
+		// DMS: equal period (12) but constrained deadline (4 < 10)
+		SimulatedProcess looseDl = new SimulatedProcess("Loose", 0, 4, 20);
+		looseDl.setPeriod(12);
+		looseDl.setRelativeDeadline(10);
+		SimulatedProcess tightDl = new SimulatedProcess("Tight", 1, 2, 5);
+		tightDl.setPeriod(12);
+		tightDl.setRelativeDeadline(4);
+
+		List<String> dmsTimeline = runTimeline("Deadline-Monotonic (DMS)", 1, looseDl, tightDl);
+		assertEquals(List.of("Loose", "Tight", "Tight", "Loose", "Loose", "Loose"), dmsTimeline);
+	}
+
+	@Test
+	void leastLaxityFirstPreemptsDynamicallyAsWaitingSlackDrops() {
+		SimulatedProcess a = new SimulatedProcess("TaskA", 0, 3, 5);
+		a.setRelativeDeadline(6); // initial laxity at t=0: 6 - 3 = 3
+		SimulatedProcess b = new SimulatedProcess("TaskB", 0, 4, 5);
+		b.setRelativeDeadline(8); // initial laxity at t=0: 8 - 4 = 4 -> at t=2 laxity becomes (8-2)-4=2 < 3 -> preempts!
+
+		List<String> llfTimeline = runTimeline("Least Laxity First (LLF)", 1, a, b);
+		assertEquals(7, llfTimeline.size());
+		assertEquals("TaskA", llfTimeline.get(0));
+		assertEquals("TaskA", llfTimeline.get(1));
+		assertEquals("TaskB", llfTimeline.get(2));
+	}
+
+	@Test
+	void arinc653PartitionedEnforcesStrictTemporalIsolationWindows() {
+		SimulatedProcess partA = new SimulatedProcess("PartA", 0, 2, 20);
+		partA.setSchedulingClass(SchedulingClass.RT_PARTITION_A);
+		SimulatedProcess partB = new SimulatedProcess("PartB", 0, 2, 10);
+		partB.setSchedulingClass(SchedulingClass.RT_PARTITION_B);
+		SimulatedProcess partC = new SimulatedProcess("PartC", 0, 2, 5);
+		partC.setSchedulingClass(SchedulingClass.RT_PARTITION_C);
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(List.of(partA, partB, partC));
+		Configuration cfg = new Configuration(
+				"First In First Out", "ARINC 653 Partitioned (TDMA)", procs, new ArrayList<Resource>(), 3);
+		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		List<String> tickByTick = new ArrayList<>();
+		for (State s : states) {
+			for (int t = 0; t < s.getDuration(); t++) {
+				tickByTick.add(s.getRunning() != null ? s.getRunning().getName() : "IDLE");
+			}
+		}
+		// Window=3: t=0..1 PartA, t=2 IDLE (temporal isolation!), t=3..4 PartB, t=5 IDLE, t=6..7 PartC
+		assertEquals("PartA", tickByTick.get(0));
+		assertEquals("PartA", tickByTick.get(1));
+		assertEquals("IDLE", tickByTick.get(2));
+		assertEquals("PartB", tickByTick.get(3));
+		assertEquals("PartB", tickByTick.get(4));
+		assertEquals("IDLE", tickByTick.get(5));
+		assertEquals("PartC", tickByTick.get(6));
+		assertEquals("PartC", tickByTick.get(7));
+	}
+
+	@Test
+	void mixedCriticalitySwitchesToHiCritModeOnBudgetOverrunAndShedsLoCritTasks() {
+		SimulatedProcess hiMain = new SimulatedProcess("FlightCtrl", 0, 5, 20);
+		hiMain.setSchedulingClass(SchedulingClass.RT_HI_CRIT);
+		hiMain.setRuntimeBudget(2); // overruns at t=2 -> triggers HI-CRIT mode!
+
+		SimulatedProcess loHighPrio = new SimulatedProcess("Telemetry", 1, 3, 18);
+		loHighPrio.setSchedulingClass(SchedulingClass.RT_LO_CRIT);
+
+		SimulatedProcess hiSecond = new SimulatedProcess("Radar", 2, 2, 12);
+		hiSecond.setSchedulingClass(SchedulingClass.RT_HI_CRIT);
+
+		List<String> timeline = runTimeline("Mixed-Criticality FP (HI/LO)", 1, hiMain, loHighPrio, hiSecond);
+		// In HI-CRIT mode triggered at t=2, Radar (HI-CRIT, prio 12) MUST run before Telemetry (LO-CRIT, prio 18)!
+		assertEquals(List.of("FlightCtrl", "FlightCtrl", "FlightCtrl", "FlightCtrl", "FlightCtrl",
+				"Radar", "Radar", "Telemetry", "Telemetry", "Telemetry"), timeline);
+	}
+
 	private static final class StubDispatcher implements ProcessDispatcherInterface {
 		private final HashMap<Integer, PCB> table;
 		private PCB current;

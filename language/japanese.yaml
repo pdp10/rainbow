@@ -140,6 +140,9 @@ words:
   userManual: ユーザーマニュアル
   openExternally: 外部で開く
   linuxExamples: Linux 実例
+  windowsExamples: Windows 実例
+  macosExamples: macOS 実例
+  realtimeExamples: リアルタイム・安全重要システム
   classicExamples: 従来・ICPP
   tickWord: ティック
   ticksUnit: ティック

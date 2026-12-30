@@ -140,6 +140,9 @@ words:
   userManual: Benutzerhandbuch
   openExternally: Extern öffnen
   linuxExamples: Linux-Praxisbeispiele
+  windowsExamples: Windows-Praxisbeispiele
+  macosExamples: macOS-Praxisbeispiele
+  realtimeExamples: Echtzeit & Sicherheitskritisch
   classicExamples: Klassisch & ICPP
   tickWord: Takt
   ticksUnit: Takte

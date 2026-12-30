@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: macOS os_unfair_lock & XNU Turnstile QoS Priority Inheritance
+  category: macOS Synchronization / Real-World
+  description: >-
+    Simulates macOS os_unfair_lock paired with XNU Turnstile Priority Inheritance:
+    SpotlightBg (MAC_BACKGROUND) acquires MetadataLock before WindowServer
+    (MAC_USER_INTERACTIVE) blocks on it while MailFetch (MAC_USER_INITIATED) is ready.
+    Turnstile PI overrides SpotlightBg's QoS tier up to User-Interactive so WindowServer
+    meets its frame deadline.
+schedulingPolicy: macOS QoS Unified (XNU Clutch)
+assignmentPolicy: macOS os_unfair_lock (QoS)
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+processes:
+- name: SpotlightBg
+  activationTime: 0
+  executionTime: 6
+  basePriority: -10
+  schedulingClass: MAC_BACKGROUND
+- name: WindowServer
+  activationTime: 2
+  executionTime: 4
+  basePriority: 24
+  schedulingClass: MAC_USER_INTERACTIVE
+  deadline: 9
+- name: MailFetch
+  activationTime: 3
+  executionTime: 5
+  basePriority: 14
+  schedulingClass: MAC_USER_INITIATED
+resources:
+- name: MetadataLock
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 25
+accesses:
+- processName: SpotlightBg
+  resourceName: MetadataLock
+  requestTime: 0
+  requestDuration: 4
+- processName: WindowServer
+  resourceName: MetadataLock
+  requestTime: 0
+  requestDuration: 2

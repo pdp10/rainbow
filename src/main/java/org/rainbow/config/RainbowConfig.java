@@ -50,7 +50,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.0.0";
+	public static final String APPLICATION_VERSION = "4.1.0";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -90,7 +90,16 @@ public final class RainbowConfig {
 			"Linux SCHED_FIFO (Real-Time)",
 			"Linux SCHED_RR (Real-Time)",
 			"Linux SCHED_DEADLINE (EDF)",
-			"Linux Unified (RT + CFS)"
+			"Linux Unified (RT + CFS)",
+			"Windows NT Priority (32-Level)",
+			"Windows 11 Foreground / EcoQoS",
+			"macOS XNU Mach Timeshare",
+			"macOS QoS Unified (XNU Clutch)",
+			"Rate-Monotonic (RMS)",
+			"Deadline-Monotonic (DMS)",
+			"Least Laxity First (LLF)",
+			"ARINC 653 Partitioned (TDMA)",
+			"Mixed-Criticality FP (HI/LO)"
 	};
 
 	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
@@ -104,7 +113,16 @@ public final class RainbowConfig {
 			"Linux SCHED_FIFO (Real-Time)",
 			"Linux SCHED_RR (Real-Time)",
 			"Linux SCHED_DEADLINE (EDF)",
-			"Linux Unified (RT + CFS)"
+			"Linux Unified (RT + CFS)",
+			"Windows NT Priority (32-Level)",
+			"Windows 11 Foreground / EcoQoS",
+			"macOS XNU Mach Timeshare",
+			"macOS QoS Unified (XNU Clutch)",
+			"Rate-Monotonic (RMS)",
+			"Deadline-Monotonic (DMS)",
+			"Least Laxity First (LLF)",
+			"ARINC 653 Partitioned (TDMA)",
+			"Mixed-Criticality FP (HI/LO)"
 	};
 
 	private static final String[] ASSIGNMENT_POLICIES = new String[] {
@@ -114,7 +132,11 @@ public final class RainbowConfig {
 			"CFS Fair (Lowest Executed Time)",
 			"Shortest Remaining Time First",
 			"Reader-Preferring RW",
-			"Writer-Preferring RW"
+			"Writer-Preferring RW",
+			"Windows SRW Lock (Fair RW)",
+			"macOS os_unfair_lock (QoS)",
+			"macOS XNU QoS RW Lock",
+			"EDF (Earliest Deadline First)"
 	};
 
 	private RainbowConfig() {

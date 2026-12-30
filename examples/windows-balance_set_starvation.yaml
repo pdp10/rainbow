@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Windows NT Balance Set Manager Anti-Starvation Rescue
+  category: Windows NT / Real-World
+  description: >-
+    Demonstrates the Windows NT Balance Set Manager preventing starvation: SearchIndexer
+    (base priority 4) waits behind sustained priority-10 CPU workers until exceeding the
+    starvation wait threshold, when NT temporarily boosts it to priority 15 with a 2x
+    quantum before restoring it to priority 4 on quantum expiry.
+schedulingPolicy: Windows NT Priority (32-Level)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+- name: BuildWorkerA
+  activationTime: 0
+  executionTime: 10
+  basePriority: 10
+  schedulingClass: WIN_NORMAL
+- name: BuildWorkerB
+  activationTime: 0
+  executionTime: 10
+  basePriority: 10
+  schedulingClass: WIN_NORMAL
+- name: SearchIndexer
+  activationTime: 0
+  executionTime: 5
+  basePriority: 4
+  schedulingClass: WIN_NORMAL
+resources: []
+accesses: []

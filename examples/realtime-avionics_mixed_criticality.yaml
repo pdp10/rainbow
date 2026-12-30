@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Avionics / ADAS Mixed-Criticality Mode-Switch (DO-178C / ISO 26262)
+  category: Real-Time / Mixed-Criticality
+  description: >-
+    Demonstrates Adaptive Mixed-Criticality (Vestal / AMC HI/LO) scheduling. FlightControl
+    (RT_HI_CRIT) has nominal LO-mode budget 3 but experiences a 6-tick worst-case path;
+    exceeding budget 3 triggers HI-CRIT mode, immediately shedding CabinTelemetry (RT_LO_CRIT,
+    even with nominal priority 18) so CollisionRadar (RT_HI_CRIT) meets its hard deadline
+    before recovering to LO-CRIT mode.
+schedulingPolicy: Mixed-Criticality FP (HI/LO)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 1
+concurrencyProtocol: NONE
+processes:
+- name: FlightControl
+  activationTime: 0
+  executionTime: 6
+  basePriority: 22
+  schedulingClass: RT_HI_CRIT
+  deadline: 10
+  runtime: 3
+- name: CabinTelemetry
+  activationTime: 2
+  executionTime: 5
+  basePriority: 18
+  schedulingClass: RT_LO_CRIT
+- name: CollisionRadar
+  activationTime: 3
+  executionTime: 3
+  basePriority: 14
+  schedulingClass: RT_HI_CRIT
+  deadline: 8
+  runtime: 3
+- name: InFlightMedia
+  activationTime: 1
+  executionTime: 4
+  basePriority: 8
+  schedulingClass: RT_LO_CRIT
+resources: []
+accesses: []

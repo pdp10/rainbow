@@ -140,6 +140,9 @@ words:
   userManual: 用户手册
   openExternally: 外部打开
   linuxExamples: Linux 实际案例
+  windowsExamples: Windows 实际案例
+  macosExamples: macOS 实际案例
+  realtimeExamples: 实时与安全关键系统
   classicExamples: 经典与 ICPP
   tickWord: 时钟步
   ticksUnit: 时钟步

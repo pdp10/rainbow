@@ -140,6 +140,9 @@ words:
   userManual: Посібник користувача
   openExternally: Відкрити зовні
   linuxExamples: Реальні сценарії Linux
+  windowsExamples: Реальні сценарії Windows
+  macosExamples: Реальні сценарії macOS
+  realtimeExamples: Реального часу та критично важливі
   classicExamples: Класика та ICPP
   tickWord: Такт
   ticksUnit: Такти

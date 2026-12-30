@@ -466,4 +466,108 @@ class SchedulerAndICPPTest {
 		}
 		assertTrue(ranP0OnCore0 && ranP1OnCore1);
 	}
+
+	@Test
+	void windowsAutoBoostElevatesVariableHolderUpToCeiling15WithoutCrossingIntoRt() {
+		NoPreemptiveResource lock = new NoPreemptiveResource("VolumeLock", 1, 15);
+		SimulatedProcess low = new SimulatedProcess("LowVar", 0, 5, 4);
+		assertTrue(low.addNewAccessRequest(lock, 0, 3, AccessMode.EXCLUSIVE));
+
+		SimulatedProcess hiVar = new SimulatedProcess("HighVar", 1, 3, 14);
+		assertTrue(hiVar.addNewAccessRequest(lock, 0, 2, AccessMode.EXCLUSIVE));
+
+		SimulatedProcess medVar = new SimulatedProcess("MedVar", 2, 2, 10);
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(low);
+		procs.add(hiVar);
+		procs.add(medVar);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(lock);
+
+		Configuration cfg = new Configuration(
+				"Highest Priority First", "Windows NT Priority (32-Level)", procs, resources, 3);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.WINDOWS_AUTOBOOST);
+
+		LinkedList<State> states = new RainbowWindowsAutoBoostScheduler(cfg).run();
+		boolean sawBoost = false;
+		for (State s : states) {
+			if (s.isPriorityInversion() && s.getDecisionReason().contains("AutoBoost")) {
+				sawBoost = true;
+			}
+			Integer lowPrio = s.getActivePriorities().get(low.getId());
+			if (lowPrio != null) {
+				assertTrue(lowPrio <= RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING,
+						"AutoBoost must never cross NT variable ceiling 15");
+			}
+		}
+		assertTrue(sawBoost, "Expected Windows AutoBoost priority elevation");
+		assertFalse(states.getLast().isDeadlock());
+		assertEquals(3, states.getLast().getTerminated().size());
+	}
+
+	@Test
+	void srpAndNpcsPreventPreemptionDuringProtectedCriticalSectionsUnderEdf() {
+		NoPreemptiveResource bus = new NoPreemptiveResource("WheelBus", 1, 25);
+		SimulatedProcess lowDl = new SimulatedProcess("StarTracker", 0, 5, 5);
+		lowDl.setRelativeDeadline(14);
+		assertTrue(lowDl.addNewAccessRequest(bus, 0, 3, AccessMode.EXCLUSIVE));
+
+		SimulatedProcess hiDl = new SimulatedProcess("Thruster", 1, 2, 25);
+		hiDl.setRelativeDeadline(6);
+		assertTrue(hiDl.addNewAccessRequest(bus, 0, 2, AccessMode.EXCLUSIVE));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(lowDl);
+		procs.add(hiDl);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(bus);
+
+		// Verify SRP under EDF: StarTracker holds WheelBus (ceiling = Thruster's preemption level),
+		// so Thruster arrival at t=1 is deferred until StarTracker releases WheelBus at t=3.
+		Configuration srpCfg = new Configuration(
+				"EDF (Earliest Deadline First)", "Linux SCHED_DEADLINE (EDF)", procs, resources, 1);
+		srpCfg.setConcurrencyProtocol(ConcurrencyProtocol.SRP);
+
+		LinkedList<State> srpStates = new RainbowSRPScheduler(srpCfg).run();
+		ArrayList<String> srpTimeline = new ArrayList<>();
+		boolean sawSrpFlag = false;
+		for (State s : srpStates) {
+			if (s.isPriorityInversion() && s.getDecisionReason().contains("SRP")) {
+				sawSrpFlag = true;
+			}
+			for (int i = 0; i < s.getDuration(); i++) {
+				if (s.getRunning() != null) {
+					srpTimeline.add(s.getRunning().getName());
+				}
+			}
+		}
+		assertTrue(sawSrpFlag, "SRP scheduler should report active system ceiling");
+		assertEquals(java.util.List.of(
+				"StarTracker", "StarTracker", "StarTracker",
+				"Thruster", "Thruster", "StarTracker", "StarTracker"), srpTimeline);
+
+		// Verify NPCS: identically suppresses preemption while lock is held, then yields on release.
+		Configuration npcsCfg = new Configuration(
+				"EDF (Earliest Deadline First)", "Linux SCHED_DEADLINE (EDF)", procs, resources, 1);
+		npcsCfg.setConcurrencyProtocol(ConcurrencyProtocol.NPCS);
+
+		LinkedList<State> npcsStates = new RainbowNPCSScheduler(npcsCfg).run();
+		ArrayList<String> npcsTimeline = new ArrayList<>();
+		boolean sawNpcsFlag = false;
+		for (State s : npcsStates) {
+			if (s.isPriorityInversion() && s.getDecisionReason().contains("NPCS")) {
+				sawNpcsFlag = true;
+			}
+			for (int i = 0; i < s.getDuration(); i++) {
+				if (s.getRunning() != null) {
+					npcsTimeline.add(s.getRunning().getName());
+				}
+			}
+		}
+		assertTrue(sawNpcsFlag, "NPCS scheduler should report non-preemptive critical section");
+		assertEquals(java.util.List.of(
+				"StarTracker", "StarTracker", "StarTracker",
+				"Thruster", "Thruster", "StarTracker", "StarTracker"), npcsTimeline);
+	}
 }

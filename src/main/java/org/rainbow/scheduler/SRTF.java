@@ -75,7 +75,7 @@ public class SRTF extends SJF implements Preemptive {
 	@Override
 	public void insert(PCB ready) {
 		PCB inExecution = dispatcher.getCurrentPcb();
-		if (inExecution != null && shouldPreempt(ready, inExecution)) {
+		if (inExecution != null && shouldPreempt(ready, inExecution) && dispatcher.canPreemptCurrent(ready)) {
 			dispatcher.preemptCurrentPcb();
 			super.insert(inExecution);
 			super.insert(ready);

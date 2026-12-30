@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Windows NT AutoBoost Priority Inversion Resolution
+  category: Windows Synchronization / Real-World
+  description: >-
+    Models Windows 8.1/10/11 NT AutoBoost on a contended ERESOURCE/mutex: BackgroundSync
+    (prio 4) holds VolumeLock when ForegroundApp (prio 14) blocks and MedAntivirus (prio 10)
+    arrives. AutoBoost elevates BackgroundSync to prio 14 (capped at NT variable ceiling 15)
+    so it finishes its critical section without being preempted by MedAntivirus.
+schedulingPolicy: Windows NT Priority (32-Level)
+assignmentPolicy: Highest Priority First
+timeSlice: 3
+concurrencyProtocol: WINDOWS_AUTOBOOST
+processes:
+- name: BackgroundSync
+  activationTime: 0
+  executionTime: 7
+  basePriority: 4
+  schedulingClass: WIN_NORMAL
+- name: ForegroundApp
+  activationTime: 2
+  executionTime: 4
+  basePriority: 14
+  schedulingClass: WIN_FOREGROUND
+  deadline: 9
+- name: MedAntivirus
+  activationTime: 3
+  executionTime: 5
+  basePriority: 10
+  schedulingClass: WIN_NORMAL
+resources:
+- name: VolumeLock
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 15
+accesses:
+- processName: BackgroundSync
+  resourceName: VolumeLock
+  requestTime: 1
+  requestDuration: 4
+- processName: ForegroundApp
+  resourceName: VolumeLock
+  requestTime: 0
+  requestDuration: 2

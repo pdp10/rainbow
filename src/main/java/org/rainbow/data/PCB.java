@@ -409,6 +409,12 @@ public class PCB {
 	/** Last 0-based CPU core this PCB ran on ({@code -1} before first dispatch). */
 	private int lastCore = -1;
 
+	/** Accumulated CPU usage counter for macOS XNU Mach timeshare decay. */
+	private int cpuUsage = 0;
+
+	/** Simulation tick when this PCB entered the ready queue (for starvation / wait-decay tracking). */
+	private int readySinceTick = -1;
+
 	/**
 	 * Returns the last 0-based CPU core index executed by this process ({@code -1} if never run).
 	 *
@@ -425,6 +431,42 @@ public class PCB {
 	 */
 	public void setLastCore(int lastCore) {
 		this.lastCore = lastCore;
+	}
+
+	/**
+	 * Returns the accumulated CPU usage counter used by macOS XNU Mach timeshare decay.
+	 *
+	 * @return non-negative CPU usage counter
+	 */
+	public int getCpuUsage() {
+		return cpuUsage;
+	}
+
+	/**
+	 * Updates the accumulated CPU usage counter (clamped to {@code >= 0}).
+	 *
+	 * @param cpuUsage updated CPU usage value
+	 */
+	public void setCpuUsage(int cpuUsage) {
+		this.cpuUsage = Math.max(0, cpuUsage);
+	}
+
+	/**
+	 * Returns the simulation tick at which this process last entered the ready queue ({@code -1} if unset).
+	 *
+	 * @return ready-queue entry tick or {@code -1}
+	 */
+	public int getReadySinceTick() {
+		return readySinceTick;
+	}
+
+	/**
+	 * Records the simulation tick at which this process entered the ready queue.
+	 *
+	 * @param readySinceTick simulation tick
+	 */
+	public void setReadySinceTick(int readySinceTick) {
+		this.readySinceTick = readySinceTick;
 	}
 
 }

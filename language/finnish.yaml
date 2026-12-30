@@ -140,6 +140,9 @@ words:
   userManual: Käyttöopas
   openExternally: Avaa ulkoisesti
   linuxExamples: Linux-tosielämä
+  windowsExamples: Windows-tosielämä
+  macosExamples: macOS-tosielämä
+  realtimeExamples: Reaaliaikaiset ja turvakriittiset
   classicExamples: Klassinen & ICPP
   tickWord: Askel
   ticksUnit: Askeleet

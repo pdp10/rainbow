@@ -140,6 +140,9 @@ words:
   userManual: Uzantmanlibro
   openExternally: Malfermi ekstere
   linuxExamples: Linux realaj kazoj
+  windowsExamples: Windows realaj kazoj
+  macosExamples: macOS realaj kazoj
+  realtimeExamples: Realtempaj kaj sekureckritikaj
   classicExamples: Klasika & ICPP
   tickWord: Takto
   ticksUnit: Taktoj

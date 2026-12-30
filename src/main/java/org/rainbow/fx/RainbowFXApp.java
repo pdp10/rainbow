@@ -490,6 +490,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Menu buildExamplesMenu() {
 		Menu examplesMenu = boundMenu(Language::getOpenExample);
 		Menu linuxMenu = boundMenu(Language::getLinuxExamples);
+		Menu windowsMenu = boundMenu(Language::getWindowsExamples);
+		Menu macosMenu = boundMenu(Language::getMacosExamples);
+		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
 		Menu classicMenu = boundMenu(Language::getClassicExamples);
 		File dir = new File("examples");
 		File[] yamlFiles = dir.listFiles((d, n) -> n.endsWith(".yaml") || n.endsWith(".yml"));
@@ -498,14 +501,21 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			for (File f : yamlFiles) {
 				MenuItem item = new MenuItem(f.getName());
 				item.setOnAction(e -> loadExampleFile(f));
-				if (f.getName().startsWith("linux-")) {
+				String name = f.getName();
+				if (name.startsWith("linux-")) {
 					linuxMenu.getItems().add(item);
+				} else if (name.startsWith("windows-")) {
+					windowsMenu.getItems().add(item);
+				} else if (name.startsWith("macos-")) {
+					macosMenu.getItems().add(item);
+				} else if (name.startsWith("realtime-")) {
+					realtimeMenu.getItems().add(item);
 				} else {
 					classicMenu.getItems().add(item);
 				}
 			}
 		}
-		examplesMenu.getItems().addAll(linuxMenu, classicMenu);
+		examplesMenu.getItems().addAll(linuxMenu, windowsMenu, macosMenu, realtimeMenu, classicMenu);
 		return examplesMenu;
 	}
 

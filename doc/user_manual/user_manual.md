@@ -1,4 +1,4 @@
-# Rainbow 4.0.0 — User Manual
+# Rainbow 4.1.0 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,9 +6,9 @@
 
 | Field | Details |
 | --- | --- |
-| **Document Version** | 4.0.0 |
-| **Software Release** | Rainbow 4.0.0 (JavaFX 27 Edition) |
-| **Release Date** | December 16, 2026 |
+| **Document Version** | 4.1.0 |
+| **Software Release** | Rainbow 4.1.0 (JavaFX 27 Edition) |
+| **Release Date** | December 30, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
 | **Software License** | GNU General Public License v3 (`GPLv3`) |
@@ -20,6 +20,7 @@
 
 | Version | Date | Author | Summary of Changes |
 | --- | --- | --- | --- |
+| 4.1.0 | 2026-12-30 | Rainbow Team | Added Windows 10/11 NT & EcoQoS, macOS XNU/Mach & QoS Clutch, and Safety-Critical Real-Time (RMS, DMS, LLF, ARINC 653, Mixed-Criticality) schedulers, 4 new resource assignment policies, AutoBoost/SRP/NPCS lock protocols, and 15 real-world examples. |
 | 4.0.0 | 2026-12-16 | Rainbow Team | Migrated to Markdown; updated for Java 25+, JavaFX 27 UI, YAML v2.0 + JSON Schemas, Linux policies, SMP `1..16` cores, dockable workspace, Light/Dark themes, Auto-Play, and 24 YAML locales. |
 | 3.2.2 | 2016-05-01 | Piero Dalle Pezze | Legacy Swing / InfoNode manual edition. |
 
@@ -42,16 +43,16 @@
 
 ## 1. Introduction
 
-**Rainbow 4.0.0** is an interactive, open-source educational and analytical simulator designed for operating-systems students, instructors, and practitioners. It models how single-core or symmetric multi-core (`1..16` CPUs) multitasking kernels dispatch competing processes, resolve contention over preemptive and non-preemptive shared resources (`READ` / `WRITE`), detect deadlock conditions, and mitigate priority inversion using **ICPP** or **Linux Priority Inheritance (`rt_mutex` / `FUTEX_LOCK_PI`)**.
+**Rainbow 4.1.0** is an interactive, open-source educational and analytical simulator designed for operating-systems students, instructors, and practitioners. It models how single-core or symmetric multi-core (`1..16` CPUs) multitasking kernels dispatch competing processes, resolve contention over preemptive and non-preemptive shared resources (`READ` / `WRITE`), detect deadlock conditions, and mitigate priority inversion using **ICPP**, **Priority Inheritance (`rt_mutex` / VxWorks / Turnstile)**, **Windows AutoBoost**, **Stack Resource Policy (SRP)**, or **NPCS**.
 
 Unlike batch-only simulation scripts, Rainbow lets you author deterministic or periodic scenarios in schema-validated **YAML**, step **forward** and **backward** tick-by-tick (or use configurable **Auto-Play**), inspect Resource Allocation Graphs at every state transition, benchmark policy variants side by side, and export Markdown reports.
 
-### What Is New in Rainbow 4.0.0
+### What Is New in Rainbow 4.1.0
 
 - **Modern Java & Dependencies:** Targets Java 25+ (OpenJDK 25) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3.
 - **Pure-JavaFX 27 User Interface:** Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, comparative bar charts, Light/Dark themes, and Auto-Play with configurable interval (`0.1s`–`5.0s`, default `0.5s`).
 - **Flexible Dockable Workspace:** Seven independent views can be dragged across four quadrants, minimized to the dock bar, maximized, detached into floating windows, persisted across sessions, or switched between *Default layout* and *Maximum layout*.
-- **Linux, Multi-Core SMP & Protocols:** 19 selectable CPU scheduling policies (including Linux CFS, EEVDF, `SCHED_FIFO`, `SCHED_RR`, `SCHED_DEADLINE`, and Unified Linux), 7 resource assignment policies (including CFS Fair, SRTF, and Reader/Writer locks), SMP (`1..16` cores) with per-process `cpuAffinity` core pinning, configurable `contextSwitchCost` & `migrationCost` overheads, periodic workloads, ICPP, and Linux `rt_mutex` Priority Inheritance.
+- **Linux, Windows, macOS, Real-Time & Multi-Core SMP:** 28 selectable CPU scheduling policies (classic, Linux CFS/EEVDF/RT/EDF/Unified, Windows NT 32-Level & Windows 11 Foreground/EcoQoS, macOS XNU Mach Timeshare & QoS Unified Clutch, and Safety-Critical RMS/DMS/LLF/ARINC 653/Mixed-Criticality), 11 resource assignment policies (including Windows SRW Lock, macOS `os_unfair_lock`, macOS XNU QoS RW Lock, and EDF), 6 lock protocols (None, ICPP, Priority Inheritance, Windows AutoBoost, Stack Resource Policy, and NPCS), SMP (`1..16` cores) with per-process `cpuAffinity` core pinning, configurable `contextSwitchCost` & `migrationCost` overheads, and periodic workloads.
 - **YAML-First Configuration & Schemas:** Human-readable YAML v2.0 files for scenarios (`examples/*.yaml`), system defaults (`config/config.yaml`), and 24 UI locales (`language/*.yaml`), each backed by JSON Schemas under `schemas/`.
 
 ---
@@ -88,7 +89,7 @@ rainbow.bat
 Or run the packaged fat JAR directly:
 
 ```bash
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.0.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.1.0-jar-with-dependencies.jar
 ```
 
 ---
@@ -127,7 +128,7 @@ Application defaults and validation bounds are loaded on startup from `config/co
 
 | YAML Key | Default Value | Valid / Enforced Range |
 | --- | --- | --- |
-| `application_name` | `Rainbow 4.0.0` | Non-empty string |
+| `application_name` | `Rainbow 4.1.0` | Non-empty string |
 | `bounds.max_number_processes` | `100` | `1 .. 10000` |
 | `bounds.max_number_resources` | `100` | `1 .. 10000` |
 | `bounds.max_number_accesses` | `500` | `1 .. 20000` |
@@ -152,7 +153,7 @@ You can open a scenario from `examples/` (**File → Open Example** or **File �
 
 ### Policies Tab
 
-Choose the CPU scheduling policy, blocked-queue resource assignment policy, time slice (for time-sharing algorithms), lock protocol (`NONE`, `ICPP`, or `PRIORITY_INHERITANCE`), CPU cores (`1..16`), optional periodic horizon, and optional `contextSwitchCost` / `migrationCost` penalties (in ticks).
+Choose the CPU scheduling policy, blocked-queue resource assignment policy, time slice (for time-sharing algorithms), lock protocol (`NONE`, `ICPP`, `PRIORITY_INHERITANCE`, `WINDOWS_AUTOBOOST`, `SRP`, or `NPCS`), CPU cores (`1..16`), optional periodic horizon, and optional `contextSwitchCost` / `migrationCost` penalties (in ticks).
 
 ![Configuration Dialog — Policies Tab](images/config_policies.png)
 
@@ -204,7 +205,7 @@ Once a scenario is loaded, the discrete-event timeline is precomputed determinis
 
 ## 7. Scheduling Policies, Resource Assignment, and Lock Protocols
 
-### CPU Scheduling Policies (19 Selectable Policies)
+### CPU Scheduling Policies (28 Selectable Policies)
 
 - **First In First Out (`FIFO`):** Non-preemptive batch policy dispatching processes in activation order.
 - **Shortest Job First (`SJF`):** Non-preemptive batch policy selecting the ready process with minimum execution time.
@@ -226,10 +227,19 @@ Once a scenario is loaded, the discrete-event timeline is precomputed determinis
 - **Linux `SCHED_RR` (Real-Time):** Preemptive fixed-priority real-time round-robin rotating equal-priority tasks every `timeSlice`.
 - **Linux `SCHED_DEADLINE` (EDF):** Preemptive Earliest Deadline First dispatching by `activationTime + relativeDeadline`.
 - **Linux Unified (RT + CFS):** Multi-band scheduler enforcing `SCHED_DEADLINE` > Real-Time (`SCHED_FIFO` / `SCHED_RR` and priority-boosted holders) > Fair (`SCHED_OTHER` / `SCHED_BATCH`) > `SCHED_IDLE`.
+- **Windows NT Priority (32-Level):** Models Windows 10/11 NT scheduling across Real-Time (`16..31`), Variable (`1..15`, with `+2` wakeup priority boost and quantum-expiry decay), Idle (`0`), and the Balance Set Manager anti-starvation boost (`prio 15`, `2x` quantum).
+- **Windows 11 Foreground / EcoQoS:** Extends NT scheduling with `3x` Foreground quantum boost (`WIN_FOREGROUND`) and capped EcoQoS Efficiency Mode background throttling (`WIN_ECOQOS`).
+- **macOS XNU Mach Timeshare:** Preemptive Mach scheduler combining `MAC_TIME_CONSTRAINT` EDF, fixed-priority, and timeshare CPU-usage priority decay (`basePriority - cpuUsage / decayStep`) with exponential wait recovery.
+- **macOS QoS Unified (XNU Clutch):** Grand Central Dispatch / Apple Silicon XNU Clutch scheduler spanning `Time-Constraint` > `User-Interactive` > `User-Initiated` > `Default` > `Utility` > `Background` via QoS-weighted virtual deadlines and Turnstile QoS override.
+- **Rate-Monotonic (`RMS`):** Hard real-time static preemptive scheduler ordering periodic tasks strictly by shortest `period` (NASA VxWorks / RTEMS, avionics, automotive).
+- **Deadline-Monotonic (`DMS`):** Static preemptive constrained-deadline scheduler ordering tasks strictly by shortest relative `deadline` (DO-178C, AUTOSAR / OSEK OS).
+- **Least Laxity First (`LLF`):** Dynamic preemptive real-time scheduler evaluating slack `(deadline - t) - remainingTime` tick by tick.
+- **ARINC 653 Partitioned (`TDMA`):** Strict temporal-isolation scheduler cycling fixed `timeSlice` windows across `Part-A`, `Part-B`, and `Part-C` with idle guard gaps (IEC 61508 SIL-4 nuclear safety, DO-178C IMA avionics).
+- **Mixed-Criticality FP (`HI/LO`):** Vestal / AMC adaptive mixed-criticality scheduler switching to `HI-CRIT` mode upon a high-criticality `runtime` budget overrun, shedding `LO-CRIT` tasks until safe recovery.
 
 *(Internal legacy `Linux` and `UNIX` scheduler variants also remain available to YAML configurations via `PolicyFactory`.)*
 
-### Resource Assignment Policies (7 Policies)
+### Resource Assignment Policies (11 Policies)
 
 - **First In First Out:** Wakes the longest-waiting blocker first (waking consecutive leading `READ` waiters concurrently).
 - **Highest Priority First:** Wakes the waiting process with the highest active dynamic priority (FIFO tie-breaking).
@@ -237,18 +247,25 @@ Once a scenario is loaded, the discrete-event timeline is precomputed determinis
 - **Shortest Remaining Time First:** Wakes the blocked process closest to completion, mitigating lock convoys.
 - **Reader-Preferring RW:** Allows concurrent `READ` acquisitions whenever no writer holds the lock, waking queued readers together.
 - **Writer-Preferring RW:** Models Linux `rw_semaphore` by blocking incoming `READ` requests while an exclusive `WRITE` waiter is queued.
+- **Windows SRW Lock (Fair RW):** Models Windows Slim Reader/Writer Lock with concurrent shared reads and fair alternating reader-batch / writer handoff preventing starvation for both sides.
+- **macOS `os_unfair_lock` (QoS):** Non-FIFO priority/QoS-ordered wakeup policy with shortest-remaining-time anti-convoy tie-breaking.
+- **macOS XNU QoS RW Lock:** Models XNU `lck_rw` / `pthread_rwlock` waking high-QoS writers ahead of lower-QoS readers while supporting concurrent same/higher-QoS reads.
+- **EDF (Earliest Deadline First):** Wakes the blocked process with the earliest effective absolute deadline first for real-time shared buses and actuators.
 - **Random:** Selects a waiting process uniformly at random.
 
-### Lock Protocols: ICPP and Linux Priority Inheritance (`rt_mutex`)
+### Lock Protocols: ICPP, Priority Inheritance, Windows AutoBoost, SRP, and NPCS
 
-- **Immediate Ceiling Priority Protocol (`ICPP`):** Supported across `FIFO`, `SJF`, `Priority Round Robin`, `Preemptive on Priority Round Robin`, `HPF`, `Preemptive HPF`, `HRRN`, `Linux SCHED_FIFO`, `Linux SCHED_RR`, `Linux SCHED_DEADLINE`, and `Linux Unified`. Acquiring a non-preemptive resource `R` elevates active priority immediately to ceiling `C(R)` (flagging ceiling violations if `p(P) > C(R)`) and restores priority on release.
-- **Linux Priority Inheritance (`PRIORITY_INHERITANCE`):** Models `rt_mutex` / `FUTEX_LOCK_PI`; a lock holder inherits higher active priority dynamically and transitively only while higher-priority waiters block on resources it holds.
+- **Immediate Ceiling Priority Protocol (`ICPP`):** Equivalent to POSIX `PRIO_PROTECT` and OSEK/AUTOSAR Priority Ceiling. Acquiring a non-preemptive resource `R` elevates active priority immediately to ceiling `C(R)` (flagging ceiling violations if `p(P) > C(R)`) and restores priority on release.
+- **Priority Inheritance (`PRIORITY_INHERITANCE`):** Models Linux `rt_mutex` / `FUTEX_LOCK_PI`, VxWorks `SEM_INVERSION_SAFE`, and macOS XNU Turnstile PI; a lock holder inherits higher active priority dynamically and transitively only while higher-priority waiters block on resources it holds.
+- **Windows AutoBoost (`WINDOWS_AUTOBOOST`):** Models Windows 8.1/10/11 NT AutoBoost elevating variable-band lock holders dynamically up to the NT variable ceiling (`15`) without crossing into the Real-Time band (`16..31`).
+- **Stack Resource Policy (`SRP`):** Baker's protocol supporting EDF, RMS, DMS, LLF, and multi-unit resources; tracks preemption levels and dynamic system ceilings so arriving tasks can only preempt when their preemption level strictly exceeds the system ceiling (guaranteeing deadlock freedom and single blocking).
+- **Non-Preemptive Critical Section (`NPCS`):** Models OSEK `RES_SCHEDULER` and SIL-4 PLC interrupt-masked critical sections by suppressing preemption while holding any non-preemptive lock and yielding immediately upon release.
 
 ---
 
 ## 8. Multi-Language Localization
 
-Rainbow 4.0.0 includes 24 YAML localization bundles under `language/` (validated against `schemas/rainbow-language.schema.json` and `schemas/rainbow-language-names.schema.json`):
+Rainbow 4.1.0 includes 24 YAML localization bundles under `language/` (validated against `schemas/rainbow-language.schema.json` and `schemas/rainbow-language-names.schema.json`):
 
 English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Arabic, Hungarian, Indonesian, Persian, and Esperanto.
 
@@ -260,7 +277,7 @@ Selecting any language in the **Language** menu translates menus, buttons, toolt
 
 ### Menu Bar Summary
 
-- **File:** New (`Ctrl+N`), Open (`Ctrl+O`), Open Example (`Linux Real-World` & `Classic & ICPP`), Save (`Ctrl+S`), Export (`*.md`), Export Statistics (`*.csv`), Save Gantt Snapshot (`*.png`), Configuration Summary, Exit.
+- **File:** New (`Ctrl+N`), Open (`Ctrl+O`), Open Example (`Linux Real-World`, `Windows Real-World`, `macOS Real-World`, `Real-Time & Safety-Critical`, & `Classic & ICPP`), Save (`Ctrl+S`), Export (`*.md`), Export Statistics (`*.csv`), Save Gantt Snapshot (`*.png`), Configuration Summary, Exit.
 - **Simulation:** Random, Modify, Compare Policies... (`Ctrl+E`), Initial state (`Home`), Step backward (`←`), Play / Stop Auto-Play (`Space`), Step forward (`→`), Final state (`End`).
 - **Views:** Individual toggles for all 7 views, plus *Default layout* and *Maximum layout*.
 - **Language:** Searchable picker (**Select Language...**) and alphabetized native-name submenus (`A – G`, `H – P`, `R – Z`) covering all 24 UI locales.
@@ -269,7 +286,7 @@ Selecting any language in the **Language** menu translates menus, buttons, toolt
 
 ### Reporting Issues
 
-File issues and feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues). Include your Rainbow version (`4.0.0`), JDK version, active policy settings, and the `.yaml` scenario reproducing the behavior.
+File issues and feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues). Include your Rainbow version (`4.1.0`), JDK version, active policy settings, and the `.yaml` scenario reproducing the behavior.
 
 ---
 
@@ -289,7 +306,7 @@ File issues and feature requests at [https://github.com/pdp10/rainbow/issues](ht
 
 ### Architecture and UML Overview
 
-Rainbow 4.0.0 maintains an acyclic 13-package architecture separating simulation & scheduling logic from the JavaFX 27 UI and dockable workspace (`doc/uml_class_diagrams/`).
+Rainbow 4.1.0 maintains an acyclic 13-package architecture separating simulation & scheduling logic from the JavaFX 27 UI and dockable workspace (`doc/uml_class_diagrams/`).
 
 ![Layered Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
 

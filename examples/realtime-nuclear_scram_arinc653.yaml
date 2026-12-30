@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Nuclear Reactor Protection System (IEC 61508 SIL-4 / ARINC 653 TDMA)
+  category: Real-Time / Nuclear Safety
+  description: >-
+    Models a SIL-4 nuclear reactor protection controller using ARINC 653 strict temporal
+    partitioning (3-tick minor-frame windows across Part-A, Part-B, Part-C). NeutronFlux
+    and ScramTrip (Part-A) and CoolantValve (Part-B) are completely isolated from a heavy
+    PlantDiagnostics CPU spike in Part-C; unused partition ticks remain idle guard time.
+schedulingPolicy: ARINC 653 Partitioned (TDMA)
+assignmentPolicy: First In First Out
+timeSlice: 3
+concurrencyProtocol: NPCS
+processes:
+- name: ScramTrip
+  activationTime: 0
+  executionTime: 2
+  basePriority: 30
+  schedulingClass: RT_PARTITION_A
+  deadline: 9
+- name: NeutronFlux
+  activationTime: 0
+  executionTime: 4
+  basePriority: 25
+  schedulingClass: RT_PARTITION_A
+  deadline: 18
+- name: CoolantValve
+  activationTime: 0
+  executionTime: 5
+  basePriority: 20
+  schedulingClass: RT_PARTITION_B
+  deadline: 18
+- name: PlantDiagnostics
+  activationTime: 0
+  executionTime: 10
+  basePriority: 5
+  schedulingClass: RT_PARTITION_C
+resources:
+- name: SensorBus
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 30
+accesses:
+- processName: ScramTrip
+  resourceName: SensorBus
+  requestTime: 0
+  requestDuration: 2
+- processName: CoolantValve
+  resourceName: SensorBus
+  requestTime: 1
+  requestDuration: 2

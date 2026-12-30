@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Windows 11 Foreground Boost & EcoQoS on 4-Core Hybrid SMP
+  category: Windows 11 / SMP Real-World
+  description: >-
+    Simulates a 4-core Windows 11 workstation (P-cores 0-1, E-cores 2-3 via cpuAffinity).
+    ActiveEditor (WIN_FOREGROUND) receives a 3x foreground quantum boost on P-cores,
+    AudioEngine (WIN_REALTIME) preempts immediately, and DefenderScan / OneDriveSync
+    run in WIN_ECOQOS Efficiency Mode pinned to E-cores.
+schedulingPolicy: Windows 11 Foreground / EcoQoS
+assignmentPolicy: Windows SRW Lock (Fair RW)
+timeSlice: 2
+concurrencyProtocol: WINDOWS_AUTOBOOST
+cpuCores: 4
+contextSwitchCost: 1
+processes:
+- name: ActiveEditor
+  activationTime: 0
+  executionTime: 10
+  basePriority: 8
+  schedulingClass: WIN_FOREGROUND
+  cpuAffinity: [0, 1]
+- name: CompilerJob
+  activationTime: 0
+  executionTime: 8
+  basePriority: 8
+  schedulingClass: WIN_NORMAL
+  cpuAffinity: [0, 1]
+- name: AudioEngine
+  activationTime: 3
+  executionTime: 3
+  basePriority: 22
+  schedulingClass: WIN_REALTIME
+  deadline: 5
+  cpuAffinity: [0, 1]
+- name: DefenderScan
+  activationTime: 0
+  executionTime: 8
+  basePriority: 6
+  schedulingClass: WIN_ECOQOS
+  cpuAffinity: [2, 3]
+- name: OneDriveSync
+  activationTime: 1
+  executionTime: 6
+  basePriority: 6
+  schedulingClass: WIN_ECOQOS
+  cpuAffinity: [2, 3]
+resources:
+- name: FileIndexSRW
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 15
+accesses:
+- processName: ActiveEditor
+  resourceName: FileIndexSRW
+  requestTime: 2
+  requestDuration: 3
+  mode: READ
+- processName: DefenderScan
+  resourceName: FileIndexSRW
+  requestTime: 1
+  requestDuration: 3
+  mode: READ
+- processName: OneDriveSync
+  resourceName: FileIndexSRW
+  requestTime: 1
+  requestDuration: 2
+  mode: WRITE

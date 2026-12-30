@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: macOS XNU Mach Timeshare CPU Usage Decay
+  category: macOS XNU / Real-World
+  description: >-
+    Demonstrates XNU Mach timeshare priority decay: VideoEncoder starts at the same base
+    priority (12) as InteractiveApp, but sustained CPU consumption increments its Mach
+    cpuUsage counter and depresses its active priority, allowing InteractiveApp (whose usage
+    decays while waiting) to stay responsive ahead of the CPU hog.
+schedulingPolicy: macOS XNU Mach Timeshare
+assignmentPolicy: macOS os_unfair_lock (QoS)
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+- name: VideoEncoder
+  activationTime: 0
+  executionTime: 12
+  basePriority: 12
+  schedulingClass: OTHER
+- name: InteractiveApp
+  activationTime: 3
+  executionTime: 6
+  basePriority: 12
+  schedulingClass: OTHER
+- name: PreviewThumb
+  activationTime: 5
+  executionTime: 4
+  basePriority: 10
+  schedulingClass: OTHER
+resources: []
+accesses: []

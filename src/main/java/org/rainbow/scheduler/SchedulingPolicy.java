@@ -110,4 +110,60 @@ public interface SchedulingPolicy extends Serializable {
 	public default void refreshPriority(PCB pcb, int oldPriority) {
 	}
 
+	/**
+	 * Inserts a process that just woke up from blocking on a resource wait.
+	 * Policies such as Windows NT Priority override this to apply wakeup priority boosts
+	 * before delegating to {@link #insert(PCB)}.
+	 *
+	 * @param pcb woken process control block
+	 */
+	public default void onWakeup(PCB pcb) {
+		insert(pcb);
+	}
+
+	/**
+	 * Hook invoked once per execution tick by the SMP multi-core scheduler for each running process,
+	 * allowing policies to advance virtual runtimes, CPU usage decay, or budget overrun monitors.
+	 *
+	 * @param running     process executing on a CPU core during the tick
+	 * @param currentTime simulation tick after advancing
+	 */
+	public default void onCoreTick(PCB running, int currentTime) {
+	}
+
+	/**
+	 * Returns the effective time slice quantum for {@code pcb} on SMP cores (defaults to {@code defaultSlice}).
+	 *
+	 * @param pcb          executing process control block
+	 * @param defaultSlice configured simulation time slice
+	 * @return positive quantum in ticks for {@code pcb}
+	 */
+	public default int sliceFor(PCB pcb, int defaultSlice) {
+		return Math.max(1, defaultSlice);
+	}
+
+	/**
+	 * Compares two PCBs for relative dispatch urgency on SMP victim-core selection.
+	 *
+	 * @param candidate candidate PCB
+	 * @param running   currently executing PCB
+	 * @return {@code true} if {@code candidate} has strictly higher scheduling urgency than {@code running}
+	 */
+	public default boolean isHigherUrgency(PCB candidate, PCB running) {
+		if (this instanceof Preemptive pre) {
+			return pre.shouldPreempt(candidate, running);
+		}
+		return candidate.getActivePriority() > running.getActivePriority();
+	}
+
+	/**
+	 * Optional status note appended to the state's decision reason when special policy modes
+	 * are active (for example Balance Set boost, ARINC 653 active partition, or Mixed-Criticality HI mode).
+	 *
+	 * @return concise status note, or empty string when none applies
+	 */
+	public default String getStatusNote() {
+		return "";
+	}
+
 }

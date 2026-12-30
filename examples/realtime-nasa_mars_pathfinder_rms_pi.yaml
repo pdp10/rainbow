@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: NASA Mars Pathfinder (VxWorks) Rate-Monotonic & Priority Inheritance
+  category: Real-Time / Aerospace
+  description: >-
+    Classic NASA Mars Pathfinder spacecraft scheduling scenario on VxWorks: Bus1553Manager
+    (period 10, highest rate) shares InfoBusMutex with low-rate MeteoScience (period 24)
+    while medium-rate CommRadio (period 16) runs. Rate-Monotonic (RMS) assigns priorities
+    strictly by period, and Priority Inheritance (SEM_INVERSION_SAFE) prevents watchdog resets.
+schedulingPolicy: Rate-Monotonic (RMS)
+assignmentPolicy: Highest Priority First
+timeSlice: 1
+concurrencyProtocol: PRIORITY_INHERITANCE
+periodicHorizon: 24
+processes:
+- name: MeteoScience
+  activationTime: 0
+  executionTime: 5
+  basePriority: 2
+  schedulingClass: RT_HI_CRIT
+  deadline: 24
+  period: 24
+- name: Bus1553Manager
+  activationTime: 2
+  executionTime: 3
+  basePriority: 25
+  schedulingClass: RT_HI_CRIT
+  deadline: 8
+  period: 10
+- name: CommRadio
+  activationTime: 3
+  executionTime: 3
+  basePriority: 12
+  schedulingClass: RT_LO_CRIT
+  deadline: 14
+  period: 16
+resources:
+- name: InfoBusMutex
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 25
+accesses:
+- processName: MeteoScience
+  resourceName: InfoBusMutex
+  requestTime: 0
+  requestDuration: 3
+- processName: Bus1553Manager
+  resourceName: InfoBusMutex
+  requestTime: 0
+  requestDuration: 2

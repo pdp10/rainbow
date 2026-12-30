@@ -4,6 +4,25 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.1.0] - 2026-12-30
+
+### Added
+- **Windows 10/11 (NT Kernel) Policies & Synchronization**:
+  - **Windows NT Priority (32-Level)**: Real-Time (`16..31`), Variable (`1..15` with `+2` wakeup boost & quantum-expiry decay), Idle (`0`), and **Balance Set Manager** anti-starvation rescue (`prio 15`, `2x` quantum).
+  - **Windows 11 Foreground / EcoQoS**: Workstation `3x` Foreground quantum boost (`WIN_FOREGROUND`) and capped EcoQoS Efficiency Mode background throttling (`WIN_ECOQOS`).
+  - **Windows SRW Lock (Fair RW)** resource assignment policy with concurrent shared reads and fair alternating reader-batch / writer handoff.
+  - **Windows AutoBoost (`WINDOWS_AUTOBOOST`)** lock protocol dynamically elevating variable-band holders capped at ceiling `15`.
+- **macOS (XNU / Mach / Grand Central Dispatch) Policies & Synchronization**:
+  - **macOS XNU Mach Timeshare**: `MAC_TIME_CONSTRAINT` EDF + Fixed-Priority + Mach CPU-usage priority decay with exponential wait recovery.
+  - **macOS QoS Unified (XNU Clutch)**: Six-tier GCD QoS scheduler (`Time-Constraint` > `User-Interactive` > `User-Initiated` > `Default` > `Utility` > `Background`) using Clutch QoS-weighted virtual deadlines and Turnstile QoS override.
+  - **macOS `os_unfair_lock` (QoS)** anti-convoy assignment policy and **macOS XNU QoS RW Lock** (`lck_rw`) assignment policy.
+- **Safety-Critical Real-Time Policies & Protocols**:
+  - **Rate-Monotonic (`RMS`)**, **Deadline-Monotonic (`DMS`)**, **Least Laxity First (`LLF`)**, **ARINC 653 Partitioned (`TDMA`)** strict temporal isolation, and **Mixed-Criticality FP (`HI/LO`)** adaptive mode-switch schedulers.
+  - **EDF (Earliest Deadline First)** resource assignment policy, **Baker's Stack Resource Policy (`SRP`)**, and **Non-Preemptive Critical Section (`NPCS` / `RES_SCHEDULER`)** lock protocols.
+- **15 New Real-World Scenarios & Localized Example Submenus**: Added `windows-*.yaml` (5), `macos-*.yaml` (5), and `realtime-*.yaml` (5) scenarios (72 total examples), new **Windows Real-World**, **macOS Real-World**, and **Real-Time & Safety-Critical** submenus localized across all 24 `language/*.yaml` bundles, updated JSON Schemas, and expanded the JUnit 6 test suite to 84 automated tests.
+
+---
+
 ## [4.0.0] - 2026-12-16
 
 ### Added

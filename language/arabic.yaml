@@ -140,6 +140,9 @@ words:
   userManual: دليل المستخدم
   openExternally: فتح خارجياً
   linuxExamples: حالات Linux الواقعية
+  windowsExamples: حالات Windows الواقعية
+  macosExamples: حالات macOS الواقعية
+  realtimeExamples: الوقت الحقيقي والأنظمة الحرجة للسلامة
   classicExamples: الكلاسيكية و ICPP
   tickWord: نبضة
   ticksUnit: نبضات

@@ -40,7 +40,7 @@ public class LinuxRealTimeFIFO extends HPF implements Preemptive {
 	@Override
 	public void insert(PCB ready) {
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			dispatcher.preemptCurrentPcb();
 			queueForPriority(running.getActivePriority()).addFirst(running);
 		}

@@ -81,7 +81,7 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	@Override
 	public void insert(PCB ready) {
 		PCB running = dispatcher.getCurrentPcb();
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemption = true;
 			dispatcher.preemptCurrentPcb();
 			queueForPriority(running.getActivePriority()).addFirst(running);

@@ -140,6 +140,9 @@ words:
   userManual: Felhasználói kézikönyv
   openExternally: Megnyitás külsőleg
   linuxExamples: Valós Linux esetek
+  windowsExamples: Valós Windows esetek
+  macosExamples: Valós macOS esetek
+  realtimeExamples: Valós idejű és biztonságkritikus
   classicExamples: Klasszikus és ICPP
   tickWord: Ütem
   ticksUnit: Ütemek

@@ -183,4 +183,86 @@ class AssignmentPoliciesTest {
 		var readersWake = wp.extractOnRelease(0, 0);
 		assertEquals(2, readersWake.size());
 	}
+
+	@Test
+	void windowsSrwLockAlternatesFairlyBetweenReadersAndWriters() {
+		NoPreemptiveResource res = new NoPreemptiveResource("SRW", 1, 15);
+		SimulatedProcess r1 = new SimulatedProcess("R1", 0, 5, 8);
+		r1.addNewAccessRequest(res, 0, 3, AccessMode.SHARED);
+		SimulatedProcess r2 = new SimulatedProcess("R2", 0, 5, 8);
+		r2.addNewAccessRequest(res, 0, 3, AccessMode.SHARED);
+		SimulatedProcess w1 = new SimulatedProcess("W1", 0, 5, 8);
+		w1.addNewAccessRequest(res, 0, 2, AccessMode.EXCLUSIVE);
+
+		PCB pcbR1 = new PCB(r1);
+		pcbR1.getResource();
+		PCB pcbR2 = new PCB(r2);
+		pcbR2.getResource();
+		PCB pcbW1 = new PCB(w1);
+		pcbW1.getResource();
+
+		WindowsSRWLockAssign srw = new WindowsSRWLockAssign();
+		srw.insert(new Request(pcbR1));
+		srw.insert(new Request(pcbW1));
+		assertFalse(srw.canAcquireShared(1, 0), "SRW blocks new readers while writer is queued");
+
+		// First release wakes reader batch, setting lastGrantedReaders = true
+		var wake1 = srw.extractOnRelease(0, 0);
+		assertEquals(1, wake1.size());
+		assertEquals(pcbR1.getSimulatedProcess().getId(), wake1.get(0).getId());
+
+		// Enqueue another reader while writer still waits -> next release alternates to writer!
+		srw.insert(new Request(pcbR2));
+		var wake2 = srw.extractOnRelease(0, 0);
+		assertEquals(1, wake2.size());
+		assertEquals(pcbW1.getSimulatedProcess().getId(), wake2.get(0).getId());
+	}
+
+	@Test
+	void macosUnfairLockAndQoSRwAndEdfAssignOrderByQosAndDeadline() {
+		// macOS os_unfair_lock: highest priority / QoS first, shortest remaining tie-break
+		SimulatedProcess bg = new SimulatedProcess("Bg", 0, 6, -10);
+		bg.setSchedulingClass(org.rainbow.data.SchedulingClass.MAC_BACKGROUND);
+		SimulatedProcess ui = new SimulatedProcess("Ui", 0, 6, 22);
+		ui.setSchedulingClass(org.rainbow.data.SchedulingClass.MAC_USER_INTERACTIVE);
+
+		MacOSUnfairLockAssign unfair = new MacOSUnfairLockAssign();
+		unfair.insert(new Request(new PCB(bg)));
+		unfair.insert(new Request(new PCB(ui)));
+		assertEquals(ui.getId(), unfair.extract().getId());
+		assertEquals(bg.getId(), unfair.extract().getId());
+
+		// macOS XNU QoS RW Lock: high-QoS writer wakes before low-QoS reader
+		NoPreemptiveResource rwRes = new NoPreemptiveResource("XnuRW", 1, 25);
+		SimulatedProcess lowReader = new SimulatedProcess("LowR", 0, 5, -10);
+		lowReader.setSchedulingClass(org.rainbow.data.SchedulingClass.MAC_BACKGROUND);
+		lowReader.addNewAccessRequest(rwRes, 0, 2, AccessMode.SHARED);
+		SimulatedProcess hiWriter = new SimulatedProcess("HiW", 0, 5, 22);
+		hiWriter.setSchedulingClass(org.rainbow.data.SchedulingClass.MAC_USER_INTERACTIVE);
+		hiWriter.addNewAccessRequest(rwRes, 0, 2, AccessMode.EXCLUSIVE);
+
+		PCB pR = new PCB(lowReader);
+		pR.getResource();
+		PCB pW = new PCB(hiWriter);
+		pW.getResource();
+
+		MacOSQoSRWAssign qosRw = new MacOSQoSRWAssign();
+		qosRw.insert(new Request(pR));
+		qosRw.insert(new Request(pW));
+		var woken = qosRw.extractOnRelease(0, 0);
+		assertEquals(1, woken.size());
+		assertEquals(hiWriter.getId(), woken.get(0).getId());
+
+		// EDF Assign: earliest absolute deadline first
+		SimulatedProcess later = new SimulatedProcess("Later", 0, 5, 20);
+		later.setRelativeDeadline(15);
+		SimulatedProcess sooner = new SimulatedProcess("Sooner", 0, 5, 5);
+		sooner.setRelativeDeadline(6);
+
+		EDFAssign edfAssign = new EDFAssign();
+		edfAssign.insert(new Request(new PCB(later)));
+		edfAssign.insert(new Request(new PCB(sooner)));
+		assertEquals(sooner.getId(), edfAssign.extract().getId());
+		assertEquals(later.getId(), edfAssign.extract().getId());
+	}
 }

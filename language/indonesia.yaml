@@ -140,6 +140,9 @@ words:
   userManual: Panduan Pengguna
   openExternally: Buka di luar aplikasi
   linuxExamples: Kasus Nyata Linux
+  windowsExamples: Kasus Nyata Windows
+  macosExamples: Kasus Nyata macOS
+  realtimeExamples: Waktu Nyata & Kritis Keselamatan
   classicExamples: Klasik & ICPP
   tickWord: Tik
   ticksUnit: Tik

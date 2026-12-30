@@ -140,6 +140,9 @@ words:
   userManual: Brugermanual
   openExternally: Åbn eksternt
   linuxExamples: Virkelige Linux-eksempler
+  windowsExamples: Virkelige Windows-eksempler
+  macosExamples: Virkelige macOS-eksempler
+  realtimeExamples: Realtids- og sikkerhedskritiske
   classicExamples: Klassisk & ICPP
   tickWord: Tik
   ticksUnit: Tik

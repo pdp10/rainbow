@@ -140,6 +140,9 @@ words:
   userManual: User Manual
   openExternally: Open Externally
   linuxExamples: Linux Real-World
+  windowsExamples: Windows Real-World
+  macosExamples: macOS Real-World
+  realtimeExamples: Real-Time & Safety-Critical
   classicExamples: Classic & ICPP
   tickWord: Tick
   ticksUnit: Ticks

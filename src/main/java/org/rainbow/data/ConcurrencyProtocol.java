@@ -19,10 +19,16 @@ public enum ConcurrencyProtocol {
 
 	/** Standard lock acquisition and release with no priority elevation. */
 	NONE("None"),
-	/** Immediate Ceiling Priority Protocol (PRIO_PROTECT). */
+	/** Immediate Ceiling Priority Protocol (PRIO_PROTECT / OSEK PCP). */
 	ICPP("ICPP (Priority Ceiling)"),
-	/** Linux rt_mutex / FUTEX_LOCK_PI dynamic transitive Priority Inheritance. */
-	PRIORITY_INHERITANCE("Linux PI (rt_mutex)");
+	/** Dynamic transitive Priority Inheritance (Linux rt_mutex / VxWorks / XNU Turnstile). */
+	PRIORITY_INHERITANCE("Linux PI (rt_mutex)"),
+	/** Windows 8.1/10/11 NT AutoBoost dynamic elevation capped to variable ceiling 15. */
+	WINDOWS_AUTOBOOST("Windows AutoBoost (Var <= 15)"),
+	/** Baker's Stack Resource Policy (SRP) supporting EDF, RMS, DMS, and multi-unit locks. */
+	SRP("Stack Resource Policy (SRP)"),
+	/** Non-Preemptive Critical Section (NPCS / OSEK RES_SCHEDULER / SIL-4 interrupt mask). */
+	NPCS("Non-Preemptive Critical Section (NPCS)");
 
 	private final String displayName;
 
@@ -57,6 +63,18 @@ public enum ConcurrencyProtocol {
 		if ("PRIORITY_INHERITANCE".equals(normalized) || "PI".equals(normalized)
 				|| "RT_MUTEX".equals(normalized) || displayEquals(PRIORITY_INHERITANCE, value)) {
 			return PRIORITY_INHERITANCE;
+		}
+		if ("WINDOWS_AUTOBOOST".equals(normalized) || "AUTOBOOST".equals(normalized)
+				|| displayEquals(WINDOWS_AUTOBOOST, value)) {
+			return WINDOWS_AUTOBOOST;
+		}
+		if ("SRP".equals(normalized) || "STACK_RESOURCE_POLICY".equals(normalized)
+				|| displayEquals(SRP, value)) {
+			return SRP;
+		}
+		if ("NPCS".equals(normalized) || "NON_PREEMPTIVE_CRITICAL_SECTION".equals(normalized)
+				|| displayEquals(NPCS, value)) {
+			return NPCS;
 		}
 		return NONE;
 	}

@@ -70,7 +70,7 @@ public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 			return;
 		}
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			dispatcher.preemptCurrentPcb();
 			readyQueue.add(running);
 		}

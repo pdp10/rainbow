@@ -63,12 +63,18 @@ public class ConfigurationFileService {
 			"processName", "resourceName", "requestTime", "requestDuration", "mode");
 
 	private static final Set<String> PROTOCOL_TOKENS = Set.of(
-			"NONE", "ICPP", "PRIORITY_INHERITANCE");
+			"NONE", "ICPP", "PRIORITY_INHERITANCE",
+			"WINDOWS_AUTOBOOST", "SRP", "NPCS");
 
 	private static final Set<String> SCHED_CLASS_TOKENS = Set.of(
 			"AUTO", "OTHER", "SCHED_OTHER", "BATCH", "SCHED_BATCH",
 			"IDLE", "SCHED_IDLE", "FIFO", "SCHED_FIFO",
-			"RR", "SCHED_RR", "DEADLINE", "SCHED_DEADLINE");
+			"RR", "SCHED_RR", "DEADLINE", "SCHED_DEADLINE",
+			"WIN_REALTIME", "WIN_FOREGROUND", "WIN_NORMAL", "WIN_ECOQOS",
+			"MAC_TIME_CONSTRAINT", "MAC_USER_INTERACTIVE", "MAC_USER_INITIATED",
+			"MAC_UTILITY", "MAC_BACKGROUND",
+			"RT_HI_CRIT", "RT_LO_CRIT",
+			"RT_PARTITION_A", "RT_PARTITION_B", "RT_PARTITION_C");
 
 	private static final Set<String> ACCESS_MODE_TOKENS = Set.of(
 			"WRITE", "EXCLUSIVE", "READ", "SHARED");
@@ -502,7 +508,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		try (Writer output = new BufferedWriter(new OutputStreamWriter(
 				new FileOutputStream(file), StandardCharsets.UTF_8))) {
-			output.write("# Rainbow 4.0.0 Configuration\n");
+			output.write("# Rainbow 4.1.0 Configuration\n");
 			output.write("# Created on: " + Calendar.getInstance().getTime().toString() + "\n");
 			output.write(yamlBody);
 		}

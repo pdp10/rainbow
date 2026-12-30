@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: macOS XNU QoS Reader/Writer Lock Multi-Core Contention
+  category: macOS Synchronization / SMP Real-World
+  description: >-
+    Demonstrates macOS XNU QoS RW Lock (lck_rw / pthread_rwlock) on 2 cores: concurrent
+    shared readers hold UnifiedCacheRW in parallel while a high-QoS User-Interactive
+    SettingsWriter blocks incoming low-QoS Background readers and acquires the lock first.
+schedulingPolicy: macOS QoS Unified (XNU Clutch)
+assignmentPolicy: macOS XNU QoS RW Lock
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+cpuCores: 2
+processes:
+- name: ReaderUtilityA
+  activationTime: 0
+  executionTime: 6
+  basePriority: 2
+  schedulingClass: MAC_UTILITY
+- name: ReaderUtilityB
+  activationTime: 0
+  executionTime: 6
+  basePriority: 2
+  schedulingClass: MAC_UTILITY
+- name: SettingsWriter
+  activationTime: 2
+  executionTime: 4
+  basePriority: 22
+  schedulingClass: MAC_USER_INTERACTIVE
+  deadline: 9
+- name: BgReaderSync
+  activationTime: 2
+  executionTime: 4
+  basePriority: -10
+  schedulingClass: MAC_BACKGROUND
+resources:
+- name: UnifiedCacheRW
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 25
+accesses:
+- processName: ReaderUtilityA
+  resourceName: UnifiedCacheRW
+  requestTime: 0
+  requestDuration: 4
+  mode: READ
+- processName: ReaderUtilityB
+  resourceName: UnifiedCacheRW
+  requestTime: 0
+  requestDuration: 4
+  mode: READ
+- processName: SettingsWriter
+  resourceName: UnifiedCacheRW
+  requestTime: 0
+  requestDuration: 2
+  mode: WRITE
+- processName: BgReaderSync
+  resourceName: UnifiedCacheRW
+  requestTime: 0
+  requestDuration: 2
+  mode: READ

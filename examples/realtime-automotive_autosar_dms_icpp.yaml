@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Automotive ECU (AUTOSAR / ISO 26262) Deadline-Monotonic & ICPP
+  category: Real-Time / Automotive ECU
+  description: >-
+    Simulates an ISO 26262 / AUTOSAR OS braking and steering ECU using Deadline-Monotonic
+    Scheduling (DMS) with ICPP (OSEK Priority Ceiling Protocol). AbsBrakeControl has a tight
+    constrained deadline (deadline 5 < period 12), SteeringServo has deadline 8 (period 12),
+    and CanDiagLogger shares the CanBusController without deadlock or unbounded inversion.
+schedulingPolicy: Deadline-Monotonic (DMS)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 1
+concurrencyProtocol: ICPP
+periodicHorizon: 20
+processes:
+- name: CanDiagLogger
+  activationTime: 0
+  executionTime: 4
+  basePriority: 5
+  schedulingClass: RT_LO_CRIT
+  deadline: 18
+  period: 20
+- name: AbsBrakeControl
+  activationTime: 1
+  executionTime: 2
+  basePriority: 25
+  schedulingClass: RT_HI_CRIT
+  deadline: 5
+  period: 12
+- name: SteeringServo
+  activationTime: 2
+  executionTime: 3
+  basePriority: 18
+  schedulingClass: RT_HI_CRIT
+  deadline: 8
+  period: 12
+resources:
+- name: CanBusController
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 25
+accesses:
+- processName: CanDiagLogger
+  resourceName: CanBusController
+  requestTime: 0
+  requestDuration: 2
+- processName: AbsBrakeControl
+  resourceName: CanBusController
+  requestTime: 0
+  requestDuration: 1

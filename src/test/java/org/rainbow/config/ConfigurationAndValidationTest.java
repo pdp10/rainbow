@@ -50,9 +50,9 @@ class ConfigurationAndValidationTest {
 		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
 		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
 		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
-		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 19);
-		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 11);
-		assertEquals(7, RainbowConfig.getAssignmentPolicies().length);
+		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 28);
+		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 20);
+		assertEquals(11, RainbowConfig.getAssignmentPolicies().length);
 	}
 
 	@Test
@@ -84,11 +84,24 @@ class ConfigurationAndValidationTest {
 		assertInstanceOf(LinuxRealTimeRR.class, withSched(cfg, "Linux SCHED_RR (Real-Time)"));
 		assertInstanceOf(LinuxDeadlineScheduling.class, withSched(cfg, "Linux SCHED_DEADLINE (EDF)"));
 		assertInstanceOf(LinuxUnifiedScheduling.class, withSched(cfg, "Linux Unified (RT + CFS)"));
+		assertInstanceOf(WindowsNTPriorityScheduling.class, withSched(cfg, "Windows NT Priority (32-Level)"));
+		assertInstanceOf(Windows11ForegroundEcoQoSScheduling.class, withSched(cfg, "Windows 11 Foreground / EcoQoS"));
+		assertInstanceOf(MacOSXnuTimeshareScheduling.class, withSched(cfg, "macOS XNU Mach Timeshare"));
+		assertInstanceOf(MacOSQoSUnifiedScheduling.class, withSched(cfg, "macOS QoS Unified (XNU Clutch)"));
+		assertInstanceOf(RateMonotonicScheduling.class, withSched(cfg, "Rate-Monotonic (RMS)"));
+		assertInstanceOf(DeadlineMonotonicScheduling.class, withSched(cfg, "Deadline-Monotonic (DMS)"));
+		assertInstanceOf(LeastLaxityFirstScheduling.class, withSched(cfg, "Least Laxity First (LLF)"));
+		assertInstanceOf(Arinc653PartitionedScheduling.class, withSched(cfg, "ARINC 653 Partitioned (TDMA)"));
+		assertInstanceOf(MixedCriticalityScheduling.class, withSched(cfg, "Mixed-Criticality FP (HI/LO)"));
 		assertInstanceOf(FIFO.class, withSched(cfg, "Unknown Policy"));
 
 		assertTrue(PolicyFactory.isTimeSharing("Round Robin"));
 		assertTrue(PolicyFactory.isTimeSharing("Linux CFS (SCHED_OTHER)"));
+		assertTrue(PolicyFactory.isTimeSharing("Windows NT Priority (32-Level)"));
+		assertTrue(PolicyFactory.isTimeSharing("macOS QoS Unified (XNU Clutch)"));
+		assertTrue(PolicyFactory.isTimeSharing("ARINC 653 Partitioned (TDMA)"));
 		assertFalse(PolicyFactory.isTimeSharing("Linux SCHED_FIFO (Real-Time)"));
+		assertFalse(PolicyFactory.isTimeSharing("Rate-Monotonic (RMS)"));
 		assertFalse(PolicyFactory.isTimeSharing("First In First Out"));
 
 		cfg.setAssignmentPolicy("First In First Out");
@@ -105,6 +118,14 @@ class ConfigurationAndValidationTest {
 		assertInstanceOf(ReaderPreferringRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Writer-Preferring RW");
 		assertInstanceOf(WriterPreferringRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("Windows SRW Lock (Fair RW)");
+		assertInstanceOf(WindowsSRWLockAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("macOS os_unfair_lock (QoS)");
+		assertInstanceOf(MacOSUnfairLockAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("macOS XNU QoS RW Lock");
+		assertInstanceOf(MacOSQoSRWAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
+		cfg.setAssignmentPolicy("EDF (Earliest Deadline First)");
+		assertInstanceOf(EDFAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 		cfg.setAssignmentPolicy("Unknown");
 		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(cfg));
 	}
@@ -245,6 +266,12 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getYamlEditor().isEmpty());
 			assertNotNull(Language.getChooseLanguage());
 			assertFalse(Language.getChooseLanguage().isEmpty());
+			assertNotNull(Language.getWindowsExamples());
+			assertFalse(Language.getWindowsExamples().isEmpty());
+			assertNotNull(Language.getMacosExamples());
+			assertFalse(Language.getMacosExamples().isEmpty());
+			assertNotNull(Language.getRealtimeExamples());
+			assertFalse(Language.getRealtimeExamples().isEmpty());
 			if ("Esperanto".equals(item.getName()) || "Italian".equals(item.getName())
 					|| "Japanese".equals(item.getName()) || "Arabic".equals(item.getName())) {
 				assertNotEquals("Speed (s)", Language.getPlaySpeed(),
@@ -270,7 +297,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertEquals(57, files.length);
+		assertEquals(72, files.length);
 
 		for (java.io.File f : files) {
 			Configuration loaded = svc.loadYaml(f);
@@ -458,6 +485,61 @@ class ConfigurationAndValidationTest {
 		var protoRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml")),
 				org.rainbow.simulation.PolicyComparator.ComparisonMode.LOCK_PROTOCOLS);
-		assertEquals(3, protoRows.size());
+		assertEquals(6, protoRows.size());
+	}
+
+	@Test
+	void allWindowsMacosAndRealtimeExamplesExecuteCleanlyAndRoundTrip() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		java.io.File examplesDir = new java.io.File("examples");
+
+		String[] prefixes = { "windows-", "macos-", "realtime-" };
+		for (String prefix : prefixes) {
+			java.io.File[] suiteFiles = examplesDir.listFiles((d, n) -> n.startsWith(prefix) && n.endsWith(".yaml"));
+			assertNotNull(suiteFiles);
+			assertEquals(5, suiteFiles.length, "Expected 5 example scenarios for prefix " + prefix);
+
+			for (java.io.File f : suiteFiles) {
+				Configuration cfg = svc.loadYaml(f);
+				// Verify YAML round-trip preserves all v2.0 fields cleanly
+				Configuration reparsed = svc.fromYamlString(svc.toYamlString(cfg));
+				assertEquals(cfg.getSchedulingPolicy(), reparsed.getSchedulingPolicy());
+				assertEquals(cfg.getAssignmentPolicy(), reparsed.getAssignmentPolicy());
+				assertEquals(cfg.getConcurrencyProtocol(), reparsed.getConcurrencyProtocol());
+
+				Evolution evo = new Evolution(cfg);
+				assertTrue(evo.getDuration() > 0, "Expected non-zero duration for " + f.getName());
+				evo.start();
+				org.rainbow.data.State last = null;
+				while (true) {
+					org.rainbow.data.State next = evo.forward();
+					if (next == null) {
+						break;
+					}
+					last = next;
+				}
+				assertNotNull(last, "No states produced for " + f.getName());
+				assertFalse(last.isDeadlock(), "Unexpected deadlock in " + f.getName());
+				assertEquals(evo.getEffectiveConfiguration().getProcesses().size(), last.getTerminated().size(),
+						"Not all processes terminated in " + f.getName());
+			}
+		}
+
+		// Verify Compare Policies across all 28 CPU policies and all 11 assignment policies
+		Configuration benchBase = svc.loadYaml(
+				new java.io.File(examplesDir, "realtime-satellite_edf_srp_attitude.yaml"));
+		var cpuRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
+				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.CPU_POLICIES);
+		assertEquals(28, cpuRows.size());
+		for (var row : cpuRows) {
+			assertFalse(row.deadlock(), "Unexpected deadlock in CPU comparison for " + row.variant());
+			assertTrue(row.ticks() > 0, "Expected positive ticks for " + row.variant());
+		}
+		var assignRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
+				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.ASSIGNMENT_POLICIES);
+		assertEquals(11, assignRows.size());
+		for (var row : assignRows) {
+			assertFalse(row.deadlock(), "Unexpected deadlock in assignment comparison for " + row.variant());
+		}
 	}
 }

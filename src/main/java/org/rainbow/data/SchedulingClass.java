@@ -12,8 +12,8 @@ package org.rainbow.data;
 import java.util.Locale;
 
 /**
- * Per-process Linux kernel scheduling class used by unified Linux schedulers and
- * configuration metadata.
+ * Per-process OS scheduling class / QoS tier / criticality metadata used by
+ * Linux, Windows, macOS, and safety-critical real-time schedulers.
  */
 public enum SchedulingClass {
 
@@ -30,7 +30,35 @@ public enum SchedulingClass {
 	/** Real-time Round-Robin fixed-priority task ({@code SCHED_RR}). */
 	RR("SCHED_RR"),
 	/** Earliest-Deadline-First task ({@code SCHED_DEADLINE}). */
-	DEADLINE("SCHED_DEADLINE");
+	DEADLINE("SCHED_DEADLINE"),
+	/** Windows NT Real-Time priority band (levels 16..31). */
+	WIN_REALTIME("WIN_REALTIME"),
+	/** Windows 11 Foreground / Interactive workstation class (boosted quantum). */
+	WIN_FOREGROUND("WIN_FOREGROUND"),
+	/** Windows NT standard Variable priority band (levels 1..15). */
+	WIN_NORMAL("WIN_NORMAL"),
+	/** Windows 11 EcoQoS / Efficiency Mode throttled background class. */
+	WIN_ECOQOS("WIN_ECOQOS"),
+	/** macOS XNU {@code THREAD_TIME_CONSTRAINT_POLICY} real-time deadline class. */
+	MAC_TIME_CONSTRAINT("MAC_TIME_CONSTRAINT"),
+	/** macOS Grand Central Dispatch User-Interactive QoS tier. */
+	MAC_USER_INTERACTIVE("MAC_USER_INTERACTIVE"),
+	/** macOS Grand Central Dispatch User-Initiated QoS tier. */
+	MAC_USER_INITIATED("MAC_USER_INITIATED"),
+	/** macOS Grand Central Dispatch Utility QoS tier. */
+	MAC_UTILITY("MAC_UTILITY"),
+	/** macOS Grand Central Dispatch Background / Maintenance QoS tier. */
+	MAC_BACKGROUND("MAC_BACKGROUND"),
+	/** High-criticality real-time task (DO-178C DAL-A / ISO 26262 ASIL-D / IEC 61508 SIL-4). */
+	RT_HI_CRIT("RT_HI_CRIT"),
+	/** Low-criticality real-time task shed during criticality mode switches. */
+	RT_LO_CRIT("RT_LO_CRIT"),
+	/** ARINC 653 Partition A (primary safety-critical control partition). */
+	RT_PARTITION_A("RT_PARTITION_A"),
+	/** ARINC 653 Partition B (secondary guidance / actuation partition). */
+	RT_PARTITION_B("RT_PARTITION_B"),
+	/** ARINC 653 Partition C (telemetry / diagnostics / maintenance partition). */
+	RT_PARTITION_C("RT_PARTITION_C");
 
 	private final String displayName;
 

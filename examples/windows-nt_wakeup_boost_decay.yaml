@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: '2.0'
+metadata:
+  title: Windows NT 32-Level Priority Wakeup Boost & Quantum Decay
+  category: Windows NT / Real-World
+  description: >-
+    Models Microsoft Windows 10/11 NT scheduling across Real-Time (prio >= 16) and
+    Variable (prio 1..15) bands. InteractiveUI wakes from DiskMutex with a +2 NT wakeup
+    boost (prio 8 -> 10) that decays by 1 per expired quantum back to base priority, while
+    WasapiAudio (prio 20, WIN_REALTIME) strictly preempts all variable-band threads.
+schedulingPolicy: Windows NT Priority (32-Level)
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: NONE
+processes:
+- name: BatchCompress
+  activationTime: 0
+  executionTime: 10
+  basePriority: 9
+  schedulingClass: WIN_NORMAL
+- name: InteractiveUI
+  activationTime: 0
+  executionTime: 7
+  basePriority: 8
+  schedulingClass: WIN_NORMAL
+- name: DiskWorker
+  activationTime: 0
+  executionTime: 4
+  basePriority: 10
+  schedulingClass: WIN_NORMAL
+- name: WasapiAudio
+  activationTime: 5
+  executionTime: 3
+  basePriority: 20
+  schedulingClass: WIN_REALTIME
+  deadline: 5
+resources:
+- name: DiskMutex
+  preemptive: false
+  multiplicity: 1
+  ceilingPriority: 15
+accesses:
+- processName: DiskWorker
+  resourceName: DiskMutex
+  requestTime: 0
+  requestDuration: 2
+- processName: InteractiveUI
+  resourceName: DiskMutex
+  requestTime: 0
+  requestDuration: 2

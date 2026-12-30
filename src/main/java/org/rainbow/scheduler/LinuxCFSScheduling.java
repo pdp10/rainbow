@@ -161,7 +161,7 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 		}
 		placeFairly(ready);
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemptedDuringExecute = true;
 			dispatcher.preemptCurrentPcb();
 			enqueueSorted(running);

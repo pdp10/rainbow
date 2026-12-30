@@ -90,4 +90,15 @@ interface ProcessDispatcherInterface {
 	 */
 	void removeCurrentPcb();
 
+	/**
+	 * Checks whether the currently executing process may be preempted by {@code candidate}
+	 * under the active lock concurrency protocol (for example SRP system ceiling or NPCS).
+	 *
+	 * @param candidate arriving or woken ready process requesting preemption
+	 * @return {@code true} if preemption is permitted
+	 */
+	default boolean canPreemptCurrent(PCB candidate) {
+		return true;
+	}
+
 }

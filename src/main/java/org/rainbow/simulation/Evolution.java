@@ -14,9 +14,12 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.PeriodicWorkloadExpander;
 import org.rainbow.data.State;
 import org.rainbow.scheduler.RainbowICPPScheduler;
+import org.rainbow.scheduler.RainbowNPCSScheduler;
 import org.rainbow.scheduler.RainbowPIScheduler;
+import org.rainbow.scheduler.RainbowSRPScheduler;
 import org.rainbow.scheduler.RainbowScheduler;
 import org.rainbow.scheduler.RainbowSmpScheduler;
+import org.rainbow.scheduler.RainbowWindowsAutoBoostScheduler;
 import org.rainbow.scheduler.Scheduler;
 
 /**
@@ -48,6 +51,9 @@ public class Evolution {
 				: switch (effectiveConfiguration.getConcurrencyProtocol()) {
 					case ICPP -> new RainbowICPPScheduler(effectiveConfiguration);
 					case PRIORITY_INHERITANCE -> new RainbowPIScheduler(effectiveConfiguration);
+					case WINDOWS_AUTOBOOST -> new RainbowWindowsAutoBoostScheduler(effectiveConfiguration);
+					case SRP -> new RainbowSRPScheduler(effectiveConfiguration);
+					case NPCS -> new RainbowNPCSScheduler(effectiveConfiguration);
 					case NONE -> new RainbowScheduler(effectiveConfiguration);
 				};
 

@@ -91,7 +91,7 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 		placeFairly(ready);
 		refreshVirtualDeadline(ready);
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemptedDuringExecute = true;
 			dispatcher.preemptCurrentPcb();
 			refreshVirtualDeadline(running);

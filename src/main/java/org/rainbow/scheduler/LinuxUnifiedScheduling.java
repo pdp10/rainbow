@@ -135,11 +135,11 @@ public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, 
 	protected int effectiveBand(PCB pcb) {
 		SchedulingClass cls = effectiveClass(pcb);
 		int baseBand = switch (cls) {
-		case DEADLINE -> BAND_DEADLINE;
-		case FIFO, RR -> BAND_RT;
-		case OTHER, BATCH -> BAND_FAIR;
-		case IDLE -> BAND_IDLE;
-		case AUTO -> BAND_FAIR;
+		case DEADLINE, MAC_TIME_CONSTRAINT -> BAND_DEADLINE;
+		case FIFO, RR, WIN_REALTIME, RT_HI_CRIT, RT_PARTITION_A -> BAND_RT;
+		case OTHER, BATCH, WIN_FOREGROUND, WIN_NORMAL, MAC_USER_INTERACTIVE,
+				MAC_USER_INITIATED, MAC_UTILITY, RT_PARTITION_B, AUTO -> BAND_FAIR;
+		case IDLE, WIN_ECOQOS, MAC_BACKGROUND, RT_LO_CRIT, RT_PARTITION_C -> BAND_IDLE;
 		};
 		if (baseBand > BAND_RT
 				&& pcb.getActivePriority() > pcb.getSimulatedProcess().getInitialPriority()) {
@@ -216,7 +216,7 @@ public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, 
 		}
 		placeFairlyIfNeeded(ready);
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
-		if (running != null && shouldPreempt(ready, running)) {
+		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemptedDuringExecute = true;
 			dispatcher.preemptCurrentPcb();
 			readyQueue.addFirst(running);

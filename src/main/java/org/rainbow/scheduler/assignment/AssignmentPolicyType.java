@@ -66,6 +66,34 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new WriterPreferringRWAssign();
 		}
+	},
+	/** Windows Slim Reader/Writer (SRW) Lock fair alternating RW policy. */
+	WINDOWS_SRW_LOCK("Windows SRW Lock (Fair RW)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new WindowsSRWLockAssign();
+		}
+	},
+	/** Apple macOS os_unfair_lock priority/QoS anti-convoy wakeup policy. */
+	MACOS_UNFAIR_LOCK("macOS os_unfair_lock (QoS)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new MacOSUnfairLockAssign();
+		}
+	},
+	/** Apple macOS XNU QoS-ordered Reader/Writer lock policy. */
+	MACOS_QOS_RW("macOS XNU QoS RW Lock") {
+		@Override
+		public AssignmentPolicy create() {
+			return new MacOSQoSRWAssign();
+		}
+	},
+	/** Real-time Earliest Deadline First resource wakeup policy. */
+	EDF("EDF (Earliest Deadline First)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new EDFAssign();
+		}
 	};
 
 	private static final Map<String, AssignmentPolicyType> BY_NAME = new LinkedHashMap<>();
