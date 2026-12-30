@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.4] - 2026-12-30
+
+### Changed
+- **Documentation formatting & accuracy**: Removed excessive inline bold emphasis across `README.md`, `CONTRIBUTING.md`, `doc/user_manual/user_manual.md`, and `doc/developer_manual/developer_manual.md` so bold is reserved for structural lead-in labels; fixed stale policy, locale, and example counts in the user and developer manuals.
+
+---
+
 ## [4.19.3] - 2026-12-30
 
 ### Changed

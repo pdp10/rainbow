@@ -1,12 +1,12 @@
 # Contributing to Rainbow
 
-Thank you for contributing to **Rainbow 4.19.3**!
+Thank you for contributing to Rainbow 4.19.4.
 
 ## Development Prerequisites
 
-- **JDK 25+** (OpenJDK / Eclipse Temurin)
-- **Maven Wrapper** (`./mvnw` on Linux/macOS, `mvnw.cmd` on Windows)
-- **Python 3 + `pyyaml` + `jsonschema`** (optional, for schema validation matching CI)
+- **JDK 25+**: OpenJDK or Eclipse Temurin
+- **Maven Wrapper**: `./mvnw` on Linux/macOS, `mvnw.cmd` on Windows
+- **Python 3.13+ (optional)**: Zero-dependency SDK tests (`python/tests`), plus `pyyaml` and `jsonschema` for schema validation matching CI
 
 ## Local Verification Checklist
 
@@ -19,7 +19,10 @@ Before opening a pull request against `main`, ensure all checks pass:
 # 2. Verify strict Javadoc generation (-Xdoclint:all)
 ./mvnw -B javadoc:javadoc
 
-# 3. Launch the JavaFX UI locally
+# 3. Run Python 3.13+ SDK tests (optional)
+python3 -W error -m unittest discover -s python/tests -v
+
+# 4. Launch the JavaFX UI locally
 ./rainbow.sh
 ```
 
@@ -27,7 +30,7 @@ If you modify files in `config/`, `language/`, `examples/`, or `schemas/`, valid
 
 ## Architecture & Code Style
 
-- Keep the **13-package dependency DAG** strictly acyclic (`org.rainbow.scheduler` must not depend on `org.rainbow.language` or `org.rainbow.simulation`; `org.rainbow.io` must not depend on `org.rainbow.simulation`).
+- Keep the 13-package dependency DAG strictly acyclic (`org.rainbow.scheduler` must not depend on `org.rainbow.language` or `org.rainbow.simulation`; `org.rainbow.io` must not depend on `org.rainbow.simulation`).
 - Follow `.editorconfig` formatting conventions (tabs in Java sources, 2-space indentation in YAML/JSON/Markdown, UTF-8).
 - Add clear Javadocs (`-Xdoclint:all` clean) on public classes and methods and unit tests in `src/test/java`.
 - Keep all source files under the GNU GPL v3 (`GPL-3.0-or-later`) header.
