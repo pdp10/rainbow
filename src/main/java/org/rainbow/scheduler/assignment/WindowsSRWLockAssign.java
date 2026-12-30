@@ -23,8 +23,6 @@ import org.rainbow.data.Request;
  */
 public class WindowsSRWLockAssign extends AbstractRWAssign {
 
-	private static final long serialVersionUID = -5210L;
-
 	private static final Comparator<Request> FIFO_ORDER = (a, b) -> 0;
 
 	/** Tracks whether the previous grant/release served readers (to alternate fairly with writers). */

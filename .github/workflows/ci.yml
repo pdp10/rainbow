@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   validate-schemas:
-    name: Validate YAML Configurations & Schemas
+    name: Validate Code Hygiene, Schemas & i18n Parity
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -28,39 +28,10 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Validate config, language bundles, and examples against JSON Schemas
+      - name: Run consolidated pre-commit & schema checks
         run: |
           python3 -m pip install --quiet pyyaml jsonschema
-          python3 -c '
-          import glob, json, yaml, jsonschema
-
-          with open("schemas/rainbow-system-config.schema.json", encoding="utf-8") as f:
-              sys_schema = json.load(f)
-          with open("schemas/rainbow-language-names.schema.json", encoding="utf-8") as f:
-              names_schema = json.load(f)
-          with open("schemas/rainbow-language.schema.json", encoding="utf-8") as f:
-              lang_schema = json.load(f)
-          with open("schemas/rainbow-configuration.schema.json", encoding="utf-8") as f:
-              cfg_schema = json.load(f)
-
-          with open("config/config.yaml", encoding="utf-8") as f:
-              jsonschema.validate(yaml.safe_load(f), sys_schema)
-          with open("language/languageNames.yaml", encoding="utf-8") as f:
-              jsonschema.validate(yaml.safe_load(f), names_schema)
-
-          langs = sorted(p for p in glob.glob("language/*.yaml") if not p.endswith("languageNames.yaml"))
-          assert len(langs) == 27, f"Expected 27 language bundles, found {len(langs)}"
-          for p in langs:
-              with open(p, encoding="utf-8") as f:
-                  jsonschema.validate(yaml.safe_load(f), lang_schema)
-
-          examples = sorted(glob.glob("examples/*.yaml"))
-          assert len(examples) >= 55, f"Expected at least 55 example scenarios, found {len(examples)}"
-          for p in examples:
-              with open(p, encoding="utf-8") as f:
-                  jsonschema.validate(yaml.safe_load(f), cfg_schema)
-          print(f"Validated config.yaml, {len(langs)} language bundles, and {len(examples)} examples cleanly.")
-          '
+          python3 scripts/verify_repo.py --all
 
   build-and-test:
     name: Build & Test (Java ${{ matrix.java }})
@@ -97,7 +68,7 @@ jobs:
 
       - name: Verify packaged JAR and launcher
         run: |
-          test -f target/rainbow-4.19.4-jar-with-dependencies.jar
+          test -f target/rainbow-4.19.5-jar-with-dependencies.jar
           if command -v xvfb-run >/dev/null 2>&1; then
             set +e
             xvfb-run -a timeout 4s ./rainbow.sh

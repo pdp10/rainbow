@@ -28,8 +28,6 @@ import org.rainbow.data.Request;
  */
 public class MacOSQoSRWAssign extends AbstractRWAssign {
 
-	private static final long serialVersionUID = -5212L;
-
 	private static final Comparator<Request> QOS_PRIO_ORDER = (a, b) -> {
 		int cmp = Integer.compare(MacOSUnfairLockAssign.qosRank(a), MacOSUnfairLockAssign.qosRank(b));
 		if (cmp != 0) {
@@ -76,7 +74,7 @@ public class MacOSQoSRWAssign extends AbstractRWAssign {
 			return Collections.emptyList();
 		}
 		// Head is a SHARED reader: wake all queued shared readers ahead of the first exclusive writer.
-		List<Request> woken = new ArrayList<Request>();
+		List<Request> woken = new ArrayList<>();
 		Iterator<Request> it = requestsQueue.iterator();
 		while (it.hasNext()) {
 			Request req = it.next();

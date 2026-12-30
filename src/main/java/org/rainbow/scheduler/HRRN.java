@@ -44,11 +44,6 @@ import org.rainbow.data.*;
 public class HRRN implements Interactive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5004L;
-
-	/**
 	 * The ready queue. The behaviour is FIFO.
 	 */
 	protected LinkedList<PCB> readyQueue;
@@ -62,7 +57,7 @@ public class HRRN implements Interactive {
 	 * It creates the HRRN policy.
 	 */
 	public HRRN() {
-		readyQueue = new LinkedList<PCB>();
+		readyQueue = new LinkedList<>();
 	}
 
 	/**
@@ -130,7 +125,7 @@ public class HRRN implements Interactive {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> sp = new ArrayList<SimulatedProcess>(
+		ArrayList<SimulatedProcess> sp = new ArrayList<>(
 				readyQueue.size());
 		Iterator<PCB> itReadyQueue = readyQueue.iterator();
 		while (itReadyQueue.hasNext()) {

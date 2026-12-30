@@ -159,7 +159,7 @@ public class UserManualDialog extends Dialog<Void> {
 		Label matchCount = new Label(allSections.size() + " sections");
 		matchCount.setStyle("-fx-font-size: 11px; -fx-opacity: 0.72;");
 
-		ListView<Section> toc = new ListView<Section>();
+		ListView<Section> toc = new ListView<>();
 		toc.getItems().setAll(allSections);
 		toc.setCellFactory(lv -> new ListCell<Section>() {
 			@Override
@@ -234,7 +234,7 @@ public class UserManualDialog extends Dialog<Void> {
 
 		searchField.textProperty().addListener((obs, oldQ, newQ) -> {
 			String q = (newQ == null) ? "" : newQ.trim().toLowerCase(Locale.ROOT);
-			List<Section> filtered = new ArrayList<Section>();
+			List<Section> filtered = new ArrayList<>();
 			for (Section s : allSections) {
 				if (q.isEmpty() || s.searchBlob().contains(q)) {
 					filtered.add(s);
@@ -273,17 +273,19 @@ public class UserManualDialog extends Dialog<Void> {
 		if (Files.isRegularFile(tab.localPath)) {
 			try {
 				return Files.readString(tab.localPath, StandardCharsets.UTF_8);
-			} catch (IOException ignored) {
+			} catch (IOException ex) {
+				System.getLogger(UserManualDialog.class.getName())
+						.log(System.Logger.Level.DEBUG, "Unable to read manual {0}: {1}", tab.localPath, ex.getMessage());
 			}
 		}
-		return "# Rainbow 4.19.4 " + tab.label + "\n\nDocumentation file `" + tab.localPath
+		return "# Rainbow 4.19.5 " + tab.label + "\n\nDocumentation file `" + tab.localPath
 				+ "` is available online at:\n\n[" + tab.remoteUrl + "](" + tab.remoteUrl + ")\n";
 	}
 
 	private static List<Section> parseSections(String markdown) {
-		List<Section> sections = new ArrayList<Section>();
+		List<Section> sections = new ArrayList<>();
 		String currentTitle = "Overview";
-		List<String> currentLines = new ArrayList<String>();
+		List<String> currentLines = new ArrayList<>();
 		boolean inFence = false;
 		for (String line : markdown.split("\\R")) {
 			if (line.trim().startsWith("```")) {
@@ -294,7 +296,7 @@ public class UserManualDialog extends Dialog<Void> {
 			if (!inFence && (line.startsWith("## ") || line.startsWith("# "))) {
 				if (!currentLines.isEmpty() || !sections.isEmpty()) {
 					sections.add(createSection(currentTitle, currentLines));
-					currentLines = new ArrayList<String>();
+					currentLines = new ArrayList<>();
 				}
 				currentTitle = line.replaceFirst("^#+\\s*", "").trim();
 			} else {
@@ -354,7 +356,7 @@ public class UserManualDialog extends Dialog<Void> {
 
 			// Markdown table block -> clean styled GridPane
 			if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
-				List<String> tableLines = new ArrayList<String>();
+				List<String> tableLines = new ArrayList<>();
 				while (i < lines.size()) {
 					String tl = lines.get(i).trim();
 					if (tl.startsWith("|") && tl.endsWith("|")) {
@@ -486,7 +488,7 @@ public class UserManualDialog extends Dialog<Void> {
 			String inner = raw.substring(1, raw.length() - 1);
 			String[] parts = inner.split("\\|", -1);
 			boolean isSeparator = true;
-			List<String> cells = new ArrayList<String>(parts.length);
+			List<String> cells = new ArrayList<>(parts.length);
 			for (String p : parts) {
 				String c = p.trim();
 				if (!c.matches("^:?-{2,}:?$")) {

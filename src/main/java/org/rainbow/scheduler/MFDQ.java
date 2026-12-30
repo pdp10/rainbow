@@ -48,11 +48,6 @@ import org.rainbow.data.*;
 public class MFDQ extends MF {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5008L;
-
-	/**
 	 * It is the dynamic time slice.
 	 */
 	protected int dynamicTimeSlice;

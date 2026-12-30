@@ -122,17 +122,14 @@ class SchedulingPoliciesTest {
 	}
 
 	@Test
-	void priorityRoundRobinAndLinuxAndUnixScheduleByPriorityQueues() {
-		for (String policy : new String[] {
-				"Priority Round Robin", "Linux", "UNIX" }) {
-			SimulatedProcess low = new SimulatedProcess("Low", 0, 2, 1);
-			SimulatedProcess high1 = new SimulatedProcess("H1", 1, 3, 10);
-			SimulatedProcess high2 = new SimulatedProcess("H2", 1, 2, 10);
+	void priorityRoundRobinSchedulesByPriorityQueues() {
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 2, 1);
+		SimulatedProcess high1 = new SimulatedProcess("H1", 1, 3, 10);
+		SimulatedProcess high2 = new SimulatedProcess("H2", 1, 2, 10);
 
-			// Non-preemptive PRR lets Low finish its 2-tick quantum (t=0..2), then H1 & H2 rotate with q=2
-			List<String> timeline = runTimeline(policy, 2, low, high1, high2);
-			assertEquals(List.of("Low", "Low", "H1", "H1", "H2", "H2", "H1"), timeline, policy);
-		}
+		// Non-preemptive PRR lets Low finish its 2-tick quantum (t=0..2), then H1 & H2 rotate with q=2
+		List<String> timeline = runTimeline("Priority Round Robin", 2, low, high1, high2);
+		assertEquals(List.of("Low", "Low", "H1", "H1", "H2", "H2", "H1"), timeline);
 	}
 
 	@Test
@@ -310,32 +307,6 @@ class SchedulingPoliciesTest {
 		hrrn.insert(freshWaiter);
 		assertSame(freshWaiter, hrrn.extract());
 		assertSame(alreadyExecuted, hrrn.extract());
-	}
-
-	@Test
-	void linuxSchedulingFavorsLowestExecutedCpuTimeWithinPriority() {
-		LinuxScheduling linux = new LinuxScheduling(2, -50, 50);
-		PCB busy = new PCB(new SimulatedProcess("Busy", 0, 10, 5));
-		busy.increaseExecutedTime(4);
-		PCB fresh = new PCB(new SimulatedProcess("Fresh", 0, 4, 5));
-
-		linux.insert(busy);
-		linux.insert(fresh);
-		assertSame(fresh, linux.extract());
-		assertSame(busy, linux.extract());
-	}
-
-	@Test
-	void unixSchedulingDecaysPriorityWithConsumedQuanta() {
-		UNIXScheduling unix = new UNIXScheduling(2, -50, 50);
-		PCB cpuHog = new PCB(new SimulatedProcess("Hog", 0, 10, 5));
-		cpuHog.increaseExecutedTime(4); // decays 5 -> 3
-		PCB normal = new PCB(new SimulatedProcess("Normal", 0, 4, 4));
-
-		unix.insert(cpuHog);
-		unix.insert(normal);
-		assertSame(normal, unix.extract());
-		assertSame(cpuHog, unix.extract());
 	}
 
 	@Test

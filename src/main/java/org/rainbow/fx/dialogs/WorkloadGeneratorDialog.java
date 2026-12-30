@@ -42,11 +42,11 @@ import org.rainbow.simulation.WorkloadGenerator.Preset;
  */
 public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
-	private final ComboBox<Preset> presetCombo = new ComboBox<Preset>();
+	private final ComboBox<Preset> presetCombo = new ComboBox<>();
 	private final Label presetDescLabel = new Label();
-	private final Spinner<Integer> seedSpinner = new Spinner<Integer>(1, 999999, 42, 1);
-	private final Spinner<Integer> procsSpinner = new Spinner<Integer>(3, 24, 6, 1);
-	private final Spinner<Integer> coresSpinner = new Spinner<Integer>(1, 16, 1, 1);
+	private final Spinner<Integer> seedSpinner = new Spinner<>(1, 999999, 42, 1);
+	private final Spinner<Integer> procsSpinner = new Spinner<>(3, 24, 6, 1);
+	private final Spinner<Integer> coresSpinner = new Spinner<>(1, 16, 1, 1);
 	private final Slider utilSlider = new Slider(0.40, 1.25, 0.85);
 	private final Label utilValueLabel = new Label("0.85");
 	private final Label utilRowLabel = formLabel("Target Utilization (U):");

@@ -40,8 +40,6 @@ import org.rainbow.data.State;
  */
 public class MacOSQoSUnifiedScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5113L;
-
 	/** Time-Constraint real-time tier index. */
 	public static final int TIER_TIME_CONSTRAINT = 0;
 	/** User-Interactive QoS tier index. */
@@ -59,7 +57,7 @@ public class MacOSQoSUnifiedScheduling extends TimeSharing implements Interactiv
 	private static final long[] TIER_DEADLINE_OFFSET = { 0L, 1024L, 2048L, 4096L, 8192L, 16384L };
 	private static final long VRUNTIME_SCALE = 1024L;
 
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private final Map<PCB, Boolean> qosInitialized = new IdentityHashMap<PCB, Boolean>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
@@ -358,7 +356,7 @@ public class MacOSQoSUnifiedScheduling extends TimeSharing implements Interactiv
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

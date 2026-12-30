@@ -28,10 +28,9 @@ import org.rainbow.data.State;
  */
 public class StrideScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5303L;
 	private static final long STRIDE_CONSTANT = 100_000L;
 
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private final Map<PCB, Long> passMap = new IdentityHashMap<PCB, Long>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
@@ -180,7 +179,7 @@ public class StrideScheduling extends TimeSharing implements Interactive, Preemp
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

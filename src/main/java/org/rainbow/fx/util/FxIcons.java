@@ -120,15 +120,7 @@ public final class FxIcons {
 		return (url == null) ? null : new Image(url.toExternalForm());
 	}
 
-	/**
-	 * Creates a scaled {@link ImageView} for the requested icon resource.
-	 *
-	 * @param category icon folder category
-	 * @param name     base icon filename without {@code .png} extension
-	 * @param size     target width and height in pixels
-	 * @return configured {@link ImageView}, or {@code null} if the resource was not found
-	 */
-	public static ImageView icon(String category, String name, int size) {
+	private static ImageView icon(String category, String name, int size) {
 		Image img = loadImage(category, name);
 		if (img == null) {
 			return null;
@@ -150,49 +142,5 @@ public final class FxIcons {
 	 */
 	public static ImageView general(String name, int size) {
 		return icon("general", name, size);
-	}
-
-	/**
-	 * Loads a simulation navigation icon at the specified pixel size.
-	 *
-	 * @param name base icon filename
-	 * @param size target width/height in pixels
-	 * @return icon node, or {@code null} if missing
-	 */
-	public static ImageView navigation(String name, int size) {
-		return icon("navigation", name, size);
-	}
-
-	/**
-	 * Loads a view/panel header icon at the specified pixel size.
-	 *
-	 * @param name base icon filename
-	 * @param size target width/height in pixels
-	 * @return icon node, or {@code null} if missing
-	 */
-	public static ImageView panel(String name, int size) {
-		return icon("panel", name, size);
-	}
-
-	/**
-	 * Loads a help/about icon at the specified pixel size.
-	 *
-	 * @param name base icon filename
-	 * @param size target width/height in pixels
-	 * @return icon node, or {@code null} if missing
-	 */
-	public static ImageView help(String name, int size) {
-		return icon("help", name, size);
-	}
-
-	/**
-	 * Loads a country/language flag icon at the specified pixel size.
-	 *
-	 * @param name ISO/region flag code
-	 * @param size target width/height in pixels
-	 * @return icon node, or {@code null} if missing
-	 */
-	public static ImageView flag(String name, int size) {
-		return icon("flags", name, size);
 	}
 }

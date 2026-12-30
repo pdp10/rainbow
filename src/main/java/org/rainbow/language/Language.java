@@ -42,8 +42,8 @@ public final class Language {
 	}
 
 	private static final System.Logger LOG = System.getLogger(Language.class.getName());
-	private static final Map<String, String> words = new HashMap<String, String>();
-	private static final Map<String, String> nativeNames = new HashMap<String, String>();
+	private static final Map<String, String> words = new HashMap<>();
+	private static final Map<String, String> nativeNames = new HashMap<>();
 
 	static {
 		setEnglishDefaults();
@@ -207,8 +207,9 @@ public final class Language {
 					nativeNames.put(k, v);
 				}
 			}
-		} catch (Exception ignored) {
-			// Fall back to English names if languageNames.yaml is unavailable
+		} catch (Exception ex) {
+			LOG.log(System.Logger.Level.DEBUG, "Unable to load native language names ({0}); using defaults.",
+					ex.getMessage());
 		}
 	}
 
@@ -318,10 +319,7 @@ public final class Language {
 		words.put("modify", "Modify");
 		words.put("remove", "Remove");
 		words.put("accept", "Accept");
-		words.put("processParameters", "Process parameters");
-		words.put("resourceParameters", "Resource parameters");
 		words.put("preemptive", "Preemptive");
-		words.put("accessParameters", "Resource usage parameters");
 		words.put("quantum", "Quantum");
 		words.put("requestDuration", "Request duration");
 
@@ -657,18 +655,9 @@ public final class Language {
 	/** Returns localized {@code accept} label.
 	 * @return localized text */
 	public static String getAccept() { return word("accept"); }
-	/** Returns localized {@code processParameters} label.
-	 * @return localized text */
-	public static String getProcessParameters() { return word("processParameters"); }
-	/** Returns localized {@code resourceParameters} label.
-	 * @return localized text */
-	public static String getResourceParameters() { return word("resourceParameters"); }
 	/** Returns localized {@code preemptive} label.
 	 * @return localized text */
 	public static String getPreemptive() { return word("preemptive"); }
-	/** Returns localized {@code accessParameters} label.
-	 * @return localized text */
-	public static String getAccessParameters() { return word("accessParameters"); }
 	/** Returns localized {@code quantum} label.
 	 * @return localized text */
 	public static String getQuantum() { return word("quantum"); }

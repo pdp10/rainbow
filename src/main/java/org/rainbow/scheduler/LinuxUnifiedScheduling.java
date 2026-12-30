@@ -33,8 +33,6 @@ import org.rainbow.data.State;
  */
 public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5106L;
-
 	private static final int BAND_DEADLINE = 0;
 	private static final int BAND_RT = 1;
 	private static final int BAND_FAIR = 2;
@@ -45,7 +43,7 @@ public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, 
 	private static final int AUTO_IDLE_THRESHOLD = -35;
 
 	/** Ready processes sorted by band and band-local ordering. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Tracks fair-band initial virtual-runtime placement per PCB. */
 	private final Map<PCB, Boolean> fairInitialized = new IdentityHashMap<PCB, Boolean>();
 	/** Dispatcher callback interface. */
@@ -285,7 +283,7 @@ public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, 
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

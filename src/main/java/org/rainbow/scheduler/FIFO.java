@@ -44,11 +44,6 @@ import org.rainbow.data.*;
 public class FIFO implements Batch {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5000L;
-
-	/**
 	 * The ready queue. The behaviour is FIFO.
 	 */
 	protected LinkedList<PCB> readyQueue;
@@ -62,7 +57,7 @@ public class FIFO implements Batch {
 	 * It creates the FIFO policy.
 	 */
 	public FIFO() {
-		readyQueue = new LinkedList<PCB>();
+		readyQueue = new LinkedList<>();
 	}
 
 	/**
@@ -113,7 +108,7 @@ public class FIFO implements Batch {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> sp = new ArrayList<SimulatedProcess>(
+		ArrayList<SimulatedProcess> sp = new ArrayList<>(
 				readyQueue.size());
 		Iterator<PCB> itReadyQueue = readyQueue.iterator();
 		while (itReadyQueue.hasNext()) {

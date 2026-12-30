@@ -1,4 +1,4 @@
-# Rainbow 4.19.4 — Developer Manual & Architecture Guide
+# Rainbow 4.19.5 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.4.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.5.
 
 ---
 
@@ -68,7 +68,7 @@ org.rainbow.main  (Entry point & Headless CLI)
 | --- | --- |
 | `org.rainbow.main` | Entry point (`Rainbow`) dispatching GUI launch to `RainbowFXApp` or headless/batch JSON/YAML execution to `RainbowCli`. |
 | `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` system settings, `UiSettings` cross-platform JSON preferences (`~/.local/rainbow/settings.json`), and `InputControl` validation. |
-| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`, `RandomConfigurationGenerator`). |
+| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
 | `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 45 CPU/accelerator scheduling policies (including `PythonScriptScheduling`). |
 | `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 15 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, and `WaitDieAssign`). |
 | `org.rainbow.simulation` | UI-independent timeline navigation (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), automated diagnostics (`SimulationDiagnostics`), and side-by-side policy benchmarking (`PolicyComparator`). |
@@ -89,7 +89,7 @@ Rainbow's maintainability across 150+ source files relies on well-defined classi
 ### 5.1 Strategy Pattern (`SchedulingPolicy` & `AssignmentPolicy`)
 - **Where:** `org.rainbow.scheduler.SchedulingPolicy` (45 implementations + custom Python) and `org.rainbow.scheduler.assignment.AssignmentPolicy` (15 implementations).
 - **Why:** CPU scheduling algorithms (FIFO, EEVDF, Windows NT, macOS Clutch, RMS, Tiresias LAS, LLM Continuous Batching, Custom Python) and resource-wakeup algorithms (FIFO, HPF, SRW Lock, DRF, EDF, Banker's, Wait-Die) vary independently of the discrete-event clock and resource-lock mechanics.
-- **How:** `Scheduler` delegates ready-queue insertion/extraction to a `SchedulingPolicy` (`extends Serializable, AutoCloseable`) and blocked-queue wakeup selection to an `AssignmentPolicy`. Policies can be swapped live from the GUI toolbar, `ComparePoliciesDialog`, or CLI flags without touching the kernel loop.
+- **How:** `Scheduler` delegates ready-queue insertion/extraction to a `SchedulingPolicy` (`extends AutoCloseable`) and blocked-queue wakeup selection to an `AssignmentPolicy`. Policies can be swapped live from the GUI toolbar, `ComparePoliciesDialog`, or CLI flags without touching the kernel loop.
 
 ### 5.2 Type-Safe Registry & Factory Method Pattern (`SchedulingPolicyType`, `AssignmentPolicyType`, `PolicyFactory`)
 - **Where:** `org.rainbow.scheduler.SchedulingPolicyType`, `org.rainbow.scheduler.assignment.AssignmentPolicyType`, and `org.rainbow.scheduler.PolicyFactory`.

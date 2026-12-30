@@ -73,10 +73,7 @@ words:
   modify: Изменить
   remove: Удалить
   accept: Применить
-  processParameters: Параметры процессов
-  resourceParameters: Параметры ресурсов
   preemptive: Приоритетный
-  accessParameters: Параметры доступа
   quantum: Квант
   requestDuration: Продолжительность запроса
   ICPPTT: Immediate Ceiling Priority Protocol

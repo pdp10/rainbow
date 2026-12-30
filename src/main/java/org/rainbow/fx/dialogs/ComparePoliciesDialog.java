@@ -100,25 +100,25 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	private record DiffRun(int duration, Statistics stats, boolean deadlock) {
 	}
 
-	private final TableView<ComparisonResult> table = new TableView<ComparisonResult>();
+	private final TableView<ComparisonResult> table = new TableView<>();
 	private final NumberAxis chartValueAxis = new NumberAxis();
 	private final CategoryAxis chartPolicyAxis = new CategoryAxis();
 	private final BarChart<Number, String> horizontalChart = new BarChart<Number, String>(chartValueAxis, chartPolicyAxis);
-	private final ComboBox<ChartMetric> metricCombo = new ComboBox<ChartMetric>();
-	private final ComboBox<String> suiteFilterCombo = new ComboBox<String>();
+	private final ComboBox<ChartMetric> metricCombo = new ComboBox<>();
+	private final ComboBox<String> suiteFilterCombo = new ComboBox<>();
 	private final Label suiteFilterLabel = new Label("Suite:");
 	private final CheckBox sortBestCheck = new CheckBox("Sort Best First");
 
-	private final ComboBox<ComparisonMode> modeCombo = new ComboBox<ComparisonMode>();
+	private final ComboBox<ComparisonMode> modeCombo = new ComboBox<>();
 	private final Configuration baseConfig;
 	private final boolean darkMode;
 	private List<ComparisonResult> currentResults = List.of();
 
-	private final ComboBox<String> variantACombo = new ComboBox<String>();
-	private final ComboBox<String> variantBCombo = new ComboBox<String>();
+	private final ComboBox<String> variantACombo = new ComboBox<>();
+	private final ComboBox<String> variantBCombo = new ComboBox<>();
 	private final RunningGraphPane ganttA = new RunningGraphPane();
 	private final RunningGraphPane ganttB = new RunningGraphPane();
-	private final TableView<DeltaRow> deltaTable = new TableView<DeltaRow>();
+	private final TableView<DeltaRow> deltaTable = new TableView<>();
 	private final Label diffSummaryLabel = new Label();
 	private final Slider syncTickSlider = new Slider(0, 1, 0);
 	private final Label syncTickLabel = new Label("Tick 0");
@@ -415,7 +415,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		}
 		rebuildHorizontalChart();
 
-		List<String> names = new ArrayList<String>(currentResults.size());
+		List<String> names = new ArrayList<>(currentResults.size());
 		for (ComparisonResult r : currentResults) {
 			names.add(r.variant());
 		}
@@ -449,7 +449,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 				? suiteFilterCombo.getValue()
 				: "All Suites";
 
-		List<ComparisonResult> filtered = new ArrayList<ComparisonResult>();
+		List<ComparisonResult> filtered = new ArrayList<>();
 		for (ComparisonResult r : currentResults) {
 			if ("All Suites".equals(suite) || matchesSuite(r.variant(), suite)) {
 				filtered.add(r);
@@ -468,7 +468,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		}
 
 		// JavaFX CategoryAxis plots index 0 at bottom and last index at top -> reverse so best is at TOP!
-		List<String> categoriesBottomToTop = new ArrayList<String>(filtered.size());
+		List<String> categoriesBottomToTop = new ArrayList<>(filtered.size());
 		for (int i = filtered.size() - 1; i >= 0; i--) {
 			categoriesBottomToTop.add(filtered.get(i).variant());
 		}
@@ -677,7 +677,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		}
 		Statistics sa = a.stats();
 		Statistics sb = b.stats();
-		List<DeltaRow> rows = new ArrayList<DeltaRow>();
+		List<DeltaRow> rows = new ArrayList<>();
 		rows.add(intDelta("Total Ticks", a.duration(), b.duration(), false));
 		rows.add(dblDelta("CPU Util %", sa.getCpuUtilizationPercent(), sb.getCpuUtilizationPercent(), "%", true));
 		rows.add(dblDelta("Throughput %", sa.getThroughput(), sb.getThroughput(), "%", true));
@@ -733,9 +733,9 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	}
 
 	private static DiffRun populateGantt(RunningGraphPane pane, Configuration cfg) {
-		final List<SimulatedProcess> singleTrace = new ArrayList<SimulatedProcess>();
+		final List<SimulatedProcess> singleTrace = new ArrayList<>();
 		final List<List<SimulatedProcess>> multiTrace = new ArrayList<List<SimulatedProcess>>();
-		final List<State> states = new ArrayList<State>();
+		final List<State> states = new ArrayList<>();
 		SimulationListener collector = new SimulationListener() {
 			@Override
 			public void onSimulationReset() {
@@ -798,7 +798,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		if (chosen == null) {
 			return;
 		}
-		if (!chosen.getName().toLowerCase().endsWith(ext)) {
+		if (!chosen.getName().toLowerCase(Locale.ROOT).endsWith(ext)) {
 			chosen = new File(chosen.getAbsolutePath() + ext);
 		}
 		String content = csv

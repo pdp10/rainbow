@@ -70,7 +70,7 @@ public final class PythonPolicyDialog extends Dialog<PythonPolicyDialog.PythonPo
 				? initialLabel
 				: "Stride Scheduling";
 
-		ComboBox<String> templateCombo = new ComboBox<String>();
+		ComboBox<String> templateCombo = new ComboBox<>();
 		templateCombo.getItems().setAll(TEMPLATES.keySet());
 		templateCombo.setValue("Stride Scheduling");
 		templateCombo.setOnAction(e -> {
@@ -165,7 +165,7 @@ public final class PythonPolicyDialog extends Dialog<PythonPolicyDialog.PythonPo
 	}
 
 	private static Map<String, String> buildTemplates() {
-		Map<String, String> m = new LinkedHashMap<String, String>();
+		Map<String, String> m = new LinkedHashMap<>();
 		m.put("Stride Scheduling", """
 				# Waldspurger & Weihl Stride Scheduling (proportional-share deterministic)
 				PASS = {}

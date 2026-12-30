@@ -73,10 +73,7 @@ words:
   modify: Módosít
   remove: Költözz ki
   accept: Fogadd el
-  processParameters: Az eljárások paraméterei
-  resourceParameters: Az erőforrások paraméterei
   preemptive: Preemptive
-  accessParameters: A hozzáférések paraméterei
   quantum: Kvantum
   requestDuration: A kérés tartama
   ICPPTT: Immediate Ceiling Priority Protocol

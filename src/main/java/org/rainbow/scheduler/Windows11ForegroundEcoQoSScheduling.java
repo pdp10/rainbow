@@ -34,8 +34,6 @@ import org.rainbow.data.SchedulingClass;
  */
 public class Windows11ForegroundEcoQoSScheduling extends WindowsNTPriorityScheduling {
 
-	private static final long serialVersionUID = -5111L;
-
 	/** Maximum base variable priority for EcoQoS background efficiency threads. */
 	public static final int ECOQOS_PRIORITY_CAP = 4;
 

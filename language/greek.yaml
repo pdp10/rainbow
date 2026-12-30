@@ -73,10 +73,7 @@ words:
   modify: Τροποποιήστε
   remove: Αφαιρέστε
   accept: Δεχτείτε
-  processParameters: Παράμετροι διαδικασίας
-  resourceParameters: Παράμετροι των πόρων
   preemptive: Προαγοραστικός
-  accessParameters: Παράμετροι πρόσβασης
   quantum: Κβάντο
   requestDuration: Διάρκεια αιτήματος
   ICPPTT: Immediate Ceiling Priority Protocol

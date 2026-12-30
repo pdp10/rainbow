@@ -29,10 +29,9 @@ import org.rainbow.data.State;
  */
 public class DeadlineMonotonicScheduling implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5115L;
 	private static final int DEADLINE_SCORE_BASE = 100_000;
 
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 
 	private final Comparator<PCB> dmsOrder = (a, b) -> {
@@ -159,7 +158,7 @@ public class DeadlineMonotonicScheduling implements Interactive, Preemptive {
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

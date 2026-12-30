@@ -31,8 +31,6 @@ import org.rainbow.data.State;
  */
 public class Arinc653PartitionedScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5117L;
-
 	/** Number of repeating partitions in the ARINC 653 major frame (A, B, C). */
 	public static final int PARTITION_COUNT = 3;
 
@@ -64,7 +62,7 @@ public class Arinc653PartitionedScheduling extends TimeSharing implements Intera
 	public Arinc653PartitionedScheduling(int timeSlice) {
 		super(Math.max(1, timeSlice));
 		for (int i = 0; i < PARTITION_COUNT; i++) {
-			partitionQueues[i] = new LinkedList<PCB>();
+			partitionQueues[i] = new LinkedList<>();
 		}
 	}
 
@@ -241,7 +239,7 @@ public class Arinc653PartitionedScheduling extends TimeSharing implements Intera
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(size());
 		int now = (dispatcher != null) ? dispatcher.getCurrentTime() : 0;
 		int active = activePartitionAt(now);
 		for (int offset = 0; offset < PARTITION_COUNT; offset++) {

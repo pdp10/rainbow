@@ -85,13 +85,13 @@ public class RunningGraphPane extends BorderPane {
 	private final ScrollBar vScroll = new ScrollBar();
 	private final Tooltip hoverTooltip = I18n.configureTooltip(new Tooltip());
 
-	private List<SimulatedProcess> processModels = new ArrayList<SimulatedProcess>();
-	private List<String> processNames = new ArrayList<String>();
-	private Map<Integer, Integer> idToRow = new HashMap<Integer, Integer>();
-	private Map<Integer, ProcessStatistics> statsByProcessId = new HashMap<Integer, ProcessStatistics>();
+	private List<SimulatedProcess> processModels = new ArrayList<>();
+	private List<String> processNames = new ArrayList<>();
+	private Map<Integer, Integer> idToRow = new HashMap<>();
+	private Map<Integer, ProcessStatistics> statsByProcessId = new HashMap<>();
 	private int[] timeline = new int[0];
-	private List<int[]> multiCoreRows = new ArrayList<int[]>();
-	private List<State> stateTimeline = new ArrayList<State>();
+	private List<int[]> multiCoreRows = new ArrayList<>();
+	private List<State> stateTimeline = new ArrayList<>();
 	private int configuredCores = 1;
 	private int totalDuration = 0;
 	private int currentTick = 0;
@@ -569,9 +569,9 @@ public class RunningGraphPane extends BorderPane {
 	 * @param processes configured simulation processes
 	 */
 	public void initialize(List<SimulatedProcess> processes) {
-		processModels = new ArrayList<SimulatedProcess>();
-		processNames = new ArrayList<String>();
-		idToRow = new HashMap<Integer, Integer>();
+		processModels = new ArrayList<>();
+		processNames = new ArrayList<>();
+		idToRow = new HashMap<>();
 		if (processes != null) {
 			for (int i = 0; i < processes.size(); i++) {
 				SimulatedProcess p = processes.get(i);
@@ -581,8 +581,8 @@ public class RunningGraphPane extends BorderPane {
 			}
 		}
 		timeline = new int[0];
-		multiCoreRows = new ArrayList<int[]>();
-		stateTimeline = new ArrayList<State>();
+		multiCoreRows = new ArrayList<>();
+		stateTimeline = new ArrayList<>();
 		configuredCores = 1;
 		currentTick = 0;
 		selectionStartTick = -1;
@@ -633,12 +633,12 @@ public class RunningGraphPane extends BorderPane {
 	 */
 	public void updateMultiCoreTimeline(List<List<SimulatedProcess>> perTickRunning) {
 		if (perTickRunning == null || perTickRunning.isEmpty()) {
-			multiCoreRows = new ArrayList<int[]>();
+			multiCoreRows = new ArrayList<>();
 			configuredCores = 1;
 			return;
 		}
 		int maxCores = 1;
-		List<int[]> rowsPerTick = new ArrayList<int[]>(perTickRunning.size());
+		List<int[]> rowsPerTick = new ArrayList<>(perTickRunning.size());
 		for (List<SimulatedProcess> slot : perTickRunning) {
 			if (slot == null || slot.isEmpty()) {
 				rowsPerTick.add(new int[0]);
@@ -683,7 +683,7 @@ public class RunningGraphPane extends BorderPane {
 
 		boolean coreMode = isCoreLanesMode();
 		int coreCount = Math.max(1, configuredCores);
-		List<String> yLabels = new ArrayList<String>();
+		List<String> yLabels = new ArrayList<>();
 		if (coreMode) {
 			for (int c = 0; c < coreCount; c++) {
 				yLabels.add("Core " + c);
@@ -1251,7 +1251,7 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private static Set<Integer> collectIds(List<SimulatedProcess> list) {
-		Set<Integer> ids = new HashSet<Integer>();
+		Set<Integer> ids = new HashSet<>();
 		if (list != null) {
 			for (SimulatedProcess p : list) {
 				if (p != null) {
@@ -1263,7 +1263,7 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private static Set<Integer> collectBlockedIds(State st) {
-		Set<Integer> ids = new HashSet<Integer>();
+		Set<Integer> ids = new HashSet<>();
 		if (st.getBlockedQueues() != null) {
 			for (ResourceAttribution ra : st.getBlockedQueues()) {
 				if (ra != null && ra.getProcessList() != null) {

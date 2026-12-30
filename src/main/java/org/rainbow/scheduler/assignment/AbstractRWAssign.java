@@ -22,8 +22,6 @@ import org.rainbow.data.Request;
  */
 public abstract class AbstractRWAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5201L;
-
 	private static final Comparator<Request> PRIO_ORDER =
 			(a, b) -> Integer.compare(b.getPriority(), a.getPriority());
 
@@ -56,7 +54,7 @@ public abstract class AbstractRWAssign extends AbstractOrderedAssign {
 	 * @return list of dequeued shared read requests
 	 */
 	protected List<Request> extractAllShared() {
-		List<Request> woken = new ArrayList<Request>();
+		List<Request> woken = new ArrayList<>();
 		Iterator<Request> it = requestsQueue.iterator();
 		while (it.hasNext()) {
 			Request req = it.next();

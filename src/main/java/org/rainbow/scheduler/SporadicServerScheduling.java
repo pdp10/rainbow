@@ -9,7 +9,6 @@
  */
 package org.rainbow.scheduler;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -30,11 +29,8 @@ import org.rainbow.data.State;
  */
 public class SporadicServerScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5406L;
-
 	/** Pending POSIX sporadic replenishment event. */
-	private static final class Replenishment implements Serializable {
-		private static final long serialVersionUID = 1L;
+	private static final class Replenishment {
 		/** Simulation tick at which budget becomes available again. */
 		final int releaseTick;
 		/** Number of capacity ticks to restore. */
@@ -47,9 +43,9 @@ public class SporadicServerScheduling extends TimeSharing implements Interactive
 	}
 
 	/** Ready queue containing both hard real-time and aperiodic tasks. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Queue of future per-consumption replenishment events. */
-	private final List<Replenishment> pendingReplenishments = new ArrayList<Replenishment>();
+	private final List<Replenishment> pendingReplenishments = new ArrayList<>();
 	/** Maximum Sporadic Server capacity C_s. */
 	private final int serverCapacity;
 	/** Sporadic Server replenishment period T_s. */
@@ -266,7 +262,7 @@ public class SporadicServerScheduling extends TimeSharing implements Interactive
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

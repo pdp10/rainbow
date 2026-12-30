@@ -106,7 +106,7 @@ public final class PolicyComparator {
 	 * @return ordered list of benchmark results
 	 */
 	public static List<ComparisonResult> evaluateVariants(Configuration base, ComparisonMode mode) {
-		List<ComparisonResult> results = new ArrayList<ComparisonResult>();
+		List<ComparisonResult> results = new ArrayList<>();
 		if (base == null || mode == null) {
 			return results;
 		}

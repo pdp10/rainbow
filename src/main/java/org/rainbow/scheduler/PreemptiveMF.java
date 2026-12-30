@@ -29,8 +29,6 @@ import org.rainbow.data.*;
  */
 public class PreemptiveMF extends MF implements Preemptive {
 
-	private static final long serialVersionUID = -5010L;
-
 	/** Tracks whether a preemption happened during the current dispatch cycle. */
 	protected boolean preemption = false;
 

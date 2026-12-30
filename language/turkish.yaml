@@ -73,10 +73,7 @@ words:
   modify: Düzenle
   remove: Kaldır
   accept: Kabul et
-  processParameters: Süreç parametreleri
-  resourceParameters: Kaynak parametreleri
   preemptive: Kesilebilir
-  accessParameters: Kaynak kullanım parametreleri
   quantum: Kuantum
   requestDuration: İstek süresi
   ICPPTT: Immediate Ceiling Priority Protocol

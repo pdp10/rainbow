@@ -73,14 +73,14 @@ public class SimulationTables {
 		}
 	}
 
-	private final TableView<ProcessRow> processesTable = new TableView<ProcessRow>();
-	private final TableView<ProcessRow> readyTable = new TableView<ProcessRow>();
-	private final TableView<ResourceRow> resourcesTable = new TableView<ResourceRow>();
-	private final TableView<ProcessRow> terminatedTable = new TableView<ProcessRow>();
+	private final TableView<ProcessRow> processesTable = new TableView<>();
+	private final TableView<ProcessRow> readyTable = new TableView<>();
+	private final TableView<ResourceRow> resourcesTable = new TableView<>();
+	private final TableView<ProcessRow> terminatedTable = new TableView<>();
 
-	private List<SimulatedProcess> configuredProcesses = new ArrayList<SimulatedProcess>();
-	private List<Resource> configuredResources = new ArrayList<Resource>();
-	private Map<Integer, Integer> executedTicksByProcessId = new HashMap<Integer, Integer>();
+	private List<SimulatedProcess> configuredProcesses = new ArrayList<>();
+	private List<Resource> configuredResources = new ArrayList<>();
+	private Map<Integer, Integer> executedTicksByProcessId = new HashMap<>();
 	private State lastState = null;
 	private Consumer<String> onProcessSelected;
 	private boolean syncingSelection = false;
@@ -245,11 +245,11 @@ public class SimulationTables {
 		if (state == null) {
 			executedTicksByProcessId.clear();
 		}
-		Map<Integer, String> stateMap = new HashMap<Integer, String>();
-		List<ProcessRow> readyRows = new ArrayList<ProcessRow>();
-		List<ProcessRow> termRows = new ArrayList<ProcessRow>();
-		Map<String, String> attrMap = new HashMap<String, String>();
-		Map<String, String> blockedMap = new HashMap<String, String>();
+		Map<Integer, String> stateMap = new HashMap<>();
+		List<ProcessRow> readyRows = new ArrayList<>();
+		List<ProcessRow> termRows = new ArrayList<>();
+		Map<String, String> attrMap = new HashMap<>();
+		Map<String, String> blockedMap = new HashMap<>();
 
 		if (state != null) {
 			for (SimulatedProcess running : state.getRunningProcesses()) {
@@ -298,7 +298,7 @@ public class SimulationTables {
 			}
 		}
 
-		List<ProcessRow> allProcRows = new ArrayList<ProcessRow>(configuredProcesses.size());
+		List<ProcessRow> allProcRows = new ArrayList<>(configuredProcesses.size());
 		for (SimulatedProcess p : configuredProcesses) {
 			String st = stateMap.getOrDefault(p.getId(), Language.getToActivateState());
 			allProcRows.add(toProcessRow(p, st, state));
@@ -307,7 +307,7 @@ public class SimulationTables {
 		readyTable.setItems(FXCollections.observableArrayList(readyRows));
 		terminatedTable.setItems(FXCollections.observableArrayList(termRows));
 
-		List<ResourceRow> resRows = new ArrayList<ResourceRow>(configuredResources.size());
+		List<ResourceRow> resRows = new ArrayList<>(configuredResources.size());
 		for (Resource r : configuredResources) {
 			boolean pre = r instanceof PreemptiveResource;
 			String ceil = pre ? "--" : String.valueOf(((NoPreemptiveResource) r).getCeilingPriority());

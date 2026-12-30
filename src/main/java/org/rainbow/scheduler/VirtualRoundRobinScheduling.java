@@ -28,12 +28,10 @@ import org.rainbow.data.State;
  */
 public class VirtualRoundRobinScheduling extends TimeSharing implements Interactive {
 
-	private static final long serialVersionUID = -5401L;
-
 	/** Standard FIFO ready queue for full-quantum processes. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Priority auxiliary queue for processes returning from resource wait with leftover quantum. */
-	private final LinkedList<PCB> auxiliaryQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> auxiliaryQueue = new LinkedList<>();
 	/** Remaining unused quantum saved per process upon blocking. */
 	private final Map<PCB, Integer> savedRemainder = new IdentityHashMap<PCB, Integer>();
 	/** Scheduler dispatcher bridge. */
@@ -151,7 +149,7 @@ public class VirtualRoundRobinScheduling extends TimeSharing implements Interact
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(size());
 		for (PCB p : auxiliaryQueue) {
 			out.add(p.getSimulatedProcess());
 		}

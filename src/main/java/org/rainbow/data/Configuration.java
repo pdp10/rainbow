@@ -31,7 +31,6 @@
 
 package org.rainbow.data;
 
-import java.io.*;
 import java.util.*;
 
 /**
@@ -41,12 +40,7 @@ import java.util.*;
  * @author Dalle Pezze Piero
  * @version 1.2
  */
-public class Configuration implements Serializable {
-
-	/**
-	 * To serialize
-	 */
-	private static final long serialVersionUID = -100L;
+public class Configuration {
 
 	/**
 	 * The assignment policy of the resources.
@@ -63,12 +57,7 @@ public class Configuration implements Serializable {
 	 */
 	private int timeSlice = -1;
 
-	/**
-	 * A flag indicating whether the Immediate Ceiling Priority Protocol is enabled.
-	 */
-	private boolean icpp = false;
-
-	/** Resource synchronization protocol (None, ICPP, or Linux Priority Inheritance). */
+	/** Resource synchronization protocol (None, ICPP, Priority Inheritance, AutoBoost, SRP, or NPCS). */
 	private ConcurrencyProtocol concurrencyProtocol = ConcurrencyProtocol.NONE;
 
 	/** Optional scenario title metadata. */
@@ -104,12 +93,12 @@ public class Configuration implements Serializable {
 	/**
 	 * A list of processes.
 	 */
-	private ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
+	private ArrayList<SimulatedProcess> processes = new ArrayList<>();
 
 	/**
 	 * A list of resources.
 	 */
-	private ArrayList<Resource> resources = new ArrayList<Resource>();
+	private ArrayList<Resource> resources = new ArrayList<>();
 
 	/**
 	 * It creates a configuration.
@@ -168,38 +157,12 @@ public class Configuration implements Serializable {
 	}
 
 	/**
-	 * It returns true if the Immediate Ceiling Priority Protocol is enabled.
-	 * 
-	 * @return true if ICPP is enabled.
-	 */
-	public boolean isICPP() {
-		return concurrencyProtocol == ConcurrencyProtocol.ICPP || icpp;
-	}
-
-	/**
-	 * Enables or disables the Immediate Ceiling Priority Protocol.
-	 *
-	 * @param icpp {@code true} to enable ICPP, {@code false} to disable it
-	 */
-	public void setICPP(boolean icpp) {
-		this.icpp = icpp;
-		if (icpp) {
-			this.concurrencyProtocol = ConcurrencyProtocol.ICPP;
-		} else if (this.concurrencyProtocol == ConcurrencyProtocol.ICPP) {
-			this.concurrencyProtocol = ConcurrencyProtocol.NONE;
-		}
-	}
-
-	/**
 	 * Returns the resource synchronization protocol configured for this simulation.
 	 *
 	 * @return concurrency protocol (never {@code null})
 	 */
 	public ConcurrencyProtocol getConcurrencyProtocol() {
-		if (concurrencyProtocol != null) {
-			return concurrencyProtocol;
-		}
-		return icpp ? ConcurrencyProtocol.ICPP : ConcurrencyProtocol.NONE;
+		return (concurrencyProtocol != null) ? concurrencyProtocol : ConcurrencyProtocol.NONE;
 	}
 
 	/**
@@ -210,7 +173,6 @@ public class Configuration implements Serializable {
 	 */
 	public void setConcurrencyProtocol(ConcurrencyProtocol protocol) {
 		this.concurrencyProtocol = (protocol != null) ? protocol : ConcurrencyProtocol.NONE;
-		this.icpp = (this.concurrencyProtocol == ConcurrencyProtocol.ICPP);
 	}
 
 	/**

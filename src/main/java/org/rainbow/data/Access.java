@@ -34,8 +34,6 @@
 
 package org.rainbow.data;
 
-import java.io.*;
-
 /**
  * Instances represents a process request to access to a resource. These are
  * created by the resource to whom the process want to access.
@@ -44,12 +42,7 @@ import java.io.*;
  * @author Dalle Pezze Piero
  * @version 1.5
  */
-public class Access implements Serializable {
-
-	/**
-	 * A number between 100 and 199.
-	 */
-	private static final long serialVersionUID = 100L;
+public class Access {
 
 	/**
 	 * SimulatedProcess request time to access to a resource.

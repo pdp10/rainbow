@@ -148,13 +148,13 @@ public abstract class Scheduler {
 		ArrayList<SimulatedProcess> processes = configuration.getProcesses();
 
 		if (processes == null) {
-			processes = new ArrayList<SimulatedProcess>();
+			processes = new ArrayList<>();
 		}
 
 		/* sorting by activation time increasing */
 		SimulatedProcess p;
 		boolean added = false;
-		createdProcesses = new LinkedList<SimulatedProcess>();
+		createdProcesses = new LinkedList<>();
 		Iterator<SimulatedProcess> itProcesses = processes.iterator();
 		while (itProcesses.hasNext()) {
 			p = itProcesses.next();
@@ -173,8 +173,8 @@ public abstract class Scheduler {
 			}
 
 		}
-		pcbTable = new HashMap<Integer, PCB>(createdProcesses.size());
-		terminatedProcesses = new ArrayList<SimulatedProcess>(
+		pcbTable = new HashMap<>(createdProcesses.size());
+		terminatedProcesses = new ArrayList<>(
 				createdProcesses.size());
 
 		/* RESOURCES SETTING */
@@ -183,7 +183,7 @@ public abstract class Scheduler {
 				? new ArrayList<Resource>()
 				: new ArrayList<Resource>(configResources);
 		// Setting of the capacity
-		assignment = new HashMap<Resource, AssignmentPolicy>(
+		assignment = new HashMap<>(
 				availableResources.size());
 		currentAttribution = new HashMap<Resource, LinkedList<PCB>>(
 				availableResources.size());
@@ -246,19 +246,19 @@ public abstract class Scheduler {
 		state.setReady(schedulingPolicy.getReadyQueue());
 		state.setTerminated(new ArrayList<SimulatedProcess>(terminatedProcesses));
 		if (pcbTable != null && !pcbTable.isEmpty()) {
-			Map<Integer, Integer> prioMap = new HashMap<Integer, Integer>(pcbTable.size());
+			Map<Integer, Integer> prioMap = new HashMap<>(pcbTable.size());
 			for (Map.Entry<Integer, PCB> e : pcbTable.entrySet()) {
 				prioMap.put(e.getKey(), Integer.valueOf(e.getValue().getActivePriority()));
 			}
 			state.setActivePriorities(prioMap);
 		}
-		ArrayList<ResourceAttribution> attribution = new ArrayList<ResourceAttribution>();
-		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<ResourceAttribution>();
+		ArrayList<ResourceAttribution> attribution = new ArrayList<>();
+		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<>();
 		if (availableResources != null) {
 			for (Resource resource : availableResources) {
 				LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
-				ArrayList<SimulatedProcess> processQueue = new ArrayList<SimulatedProcess>(attributedPcbs.size());
-				ArrayList<AccessMode> heldModes = new ArrayList<AccessMode>(attributedPcbs.size());
+				ArrayList<SimulatedProcess> processQueue = new ArrayList<>(attributedPcbs.size());
+				ArrayList<AccessMode> heldModes = new ArrayList<>(attributedPcbs.size());
 				for (PCB attributed : attributedPcbs) {
 					processQueue.add(attributed.getSimulatedProcess());
 					AccessMode mode = AccessMode.EXCLUSIVE;
@@ -274,8 +274,8 @@ public abstract class Scheduler {
 				if (resource instanceof NoPreemptiveResource) {
 					AssignmentPolicy policy = assignment.get(resource);
 					ArrayList<Request> requests = policy.getRequestsQueue();
-					ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<SimulatedProcess>(requests.size());
-					ArrayList<AccessMode> blockedModes = new ArrayList<AccessMode>(requests.size());
+					ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<>(requests.size());
+					ArrayList<AccessMode> blockedModes = new ArrayList<>(requests.size());
 					for (Request req : requests) {
 						PCB waiting = pcbTable.get(req.getId());
 						if (waiting != null) {
@@ -512,8 +512,8 @@ public abstract class Scheduler {
 		if (requester == null || requested == null || availableResources == null || pcbTable == null) {
 			return true;
 		}
-		List<Resource> npRes = new ArrayList<Resource>();
-		Map<Resource, Integer> resIdx = new HashMap<Resource, Integer>();
+		List<Resource> npRes = new ArrayList<>();
+		Map<Resource, Integer> resIdx = new HashMap<>();
 		for (Resource r : availableResources) {
 			if (r instanceof NoPreemptiveResource) {
 				resIdx.put(r, npRes.size());
@@ -527,7 +527,7 @@ public abstract class Scheduler {
 		int reqResIdx = reqResIdxObj.intValue();
 		int m = npRes.size();
 
-		List<PCB> active = new ArrayList<PCB>();
+		List<PCB> active = new ArrayList<>();
 		for (PCB p : pcbTable.values()) {
 			if (p != null && p.getRemainingTime() > 0) {
 				active.add(p);

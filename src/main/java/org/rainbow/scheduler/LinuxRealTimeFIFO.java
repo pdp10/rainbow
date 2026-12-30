@@ -20,8 +20,6 @@ import org.rainbow.data.PCB;
  */
 public class LinuxRealTimeFIFO extends HPF implements Preemptive {
 
-	private static final long serialVersionUID = -5103L;
-
 	/**
 	 * Creates a Linux {@code SCHED_FIFO} scheduler for the configured priority range.
 	 *

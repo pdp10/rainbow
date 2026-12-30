@@ -166,4 +166,25 @@ public enum AssignmentPolicyType {
 		}
 		return BY_NAME.getOrDefault(name, FIFO);
 	}
+
+	/**
+	 * Returns whether {@code name} matches a registered resource assignment policy display name.
+	 *
+	 * @param name candidate policy display name
+	 * @return {@code true} if recognized
+	 */
+	public static boolean isKnownDisplayName(String name) {
+		return name != null && BY_NAME.containsKey(name);
+	}
+
+	/**
+	 * Returns the canonical display names of all registered resource assignment policies.
+	 *
+	 * @return array of assignment policy display names
+	 */
+	public static String[] displayNames() {
+		return java.util.Arrays.stream(values())
+				.map(AssignmentPolicyType::getDisplayName)
+				.toArray(String[]::new);
+	}
 }

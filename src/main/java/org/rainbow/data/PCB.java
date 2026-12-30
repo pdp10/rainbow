@@ -143,7 +143,7 @@ public class PCB {
 	/**
 	 * A list of dynamic uses of resources wanted.
 	 */
-	private LinkedList<UseResource> usedResources = new LinkedList<UseResource>();
+	private LinkedList<UseResource> usedResources = new LinkedList<>();
 
 	/**
 	 * It returns the list of the resource actually used by the process.
@@ -151,7 +151,7 @@ public class PCB {
 	 * @return a stack of resources currently used by the process.
 	 */
 	public LinkedList<Resource> getUsedResources() {
-		LinkedList<Resource> resourcesStack = new LinkedList<Resource>();
+		LinkedList<Resource> resourcesStack = new LinkedList<>();
 		/*
 		 * Extract and add only the Resource.
 		 */
@@ -216,7 +216,7 @@ public class PCB {
 	 * @return snapshot list of active resource uses
 	 */
 	public List<UseResource> getActiveResourceUses() {
-		return new ArrayList<UseResource>(usedResources);
+		return new ArrayList<>(usedResources);
 	}
 
 	/**
@@ -240,7 +240,7 @@ public class PCB {
 	 * @return list of released non-preemptive resources (empty if none were held)
 	 */
 	public List<Resource> rollbackHeldNonPreemptiveResources() {
-		List<Resource> held = new ArrayList<Resource>();
+		List<Resource> held = new ArrayList<>();
 		for (UseResource u : usedResources) {
 			if (u.getResource() instanceof NoPreemptiveResource) {
 				held.add(u.getResource());
@@ -300,7 +300,7 @@ public class PCB {
 	 * @return a stack of resources.
 	 */
 	public LinkedList<Resource> getPreemptiveResources() {
-		LinkedList<Resource> preemptiveResourcesStack = new LinkedList<Resource>();
+		LinkedList<Resource> preemptiveResourcesStack = new LinkedList<>();
 		for (int i = 0; i < usedResources.size(); i++) {
 			if (usedResources.get(i).getResource() instanceof PreemptiveResource) {
 				preemptiveResourcesStack.push(usedResources.get(i)

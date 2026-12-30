@@ -46,11 +46,6 @@ import org.rainbow.data.*;
 public class HPF implements Interactive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5002L;
-
-	/**
 	 * The ready queue. For each index of the ArrayList there is a FIFO queue.
 	 * The index of the ArrayList represents the priority. This policy extracts
 	 * the process with the highest priority (the queue with the highest index).
@@ -122,7 +117,7 @@ public class HPF implements Interactive {
 	protected LinkedList<PCB> queueForPriority(int prio) {
 		LinkedList<PCB> queue = readyQueue.get(prio);
 		if (queue == null) {
-			queue = new LinkedList<PCB>();
+			queue = new LinkedList<>();
 			readyQueue.put(prio, queue);
 			if (prio < minPriority) {
 				minPriority = prio;
@@ -186,7 +181,7 @@ public class HPF implements Interactive {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(
 				size() + readyQueue.size());
 		for (int i = maxPriority; i >= minPriority; i--) {
 			LinkedList<PCB> tmp = readyQueue.get(i);

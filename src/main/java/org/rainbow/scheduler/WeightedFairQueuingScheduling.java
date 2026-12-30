@@ -27,9 +27,7 @@ import org.rainbow.data.State;
  */
 public class WeightedFairQueuingScheduling extends TimeSharing implements Interactive {
 
-	private static final long serialVersionUID = -5305L;
-
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private final Map<PCB, Integer> deficitMap = new IdentityHashMap<PCB, Integer>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
@@ -128,7 +126,7 @@ public class WeightedFairQueuingScheduling extends TimeSharing implements Intera
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

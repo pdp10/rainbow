@@ -30,10 +30,8 @@ import org.rainbow.data.State;
  */
 public class GuaranteedScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5403L;
-
 	/** Ready processes awaiting CPU dispatch. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Actual CPU ticks received by each process. */
 	private final Map<PCB, Double> actualCpu = new IdentityHashMap<PCB, Double>();
 	/** Entitled CPU ticks accumulated while each process is active. */
@@ -181,7 +179,7 @@ public class GuaranteedScheduling extends TimeSharing implements Interactive, Pr
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

@@ -39,11 +39,6 @@ package org.rainbow.data;
 public class PreemptiveResource extends Resource {
 
 	/**
-	 * A serial number between 0 and 99.
-	 */
-	private static final long serialVersionUID = 1L;
-
-	/**
 	 * Creates a preemptive resource instance.
 	 *
 	 * @param name         the resource name

@@ -25,9 +25,7 @@ import org.rainbow.data.Request;
  */
 public class DominantResourceFairnessAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5207L;
-
-	private final Map<Integer, Integer> grantCounts = new HashMap<Integer, Integer>();
+	private final Map<Integer, Integer> grantCounts = new HashMap<>();
 	private int totalGrants = 0;
 
 	/** Creates a Dominant Resource Fairness (DRF) blocked-queue assignment policy. */

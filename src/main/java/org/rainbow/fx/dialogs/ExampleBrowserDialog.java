@@ -54,10 +54,10 @@ public class ExampleBrowserDialog extends Dialog<File> {
 			String description) {
 	}
 
-	private final List<ExampleEntry> allEntries = new ArrayList<ExampleEntry>();
+	private final List<ExampleEntry> allEntries = new ArrayList<>();
 	private final TextField searchField = new TextField();
-	private final ComboBox<String> suiteCombo = new ComboBox<String>();
-	private final TableView<ExampleEntry> table = new TableView<ExampleEntry>();
+	private final ComboBox<String> suiteCombo = new ComboBox<>();
+	private final TableView<ExampleEntry> table = new TableView<>();
 	private final Label countLabel = new Label();
 	private final Label previewTitle = new Label();
 	private final Label previewMeta = new Label();
@@ -198,7 +198,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 	private void applyFilter() {
 		String query = (searchField.getText() != null) ? searchField.getText().trim().toLowerCase(Locale.ROOT) : "";
 		String suite = (suiteCombo.getValue() != null) ? suiteCombo.getValue() : "All Suites";
-		List<ExampleEntry> matched = new ArrayList<ExampleEntry>();
+		List<ExampleEntry> matched = new ArrayList<>();
 		for (ExampleEntry e : allEntries) {
 			if (!"All Suites".equals(suite) && !e.suite().equals(suite)) {
 				continue;
@@ -293,7 +293,9 @@ public class ExampleBrowserDialog extends Dialog<File> {
 						cores = Math.max(1, n.intValue());
 					}
 				}
-			} catch (IOException | RuntimeException ignored) {
+			} catch (IOException | RuntimeException ex) {
+				System.getLogger(ExampleBrowserDialog.class.getName())
+						.log(System.Logger.Level.DEBUG, "Skipping example metadata for {0}: {1}", f.getName(), ex.getMessage());
 			}
 			allEntries.add(new ExampleEntry(f, suite, title, category, sched, assign, proto, cores, desc));
 		}

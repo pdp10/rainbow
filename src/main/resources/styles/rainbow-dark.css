@@ -114,26 +114,6 @@
     -fx-padding: 12;
 }
 
-.kpi-card {
-    -fx-background-color: #2a2a2c;
-    -fx-background-radius: 6;
-    -fx-border-color: #3a3a3c;
-    -fx-border-radius: 6;
-    -fx-padding: 5 9 5 9;
-}
-
-.kpi-title {
-    -fx-text-fill: #98989d;
-    -fx-font-size: 10px;
-    -fx-font-weight: bold;
-}
-
-.kpi-value {
-    -fx-text-fill: #f2f2f7;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-}
-
 .status-bar {
     -fx-background-color: #252526;
     -fx-border-color: #38383a transparent transparent transparent;
@@ -164,23 +144,6 @@
     -fx-background-color: #2c2c2e;
     -fx-border-color: transparent transparent transparent #4da3ff;
     -fx-border-width: 0 0 0 3;
-}
-
-.scenario-banner {
-    -fx-background-color: #2a2a2c;
-    -fx-border-color: transparent transparent #3a3a3c transparent;
-    -fx-border-width: 1;
-    -fx-padding: 6 12 6 12;
-}
-
-.banner-title {
-    -fx-text-fill: #f2f2f7;
-    -fx-font-weight: bold;
-}
-
-.banner-desc {
-    -fx-text-fill: #c7c7cc;
-    -fx-font-size: 12px;
 }
 
 .status-pill {

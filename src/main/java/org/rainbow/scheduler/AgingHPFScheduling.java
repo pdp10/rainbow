@@ -28,8 +28,6 @@ import org.rainbow.data.State;
  */
 public class AgingHPFScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5405L;
-
 	/** Minimum base priority floor. */
 	private final int minPriority;
 	/** Maximum priority ceiling cap. */
@@ -37,7 +35,7 @@ public class AgingHPFScheduling extends TimeSharing implements Interactive, Pree
 	/** Aging period in ticks for each +1 priority increment. */
 	private final int agingInterval;
 	/** Ready queue ordered by aged effective priority. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Simulation tick at which each ready process entered the ready queue. */
 	private final Map<PCB, Integer> enqueueTick = new IdentityHashMap<PCB, Integer>();
 	/** Scheduler dispatcher bridge. */
@@ -205,7 +203,7 @@ public class AgingHPFScheduling extends TimeSharing implements Interactive, Pree
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

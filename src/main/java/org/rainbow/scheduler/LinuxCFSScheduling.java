@@ -29,8 +29,6 @@ import org.rainbow.data.State;
  */
 public class LinuxCFSScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5101L;
-
 	/** Scaled unit weight corresponding to nice 0 / priority 0. */
 	protected static final double BASE_WEIGHT = 1024.0;
 
@@ -46,7 +44,7 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 	};
 
 	/** Ordered ready tasks awaiting CPU under CFS. */
-	protected final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	protected final LinkedList<PCB> readyQueue = new LinkedList<>();
 
 	/** Tracks whether each PCB has already received initial {@code min_vruntime} placement. */
 	protected final Map<PCB, Boolean> initialized = new IdentityHashMap<PCB, Boolean>();
@@ -218,7 +216,7 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB pcb : readyQueue) {
 			ready.add(pcb.getSimulatedProcess());
 		}

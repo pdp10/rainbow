@@ -26,9 +26,7 @@ import org.rainbow.data.State;
  */
 public class DeferrableServerScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5306L;
-
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private final int serverCapacity;
 	private final int serverPeriod;
 	private int serverRemaining;
@@ -214,7 +212,7 @@ public class DeferrableServerScheduling extends TimeSharing implements Interacti
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

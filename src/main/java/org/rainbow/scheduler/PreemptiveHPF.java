@@ -43,11 +43,6 @@ import org.rainbow.data.*;
 public class PreemptiveHPF extends HPF implements Preemptive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5009L;
-
-	/**
 	 * It creates the Highest Priority First scheduling policy with preemption.
 	 * 
 	 * @param minPriority

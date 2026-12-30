@@ -73,10 +73,7 @@ words:
   modify: 修改
   remove: 去除
   accept: 受理
-  processParameters: 处理参量
-  resourceParameters: 资源参量
   preemptive: 先发制人
-  accessParameters: 访问参量
   quantum: 量子
   requestDuration: 请求期间
   ICPPTT: Immediate Ceiling Priority Protocol

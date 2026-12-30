@@ -48,8 +48,6 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
  */
 public class PythonScriptScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5120L;
-
 	private static final String PYTHON_WORKER_BOOTSTRAP = String.join("\n",
 			"import json, sys",
 			"ns = {}",
@@ -88,7 +86,7 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 			"                if isinstance(res, str):",
 			"                    names = [p['name'] for p in ready]",
 			"                    idx = names.index(res) if res in names else 0",
-			"                elif isinstance(res, int):",
+			"                elif isinstance(res, int) and not isinstance(res, bool):",
 			"                    idx = max(0, min(len(ready) - 1, res))",
 			"                out = {'ok': True, 'index': idx, 'note': note}",
 			"            elif op == 'preempt':",
@@ -109,7 +107,7 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 
 	private final String policyLabel;
 	private final String pythonSource;
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private boolean preemptedDuringExecute = false;
@@ -123,6 +121,9 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 	private transient boolean hasPreemptHook = false;
 	private transient boolean hasSliceHook = false;
 	private transient String resolvedName = "";
+	private transient int cachedPeekIndex = -1;
+	private transient int cachedPeekTick = Integer.MIN_VALUE;
+	private transient int cachedPeekSize = -1;
 
 	/**
 	 * Creates a custom Python scheduling policy instance.
@@ -306,6 +307,7 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 		if (ready == null) {
 			return;
 		}
+		invalidatePeekCache();
 		int now = (dispatcher != null) ? dispatcher.getCurrentTime() : 0;
 		ready.setReadySinceTick(now);
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
@@ -321,9 +323,10 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 	@Override
 	public PCB extract() {
 		if (readyQueue.isEmpty()) {
+			invalidatePeekCache();
 			return null;
 		}
-		int idx = selectIndexFromPython();
+		int idx = resolveSelectionIndex(true);
 		PCB chosen = readyQueue.remove(idx);
 		chosen.setReadySinceTick(-1);
 		return chosen;
@@ -332,13 +335,44 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 	@Override
 	public PCB peekReady() {
 		if (readyQueue.isEmpty()) {
+			invalidatePeekCache();
 			return null;
 		}
-		return readyQueue.get(selectIndexFromPython());
+		int idx = resolveSelectionIndex(false);
+		return readyQueue.get(idx);
+	}
+
+	private int resolveSelectionIndex(boolean consume) {
+		int now = (dispatcher != null) ? dispatcher.getCurrentTime() : 0;
+		int sz = readyQueue.size();
+		if (cachedPeekIndex >= 0 && cachedPeekIndex < sz
+				&& cachedPeekTick == now && cachedPeekSize == sz) {
+			int idx = cachedPeekIndex;
+			if (consume) {
+				invalidatePeekCache();
+			}
+			return idx;
+		}
+		int idx = selectIndexFromPython();
+		if (consume) {
+			invalidatePeekCache();
+		} else {
+			cachedPeekIndex = idx;
+			cachedPeekTick = now;
+			cachedPeekSize = sz;
+		}
+		return idx;
+	}
+
+	private void invalidatePeekCache() {
+		cachedPeekIndex = -1;
+		cachedPeekTick = Integer.MIN_VALUE;
+		cachedPeekSize = -1;
 	}
 
 	@Override
 	public State execute(int time) {
+		invalidatePeekCache();
 		preemptedDuringExecute = false;
 		PCB running = dispatcher.getCurrentPcb();
 		if (!running.equals(lastRun)) {
@@ -405,6 +439,7 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 			workerProc = null;
 		}
 		initialized = false;
+		invalidatePeekCache();
 	}
 
 	@Override
@@ -414,7 +449,7 @@ public class PythonScriptScheduling extends TimeSharing implements Interactive, 
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

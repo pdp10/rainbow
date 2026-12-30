@@ -29,7 +29,6 @@
  */
 package org.rainbow.scheduler.assignment;
 
-import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -42,7 +41,7 @@ import org.rainbow.data.*;
  * @author Dalle Pezze Piero
  * @version 1.1
  */
-public interface AssignmentPolicy extends Serializable {
+public interface AssignmentPolicy  {
 
 	/**
 	 * It returns the blocked queue.

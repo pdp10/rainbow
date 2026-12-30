@@ -43,11 +43,6 @@ import org.rainbow.data.*;
 public class SRTF extends SJF implements Preemptive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5017L;
-
-	/**
 	 * It creates the SRTF policy.
 	 */
 	public SRTF() {

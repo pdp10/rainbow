@@ -40,11 +40,6 @@ package org.rainbow.scheduler;
 public abstract class TimeSharing implements SchedulingPolicy {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5020L;
-
-	/**
 	 * It creates a generic time sharing scheduling policy.
 	 * 
 	 * @param timeSlice

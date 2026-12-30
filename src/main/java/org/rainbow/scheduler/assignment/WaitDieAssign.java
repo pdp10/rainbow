@@ -29,10 +29,8 @@ import org.rainbow.data.Request;
  */
 public class WaitDieAssign implements AssignmentPolicy {
 
-	private static final long serialVersionUID = -5210L;
-
 	/** Blocked waiters maintained in oldest-timestamp-first order. */
-	private final LinkedList<Request> requestsQueue = new LinkedList<Request>();
+	private final LinkedList<Request> requestsQueue = new LinkedList<>();
 
 	/** Creates a Wait-Die timestamp deadlock-prevention assignment policy. */
 	public WaitDieAssign() {
@@ -62,7 +60,7 @@ public class WaitDieAssign implements AssignmentPolicy {
 
 	@Override
 	public ArrayList<Request> getRequestsQueue() {
-		return new ArrayList<Request>(requestsQueue);
+		return new ArrayList<>(requestsQueue);
 	}
 
 	@Override

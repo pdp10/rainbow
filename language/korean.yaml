@@ -73,10 +73,7 @@ words:
   modify: 변경하십시요
   remove: 제거하십시요
   accept: 수락
-  processParameters: 가공 매개변수
-  resourceParameters: 자원 매개변수
   preemptive: 선매
-  accessParameters: 접근 매개변수
   quantum: 양
   requestDuration: 요구 내구
   ICPPTT: Immediate Ceiling Priority Protocol

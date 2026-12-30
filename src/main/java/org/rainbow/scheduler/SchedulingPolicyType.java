@@ -61,20 +61,6 @@ public enum SchedulingPolicyType {
 			return new PreemptiveOnPriorityRoundRobin(timeSlice, minPrio, maxPrio);
 		}
 	},
-	/** Linux-inspired virtual-runtime / priority round-robin scheduler. */
-	LINUX("Linux", false, true, false) {
-		@Override
-		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
-			return new LinuxScheduling(timeSlice, minPrio, maxPrio);
-		}
-	},
-	/** UNIX-inspired priority-decay round-robin scheduler. */
-	UNIX("UNIX", false, true, false) {
-		@Override
-		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
-			return new UNIXScheduling(timeSlice, minPrio, maxPrio);
-		}
-	},
 	/** Highest Priority First non-preemptive scheduler. */
 	HPF("Highest Priority First", true, false, true) {
 		@Override
@@ -426,8 +412,6 @@ public enum SchedulingPolicyType {
 		case ROUND_ROBIN -> "Time-sharing Round Robin rotating ready processes after each fixed time slice (quantum).";
 		case PRIORITY_ROUND_ROBIN -> "Non-preemptive priority-ordered Round Robin cycling processes within the highest priority level.";
 		case PREEMPTIVE_PRIORITY_ROUND_ROBIN -> "Preemptive priority Round Robin immediately preempting lower-priority processes when higher-priority work arrives.";
-		case LINUX -> "Legacy Linux-inspired dynamic-priority time-sharing scheduler.";
-		case UNIX -> "Classic UNIX priority-decay round-robin scheduler lowering priority as CPU usage accumulates.";
 		case HPF -> "Non-preemptive Highest Priority First dispatching the ready process with the highest numeric priority.";
 		case PREEMPTIVE_HPF -> "Preemptive Highest Priority First immediately switching to any newly ready higher-priority process.";
 		case HRRN -> "Non-preemptive Highest Response Ratio Next balancing waiting time against execution time to prevent starvation.";
@@ -493,5 +477,43 @@ public enum SchedulingPolicyType {
 			return FIFO;
 		}
 		return BY_NAME.getOrDefault(name, FIFO);
+	}
+
+	/**
+	 * Returns whether {@code name} matches a known user-selectable scheduling policy display name.
+	 *
+	 * @param name candidate policy display name
+	 * @return {@code true} if recognized and user-selectable
+	 */
+	public static boolean isKnownDisplayName(String name) {
+		if (name == null) {
+			return false;
+		}
+		SchedulingPolicyType type = BY_NAME.get(name);
+		return type != null && type.isUserSelectable();
+	}
+
+	/**
+	 * Returns the display names of all user-selectable CPU scheduling policies in registry order.
+	 *
+	 * @return array of selectable scheduling policy display names
+	 */
+	public static String[] selectableDisplayNames() {
+		return java.util.Arrays.stream(values())
+				.filter(SchedulingPolicyType::isUserSelectable)
+				.map(SchedulingPolicyType::getDisplayName)
+				.toArray(String[]::new);
+	}
+
+	/**
+	 * Returns the display names of all user-selectable scheduling policies compatible with ICPP.
+	 *
+	 * @return array of ICPP-compatible scheduling policy display names
+	 */
+	public static String[] icppDisplayNames() {
+		return java.util.Arrays.stream(values())
+				.filter(t -> t.isUserSelectable() && t.isIcppSupported())
+				.map(SchedulingPolicyType::getDisplayName)
+				.toArray(String[]::new);
 	}
 }

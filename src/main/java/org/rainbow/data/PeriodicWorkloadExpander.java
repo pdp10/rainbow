@@ -108,7 +108,7 @@ public final class PeriodicWorkloadExpander {
 		}
 
 		int horizon = source.getPeriodicHorizon();
-		ArrayList<SimulatedProcess> expanded = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> expanded = new ArrayList<>();
 		int nextId = 1;
 		for (SimulatedProcess template : source.getProcesses()) {
 			if (template.getPeriod() <= 0) {

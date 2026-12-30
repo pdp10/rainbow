@@ -44,11 +44,6 @@ import org.rainbow.data.*;
 public class FIFOAssign implements AssignmentPolicy {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5001L;
-
-	/**
 	 * The queue of requests using FIFO policy.
 	 */
 	private LinkedList<Request> requestsQueue;
@@ -57,7 +52,7 @@ public class FIFOAssign implements AssignmentPolicy {
 	 * It creates a FCFS queue.
 	 */
 	public FIFOAssign() {
-		requestsQueue = new LinkedList<Request>();
+		requestsQueue = new LinkedList<>();
 	}
 
 	/**
@@ -93,7 +88,7 @@ public class FIFOAssign implements AssignmentPolicy {
 			return List.of(requestsQueue.removeFirst());
 		}
 		if (requestsQueue.getFirst().getMode() == AccessMode.SHARED) {
-			List<Request> woken = new ArrayList<Request>();
+			List<Request> woken = new ArrayList<>();
 			while (!requestsQueue.isEmpty() && requestsQueue.getFirst().getMode() == AccessMode.SHARED) {
 				woken.add(requestsQueue.removeFirst());
 			}
@@ -113,7 +108,7 @@ public class FIFOAssign implements AssignmentPolicy {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<Request> getRequestsQueue() {
-		ArrayList<Request> requests = new ArrayList<Request>(requestsQueue.size());
+		ArrayList<Request> requests = new ArrayList<>(requestsQueue.size());
 		Iterator<Request> itRequestsQueue = requestsQueue.iterator();
 		while (itRequestsQueue.hasNext()) {
 			requests.add(itRequestsQueue.next());

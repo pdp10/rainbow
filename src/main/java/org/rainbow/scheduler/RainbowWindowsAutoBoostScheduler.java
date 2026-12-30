@@ -36,7 +36,7 @@ public class RainbowWindowsAutoBoostScheduler extends RainbowScheduler {
 	/** Maximum priority reachable via Windows NT AutoBoost within the variable band. */
 	public static final int NT_VARIABLE_CEILING = 15;
 
-	private final Map<PCB, Resource> blockedOn = new HashMap<PCB, Resource>();
+	private final Map<PCB, Resource> blockedOn = new HashMap<>();
 	private boolean autoBoostEvent = false;
 
 	/**

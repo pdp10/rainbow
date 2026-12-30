@@ -3,7 +3,6 @@ package org.rainbow.data;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -209,15 +208,17 @@ class DataModelTest {
 		assertEquals("First In First Out", cfg.getAssignmentPolicy());
 		assertEquals("Round Robin", cfg.getSchedulingPolicy());
 		assertEquals(3, cfg.getTimeSlice());
-		assertFalse(cfg.isICPP());
+		assertEquals(ConcurrencyProtocol.NONE, cfg.getConcurrencyProtocol());
 		assertEquals(1, cfg.getProcesses().size());
 		assertEquals(1, cfg.getResources().size());
 
-		cfg.setICPP(true);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 		cfg.setTimeSlice(5);
 		cfg.setSchedulingPolicy("FIFO");
 		cfg.setAssignmentPolicy("Random");
-		assertTrue(cfg.isICPP());
+		assertEquals(ConcurrencyProtocol.ICPP, cfg.getConcurrencyProtocol());
+		cfg.setConcurrencyProtocol(null);
+		assertEquals(ConcurrencyProtocol.NONE, cfg.getConcurrencyProtocol());
 		assertEquals(5, cfg.getTimeSlice());
 		assertEquals("FIFO", cfg.getSchedulingPolicy());
 		assertEquals("Random", cfg.getAssignmentPolicy());
@@ -256,17 +257,6 @@ class DataModelTest {
 
 		assertFalse(p1.addNewAccessRequest(null, 0, 1));
 		assertFalse(p1.removeRequest(null));
-	}
-
-	@Test
-	void randomConfigurationGeneratorProducesValidConfigurations() {
-		Configuration cfg = RandomConfigurationGenerator.generate(new java.util.Random(42L));
-		assertNotNull(cfg);
-		assertTrue(cfg.getProcesses().size() >= 2);
-		assertTrue(cfg.getResources().size() >= 1);
-		assertNotNull(cfg.getSchedulingPolicy());
-		assertNotNull(cfg.getAssignmentPolicy());
-		assertTrue(cfg.getTimeSlice() >= 1);
 	}
 
 	@Test

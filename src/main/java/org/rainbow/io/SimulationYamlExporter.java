@@ -82,7 +82,7 @@ public final class SimulationYamlExporter {
 				? (100.0 * totalCpuBusy) / (ticks * Math.max(1, effectiveCfg.getCpuCores()))
 				: 0.0;
 
-		Map<Integer, String> idToName = new LinkedHashMap<Integer, String>();
+		Map<Integer, String> idToName = new LinkedHashMap<>();
 		for (SimulatedProcess p : effectiveCfg.getProcesses()) {
 			idToName.put(p.getId(), p.getName());
 		}
@@ -105,17 +105,17 @@ public final class SimulationYamlExporter {
 			if (s.isDeadlineMissed()) {
 				deadlineMissTicks++;
 			}
-			Map<String, Object> entry = new LinkedHashMap<String, Object>();
+			Map<String, Object> entry = new LinkedHashMap<>();
 			entry.put("tick", tick);
 			entry.put("running", s.getRunning() != null ? s.getRunning().getName() : null);
 
-			List<String> cores = new ArrayList<String>();
+			List<String> cores = new ArrayList<>();
 			for (SimulatedProcess cp : s.getRunningProcesses()) {
 				cores.add(cp != null ? cp.getName() : null);
 			}
 			entry.put("runningCores", cores);
 
-			List<String> ready = new ArrayList<String>();
+			List<String> ready = new ArrayList<>();
 			if (s.getReady() != null) {
 				for (SimulatedProcess p : s.getReady()) {
 					if (p != null && p.getActivationTime() != -1) {
@@ -133,7 +133,7 @@ public final class SimulationYamlExporter {
 			if (!blocked.isEmpty()) {
 				entry.put("blocked", blocked);
 			}
-			Map<String, Integer> activePrios = new LinkedHashMap<String, Integer>();
+			Map<String, Integer> activePrios = new LinkedHashMap<>();
 			for (Map.Entry<Integer, Integer> pe : s.getActivePriorities().entrySet()) {
 				String pName = idToName.getOrDefault(pe.getKey(), "P#" + pe.getKey());
 				activePrios.put(pName, pe.getValue());
@@ -152,14 +152,14 @@ public final class SimulationYamlExporter {
 			tick++;
 		}
 
-		Map<String, Object> summary = new LinkedHashMap<String, Object>();
+		Map<String, Object> summary = new LinkedHashMap<>();
 		summary.put("ticks", ticks);
 		summary.put("deadlock", deadlock);
 		summary.put("throughputPercent", round4(stats.getThroughput()));
 		summary.put("cpuUsagePercent", round4(stats.getCpuUtilizationPercent()));
 		summary.put("cpuIdlePercent", round4(stats.getCpuIdlePercent()));
 		summary.put("coreLoadBalancePercent", round4(stats.getCoreLoadBalancePercent()));
-		List<Double> perCore = new ArrayList<Double>();
+		List<Double> perCore = new ArrayList<>();
 		for (Double u : stats.getPerCoreUtilizationPercent()) {
 			perCore.add(round4(u));
 		}
@@ -192,7 +192,7 @@ public final class SimulationYamlExporter {
 
 		List<Map<String, Object>> processMetrics = new ArrayList<Map<String, Object>>();
 		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
-			Map<String, Object> pm = new LinkedHashMap<String, Object>();
+			Map<String, Object> pm = new LinkedHashMap<>();
 			SimulatedProcess sp = ps.getProcess();
 			pm.put("name", sp.getName());
 			pm.put("activationTime", sp.getActivationTime());
@@ -220,7 +220,7 @@ public final class SimulationYamlExporter {
 		}
 
 		ConfigurationFileService cfgSvc = new ConfigurationFileService();
-		Map<String, Object> root = new LinkedHashMap<String, Object>();
+		Map<String, Object> root = new LinkedHashMap<>();
 		root.put("version", SCHEMA_VERSION);
 		root.put("kind", "simulation_output");
 		root.put("generatedBy", RainbowConfig.DEFAULT_APPLICATION_NAME);
@@ -268,7 +268,7 @@ public final class SimulationYamlExporter {
 			if (ra == null || ra.getResource() == null || ra.getProcessList() == null || ra.getProcessList().isEmpty()) {
 				continue;
 			}
-			List<String> names = new ArrayList<String>(ra.getProcessList().size());
+			List<String> names = new ArrayList<>(ra.getProcessList().size());
 			for (SimulatedProcess p : ra.getProcessList()) {
 				if (p != null) {
 					names.add(p.getName());

@@ -73,10 +73,7 @@ words:
   modify: 変更しなさい
   remove: 取除きなさい
   accept: 受容
-  processParameters: プロセスパラメータ
-  resourceParameters: 資源変数
   preemptive: 優先
-  accessParameters: アクセス変数
   quantum: 量
   requestDuration: 要求持続期間
   ICPPTT: Immediate Ceiling Priority Protocol

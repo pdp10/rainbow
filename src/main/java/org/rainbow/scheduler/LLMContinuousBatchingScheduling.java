@@ -34,13 +34,11 @@ import org.rainbow.data.State;
  */
 public class LLMContinuousBatchingScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5122L;
-
 	private static final int TIER_DECODE = 0;
 	private static final int TIER_PREFILL = 1;
 	private static final int TIER_TRAIN = 2;
 
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private boolean preemptedDuringExecute = false;
@@ -227,7 +225,7 @@ public class LLMContinuousBatchingScheduling extends TimeSharing implements Inte
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		readyQueue.sort(LLM_ORDER);
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

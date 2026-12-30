@@ -32,9 +32,7 @@ import org.rainbow.data.State;
  */
 public class MixedCriticalityScheduling implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5118L;
-
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 	private boolean highCriticalityMode = false;
 	private String statusNote = "LO-CRIT mode";
@@ -219,7 +217,7 @@ public class MixedCriticalityScheduling implements Interactive, Preemptive {
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		readyQueue.sort(mcOrder);
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

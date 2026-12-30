@@ -16,7 +16,6 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -77,14 +76,14 @@ public class EventLogPane extends BorderPane {
 		}
 	}
 
-	private final ComboBox<TraceFilter> filterCombo = new ComboBox<TraceFilter>();
+	private final ComboBox<TraceFilter> filterCombo = new ComboBox<>();
 	private final TextField searchField = new TextField();
 	private final Label countLabel = new Label("0");
 	private final CheckMenuItem optHideIdle = new CheckMenuItem("Hide Idle Ticks");
 	private final CheckMenuItem optAutoFollow = new CheckMenuItem("Auto-Follow Playhead");
-	private final TableView<EventRow> table = new TableView<EventRow>();
+	private final TableView<EventRow> table = new TableView<>();
 
-	private final List<EventRow> allRows = new ArrayList<EventRow>();
+	private final List<EventRow> allRows = new ArrayList<>();
 	private IntConsumer onTickSelected;
 	private boolean syncingSelection = false;
 	private boolean syncingSettings = false;
@@ -365,7 +364,7 @@ public class EventLogPane extends BorderPane {
 	private void applyFilter() {
 		TraceFilter mode = (filterCombo.getValue() != null) ? filterCombo.getValue() : TraceFilter.ALL;
 		String query = (searchField.getText() != null) ? searchField.getText().trim().toLowerCase(Locale.ROOT) : "";
-		List<EventRow> filtered = new ArrayList<EventRow>();
+		List<EventRow> filtered = new ArrayList<>();
 		for (EventRow row : allRows) {
 			if (optHideIdle.isSelected() && "(idle)".equals(row.running())) {
 				continue;

@@ -18,8 +18,6 @@ import org.rainbow.data.Request;
  */
 public class SRTFAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5203L;
-
 	private static final Comparator<Request> SRTF_ORDER = (a, b) -> {
 		int cmp = Integer.compare(a.getRemainingTime(), b.getRemainingTime());
 		if (cmp != 0) {

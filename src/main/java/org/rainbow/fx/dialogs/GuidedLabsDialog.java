@@ -88,7 +88,7 @@ public class GuidedLabsDialog extends Stage {
 		setMinWidth(780);
 		setMinHeight(540);
 
-		ListView<LabLesson> labList = new ListView<LabLesson>();
+		ListView<LabLesson> labList = new ListView<>();
 		labList.getItems().setAll(lessons);
 		labList.setCellFactory(lv -> new ListCell<LabLesson>() {
 			@Override
@@ -209,7 +209,7 @@ public class GuidedLabsDialog extends Stage {
 	}
 
 	private static List<LabLesson> buildLessons() {
-		List<LabLesson> list = new ArrayList<LabLesson>();
+		List<LabLesson> list = new ArrayList<>();
 
 		// Lab 1: FCFS Convoy Effect
 		list.add(new LabLesson(
@@ -295,7 +295,7 @@ public class GuidedLabsDialog extends Stage {
 	}
 
 	private static Configuration buildRmsVsEdfLabConfig(String policy) {
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
 		SimulatedProcess t1 = new SimulatedProcess("Sensor_A", 0, 2, 20);
 		t1.setRelativeDeadline(5);
 		t1.setSchedulingClass(SchedulingClass.DEADLINE);
@@ -325,7 +325,7 @@ public class GuidedLabsDialog extends Stage {
 	}
 
 	private static Configuration buildOrderedLocksFix() {
-		ArrayList<Resource> resources = new ArrayList<Resource>();
+		ArrayList<Resource> resources = new ArrayList<>();
 		NoPreemptiveResource r1 = new NoPreemptiveResource("Lock1", 1, 10);
 		NoPreemptiveResource r2 = new NoPreemptiveResource("Lock2", 1, 10);
 		NoPreemptiveResource r3 = new NoPreemptiveResource("Lock3", 1, 10);
@@ -333,7 +333,7 @@ public class GuidedLabsDialog extends Stage {
 		resources.add(r2);
 		resources.add(r3);
 
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
 		SimulatedProcess w1 = new SimulatedProcess("Worker1", 0, 5, 5);
 		w1.addNewAccessRequest(r1, 0, 5);
 		w1.addNewAccessRequest(r2, 1, 3);

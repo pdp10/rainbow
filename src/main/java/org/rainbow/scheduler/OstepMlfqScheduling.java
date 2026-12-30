@@ -33,8 +33,6 @@ import org.rainbow.data.State;
  */
 public class OstepMlfqScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5404L;
-
 	/** Number of priority feedback levels (0 = highest). */
 	private final int numLevels;
 	/** Priority boost interval S in ticks (OSTEP Rule 5). */
@@ -69,7 +67,7 @@ public class OstepMlfqScheduling extends TimeSharing implements Interactive, Pre
 		this.numLevels = Math.max(3, Math.min(8, levels));
 		this.queues = new LinkedList[this.numLevels];
 		for (int i = 0; i < this.numLevels; i++) {
-			this.queues[i] = new LinkedList<PCB>();
+			this.queues[i] = new LinkedList<>();
 		}
 		this.boostInterval = Math.max(10, getTimeSlice() * 5);
 		this.nextBoostTick = this.boostInterval;
@@ -215,7 +213,7 @@ public class OstepMlfqScheduling extends TimeSharing implements Interactive, Pre
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> out = new ArrayList<>();
 		for (int q = 0; q < numLevels; q++) {
 			for (PCB p : queues[q]) {
 				out.add(p.getSimulatedProcess());

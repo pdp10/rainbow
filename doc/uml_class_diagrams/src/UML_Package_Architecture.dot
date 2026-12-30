@@ -67,7 +67,8 @@ digraph PackageArchitecture {
   fx_util -> lang;
   io -> data;
   io -> config;
-  io -> lang;
+  io -> sched;
+  io -> assign;
   data -> config;
   config -> lang;
   sim -> sched;

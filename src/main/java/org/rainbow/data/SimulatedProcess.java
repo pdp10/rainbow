@@ -33,7 +33,6 @@
 package org.rainbow.data;
 
 import java.util.*;
-import java.io.Serializable;
 
 /**
  * The generated hierarchy represents simulated processes from a static point of
@@ -42,12 +41,7 @@ import java.io.Serializable;
  * @author Dalle Pezze Piero
  * @version 1.2
  */
-public class SimulatedProcess implements Serializable {
-
-	/**
-	 * A serial number between 200 and 299.
-	 */
-	private static final long serialVersionUID = 200L;
+public class SimulatedProcess {
 
 	/**
 	 * The unique process identification. It must initialized by calling methods
@@ -74,7 +68,7 @@ public class SimulatedProcess implements Serializable {
 	/**
 	 * The accesses list to resources, sorted by request time increasing.
 	 */
-	private ArrayList<Access> accessesList = new ArrayList<Access>();
+	private ArrayList<Access> accessesList = new ArrayList<>();
 
 	/**
 	 * It returns the list of accesses to resources, sorted by execution time
@@ -501,7 +495,7 @@ public class SimulatedProcess implements Serializable {
 	}
 
 	/** Optional allowed SMP core indices (empty means allowed on any CPU core). */
-	private ArrayList<Integer> cpuAffinity = new ArrayList<Integer>();
+	private ArrayList<Integer> cpuAffinity = new ArrayList<>();
 
 	/**
 	 * Returns an unmodifiable view of allowed SMP CPU core indices (empty when unrestricted).
@@ -519,7 +513,7 @@ public class SimulatedProcess implements Serializable {
 	 * @param affinity allowed 0-based core indices
 	 */
 	public void setCpuAffinity(List<Integer> affinity) {
-		this.cpuAffinity = new ArrayList<Integer>();
+		this.cpuAffinity = new ArrayList<>();
 		if (affinity != null) {
 			for (Integer core : affinity) {
 				if (core != null && core >= 0 && !this.cpuAffinity.contains(core)) {

@@ -44,11 +44,6 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 		implements Preemptive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5012L;
-
-	/**
 	 * It is true if there is the preemption of the pcbCurrent, false otherwise.
 	 */
 	protected boolean preemption = false;

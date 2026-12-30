@@ -259,11 +259,12 @@ public class RainbowScheduler extends Scheduler {
 						activate();
 					}
 				}
-				if (schedulingPolicy instanceof Preemptive pre && schedulingPolicy.peekReady() != null
-						&& pre.shouldPreempt(schedulingPolicy.peekReady(), extracted)
-						&& isPreemptionPermitted(schedulingPolicy.peekReady())) {
-					schedulingPolicy.insert(extracted);
-					extracted = schedulingPolicy.extract();
+				if (schedulingPolicy instanceof Preemptive pre) {
+					PCB top = schedulingPolicy.peekReady();
+					if (top != null && pre.shouldPreempt(top, extracted) && isPreemptionPermitted(top)) {
+						schedulingPolicy.insert(extracted);
+						extracted = schedulingPolicy.extract();
+					}
 				}
 			}
 			currentPcb = extracted;
@@ -337,7 +338,7 @@ public class RainbowScheduler extends Scheduler {
 
 	@Override
 	public LinkedList<State> run() {
-		LinkedList<State> history = new LinkedList<State>();
+		LinkedList<State> history = new LinkedList<>();
 		try {
 			while (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
 					|| currentPcb != null) {

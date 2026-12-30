@@ -49,11 +49,6 @@ import org.rainbow.data.*;
 public class PriorityRoundRobin extends TimeSharing implements Interactive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5013L;
-
-	/**
 	 * The ready queue. (Multiple queues)
 	 */
 	protected HashMap<Integer, LinkedList<PCB>> readyQueue;
@@ -110,7 +105,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	protected LinkedList<PCB> queueForPriority(int prio) {
 		LinkedList<PCB> queue = readyQueue.get(prio);
 		if (queue == null) {
-			queue = new LinkedList<PCB>();
+			queue = new LinkedList<>();
 			readyQueue.put(prio, queue);
 			if (prio < minPriority) {
 				minPriority = prio;
@@ -222,7 +217,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(
 				size() + readyQueue.size());
 		for (int i = maxPriority; i >= minPriority; i--) {
 			LinkedList<PCB> tmp = readyQueue.get(i);

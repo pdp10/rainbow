@@ -37,11 +37,6 @@ package org.rainbow.data;
 public class CPU extends PreemptiveResource {
 
 	/**
-	 * A serial number between 0 and 99.
-	 */
-	private static final long serialVersionUID = 2L;
-
-	/**
 	 * It creates a CPU
 	 * 
 	 * @param core

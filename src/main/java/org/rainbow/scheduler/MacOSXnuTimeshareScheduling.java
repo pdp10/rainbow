@@ -34,15 +34,13 @@ import org.rainbow.data.State;
  */
 public class MacOSXnuTimeshareScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5112L;
-
 	private static final int BAND_TIME_CONSTRAINT = 0;
 	private static final int BAND_FIXED = 1;
 	private static final int BAND_TIMESHARE = 2;
 	private static final int FIXED_PRIORITY_THRESHOLD = 32;
 
 	private final int minPriority;
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private boolean preemptedDuringExecute = false;
@@ -267,7 +265,7 @@ public class MacOSXnuTimeshareScheduling extends TimeSharing implements Interact
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

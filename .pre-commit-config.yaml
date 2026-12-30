@@ -1,0 +1,39 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+
+  - repo: local
+    hooks:
+      - id: rainbow-java-imports
+        name: Check unused Java imports
+        entry: python3 scripts/verify_repo.py --java-imports
+        language: system
+        files: ^src/.*\.java$
+        pass_filenames: false
+
+      - id: rainbow-java-hygiene
+        name: Check Java DAG & hygiene rules
+        entry: python3 scripts/verify_repo.py --java-hygiene
+        language: system
+        files: ^src/main/java/.*\.java$
+        pass_filenames: false
+
+      - id: rainbow-python-checks
+        name: Check Python 3.13+ syntax & typing
+        entry: python3 scripts/verify_repo.py --python
+        language: system
+        files: ^(python|scripts)/.*\.py$
+        pass_filenames: false
+
+      - id: rainbow-schemas-i18n
+        name: Validate YAML schemas & i18n key parity
+        entry: python3 scripts/verify_repo.py --schemas
+        language: system
+        files: ^(config/|examples/|language/|schemas/|src/main/java/org/rainbow/language/Language\.java)
+        pass_filenames: false

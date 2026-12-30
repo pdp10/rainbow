@@ -73,10 +73,7 @@ words:
   modify: Modifier
   remove: Enlevez
   accept: Acceptez
-  processParameters: Paramètres de processus
-  resourceParameters: Paramètres de ressource
   preemptive: Preemptive
-  accessParameters: Accédez aux paramètres
   quantum: Quantum
   requestDuration: Durée de demande
   ICPPTT: Immediate Ceiling Priority Protocol

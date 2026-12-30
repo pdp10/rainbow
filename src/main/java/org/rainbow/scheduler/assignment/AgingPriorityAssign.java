@@ -24,7 +24,6 @@ import org.rainbow.data.Request;
  */
 public class AgingPriorityAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5209L;
 	private static final int AGING_STEP = 2;
 
 	private final Map<Request, Integer> ageBonus = new IdentityHashMap<Request, Integer>();

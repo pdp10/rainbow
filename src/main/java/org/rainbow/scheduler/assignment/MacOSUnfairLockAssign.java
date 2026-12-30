@@ -24,8 +24,6 @@ import org.rainbow.data.SchedulingClass;
  */
 public class MacOSUnfairLockAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5211L;
-
 	private static final Comparator<Request> UNFAIR_QOS_ORDER = (a, b) -> {
 		int cmp = Integer.compare(b.getPriority(), a.getPriority());
 		if (cmp != 0) {

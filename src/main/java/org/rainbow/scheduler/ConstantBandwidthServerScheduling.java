@@ -30,10 +30,8 @@ import org.rainbow.data.State;
  */
 public class ConstantBandwidthServerScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5407L;
-
 	/** Ready queue sorted by CBS server deadline. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Remaining server budget c_i for each process. */
 	private final Map<PCB, Integer> budgetRemaining = new IdentityHashMap<PCB, Integer>();
 	/** Current dynamic server deadline d_i for each process. */
@@ -231,7 +229,7 @@ public class ConstantBandwidthServerScheduling extends TimeSharing implements In
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

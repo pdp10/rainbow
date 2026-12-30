@@ -20,8 +20,6 @@ import org.rainbow.data.Request;
  */
 public class WriterPreferringRWAssign extends AbstractRWAssign {
 
-	private static final long serialVersionUID = -5205L;
-
 	/** Creates a writer-preferring RW blocked queue. */
 	public WriterPreferringRWAssign() {
 	}

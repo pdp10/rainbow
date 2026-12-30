@@ -37,8 +37,6 @@ import org.rainbow.data.State;
  */
 public class WindowsNTPriorityScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5110L;
-
 	/** Lowest priority level in the Windows NT Real-Time band. */
 	public static final int NT_REALTIME_MIN = 16;
 
@@ -49,7 +47,7 @@ public class WindowsNTPriorityScheduling extends TimeSharing implements Interact
 	protected static final int NT_WAKEUP_BOOST = 2;
 
 	/** Ready queue ordered by effective priority descending, FIFO within equal priority. */
-	protected final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	protected final LinkedList<PCB> readyQueue = new LinkedList<>();
 
 	/** Tracks variable-band threads currently holding a Balance Set Manager anti-starvation boost. */
 	protected final Map<PCB, Boolean> balanceSetBoosted = new IdentityHashMap<PCB, Boolean>();
@@ -314,7 +312,7 @@ public class WindowsNTPriorityScheduling extends TimeSharing implements Interact
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

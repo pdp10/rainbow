@@ -28,9 +28,7 @@ import org.rainbow.data.State;
  */
 public class TiresiasLASScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5121L;
-
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private boolean preemptedDuringExecute = false;
@@ -171,7 +169,7 @@ public class TiresiasLASScheduling extends TimeSharing implements Interactive, P
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		readyQueue.sort(LAS_ORDER);
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

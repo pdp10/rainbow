@@ -21,10 +21,8 @@ import org.rainbow.data.Request;
  */
 public abstract class AbstractOrderedAssign implements AssignmentPolicy {
 
-	private static final long serialVersionUID = -5200L;
-
 	/** Ordered blocked queue. */
-	protected final LinkedList<Request> requestsQueue = new LinkedList<Request>();
+	protected final LinkedList<Request> requestsQueue = new LinkedList<>();
 
 	/** Creates an empty ordered blocked queue. */
 	protected AbstractOrderedAssign() {
@@ -65,6 +63,6 @@ public abstract class AbstractOrderedAssign implements AssignmentPolicy {
 
 	@Override
 	public ArrayList<Request> getRequestsQueue() {
-		return new ArrayList<Request>(requestsQueue);
+		return new ArrayList<>(requestsQueue);
 	}
 }

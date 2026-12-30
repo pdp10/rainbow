@@ -3,6 +3,7 @@ package org.rainbow.fx.util;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 import javafx.scene.Node;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.PixelReader;
@@ -111,7 +112,7 @@ public final class FxSnapshot {
 		if (chosen == null) {
 			return null;
 		}
-		if (!chosen.getName().toLowerCase().endsWith(".png")) {
+		if (!chosen.getName().toLowerCase(Locale.ROOT).endsWith(".png")) {
 			chosen = new File(chosen.getAbsolutePath() + ".png");
 		}
 		savePng(node, chosen);

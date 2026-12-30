@@ -39,11 +39,6 @@ package org.rainbow.data;
 public class NoPreemptiveResource extends Resource {
 
 	/**
-	 * A serial number between 0 and 99.
-	 */
-	private static final long serialVersionUID = 2L;
-
-	/**
 	 * The ceiling priority of the resource.
 	 */
 	private int ceilingPriority = 0;

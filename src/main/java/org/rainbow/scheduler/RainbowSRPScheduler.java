@@ -37,7 +37,7 @@ public class RainbowSRPScheduler extends RainbowScheduler {
 
 	private static final int DEADLINE_LEVEL_BASE = 100_000;
 
-	private final Map<Resource, Integer> resourceCeilings = new HashMap<Resource, Integer>();
+	private final Map<Resource, Integer> resourceCeilings = new HashMap<>();
 	private boolean srpBlockingActive = false;
 
 	/**

@@ -215,46 +215,6 @@ public final class InputControl {
 	}
 
 	/**
-	 * Checks whether the given scheduling policy name is recognized.
-	 *
-	 * @param schedulingPolicy scheduling policy display name
-	 * @return {@code true} if {@code null} or unrecognized
-	 */
-	public static boolean isSchedulingPolicyWrong(String schedulingPolicy) {
-		if (schedulingPolicy == null) {
-			return true;
-		}
-		String[] schedulingPolicies = RainbowConfig.getSchedulingPolicies();
-		boolean notExist = true;
-		for (int i = 0; i < schedulingPolicies.length && notExist; i++) {
-			if (schedulingPolicy.equals(schedulingPolicies[i])) {
-				notExist = false;
-			}
-		}
-		return notExist;
-	}
-
-	/**
-	 * Checks whether the given resource assignment policy name is recognized.
-	 *
-	 * @param assignmentPolicy assignment policy display name
-	 * @return {@code true} if {@code null} or unrecognized
-	 */
-	public static boolean isAssignmentPolicyWrong(String assignmentPolicy) {
-		if (assignmentPolicy == null) {
-			return true;
-		}
-		String[] assignmentPolicies = RainbowConfig.getAssignmentPolicies();
-		boolean notExist = true;
-		for (int i = 0; i < assignmentPolicies.length && notExist; i++) {
-			if (assignmentPolicy.equals(assignmentPolicies[i])) {
-				notExist = false;
-			}
-		}
-		return notExist;
-	}
-
-	/**
 	 * Validates the time-slice quantum value.
 	 *
 	 * @param quantum time slice string

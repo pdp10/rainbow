@@ -29,10 +29,8 @@ import org.rainbow.data.State;
  */
 public class GangCoScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5124L;
-
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
-	private final Map<String, Integer> gangService = new HashMap<String, Integer>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
+	private final Map<String, Integer> gangService = new HashMap<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private boolean preemptedDuringExecute = false;
@@ -220,7 +218,7 @@ public class GangCoScheduling extends TimeSharing implements Interactive, Preemp
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		readyQueue.sort(gangOrder());
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

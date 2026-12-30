@@ -34,7 +34,7 @@ public class KeyboardShortcutsDialog extends Dialog<Void> {
 		getDialogPane().setPrefSize(540, 420);
 		getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
-		TableView<ShortcutRow> table = new TableView<ShortcutRow>(FXCollections.observableArrayList(List.of(
+		TableView<ShortcutRow> table = new TableView<>(FXCollections.observableArrayList(List.of(
 				new ShortcutRow("Space", Language.getPlayAutomaticAdvancementTT() + " / " + Language.getStopAutomaticAdvancementTT()),
 				new ShortcutRow("Right Arrow", Language.getMoveForwardStepTT()),
 				new ShortcutRow("Left Arrow", Language.getMoveBackwardStepTT()),

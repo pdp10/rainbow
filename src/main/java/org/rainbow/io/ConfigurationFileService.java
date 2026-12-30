@@ -25,7 +25,8 @@ import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.language.Language;
+import org.rainbow.scheduler.SchedulingPolicyType;
+import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -33,8 +34,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
  * UI-independent persistence service for reading and writing Rainbow
- * configurations (YAML v2.0 conforming to {@code schemas/rainbow-configuration.schema.json}
- * and Markdown summary export).
+ * configurations (YAML v2.0 conforming to {@code schemas/rainbow-configuration.schema.json}).
  */
 public class ConfigurationFileService {
 
@@ -131,11 +131,11 @@ public class ConfigurationFileService {
 			}
 
 			String schedulingPolicy = requireString(root, "schedulingPolicy", "root document");
-			if (InputControl.isSchedulingPolicyWrong(schedulingPolicy)) {
+			if (!SchedulingPolicyType.isKnownDisplayName(schedulingPolicy)) {
 				throw new IOException("Scheduling policy is not valid: " + schedulingPolicy);
 			}
 			String assignmentPolicy = requireString(root, "assignmentPolicy", "root document");
-			if (InputControl.isAssignmentPolicyWrong(assignmentPolicy)) {
+			if (!AssignmentPolicyType.isKnownDisplayName(assignmentPolicy)) {
 				throw new IOException("Assignment policy is not valid: " + assignmentPolicy);
 			}
 			int timeSlice = requireInt(root, "timeSlice", "root document");
@@ -222,7 +222,7 @@ public class ConfigurationFileService {
 	}
 
 	private static ArrayList<SimulatedProcess> parseProcesses(List<Object> rawProcesses) throws IOException {
-		ArrayList<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> processes = new ArrayList<>();
 		int nextProcessId = 1;
 		for (int i = 0; i < rawProcesses.size(); i++) {
 			String ctx = "processes[" + i + "]";
@@ -274,7 +274,7 @@ public class ConfigurationFileService {
 			}
 			if (entry.containsKey("cpuAffinity") && entry.get("cpuAffinity") != null) {
 				List<Object> rawAffinity = requireList(entry, "cpuAffinity", ctx);
-				List<Integer> affinity = new ArrayList<Integer>(rawAffinity.size());
+				List<Integer> affinity = new ArrayList<>(rawAffinity.size());
 				for (Object elem : rawAffinity) {
 					if (!(elem instanceof Integer) && !(elem instanceof Long)) {
 						throw new IOException("Expected integer core index in cpuAffinity for " + name);
@@ -293,7 +293,7 @@ public class ConfigurationFileService {
 	}
 
 	private static ArrayList<Resource> parseResources(List<Object> rawResources) throws IOException {
-		ArrayList<Resource> resources = new ArrayList<Resource>();
+		ArrayList<Resource> resources = new ArrayList<>();
 		for (int i = 0; i < rawResources.size(); i++) {
 			String ctx = "resources[" + i + "]";
 			Map<String, Object> entry = requireMap(rawResources.get(i), ctx);
@@ -408,13 +408,13 @@ public class ConfigurationFileService {
 		if (configuration == null) {
 			throw new IllegalArgumentException("configuration must not be null");
 		}
-		Map<String, Object> root = new LinkedHashMap<String, Object>();
+		Map<String, Object> root = new LinkedHashMap<>();
 		root.put("version", SCHEMA_VERSION);
 
 		if (!configuration.getTitle().isEmpty()
 				|| !configuration.getCategory().isEmpty()
 				|| !configuration.getDescription().isEmpty()) {
-			Map<String, Object> meta = new LinkedHashMap<String, Object>();
+			Map<String, Object> meta = new LinkedHashMap<>();
 			if (!configuration.getTitle().isEmpty()) {
 				meta.put("title", configuration.getTitle());
 			}
@@ -446,7 +446,7 @@ public class ConfigurationFileService {
 
 		List<Map<String, Object>> processList = new ArrayList<Map<String, Object>>();
 		for (SimulatedProcess p : configuration.getProcesses()) {
-			Map<String, Object> item = new LinkedHashMap<String, Object>();
+			Map<String, Object> item = new LinkedHashMap<>();
 			item.put("name", p.getName());
 			item.put("activationTime", p.getActivationTime());
 			item.put("executionTime", p.getExecutionTime());
@@ -473,7 +473,7 @@ public class ConfigurationFileService {
 		List<Map<String, Object>> resourceList = new ArrayList<Map<String, Object>>();
 		for (Resource r : configuration.getResources()) {
 			boolean preemptive = r instanceof PreemptiveResource;
-			Map<String, Object> item = new LinkedHashMap<String, Object>();
+			Map<String, Object> item = new LinkedHashMap<>();
 			item.put("name", r.getName());
 			item.put("preemptive", preemptive);
 			item.put("multiplicity", r.getMultiplicity());
@@ -487,7 +487,7 @@ public class ConfigurationFileService {
 		List<Map<String, Object>> accessList = new ArrayList<Map<String, Object>>();
 		for (SimulatedProcess p : configuration.getProcesses()) {
 			for (Access access : p.getAccessesList()) {
-				Map<String, Object> item = new LinkedHashMap<String, Object>();
+				Map<String, Object> item = new LinkedHashMap<>();
 				item.put("processName", p.getName());
 				item.put("resourceName", access.getResource().getName());
 				item.put("requestTime", access.getRequestTime());
@@ -517,116 +517,9 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.19.4 Configuration\n");
+			output.write("# Rainbow 4.19.5 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
-		}
-	}
-
-	/**
-	 * Exports a formatted Markdown summary report of the simulation configuration.
-	 *
-	 * @param configuration configuration to export
-	 * @param file          destination Markdown ({@code .md}) file
-	 * @throws IOException              if an I/O error occurs while writing
-	 * @throws IllegalArgumentException if {@code configuration} or {@code file} is {@code null}
-	 */
-	public void exportMarkdown(Configuration configuration, File file) throws IOException {
-		if (configuration == null || file == null) {
-			throw new IllegalArgumentException("configuration and file must not be null");
-		}
-		ArrayList<SimulatedProcess> processes = configuration.getProcesses();
-		ArrayList<Resource> resources = configuration.getResources();
-		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			String heading = configuration.getTitle().isEmpty()
-					? "Rainbow Configuration Summary"
-					: configuration.getTitle();
-			output.write("# " + heading + "\n\n");
-			if (!configuration.getCategory().isEmpty()) {
-				output.write("**" + Language.getScenarioTitle() + " / Category:** "
-						+ configuration.getCategory() + "\n\n");
-			}
-			if (!configuration.getDescription().isEmpty()) {
-				output.write("> " + configuration.getDescription().replace("\n", " ") + "\n\n");
-			}
-
-			output.write("## " + Language.getPolicies() + "\n\n");
-			output.write("- **" + Language.getSchedulingPolicy() + ":** "
-					+ configuration.getSchedulingPolicy() + "\n");
-			output.write("- **" + Language.getAssignmentPolicy() + ":** "
-					+ configuration.getAssignmentPolicy() + "\n");
-			output.write("- **" + Language.getQuantum() + ":** "
-					+ configuration.getTimeSlice() + "\n");
-			output.write("- **" + Language.getLockProtocol() + ":** "
-					+ configuration.getConcurrencyProtocol().getDisplayName() + "\n");
-			output.write("- **" + Language.getCpuCores() + ":** "
-					+ configuration.getCpuCores() + "\n");
-			if (configuration.getContextSwitchCost() > 0) {
-				output.write("- **" + Language.getContextSwitchCost() + ":** "
-						+ configuration.getContextSwitchCost() + "\n");
-			}
-			if (configuration.getMigrationCost() > 0) {
-				output.write("- **" + Language.getMigrationCost() + ":** "
-						+ configuration.getMigrationCost() + "\n");
-			}
-			output.write("\n");
-
-			output.write("## " + Language.getProcessParameters() + "\n\n");
-			output.write("| " + escapeMd(Language.getName()) + " | "
-					+ escapeMd(Language.getActivationTime()) + " | "
-					+ escapeMd(Language.getExecutionTime()) + " | "
-					+ escapeMd(Language.getBasePriority()) + " | "
-					+ escapeMd(Language.getSchedulingClass()) + " | "
-					+ escapeMd(Language.getDeadline()) + " | "
-					+ escapeMd(Language.getCpuAffinity()) + " |\n");
-			output.write("| --- | --- | --- | --- | --- | --- | --- |\n");
-			for (SimulatedProcess p : processes) {
-				String dl = p.hasExplicitDeadline() ? String.valueOf(p.getRelativeDeadline()) : "--";
-				String aff = p.getCpuAffinity().isEmpty() ? "--" : p.getCpuAffinity().toString();
-				output.write("| " + escapeMd(p.getName()) + " | "
-						+ p.getActivationTime() + " | "
-						+ p.getExecutionTime() + " | "
-						+ p.getInitialPriority() + " | "
-						+ escapeMd(p.getSchedulingClass().getDisplayName()) + " | "
-						+ dl + " | "
-						+ escapeMd(aff) + " |\n");
-			}
-			output.write("\n");
-
-			output.write("## " + Language.getResourceParameters() + "\n\n");
-			output.write("| " + escapeMd(Language.getName()) + " | "
-					+ escapeMd(Language.getPreemptive()) + " | "
-					+ escapeMd(Language.getMultiplicity()) + " | "
-					+ escapeMd(Language.getCeilingPriority()) + " |\n");
-			output.write("| --- | --- | --- | --- |\n");
-			for (Resource r : resources) {
-				boolean preemptive = r instanceof PreemptiveResource;
-				String ceiling = preemptive
-						? "--"
-						: String.valueOf(((NoPreemptiveResource) r).getCeilingPriority());
-				output.write("| " + escapeMd(r.getName()) + " | "
-						+ preemptive + " | "
-						+ r.getMultiplicity() + " | "
-						+ ceiling + " |\n");
-			}
-			output.write("\n");
-
-			output.write("## " + Language.getAccessParameters() + "\n\n");
-			output.write("| " + escapeMd(Language.getProcess()) + " | "
-					+ escapeMd(Language.getResource()) + " | "
-					+ escapeMd(Language.getRequestTime()) + " | "
-					+ escapeMd(Language.getRequestDuration()) + " | "
-					+ escapeMd(Language.getAccessMode()) + " |\n");
-			output.write("| --- | --- | --- | --- | --- |\n");
-			for (SimulatedProcess p : processes) {
-				for (Access a : p.getAccessesList()) {
-					output.write("| " + escapeMd(p.getName()) + " | "
-							+ escapeMd(a.getResource().getName()) + " | "
-							+ a.getRequestTime() + " | "
-							+ a.getDuration() + " | "
-							+ escapeMd(a.getMode().getToken()) + " |\n");
-				}
-			}
 		}
 	}
 
@@ -635,7 +528,7 @@ public class ConfigurationFileService {
 		if (!(raw instanceof Map<?, ?> map)) {
 			throw new IOException("Expected YAML mapping in " + context);
 		}
-		Map<String, Object> result = new LinkedHashMap<String, Object>();
+		Map<String, Object> result = new LinkedHashMap<>();
 		for (Map.Entry<?, ?> entry : map.entrySet()) {
 			if (!(entry.getKey() instanceof String key)) {
 				throw new IOException("Non-string key in " + context + ": " + entry.getKey());
@@ -723,12 +616,5 @@ public class ConfigurationFileService {
 			throw new IOException("Expected YAML sequence for '" + key + "' in " + context);
 		}
 		return (List<Object>) list;
-	}
-
-	private static String escapeMd(String s) {
-		if (s == null) {
-			return "";
-		}
-		return s.replace("|", "\\|").replace("\r", "").replace("\n", " ");
 	}
 }

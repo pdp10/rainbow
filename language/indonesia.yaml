@@ -73,10 +73,7 @@ words:
   modify: Memodifikasi
   remove: Memindahkan
   accept: Menerima
-  processParameters: Parameter memproses
-  resourceParameters: Parameter sumber penghasilan
   preemptive: Preemptive
-  accessParameters: Parameter mengakses
   quantum: Kuantum
   requestDuration: Lamanya permintaan
   ICPPTT: Immediate Ceiling Priority Protocol

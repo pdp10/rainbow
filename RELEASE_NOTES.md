@@ -4,6 +4,19 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.5] - 2026-12-30
+
+### Changed
+- **Dead code & legacy cleanup**: Removed unused `Serializable` / `serialVersionUID` boilerplate across 74 Java files, retired superseded `RandomConfigurationGenerator`, `LinuxScheduling`, and `UNIXScheduling` (plus legacy `"Linux"`/`"UNIX"` schema entries), removed dead `Configuration.isICPP()`/`setICPP()`, `RainbowConfig` look-and-feel methods, `ConfigurationFileService.exportMarkdown()`, `Statistics.exportCsv()`, unused `FxIcons` raster helpers, `UiSettings.statsShowKpiStrip`, dead CSS rules, 8 unreferenced legacy manual images, 3 newly obsolete i18n keys (`accessParameters`, `processParameters`, `resourceParameters`), and all unused Java imports.
+- **Single source of truth for policy registries & UI refactoring**: Replaced duplicated hardcoded policy arrays in `RainbowConfig` with `SchedulingPolicyType.selectableDisplayNames()` / `icppDisplayNames()` / `isKnownDisplayName()` and `AssignmentPolicyType.displayNames()` / `isKnownDisplayName()`, extracted `WorkspaceMenuHelper` from `RainbowFXApp`, modernized 314 generic constructors with the diamond operator `<>`, and added debug logging for previously silent catch blocks.
+- **Consolidated pre-commit & GitHub Actions checks**: Added `scripts/verify_repo.py`, `.pre-commit-config.yaml`, and `.githooks/pre-commit` checking unused Java imports, 13-package acyclic DAG rules, locale-safe case conversions, Python 3.13+ syntax/typing, YAML schemas, and i18n key parity, and consolidated `.github/workflows/ci.yml` to run the exact same script.
+
+### Fixed
+- **Stateful Python policy `peekReady()` caching**: Fixed `RainbowScheduler` calling `peekReady()` three times in one guard and cached `PythonScriptScheduling.peekReady()` selections (invalidated on queue/tick changes) so stateful Python policies (`Stride`, `UCB1`, `Lottery`) are not double-invoked; also guarded against Python `bool` being treated as an `int` index.
+- **SMP lock-protocol & locale edge cases**: Wired `WINDOWS_AUTOBOOST` into the SMP preemption-blocking branch and restored priority on Wait-Die lock rollback in `RainbowSmpScheduler`, verified SMP Banker's Algorithm and Wait-Die end-to-end with unit tests, and fixed 6 locale-sensitive `.toLowerCase()` calls to use `Locale.ROOT`.
+
+---
+
 ## [4.19.4] - 2026-12-30
 
 ### Changed

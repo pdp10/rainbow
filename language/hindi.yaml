@@ -73,10 +73,7 @@ words:
   modify: संशोधित करें
   remove: हटाएँ
   accept: स्वीकार करें
-  processParameters: प्रक्रिया पैरामीटर
-  resourceParameters: संसाधन पैरामीटर
   preemptive: प्रीएम्प्टिव
-  accessParameters: संसाधन उपयोग पैरामीटर
   quantum: क्वांटम
   requestDuration: अनुरोध अवधि
   ICPPTT: इमीडिएट सीलिंग प्रायोरिटी प्रोटोकॉल

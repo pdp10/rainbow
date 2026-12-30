@@ -162,7 +162,7 @@ class SchedulerAndICPPTest {
 
 		Configuration cfg = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
-		cfg.setICPP(true);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
 		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
 		boolean sawViolation = false;
@@ -192,7 +192,7 @@ class SchedulerAndICPPTest {
 
 		Configuration cfg = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
-		cfg.setICPP(true);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
 		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
 		ArrayList<String> timeline = new ArrayList<>();
@@ -257,7 +257,7 @@ class SchedulerAndICPPTest {
 
 		Configuration cfg = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
-		cfg.setICPP(true);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
 		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
 		State last = states.getLast();
@@ -275,7 +275,7 @@ class SchedulerAndICPPTest {
 		rList.add(highCeil);
 		Configuration cfg80 = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First", pList, rList);
-		cfg80.setICPP(true);
+		cfg80.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 		LinkedList<State> states80 = new RainbowICPPScheduler(cfg80).run();
 		assertFalse(states80.getLast().isDeadlock());
 		assertEquals(2, states80.getLast().getTerminated().size());
@@ -646,5 +646,63 @@ class SchedulerAndICPPTest {
 		LinkedList<State> dlStates = new RainbowSmpScheduler(deadlockSmp).run();
 		assertFalse(dlStates.isEmpty());
 		assertTrue(dlStates.getLast().isDeadlock(), "SMP scheduler must detect circular deadlock");
+	}
+
+	@Test
+	void smpSchedulerSupportsBankersAvoidanceAndWaitDiePreventionWithoutDeadlock() {
+		// Same 2-core circular wait pattern that deadlocks under FIFO
+		NoPreemptiveResource r1 = new NoPreemptiveResource("R1", 1, 15);
+		NoPreemptiveResource r2 = new NoPreemptiveResource("R2", 1, 15);
+		SimulatedProcess p1 = new SimulatedProcess("Older", 0, 5, 5);
+		assertTrue(p1.addNewAccessRequest(r1, 0, 4));
+		assertTrue(p1.addNewAccessRequest(r2, 1, 2));
+		SimulatedProcess p2 = new SimulatedProcess("Younger", 0, 5, 5);
+		assertTrue(p2.addNewAccessRequest(r2, 0, 4));
+		assertTrue(p2.addNewAccessRequest(r1, 1, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(p1);
+		procs.add(p2);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(r1);
+		resources.add(r2);
+
+		// Happy path 1: Banker's Algorithm avoids deadlock on 2-core SMP
+		Configuration bankersSmp = new Configuration(
+				"Banker's Algorithm (Deadlock Avoidance)", "Round Robin", procs, resources, 1);
+		bankersSmp.setCpuCores(2);
+		LinkedList<State> bStates = new RainbowSmpScheduler(bankersSmp).run();
+		assertFalse(bStates.getLast().isDeadlock(), "Banker's Algorithm must avoid circular deadlock on 2-core SMP");
+		assertEquals(2, bStates.getLast().getTerminated().size());
+
+		// Happy path 2: Wait-Die prevents deadlock on 2-core SMP and restores ICPP priority after rollback
+		Configuration waitDieSmp = new Configuration(
+				"Wait-Die (Deadlock Prevention)", "Round Robin", procs, resources, 1);
+		waitDieSmp.setCpuCores(2);
+		waitDieSmp.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
+		LinkedList<State> wdStates = new RainbowSmpScheduler(waitDieSmp).run();
+		assertFalse(wdStates.getLast().isDeadlock(), "Wait-Die must break circular deadlock on 2-core SMP");
+		assertEquals(2, wdStates.getLast().getTerminated().size());
+
+		// Happy path 3: Windows AutoBoost works on 2-core SMP even when contention triggers preemption
+		NoPreemptiveResource lock = new NoPreemptiveResource("Shared", 1, 15);
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 5, 2);
+		assertTrue(low.addNewAccessRequest(lock, 0, 3));
+		SimulatedProcess high = new SimulatedProcess("High", 1, 3, 12);
+		assertTrue(high.addNewAccessRequest(lock, 0, 2));
+		SimulatedProcess med = new SimulatedProcess("Med", 1, 3, 8);
+		ArrayList<SimulatedProcess> abProcs = new ArrayList<>();
+		abProcs.add(low);
+		abProcs.add(high);
+		abProcs.add(med);
+		ArrayList<Resource> abRes = new ArrayList<>();
+		abRes.add(lock);
+		Configuration abSmp = new Configuration(
+				"Highest Priority First", "Preemptive Highest Priority First", abProcs, abRes, 2);
+		abSmp.setCpuCores(2);
+		abSmp.setConcurrencyProtocol(ConcurrencyProtocol.WINDOWS_AUTOBOOST);
+		LinkedList<State> abStates = new RainbowSmpScheduler(abSmp).run();
+		assertFalse(abStates.getLast().isDeadlock());
+		assertEquals(3, abStates.getLast().getTerminated().size());
 	}
 }

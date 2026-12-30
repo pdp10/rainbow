@@ -27,9 +27,7 @@ import org.rainbow.data.State;
  */
 public class LeastLaxityFirstScheduling implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5116L;
-
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private ProcessDispatcherInterface dispatcher;
 	private String statusNote = "";
 
@@ -154,7 +152,7 @@ public class LeastLaxityFirstScheduling implements Interactive, Preemptive {
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		readyQueue.sort(llfOrder);
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

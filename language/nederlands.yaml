@@ -73,10 +73,7 @@ words:
   modify: Wijzig
   remove: Verwijder
   accept: Accepteer
-  processParameters: Procesparameters
-  resourceParameters: Bronparameters
   preemptive: Preëmptief
-  accessParameters: Toegangsparameters
   quantum: Quantum
   requestDuration: Request duur
   ICPPTT: Immediate Ceiling Priority Protocol

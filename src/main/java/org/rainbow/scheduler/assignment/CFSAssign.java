@@ -18,8 +18,6 @@ import org.rainbow.data.Request;
  */
 public class CFSAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5202L;
-
 	private static final Comparator<Request> FAIR_ORDER = (a, b) -> {
 		int cmp = Long.compare(a.getVirtualRuntime(), b.getVirtualRuntime());
 		if (cmp != 0) {

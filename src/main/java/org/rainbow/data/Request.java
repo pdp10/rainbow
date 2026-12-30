@@ -29,20 +29,13 @@
  */
 package org.rainbow.data;
 
-import java.io.Serializable;
-
 /**
  * This class represents a generic request of a process to a resource.
  * 
  * @author Piero Dalle Pezze
  * @version 1.2
  */
-public class Request implements Serializable {
-
-	/**
-	 * A serial number between 4 and 99.
-	 */
-	private static final long serialVersionUID = 4L;
+public class Request {
 
 	/**
 	 * The identifier of the request. It is the id of the process.

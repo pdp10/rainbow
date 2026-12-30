@@ -31,12 +31,10 @@ import org.rainbow.data.State;
  */
 public class FairShareScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5402L;
-
 	/** Runnable ready processes ordered by group CPU usage. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Cumulative CPU ticks consumed per user/tenant group. */
-	private final Map<String, Integer> groupCpuTicks = new HashMap<String, Integer>();
+	private final Map<String, Integer> groupCpuTicks = new HashMap<>();
 	/** Cumulative CPU ticks consumed per individual process for intra-group fairness. */
 	private final Map<PCB, Integer> procCpuTicks = new IdentityHashMap<PCB, Integer>();
 	/** Scheduler dispatcher bridge. */
@@ -184,7 +182,7 @@ public class FairShareScheduling extends TimeSharing implements Interactive, Pre
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

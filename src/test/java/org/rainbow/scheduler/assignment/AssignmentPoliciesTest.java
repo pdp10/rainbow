@@ -357,4 +357,59 @@ class AssignmentPoliciesTest {
 		assertEquals(4, wdSim.getCurrentState().getTerminated().size(),
 				"All 4 philosophers must complete cleanly under Wait-Die");
 	}
+
+	@Test
+	void allAssignmentPoliciesHandleEmptyNullPriorityRefreshAndActiveHoldersSafely() {
+		for (AssignmentPolicyType type : AssignmentPolicyType.values()) {
+			AssignmentPolicy policy = type.create();
+			assertNotNull(policy.toString());
+			assertFalse(policy.toString().isBlank());
+			assertEquals(0, policy.size());
+			assertNull(policy.extract());
+			assertTrue(policy.extractOnRelease(0, 0).isEmpty());
+			assertTrue(policy.getRequestsQueue().isEmpty());
+
+			// Null insertion and priority refresh on absent PID must be no-ops
+			policy.insert(null);
+			assertEquals(0, policy.size());
+			policy.refreshPriority(999, 42);
+
+			// Shared acquisition is never allowed while an exclusive writer holds the lock
+			assertFalse(policy.canAcquireShared(0, 1),
+					type.getDisplayName() + " must deny shared acquisition while writer active");
+
+			// Single request insert, priority refresh, and release wakeup
+			SimulatedProcess low = new SimulatedProcess("P_low", 0, 6, 1);
+			SimulatedProcess high = new SimulatedProcess("P_high", 0, 6, 10);
+			policy.insert(new Request(new PCB(low)));
+			policy.insert(new Request(new PCB(high)));
+			assertEquals(2, policy.size());
+			policy.refreshPriority(low.getId(), 25);
+
+			// While a writer is active, extractOnRelease must not wake anyone
+			if (type == AssignmentPolicyType.READER_PREFERRING_RW
+					|| type == AssignmentPolicyType.WRITER_PREFERRING_RW
+					|| type == AssignmentPolicyType.WINDOWS_SRW_LOCK
+					|| type == AssignmentPolicyType.MACOS_QOS_RW) {
+				assertTrue(policy.extractOnRelease(0, 1).isEmpty(),
+						type.getDisplayName() + " must not wake waiters while writer holds lock");
+			}
+			// Drain remaining requests cleanly
+			while (policy.size() > 0) {
+				assertNotNull(policy.extract());
+			}
+			assertNull(policy.extract());
+		}
+
+		// BankersAssign removeRequest happy & null/missing paths
+		BankersAssign bankers = new BankersAssign();
+		Request r1 = makeRequest("B1", 5);
+		bankers.insert(r1);
+		assertEquals(1, bankers.size());
+		bankers.removeRequest(null);
+		assertEquals(1, bankers.size());
+		bankers.removeRequest(r1);
+		assertEquals(0, bankers.size());
+		assertNull(bankers.extract());
+	}
 }

@@ -47,7 +47,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.19.4";
+	public static final String APPLICATION_VERSION = "4.19.5";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -60,120 +60,13 @@ public final class RainbowConfig {
 	private static final Set<String> UI_KEYS = Set.of("language", "theme", "look_and_feel", "colorblind_palette");
 
 	private static final AtomicReference<SystemBounds> boundsRef =
-			new AtomicReference<SystemBounds>(SystemBounds.defaults());
+			new AtomicReference<>(SystemBounds.defaults());
 
 	private static volatile String applicationName = DEFAULT_APPLICATION_NAME;
 	private static volatile String language = Language.getLanguages()[0].getName();
 	private static volatile String theme = "Light";
 	private static volatile boolean colorblindPalette = false;
-	private static volatile String laf = "JavaFX";
 	private static volatile String lastErrorField = "";
-
-	private static final String[] SCHEDULING_POLICIES = new String[] {
-			"First In First Out",
-			"Shortest Job First",
-			"Shortest Remaining Time First",
-			"Round Robin",
-			"Priority Round Robin",
-			"Preemptive on Priority Round Robin",
-			"Highest Priority First",
-			"Preemptive Highest Priority First",
-			"Highest Remaining Ratio First",
-			"Multilevel Feedback",
-			"Preemptive Multilevel Feedback",
-			"Multilevel Feedback Dynamic Quantum",
-			"Preemptive Multilevel Feedback Dynamic Quantum",
-			"Linux CFS (SCHED_OTHER)",
-			"Linux EEVDF (SCHED_OTHER 6.6+)",
-			"Linux SCHED_FIFO (Real-Time)",
-			"Linux SCHED_RR (Real-Time)",
-			"Linux SCHED_DEADLINE (EDF)",
-			"Linux Unified (RT + CFS)",
-			"Windows NT Priority (32-Level)",
-			"Windows 11 Foreground / EcoQoS",
-			"macOS XNU Mach Timeshare",
-			"macOS QoS Unified (XNU Clutch)",
-			"Rate-Monotonic (RMS)",
-			"Deadline-Monotonic (DMS)",
-			"Least Laxity First (LLF)",
-			"ARINC 653 Partitioned (TDMA)",
-			"Mixed-Criticality FP (HI/LO)",
-			"AI Tiresias (Least-Attained Service)",
-			"AI LLM Continuous Batching (Chunked Prefill)",
-			"AI SLO-Aware Inference (Clockwork)",
-			"AI Gang Co-Scheduling (Distributed Training)",
-			"FreeBSD ULE (Interactive)",
-			"MINIX 3 Microkernel (16-Level)",
-			"Stride Scheduling (Proportional Share)",
-			"Lottery Scheduling (Proportional Share)",
-			"Weighted Fair Queuing (WFQ / DRR)",
-			"Real-Time Deferrable Server",
-			"Virtual Round Robin (VRR)",
-			"Fair-Share Scheduling (Group-Fair)",
-			"Guaranteed Scheduling (Entitled Ratio)",
-			"MLFQ with Periodic Boost (OSTEP)",
-			"HPF with Aging (Starvation-Free)",
-			"Real-Time Sporadic Server (POSIX)",
-			"Constant Bandwidth Server (EDF-CBS)"
-	};
-
-	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
-			"First In First Out",
-			"Shortest Job First",
-			"Priority Round Robin",
-			"Preemptive on Priority Round Robin",
-			"Highest Priority First",
-			"Preemptive Highest Priority First",
-			"Highest Remaining Ratio First",
-			"Linux SCHED_FIFO (Real-Time)",
-			"Linux SCHED_RR (Real-Time)",
-			"Linux SCHED_DEADLINE (EDF)",
-			"Linux Unified (RT + CFS)",
-			"Windows NT Priority (32-Level)",
-			"Windows 11 Foreground / EcoQoS",
-			"macOS XNU Mach Timeshare",
-			"macOS QoS Unified (XNU Clutch)",
-			"Rate-Monotonic (RMS)",
-			"Deadline-Monotonic (DMS)",
-			"Least Laxity First (LLF)",
-			"ARINC 653 Partitioned (TDMA)",
-			"Mixed-Criticality FP (HI/LO)",
-			"AI Tiresias (Least-Attained Service)",
-			"AI LLM Continuous Batching (Chunked Prefill)",
-			"AI SLO-Aware Inference (Clockwork)",
-			"AI Gang Co-Scheduling (Distributed Training)",
-			"FreeBSD ULE (Interactive)",
-			"MINIX 3 Microkernel (16-Level)",
-			"Stride Scheduling (Proportional Share)",
-			"Lottery Scheduling (Proportional Share)",
-			"Weighted Fair Queuing (WFQ / DRR)",
-			"Real-Time Deferrable Server",
-			"Virtual Round Robin (VRR)",
-			"Fair-Share Scheduling (Group-Fair)",
-			"Guaranteed Scheduling (Entitled Ratio)",
-			"MLFQ with Periodic Boost (OSTEP)",
-			"HPF with Aging (Starvation-Free)",
-			"Real-Time Sporadic Server (POSIX)",
-			"Constant Bandwidth Server (EDF-CBS)"
-	};
-
-	private static final String[] ASSIGNMENT_POLICIES = new String[] {
-			"First In First Out",
-			"Random",
-			"Highest Priority First",
-			"CFS Fair (Lowest Executed Time)",
-			"Shortest Remaining Time First",
-			"Reader-Preferring RW",
-			"Writer-Preferring RW",
-			"Windows SRW Lock (Fair RW)",
-			"macOS os_unfair_lock (QoS)",
-			"macOS XNU QoS RW Lock",
-			"EDF (Earliest Deadline First)",
-			"AI Dominant Resource Fairness (DRF)",
-			"Banker's Algorithm (Deadlock Avoidance)",
-			"Aging Priority (Starvation-Free)",
-			"Wait-Die (Deadlock Prevention)"
-	};
 
 	private RainbowConfig() {
 	}
@@ -276,7 +169,6 @@ public final class RainbowConfig {
 
 			String parsedLang = requireString(uiMap, "language");
 			String parsedTheme = requireString(uiMap, "theme");
-			String parsedLaf = requireString(uiMap, "look_and_feel");
 			boolean parsedColorblind = uiMap.get("colorblind_palette") instanceof Boolean b && b;
 
 			SystemBounds candidate = new SystemBounds(
@@ -296,7 +188,6 @@ public final class RainbowConfig {
 			boundsRef.set(candidate);
 			language = parsedLang;
 			theme = parsedTheme;
-			laf = parsedLaf;
 			colorblindPalette = parsedColorblind;
 		} catch (IOException ex) {
 			LOG.log(System.Logger.Level.WARNING, "I/O error reading config file {0}: {1}",
@@ -316,9 +207,6 @@ public final class RainbowConfig {
 		if (!validateTheme()) {
 			LOG.log(System.Logger.Level.WARNING, "{0} contains an invalid theme setting.", yamlFile);
 		}
-		if (!validateLookAndFeel()) {
-			LOG.log(System.Logger.Level.WARNING, "{0} contains an invalid look_and_feel setting.", yamlFile);
-		}
 		return true;
 	}
 
@@ -326,7 +214,7 @@ public final class RainbowConfig {
 		if (!(raw instanceof Map<?, ?> map)) {
 			throw new IllegalArgumentException("Expected mapping in " + context);
 		}
-		Map<String, Object> out = new LinkedHashMap<String, Object>();
+		Map<String, Object> out = new LinkedHashMap<>();
 		for (Map.Entry<?, ?> entry : map.entrySet()) {
 			if (!(entry.getKey() instanceof String key)) {
 				throw new IllegalArgumentException("Expected string key in " + context);
@@ -361,7 +249,6 @@ public final class RainbowConfig {
 		language = Language.getLanguages()[0].getName();
 		theme = "Light";
 		colorblindPalette = false;
-		laf = "JavaFX";
 		LOG.log(System.Logger.Level.INFO, "Restored default Rainbow configuration.");
 	}
 
@@ -385,18 +272,6 @@ public final class RainbowConfig {
 			return true;
 		}
 		theme = "Light";
-		return false;
-	}
-
-	private static boolean validateLookAndFeel() {
-		if ("JavaFX".equals(laf)
-				|| "System".equals(laf)
-				|| "InfoNode".equals(laf)
-				|| "JGoodies".equals(laf)
-				|| "NimRod".equals(laf)) {
-			return true;
-		}
-		laf = "JavaFX";
 		return false;
 	}
 
@@ -435,17 +310,6 @@ public final class RainbowConfig {
 	}
 
 	/**
-	 * Saves the selected look-and-feel identifier to the active YAML configuration file.
-	 *
-	 * @param lafName look-and-feel identifier
-	 * @return {@code true} if saved successfully, {@code false} otherwise
-	 */
-	public static boolean saveLookAndFeel(String lafName) {
-		laf = lafName;
-		return saveConfiguration();
-	}
-
-	/**
 	 * Saves the selected language to the active YAML configuration file.
 	 *
 	 * @param newLanguage language name or native display name
@@ -480,7 +344,7 @@ public final class RainbowConfig {
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		SystemBounds b = boundsRef.get();
 
-		Map<String, Object> bounds = new LinkedHashMap<String, Object>();
+		Map<String, Object> bounds = new LinkedHashMap<>();
 		bounds.put("max_number_processes", b.maxProcessesNumber());
 		bounds.put("max_number_resources", b.maxResourcesNumber());
 		bounds.put("max_number_accesses", b.maxAccessesNumber());
@@ -494,15 +358,14 @@ public final class RainbowConfig {
 		bounds.put("max_quantum", b.maxQuantum());
 		bounds.put("number_levels_MF_policies", b.maxLevelInMFpolicies());
 
-		Map<String, Object> ui = new LinkedHashMap<String, Object>();
+		Map<String, Object> ui = new LinkedHashMap<>();
 		ui.put("language", language);
 		ui.put("theme", theme);
-		ui.put("look_and_feel", laf);
 		if (colorblindPalette) {
 			ui.put("colorblind_palette", Boolean.TRUE);
 		}
 
-		Map<String, Object> root = new LinkedHashMap<String, Object>();
+		Map<String, Object> root = new LinkedHashMap<>();
 		root.put("version", SCHEMA_VERSION);
 		root.put("application_name", applicationName);
 		root.put("bounds", bounds);
@@ -570,7 +433,6 @@ public final class RainbowConfig {
 			LOG.log(System.Logger.Level.WARNING, "Invalid Rainbow config field {0}; restoring defaults.", invalid);
 			setDefaultRainbowConfig();
 			validateLanguage();
-			validateLookAndFeel();
 			return true;
 		}
 		applicationName = applicationNameValue;
@@ -604,33 +466,6 @@ public final class RainbowConfig {
 	 */
 	public static String getApplicationName() {
 		return applicationName;
-	}
-
-	/**
-	 * Returns the supported resource assignment policy names.
-	 *
-	 * @return copy of assignment policy names
-	 */
-	public static String[] getAssignmentPolicies() {
-		return ASSIGNMENT_POLICIES.clone();
-	}
-
-	/**
-	 * Returns the supported CPU scheduling policy names.
-	 *
-	 * @return copy of scheduling policy names
-	 */
-	public static String[] getSchedulingPolicies() {
-		return SCHEDULING_POLICIES.clone();
-	}
-
-	/**
-	 * Returns scheduling policy names compatible with ICPP.
-	 *
-	 * @return copy of ICPP-compatible scheduling policy names
-	 */
-	public static String[] getSchedulingPoliciesICPP() {
-		return SCHEDULING_POLICIES_ICPP.clone();
 	}
 
 	/** Returns maximum process activation time.
@@ -729,12 +564,6 @@ public final class RainbowConfig {
 		return colorblindPalette;
 	}
 
-	/** Returns configured look-and-feel identifier.
-	 * @return configured look-and-feel identifier. */
-	public static String getLookAndFeel() {
-		return laf;
-	}
-
 	static String getLastErrorField() {
 		return lastErrorField;
 	}
@@ -749,7 +578,7 @@ public final class RainbowConfig {
 	 */
 	public static List<Path> getRecentFiles() {
 		Path store = getUserConfigDirectory().resolve("recent.txt");
-		List<Path> result = new ArrayList<Path>();
+		List<Path> result = new ArrayList<>();
 		if (!Files.isRegularFile(store)) {
 			return result;
 		}
@@ -784,7 +613,7 @@ public final class RainbowConfig {
 		}
 		Path abs = file.toAbsolutePath().normalize();
 		List<Path> current = getRecentFiles();
-		List<String> updated = new ArrayList<String>(MAX_RECENT_FILES);
+		List<String> updated = new ArrayList<>(MAX_RECENT_FILES);
 		updated.add(abs.toString());
 		for (Path p : current) {
 			if (!p.equals(abs) && updated.size() < MAX_RECENT_FILES) {

@@ -26,8 +26,6 @@ import org.rainbow.data.State;
  */
 public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5105L;
-
 	private static final Comparator<PCB> EDF_ORDER = (a, b) -> {
 		int cmp = Integer.compare(
 				a.getSimulatedProcess().getEffectiveAbsoluteDeadline(),
@@ -43,7 +41,7 @@ public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 	};
 
 	/** Ordered EDF ready queue. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Dispatcher callback interface. */
 	private ProcessDispatcherInterface dispatcher;
 
@@ -107,7 +105,7 @@ public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			ready.add(p.getSimulatedProcess());
 		}

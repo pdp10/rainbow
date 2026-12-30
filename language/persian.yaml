@@ -73,10 +73,7 @@ words:
   modify: اصلاح کنی
   remove: خارج کنید
   accept: بپذیرید
-  processParameters: پارامترهافرآیندها
-  resourceParameters: پارامترهامنابع
   preemptive: انحصاری
-  accessParameters: پارامترهادستیابی ها
   quantum: کوانتوم
   requestDuration: مدت درخواست
   ICPPTT: Immediate Ceiling Priority Protocol

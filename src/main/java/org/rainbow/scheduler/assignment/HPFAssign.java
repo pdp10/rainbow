@@ -42,11 +42,6 @@ import org.rainbow.data.*;
 public class HPFAssign implements AssignmentPolicy {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5003L;
-
-	/**
 	 * The queue of requests sorted using priority policy.
 	 */
 	private LinkedList<Request> requestsQueue;
@@ -55,7 +50,7 @@ public class HPFAssign implements AssignmentPolicy {
 	 * It creates the Highest Priority First assignment policy.
 	 */
 	public HPFAssign() {
-		requestsQueue = new LinkedList<Request>();
+		requestsQueue = new LinkedList<>();
 	}
 
 	/**
@@ -105,7 +100,7 @@ public class HPFAssign implements AssignmentPolicy {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<Request> getRequestsQueue() {
-		ArrayList<Request> requests = new ArrayList<Request>(requestsQueue.size());
+		ArrayList<Request> requests = new ArrayList<>(requestsQueue.size());
 		Iterator<Request> itRequestsQueue = requestsQueue.iterator();
 		while (itRequestsQueue.hasNext()) {
 			requests.add(itRequestsQueue.next());

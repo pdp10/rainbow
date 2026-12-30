@@ -46,14 +46,14 @@ public class LanguagePickerDialog extends Dialog<String> {
 		setResizable(true);
 		getDialogPane().setPrefSize(440, 460);
 
-		List<LanguageItem> allLanguages = new ArrayList<LanguageItem>(Arrays.asList(Language.getLanguages()));
+		List<LanguageItem> allLanguages = new ArrayList<>(Arrays.asList(Language.getLanguages()));
 		allLanguages.sort(Comparator.comparing(LanguageItem::getName, String.CASE_INSENSITIVE_ORDER));
 		visibleItems.setAll(allLanguages);
 
 		TextField filterField = new TextField();
 		filterField.setPromptText(Language.getChooseLanguage());
 
-		ListView<LanguageItem> listView = new ListView<LanguageItem>(visibleItems);
+		ListView<LanguageItem> listView = new ListView<>(visibleItems);
 		listView.setCellFactory(lv -> new ListCell<LanguageItem>() {
 			@Override
 			protected void updateItem(LanguageItem item, boolean empty) {
@@ -91,7 +91,7 @@ public class LanguagePickerDialog extends Dialog<String> {
 
 		filterField.textProperty().addListener((obs, oldQ, rawQuery) -> {
 			String query = (rawQuery == null) ? "" : rawQuery.trim().toLowerCase(Locale.ROOT);
-			List<LanguageItem> filtered = new ArrayList<LanguageItem>();
+			List<LanguageItem> filtered = new ArrayList<>();
 			for (LanguageItem item : allLanguages) {
 				if (query.isEmpty()
 						|| item.getName().toLowerCase(Locale.ROOT).contains(query)

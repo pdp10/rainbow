@@ -18,11 +18,6 @@
  */
 package org.rainbow.simulation;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.*;
 import org.rainbow.data.*;
 
@@ -63,7 +58,7 @@ public class Statistics {
 	private double deadlineHitRatePercent = 0;
 	private int maxDeadlineTardiness = 0;
 	private int priorityBoostTicks = 0;
-	private final List<Double> perCoreUtilizationPercent = new ArrayList<Double>();
+	private final List<Double> perCoreUtilizationPercent = new ArrayList<>();
 	private final ArrayList<ProcessStatistics> processStatistics;
 
 	/**
@@ -85,7 +80,7 @@ public class Statistics {
 	 * @param stateTimeline optional per-tick state snapshots aligned with {@code executed}
 	 */
 	public Statistics(State currentState, List<SimulatedProcess> executed, List<State> stateTimeline) {
-		processStatistics = new ArrayList<ProcessStatistics>();
+		processStatistics = new ArrayList<>();
 		List<SimulatedProcess> timeline = (executed != null)
 				? executed
 				: Collections.emptyList();
@@ -111,7 +106,7 @@ public class Statistics {
 
 	private Statistics(State currentState, List<List<SimulatedProcess>> perTickRunning,
 			List<State> stateTimeline, boolean smp) {
-		processStatistics = new ArrayList<ProcessStatistics>();
+		processStatistics = new ArrayList<>();
 		List<List<SimulatedProcess>> timeline = (perTickRunning != null)
 				? perTickRunning
 				: Collections.emptyList();
@@ -181,8 +176,8 @@ public class Statistics {
 		if (currentState == null) {
 			return Collections.emptyList();
 		}
-		List<SimulatedProcess> ordered = new ArrayList<SimulatedProcess>();
-		Set<Integer> seenIds = new HashSet<Integer>();
+		List<SimulatedProcess> ordered = new ArrayList<>();
+		Set<Integer> seenIds = new HashSet<>();
 		for (SimulatedProcess running : currentState.getRunningProcesses()) {
 			if (running != null && seenIds.add(running.getId())) {
 				ordered.add(running);
@@ -246,9 +241,9 @@ public class Statistics {
 		double sumX = 0.0;
 		double sumX2 = 0.0;
 		int fairnessN = 0;
-		List<Integer> waitSamples = new ArrayList<Integer>(processStatistics.size());
-		List<Integer> respSamples = new ArrayList<Integer>(processStatistics.size());
-		List<Integer> turnSamples = new ArrayList<Integer>(processStatistics.size());
+		List<Integer> waitSamples = new ArrayList<>(processStatistics.size());
+		List<Integer> respSamples = new ArrayList<>(processStatistics.size());
+		List<Integer> turnSamples = new ArrayList<>(processStatistics.size());
 
 		for (ProcessStatistics stat : processStatistics) {
 			totalWaiting += stat.getWaitingTime();
@@ -612,21 +607,5 @@ public class Statistics {
 				averageTurnAround, averageSlowdown, maxSlowdown,
 				deadlinesMet, deadlinesTotal, deadlineHitRatePercent, maxDeadlineTardiness));
 		return sb.toString();
-	}
-
-	/**
-	 * Writes per-process and aggregate simulation statistics to a UTF-8 CSV file.
-	 *
-	 * @param file destination {@code .csv} file
-	 * @throws IOException              if writing fails
-	 * @throws IllegalArgumentException if {@code file} is {@code null}
-	 */
-	public void exportCsv(File file) throws IOException {
-		if (file == null) {
-			throw new IllegalArgumentException("file must not be null");
-		}
-		try (Writer out = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			out.write(toCsv());
-		}
 	}
 }

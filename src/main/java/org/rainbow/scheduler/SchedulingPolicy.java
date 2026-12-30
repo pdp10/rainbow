@@ -29,7 +29,6 @@
  */
 package org.rainbow.scheduler;
 
-import java.io.Serializable;
 import java.util.*;
 
 import org.rainbow.data.*;
@@ -41,7 +40,7 @@ import org.rainbow.data.*;
  * @author Piero Dalle Pezze
  * @version 1.1
  */
-public interface SchedulingPolicy extends Serializable, AutoCloseable {
+public interface SchedulingPolicy extends AutoCloseable {
 
 	/**
 	 * It executes the process in execution for a time passed as parameter.

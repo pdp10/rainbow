@@ -22,10 +22,8 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -48,6 +46,8 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.language.Language;
 import org.rainbow.scheduler.PolicyFactory;
+import org.rainbow.scheduler.SchedulingPolicyType;
+import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 
 /**
  * Modular JavaFX configuration editor replacing the legacy Matisse DataInput dialog.
@@ -78,14 +78,14 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	private final ObservableList<Resource> resourceList = FXCollections.observableArrayList();
 	private final ObservableList<AccessEntry> accessList = FXCollections.observableArrayList();
 
-	private final ComboBox<String> schedCombo = new ComboBox<String>();
-	private final ComboBox<String> assignCombo = new ComboBox<String>();
-	private final Spinner<Integer> quantumSpinner = new Spinner<Integer>(1, RainbowConfig.getMaxQuantum(), 2);
-	private final Spinner<Integer> coresSpinner = new Spinner<Integer>(1, 16, 1);
+	private final ComboBox<String> schedCombo = new ComboBox<>();
+	private final ComboBox<String> assignCombo = new ComboBox<>();
+	private final Spinner<Integer> quantumSpinner = new Spinner<>(1, RainbowConfig.getMaxQuantum(), 2);
+	private final Spinner<Integer> coresSpinner = new Spinner<>(1, 16, 1);
 	private final TextField horizonField = new TextField("0");
-	private final Spinner<Integer> contextSwitchSpinner = new Spinner<Integer>(0, 100, 0);
-	private final Spinner<Integer> migrationSpinner = new Spinner<Integer>(0, 100, 0);
-	private final ComboBox<ConcurrencyProtocol> protocolCombo = new ComboBox<ConcurrencyProtocol>();
+	private final Spinner<Integer> contextSwitchSpinner = new Spinner<>(0, 100, 0);
+	private final Spinner<Integer> migrationSpinner = new Spinner<>(0, 100, 0);
+	private final ComboBox<ConcurrencyProtocol> protocolCombo = new ComboBox<>();
 	private final TextField titleField = new TextField();
 	private final TextField descriptionField = new TextField();
 	private final TextArea yamlEditorArea = new TextArea();
@@ -117,9 +117,9 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			loadExisting(existing);
 		} else {
 			protocolCombo.setValue(ConcurrencyProtocol.NONE);
-			schedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
+			schedCombo.getItems().setAll(SchedulingPolicyType.selectableDisplayNames());
 			schedCombo.getSelectionModel().selectFirst();
-			assignCombo.getItems().setAll(RainbowConfig.getAssignmentPolicies());
+			assignCombo.getItems().setAll(AssignmentPolicyType.displayNames());
 			assignCombo.getSelectionModel().selectFirst();
 		}
 
@@ -169,14 +169,14 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		descriptionField.setText(existing.getDescription());
 		existingCategory = existing.getCategory();
 		String[] policies = (proto == ConcurrencyProtocol.ICPP)
-				? RainbowConfig.getSchedulingPoliciesICPP()
-				: RainbowConfig.getSchedulingPolicies();
+				? SchedulingPolicyType.icppDisplayNames()
+				: SchedulingPolicyType.selectableDisplayNames();
 		schedCombo.getItems().setAll(policies);
 		schedCombo.setValue(existing.getSchedulingPolicy());
 		if (schedCombo.getValue() == null) {
 			schedCombo.getSelectionModel().selectFirst();
 		}
-		assignCombo.getItems().setAll(RainbowConfig.getAssignmentPolicies());
+		assignCombo.getItems().setAll(AssignmentPolicyType.displayNames());
 		assignCombo.setValue(existing.getAssignmentPolicy());
 		if (assignCombo.getValue() == null) {
 			assignCombo.getSelectionModel().selectFirst();
@@ -188,7 +188,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		contextSwitchSpinner.getValueFactory().setValue(existing.getContextSwitchCost());
 		migrationSpinner.getValueFactory().setValue(existing.getMigrationCost());
 
-		ArrayList<SimulatedProcess> copiedProcs = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> copiedProcs = new ArrayList<>();
 		for (SimulatedProcess p : existing.getProcesses()) {
 			SimulatedProcess copy = new SimulatedProcess(
 					p.getName(), p.getActivationTime(), p.getExecutionTime(), p.getInitialPriority());
@@ -200,7 +200,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			copiedProcs.add(copy);
 			processCounter++;
 		}
-		ArrayList<Resource> copiedRes = new ArrayList<Resource>();
+		ArrayList<Resource> copiedRes = new ArrayList<>();
 		for (Resource r : existing.getResources()) {
 			Resource copy = (r instanceof PreemptiveResource)
 					? new PreemptiveResource(r.getName(), r.getMultiplicity())
@@ -282,8 +282,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		protocolCombo.valueProperty().addListener((obs, o, proto) -> {
 			String prev = schedCombo.getValue();
 			String[] items = (proto == ConcurrencyProtocol.ICPP)
-					? RainbowConfig.getSchedulingPoliciesICPP()
-					: RainbowConfig.getSchedulingPolicies();
+					? SchedulingPolicyType.icppDisplayNames()
+					: SchedulingPolicyType.selectableDisplayNames();
 			schedCombo.getItems().setAll(items);
 			if (prev != null && schedCombo.getItems().contains(prev)) {
 				schedCombo.setValue(prev);
@@ -303,7 +303,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 
 	@SuppressWarnings("unchecked")
 	private Node buildProcessesTab() {
-		TableView<SimulatedProcess> table = new TableView<SimulatedProcess>(processList);
+		TableView<SimulatedProcess> table = new TableView<>(processList);
 		TableColumn<SimulatedProcess, String> cName = new TableColumn<SimulatedProcess, String>(Language.getName());
 		cName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getName()));
 		TableColumn<SimulatedProcess, String> cAct = new TableColumn<SimulatedProcess, String>(Language.getActivationTime());
@@ -332,7 +332,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		TextField actField = new TextField("0");
 		TextField execField = new TextField("5");
 		TextField prioField = new TextField("0");
-		ComboBox<SchedulingClass> classCombo = new ComboBox<SchedulingClass>();
+		ComboBox<SchedulingClass> classCombo = new ComboBox<>();
 		classCombo.getItems().setAll(SchedulingClass.values());
 		classCombo.setValue(SchedulingClass.AUTO);
 		TextField deadlineField = new TextField("0");
@@ -424,7 +424,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 
 	@SuppressWarnings("unchecked")
 	private Node buildResourcesTab() {
-		TableView<Resource> table = new TableView<Resource>(resourceList);
+		TableView<Resource> table = new TableView<>(resourceList);
 		TableColumn<Resource, String> cName = new TableColumn<Resource, String>(Language.getName());
 		cName.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getName()));
 		TableColumn<Resource, String> cPre = new TableColumn<Resource, String>(Language.getPreemptive());
@@ -519,7 +519,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 
 	@SuppressWarnings("unchecked")
 	private Node buildAccessesTab() {
-		TableView<AccessEntry> table = new TableView<AccessEntry>(accessList);
+		TableView<AccessEntry> table = new TableView<>(accessList);
 		TableColumn<AccessEntry, String> cProc = new TableColumn<AccessEntry, String>(Language.getProcess());
 		cProc.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().process.getName()));
 		TableColumn<AccessEntry, String> cRes = new TableColumn<AccessEntry, String>(Language.getResource());
@@ -533,11 +533,11 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		table.getColumns().addAll(cProc, cRes, cReq, cDur, cMode);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-		ComboBox<SimulatedProcess> procCombo = new ComboBox<SimulatedProcess>(processList);
-		ComboBox<Resource> resCombo = new ComboBox<Resource>(resourceList);
+		ComboBox<SimulatedProcess> procCombo = new ComboBox<>(processList);
+		ComboBox<Resource> resCombo = new ComboBox<>(resourceList);
 		TextField reqField = new TextField("0");
 		TextField durField = new TextField("1");
-		ComboBox<AccessMode> modeCombo = new ComboBox<AccessMode>();
+		ComboBox<AccessMode> modeCombo = new ComboBox<>();
 		modeCombo.getItems().setAll(AccessMode.values());
 		modeCombo.setValue(AccessMode.EXCLUSIVE);
 
@@ -645,14 +645,14 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	}
 
 	private Configuration buildConfiguration() {
-		ArrayList<SimulatedProcess> finalProcs = new ArrayList<SimulatedProcess>(processList);
+		ArrayList<SimulatedProcess> finalProcs = new ArrayList<>(processList);
 		for (SimulatedProcess p : finalProcs) {
 			p.getAccessesList().clear();
 		}
 		for (AccessEntry entry : accessList) {
 			entry.process.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration, entry.mode);
 		}
-		ArrayList<Resource> finalRes = new ArrayList<Resource>(resourceList);
+		ArrayList<Resource> finalRes = new ArrayList<>(resourceList);
 		int quantum = quantumSpinner.getValue() != null ? quantumSpinner.getValue() : 1;
 		Configuration cfg = new Configuration(
 				assignCombo.getValue(),
@@ -711,7 +711,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	}
 
 	private static java.util.List<Integer> parseAffinity(String text) {
-		java.util.List<Integer> cores = new ArrayList<Integer>();
+		java.util.List<Integer> cores = new ArrayList<>();
 		if (text == null || text.isBlank()) {
 			return cores;
 		}

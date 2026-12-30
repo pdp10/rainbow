@@ -1,6 +1,6 @@
 # Contributing to Rainbow
 
-Thank you for contributing to Rainbow 4.19.4.
+Thank you for contributing to Rainbow 4.19.5.
 
 ## Development Prerequisites
 
@@ -8,21 +8,34 @@ Thank you for contributing to Rainbow 4.19.4.
 - **Maven Wrapper**: `./mvnw` on Linux/macOS, `mvnw.cmd` on Windows
 - **Python 3.13+ (optional)**: Zero-dependency SDK tests (`python/tests`), plus `pyyaml` and `jsonschema` for schema validation matching CI
 
-## Local Verification Checklist
+## Pre-Commit Hooks & Local Verification Checklist
+
+Install pre-commit hooks so unused Java imports, DAG rules, Python 3.13+ syntax, and YAML schema/i18n parity run automatically on every commit (matching `.github/workflows/ci.yml`):
+
+```bash
+# Option A: standard pre-commit framework (https://pre-commit.com)
+pre-commit install
+
+# Option B: lightweight built-in Git hook (no extra dependencies beyond Python 3.13+)
+git config core.hooksPath .githooks
+```
 
 Before opening a pull request against `main`, ensure all checks pass:
 
 ```bash
-# 1. Compile, run JUnit 6 unit tests, package fat JAR, and generate JaCoCo coverage report
+# 1. Run consolidated hygiene, unused-import, DAG, schema, and i18n checks
+python3 scripts/verify_repo.py --all
+
+# 2. Compile, run JUnit 6 unit tests, package fat JAR, and generate JaCoCo coverage report
 ./mvnw -B verify
 
-# 2. Verify strict Javadoc generation (-Xdoclint:all)
+# 3. Verify strict Javadoc generation (-Xdoclint:all)
 ./mvnw -B javadoc:javadoc
 
-# 3. Run Python 3.13+ SDK tests (optional)
+# 4. Run Python 3.13+ SDK tests (optional)
 python3 -W error -m unittest discover -s python/tests -v
 
-# 4. Launch the JavaFX UI locally
+# 5. Launch the JavaFX UI locally
 ./rainbow.sh
 ```
 
@@ -30,7 +43,7 @@ If you modify files in `config/`, `language/`, `examples/`, or `schemas/`, valid
 
 ## Architecture & Code Style
 
-- Keep the 13-package dependency DAG strictly acyclic (`org.rainbow.scheduler` must not depend on `org.rainbow.language` or `org.rainbow.simulation`; `org.rainbow.io` must not depend on `org.rainbow.simulation`).
+- Keep the 13-package dependency DAG strictly acyclic (`org.rainbow.scheduler` must not depend on `language`, `simulation`, `io`, or `fx`; `org.rainbow.simulation` must not depend on `io`, `fx`, or `language`; `javafx.*` imports are restricted to `org.rainbow.fx.*`).
 - Follow `.editorconfig` formatting conventions (tabs in Java sources, 2-space indentation in YAML/JSON/Markdown, UTF-8).
 - Add clear Javadocs (`-Xdoclint:all` clean) on public classes and methods and unit tests in `src/test/java`.
 - Keep all source files under the GNU GPL v3 (`GPL-3.0-or-later`) header.

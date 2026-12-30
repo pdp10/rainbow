@@ -27,7 +27,6 @@ import org.rainbow.data.State;
  */
 public class Minix3Scheduling extends TimeSharing implements Interactive, Preemptive {
 
-	private static final long serialVersionUID = -5302L;
 	private static final int NUM_QUEUES = 16;
 
 	@SuppressWarnings("unchecked")
@@ -49,7 +48,7 @@ public class Minix3Scheduling extends TimeSharing implements Interactive, Preemp
 	public Minix3Scheduling(int timeSlice) {
 		super(Math.max(1, timeSlice));
 		for (int i = 0; i < NUM_QUEUES; i++) {
-			queues[i] = new LinkedList<PCB>();
+			queues[i] = new LinkedList<>();
 		}
 		this.balanceInterval = Math.max(8, getTimeSlice() * 4);
 		this.nextBalanceTick = this.balanceInterval;
@@ -94,7 +93,7 @@ public class Minix3Scheduling extends TimeSharing implements Interactive, Preemp
 			if (queues[q].isEmpty()) {
 				continue;
 			}
-			LinkedList<PCB> snapshot = new LinkedList<PCB>(queues[q]);
+			LinkedList<PCB> snapshot = new LinkedList<>(queues[q]);
 			for (PCB p : snapshot) {
 				int targetBase = baseQueue.getOrDefault(p, q);
 				if (q > targetBase) {
@@ -195,7 +194,7 @@ public class Minix3Scheduling extends TimeSharing implements Interactive, Preemp
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>();
+		ArrayList<SimulatedProcess> out = new ArrayList<>();
 		for (int q = 0; q < NUM_QUEUES; q++) {
 			for (PCB p : queues[q]) {
 				out.add(p.getSimulatedProcess());

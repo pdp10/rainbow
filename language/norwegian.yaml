@@ -73,10 +73,7 @@ words:
   modify: Modifiserer
   remove: Fjerner
   accept: Aksepterer
-  processParameters: Parametre av prosesser
-  resourceParameters: Parametre av ressurser
   preemptive: Preemptive
-  accessParameters: Parametre av tilganger
   quantum: Quantum
   requestDuration: Varighet av anmodningen
   ICPPTT: Immediate Ceiling Priority Protocol

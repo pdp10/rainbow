@@ -17,8 +17,6 @@ package org.rainbow.scheduler;
  */
 public class LinuxRealTimeRR extends PreemptiveOnPriorityRoundRobin {
 
-	private static final long serialVersionUID = -5104L;
-
 	/**
 	 * Creates a Linux {@code SCHED_RR} scheduler with the given time slice and priority bounds.
 	 *

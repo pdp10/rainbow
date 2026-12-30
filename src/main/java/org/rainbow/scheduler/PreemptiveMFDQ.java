@@ -48,11 +48,6 @@ import org.rainbow.data.*;
 public class PreemptiveMFDQ extends PreemptiveMF {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5011L;
-
-	/**
 	 * It is the dynamic time slice.
 	 */
 	protected int dynamicTimeSlice;

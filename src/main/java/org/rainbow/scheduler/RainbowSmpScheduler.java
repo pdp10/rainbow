@@ -16,17 +16,16 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import org.rainbow.config.RainbowConfig;
-import org.rainbow.data.AccessMode;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PCB;
-import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Request;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
+import org.rainbow.scheduler.assignment.WaitDieAssign;
 
 /**
  * Multi-core Symmetric Multiprocessing (SMP) discrete-event scheduler supporting
@@ -42,8 +41,8 @@ public class RainbowSmpScheduler extends Scheduler {
 	private final PCB[] lastCorePcb;
 	private final int[] coreSliceTicks;
 	private final ConcurrencyProtocol protocol;
-	private final Map<PCB, Resource> blockedOn = new HashMap<PCB, Resource>();
-	private final List<String> stepNotes = new ArrayList<String>();
+	private final Map<PCB, Resource> blockedOn = new HashMap<>();
+	private final List<String> stepNotes = new ArrayList<>();
 	private int activeCore = -1;
 	private int lastVictimCore = -1;
 	private boolean icppViolated = false;
@@ -233,7 +232,7 @@ public class RainbowSmpScheduler extends Scheduler {
 
 	@Override
 	public LinkedList<State> run() {
-		LinkedList<State> history = new LinkedList<State>();
+		LinkedList<State> history = new LinkedList<>();
 		int maxTicks = Math.max(100, RainbowConfig.getMaxLengthSimulation());
 
 		try {
@@ -336,6 +335,9 @@ public class RainbowSmpScheduler extends Scheduler {
 					}
 					if (!tryAllocate(cores[c], reqRes)) {
 						PCB blocked = cores[c];
+						if (assignment.get(reqRes) instanceof WaitDieAssign) {
+							recomputePriorityOnRelease(blocked);
+						}
 						blockedOn.put(blocked, reqRes);
 						assignment.get(reqRes).insert(new Request(blocked));
 						if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
@@ -374,9 +376,13 @@ public class RainbowSmpScheduler extends Scheduler {
 								continue;
 							}
 							PCB blocked = cores[victim];
+							if (assignment.get(reqRes) instanceof WaitDieAssign) {
+								recomputePriorityOnRelease(blocked);
+							}
 							blockedOn.put(blocked, reqRes);
 							assignment.get(reqRes).insert(new Request(blocked));
-							if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE) {
+							if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
+									|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST) {
 								propagatePiBoost(reqRes);
 							}
 							cores[victim] = null;
@@ -433,7 +439,7 @@ public class RainbowSmpScheduler extends Scheduler {
 		if (count <= 0) {
 			return null;
 		}
-		List<PCB> drained = new ArrayList<PCB>(count);
+		List<PCB> drained = new ArrayList<>(count);
 		PCB picked = null;
 		for (int i = 0; i < count; i++) {
 			PCB item = schedulingPolicy.extract();
@@ -491,7 +497,7 @@ public class RainbowSmpScheduler extends Scheduler {
 		currentTime++;
 		boolean sliced = schedulingPolicy instanceof TimeSharing;
 		int defaultSlice = sliced ? ((TimeSharing) schedulingPolicy).getTimeSlice() : Integer.MAX_VALUE;
-		List<PCB> sliceYielded = new ArrayList<PCB>();
+		List<PCB> sliceYielded = new ArrayList<>();
 
 		for (int c = 0; c < coreCount; c++) {
 			if (coreOverheadTicks[c] > 0) {
@@ -650,7 +656,7 @@ public class RainbowSmpScheduler extends Scheduler {
 	private State computeSmpState(int duration) {
 		currentPcb = null;
 		State state = super.computeState(duration);
-		List<SimulatedProcess> perCore = new ArrayList<SimulatedProcess>(coreCount);
+		List<SimulatedProcess> perCore = new ArrayList<>(coreCount);
 		for (int c = 0; c < coreCount; c++) {
 			perCore.add(cores[c] != null ? cores[c].getSimulatedProcess() : null);
 		}

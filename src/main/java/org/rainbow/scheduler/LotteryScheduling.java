@@ -26,10 +26,9 @@ import org.rainbow.data.State;
  */
 public class LotteryScheduling extends TimeSharing implements Interactive {
 
-	private static final long serialVersionUID = -5304L;
 	private static final long DEFAULT_SEED = 20260418L;
 
-	private final LinkedList<PCB> readyQueue = new LinkedList<PCB>();
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	private final Random rng;
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
@@ -129,7 +128,7 @@ public class LotteryScheduling extends TimeSharing implements Interactive {
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> out = new ArrayList<SimulatedProcess>(readyQueue.size());
+		ArrayList<SimulatedProcess> out = new ArrayList<>(readyQueue.size());
 		for (PCB p : readyQueue) {
 			out.add(p.getSimulatedProcess());
 		}

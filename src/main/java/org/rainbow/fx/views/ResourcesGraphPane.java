@@ -71,9 +71,9 @@ public class ResourcesGraphPane extends BorderPane {
 	private final CheckMenuItem optAccessModes = new CheckMenuItem("Access Mode Labels (R/W)");
 	private final CheckMenuItem optResourceMeta = new CheckMenuItem("Resource Multiplicity / Ceiling");
 
-	private List<Resource> resources = new ArrayList<Resource>();
-	private List<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
-	private Map<Integer, Integer> processIndexById = new HashMap<Integer, Integer>();
+	private List<Resource> resources = new ArrayList<>();
+	private List<SimulatedProcess> processes = new ArrayList<>();
+	private Map<Integer, Integer> processIndexById = new HashMap<>();
 	private State currentState;
 	private boolean darkMode = false;
 	private boolean syncingSettings = false;
@@ -383,7 +383,7 @@ public class ResourcesGraphPane extends BorderPane {
 			cardsBox.getChildren().add(msg);
 		} else {
 			// Sort resources by urgency so DEADLOCK -> CONTENDED -> HELD -> FREE appear first
-			List<Resource> sorted = new ArrayList<Resource>(resources);
+			List<Resource> sorted = new ArrayList<>(resources);
 			sorted.sort((a, b) -> Integer.compare(
 					resourcePriorityRank(a, heldByRes, waitByRes, cycles),
 					resourcePriorityRank(b, heldByRes, waitByRes, cycles)));
@@ -588,7 +588,7 @@ public class ResourcesGraphPane extends BorderPane {
 				currentState != null ? currentState.getBlockedQueues() : null);
 
 		Set<Integer> involvedProcIds = collectInvolvedProcessIds(currentState);
-		List<SimulatedProcess> visibleProcs = new ArrayList<SimulatedProcess>();
+		List<SimulatedProcess> visibleProcs = new ArrayList<>();
 		for (SimulatedProcess p : processes) {
 			if (!optHideUninvolved.isSelected() || involvedProcIds.contains(p.getId())) {
 				visibleProcs.add(p);
@@ -605,8 +605,8 @@ public class ResourcesGraphPane extends BorderPane {
 		double usableH = Math.max(120.0, vpH - pad * 2 - footerH);
 		double usableW = Math.max(220.0, vpW - pad * 2);
 
-		Map<String, double[]> resAnchors = new LinkedHashMap<String, double[]>();
-		Map<String, double[]> procAnchors = new LinkedHashMap<String, double[]>();
+		Map<String, double[]> resAnchors = new LinkedHashMap<>();
+		Map<String, double[]> procAnchors = new LinkedHashMap<>();
 
 		double canvasW = vpW;
 		double canvasH = vpH;
@@ -716,7 +716,7 @@ public class ResourcesGraphPane extends BorderPane {
 			Color reqColor = darkMode ? Color.web("#fbbf24") : Color.web("#d97706");
 
 			// Track pair keys so dual alloc+request edges curve slightly apart
-			Set<String> allocatedPairs = new HashSet<String>();
+			Set<String> allocatedPairs = new HashSet<>();
 			if (currentState.getAttributedResources() != null) {
 				for (ResourceAttribution ra : currentState.getAttributedResources()) {
 					if (ra == null || ra.getResource() == null || ra.getProcessList() == null) {
@@ -974,7 +974,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private static Map<String, ResourceAttribution> indexByResourceName(List<ResourceAttribution> list) {
-		Map<String, ResourceAttribution> map = new HashMap<String, ResourceAttribution>();
+		Map<String, ResourceAttribution> map = new HashMap<>();
 		if (list != null) {
 			for (ResourceAttribution ra : list) {
 				if (ra != null && ra.getResource() != null) {
@@ -986,7 +986,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private static Set<Integer> collectInvolvedProcessIds(State state) {
-		Set<Integer> ids = new HashSet<Integer>();
+		Set<Integer> ids = new HashSet<>();
 		if (state == null) {
 			return ids;
 		}
@@ -1047,8 +1047,8 @@ public class ResourcesGraphPane extends BorderPane {
 				}
 			}
 		}
-		Set<String> cycleNodes = new LinkedHashSet<String>();
-		Set<String> cycleEdges = new HashSet<String>();
+		Set<String> cycleNodes = new LinkedHashSet<>();
+		Set<String> cycleEdges = new HashSet<>();
 		for (Map.Entry<String, List<String>> entry : adj.entrySet()) {
 			String from = entry.getKey();
 			for (String to : entry.getValue()) {
@@ -1070,8 +1070,8 @@ public class ResourcesGraphPane extends BorderPane {
 		}
 		String start = cycleNodes.stream().filter(k -> k.startsWith("P:")).findFirst()
 				.orElse(cycleNodes.iterator().next());
-		List<String> path = new ArrayList<String>();
-		Set<String> visited = new HashSet<String>();
+		List<String> path = new ArrayList<>();
+		Set<String> visited = new HashSet<>();
 		String curr = start;
 		while (curr != null && visited.add(curr)) {
 			path.add(stripPrefix(curr));
@@ -1098,8 +1098,8 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private static boolean canReach(Map<String, List<String>> adj, String start, String target) {
-		Set<String> visited = new HashSet<String>();
-		Queue<String> queue = new ArrayDeque<String>();
+		Set<String> visited = new HashSet<>();
+		Queue<String> queue = new ArrayDeque<>();
 		queue.add(start);
 		visited.add(start);
 		while (!queue.isEmpty()) {

@@ -6,10 +6,9 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -17,7 +16,6 @@ import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.fx.dialogs.ComparePoliciesDialog;
 import org.rainbow.fx.dialogs.ExampleBrowserDialog;
 import org.rainbow.fx.dialogs.KeyboardShortcutsDialog;
-import org.rainbow.fx.dialogs.LanguagePickerDialog;
 import org.rainbow.fx.dialogs.PythonPolicyDialog;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.FxSnapshot;
@@ -25,6 +23,7 @@ import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
+import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -71,7 +70,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import org.rainbow.data.Configuration;
-import org.rainbow.data.Id;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
@@ -101,6 +99,7 @@ import org.rainbow.simulation.Statistics;
  */
 public class RainbowFXApp extends Application implements SimulationListener {
 
+	private static final System.Logger LOG = System.getLogger(RainbowFXApp.class.getName());
 	private static final String VIEW_RUNNING = "running";
 	private static final String VIEW_RAG = "rag";
 	private static final String VIEW_PROCESSES = "processes";
@@ -449,12 +448,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnForward = vectorButton("forward", false, Language::getMoveForwardStepTT, e -> simForward());
 		btnEnd = vectorButton("end", false, Language::getMoveToFinalStateTT, e -> simEnd());
 
-		stepSpinner = new Spinner<Integer>(1, 50, 1);
+		stepSpinner = new Spinner<>(1, 50, 1);
 		stepSpinner.setPrefWidth(68);
 		stepSpinner.setEditable(true);
 		stepSpinner.setTooltip(I18n.tooltip(Language::getSetDelaySimulationTT));
 
-		speedSpinner = new Spinner<Double>(0.1, 5.0, 0.5, 0.1);
+		speedSpinner = new Spinner<>(0.1, 5.0, 0.5, 0.1);
 		speedSpinner.setPrefWidth(76);
 		speedSpinner.setEditable(true);
 		speedSpinner.focusedProperty().addListener((obs, was, now) -> {
@@ -473,7 +472,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Label speedLbl = new Label();
 		I18n.bind(speedLbl.textProperty(), () -> Language.getPlaySpeed() + ":");
 
-		nextEventCombo = new ComboBox<EventFilter>();
+		nextEventCombo = new ComboBox<>();
 		nextEventCombo.getItems().setAll(EventFilter.values());
 		nextEventCombo.setValue(EventFilter.ANY);
 		nextEventCombo.setPrefWidth(135);
@@ -491,8 +490,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private ToolBar buildPolicyToolBar() {
-		quickSchedCombo = new ComboBox<String>();
-		quickSchedCombo.getItems().setAll(RainbowConfig.getSchedulingPolicies());
+		quickSchedCombo = new ComboBox<>();
+		quickSchedCombo.getItems().setAll(SchedulingPolicyType.selectableDisplayNames());
 		quickSchedCombo.setPrefWidth(220);
 		quickSchedTooltip = I18n.tooltip(Language.getSchedulingPolicy());
 		quickSchedCombo.setTooltip(quickSchedTooltip);
@@ -512,19 +511,19 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		});
 		quickSchedCombo.setOnAction(e -> applyQuickToolbarOverride());
 
-		quickAssignCombo = new ComboBox<String>();
-		quickAssignCombo.getItems().setAll(RainbowConfig.getAssignmentPolicies());
+		quickAssignCombo = new ComboBox<>();
+		quickAssignCombo.getItems().setAll(AssignmentPolicyType.displayNames());
 		quickAssignCombo.setPrefWidth(185);
 		quickAssignCombo.setTooltip(I18n.tooltip(Language::getAssignmentPolicy));
 		quickAssignCombo.setOnAction(e -> applyQuickToolbarOverride());
 
-		quickProtocolCombo = new ComboBox<ConcurrencyProtocol>();
+		quickProtocolCombo = new ComboBox<>();
 		quickProtocolCombo.getItems().setAll(ConcurrencyProtocol.values());
 		quickProtocolCombo.setPrefWidth(165);
 		quickProtocolCombo.setTooltip(I18n.tooltip(Language::getLockProtocol));
 		quickProtocolCombo.setOnAction(e -> applyQuickToolbarOverride());
 
-		quickCoresSpinner = new Spinner<Integer>(1, 16, 1);
+		quickCoresSpinner = new Spinner<>(1, 16, 1);
 		quickCoresSpinner.setPrefWidth(64);
 		quickCoresSpinner.setTooltip(I18n.tooltip(Language::getCpuCores));
 		quickCoresSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
@@ -532,7 +531,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Label coresLbl = new Label();
 		I18n.bind(coresLbl.textProperty(), () -> Language.getCpuCores() + ":");
 
-		quickQuantumSpinner = new Spinner<Integer>(1, Math.max(20, RainbowConfig.getMaxQuantum()), 2);
+		quickQuantumSpinner = new Spinner<>(1, Math.max(20, RainbowConfig.getMaxQuantum()), 2);
 		quickQuantumSpinner.setPrefWidth(64);
 		quickQuantumSpinner.setTooltip(I18n.tooltip(Language::getQuantum));
 		quickQuantumSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
@@ -540,7 +539,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Label quantumLbl = new Label();
 		I18n.bind(quantumLbl.textProperty(), () -> Language.getQuantum() + ":");
 
-		quickCtxSwitchSpinner = new Spinner<Integer>(0, 20, 0);
+		quickCtxSwitchSpinner = new Spinner<>(0, 20, 0);
 		quickCtxSwitchSpinner.setPrefWidth(64);
 		quickCtxSwitchSpinner.setTooltip(I18n.tooltip(Language::getContextSwitchCost));
 		quickCtxSwitchSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
@@ -548,7 +547,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Label ctxLbl = new Label();
 		I18n.bind(ctxLbl.textProperty(), () -> Language.getContextSwitchCost() + ":");
 
-		quickMigrationSpinner = new Spinner<Integer>(0, 20, 0);
+		quickMigrationSpinner = new Spinner<>(0, 20, 0);
 		quickMigrationSpinner.setPrefWidth(64);
 		quickMigrationSpinner.setTooltip(I18n.tooltip(
 				"SMP cross-core migration penalty in ticks (applies when CPU Cores > 1)"));
@@ -566,95 +565,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private Menu buildLanguageMenu() {
-		Menu langMenu = boundMenu(Language::getLanguage);
-		MenuItem mniPicker = boundMenuItem(Language::getChooseLanguage, null, e ->
-				LanguagePickerDialog.pick(primaryStage, RainbowConfig.getLanguage())
-						.ifPresent(this::switchLanguage));
-
-		Menu groupAG = new Menu("A – G");
-		Menu groupHP = new Menu("H – P");
-		Menu groupRZ = new Menu("R – Z");
-
-		List<Language.LanguageItem> sorted = new ArrayList<>(Arrays.asList(Language.getLanguages()));
-		sorted.sort(Comparator.comparing(Language.LanguageItem::getName, String.CASE_INSENSITIVE_ORDER));
-
-		ToggleGroup langGroup = new ToggleGroup();
-		for (Language.LanguageItem item : sorted) {
-			RadioMenuItem rmi = new RadioMenuItem(item.getDisplayName());
-			rmi.setToggleGroup(langGroup);
-			rmi.setSelected(item.getName().equals(RainbowConfig.getLanguage()));
-			rmi.setOnAction(e -> switchLanguage(item.getName()));
-			languageMenuItems.put(item.getName(), rmi);
-
-			char first = Character.toUpperCase(item.getName().charAt(0));
-			if (first <= 'G') {
-				groupAG.getItems().add(rmi);
-			} else if (first <= 'P') {
-				groupHP.getItems().add(rmi);
-			} else {
-				groupRZ.getItems().add(rmi);
-			}
-		}
-
-		langMenu.getItems().addAll(mniPicker, new SeparatorMenuItem(), groupAG, groupHP, groupRZ);
-		return langMenu;
+		return WorkspaceMenuHelper.buildLanguageMenu(primaryStage, languageMenuItems, this::switchLanguage);
 	}
 
 	private Menu buildExamplesMenu() {
-		Menu examplesMenu = boundMenu(Language::getOpenExample);
-		Menu linuxMenu = boundMenu(Language::getLinuxExamples);
-		Menu windowsMenu = boundMenu(Language::getWindowsExamples);
-		Menu macosMenu = boundMenu(Language::getMacosExamples);
-		Menu freebsdMenu = boundMenu(Language::getFreebsdExamples);
-		Menu minixMenu = boundMenu(Language::getMinixExamples);
-		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
-		Menu aiMenu = boundMenu(Language::getAiExamples);
-		Menu diagnosticsMenu = boundMenu(Language::getDiagnosticsExamples);
-		Menu perfMenu = boundMenu(Language::getPerfExamples);
-		Menu classicMenu = boundMenu(Language::getClassicExamples);
-		Menu resourceMenu = boundMenu(Language::getResourceExamples);
-		Menu icppMenu = boundMenu(Language::getIcppExamples);
-		File dir = new File("examples");
-		File[] yamlFiles = dir.listFiles((d, n) -> n.endsWith(".yaml") || n.endsWith(".yml"));
-		if (yamlFiles != null) {
-			Arrays.sort(yamlFiles, (a, b) -> a.getName().compareToIgnoreCase(b.getName()));
-			for (File f : yamlFiles) {
-				MenuItem item = new MenuItem(f.getName());
-				item.setOnAction(e -> loadExampleFile(f));
-				String name = f.getName();
-				if (name.startsWith("linux-")) {
-					linuxMenu.getItems().add(item);
-				} else if (name.startsWith("windows-")) {
-					windowsMenu.getItems().add(item);
-				} else if (name.startsWith("macos-")) {
-					macosMenu.getItems().add(item);
-				} else if (name.startsWith("freebsd-")) {
-					freebsdMenu.getItems().add(item);
-				} else if (name.startsWith("minix-")) {
-					minixMenu.getItems().add(item);
-				} else if (name.startsWith("realtime-")) {
-					realtimeMenu.getItems().add(item);
-				} else if (name.startsWith("ai-")) {
-					aiMenu.getItems().add(item);
-				} else if (name.startsWith("diagnostics-")) {
-					diagnosticsMenu.getItems().add(item);
-				} else if (name.startsWith("perf-")) {
-					perfMenu.getItems().add(item);
-				} else if (name.startsWith("scheduler_icpp-")) {
-					icppMenu.getItems().add(item);
-				} else if (name.startsWith("scheduler_assign_")) {
-					resourceMenu.getItems().add(item);
-				} else {
-					classicMenu.getItems().add(item);
-				}
-			}
-		}
-		examplesMenu.getItems().addAll(
-				linuxMenu, windowsMenu, macosMenu, freebsdMenu, minixMenu,
-				realtimeMenu, aiMenu, diagnosticsMenu, perfMenu,
-				new SeparatorMenuItem(),
-				classicMenu, resourceMenu, icppMenu);
-		return examplesMenu;
+		return WorkspaceMenuHelper.buildExamplesMenu(this::loadExampleFile);
 	}
 
 	private void loadExampleFile(File file) {
@@ -914,7 +829,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (chosen == null) {
 			return false;
 		}
-		String lower = chosen.getName().toLowerCase();
+		String lower = chosen.getName().toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".yaml") && !lower.endsWith(".yml")) {
 			chosen = new File(chosen.getAbsolutePath() + ".yaml");
 		}
@@ -942,7 +857,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (chosen == null) {
 			return;
 		}
-		String lower = chosen.getName().toLowerCase();
+		String lower = chosen.getName().toLowerCase(Locale.ROOT);
 		if (!lower.endsWith(".yaml") && !lower.endsWith(".yml")) {
 			chosen = new File(chosen.getAbsolutePath() + ".yaml");
 		}
@@ -1478,7 +1393,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			dockWorkspace.saveLayout(layoutFilePath());
-		} catch (IOException ignored) {
+		} catch (IOException ex) {
+			LOG.log(System.Logger.Level.DEBUG, "Unable to save dock layout: {0}", ex.getMessage());
 		}
 	}
 
@@ -1544,7 +1460,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private static File findFirstYamlFile(List<File> files) {
 		for (File f : files) {
-			String name = f.getName().toLowerCase();
+			String name = f.getName().toLowerCase(Locale.ROOT);
 			if (f.isFile() && (name.endsWith(".yaml") || name.endsWith(".yml"))) {
 				return f;
 			}

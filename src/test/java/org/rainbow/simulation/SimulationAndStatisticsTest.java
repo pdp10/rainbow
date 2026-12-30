@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
 import org.rainbow.data.NoPreemptiveResource;
@@ -196,7 +197,7 @@ class SimulationAndStatisticsTest {
 		Configuration cfg = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First",
 				procs, resources);
-		cfg.setICPP(true);
+		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
 		Evolution evo = new Evolution(cfg);
 		boolean sawPriorityInversion = false;
@@ -316,15 +317,6 @@ class SimulationAndStatisticsTest {
 		assertTrue(csv.contains("Process,ResponseTime,WaitingTime"));
 		assertTrue(csv.contains("\"P1\""));
 		assertTrue(csv.contains("ThroughputPercent"));
-
-		java.nio.file.Path tmpCsv = java.nio.file.Files.createTempFile("rainbow-stats-", ".csv");
-		try {
-			stats.exportCsv(tmpCsv.toFile());
-			String diskCsv = java.nio.file.Files.readString(tmpCsv);
-			assertEquals(csv, diskCsv);
-		} finally {
-			java.nio.file.Files.deleteIfExists(tmpCsv);
-		}
 
 		sim.seekToTick(-5);
 		assertEquals(0, sim.getCurrentTick());
@@ -462,12 +454,11 @@ class SimulationAndStatisticsTest {
 		assertTrue(holderStats.getDeadlineLateness() < 0, "Holder should finish early with negative margin");
 		assertTrue(holderStats.getPreemptions() >= 1);
 
-		// Verify CSV includes new columns and metrics, and rejects null file
+		// Verify CSV includes new columns and metrics
 		String csv = stats.toCsv();
 		assertTrue(csv.contains("ReadyWait,BlockedWait"));
 		assertTrue(csv.contains("JainsFairnessIndex"));
 		assertTrue(csv.contains("CpuUtilizationPercent"));
-		assertThrows(IllegalArgumentException.class, () -> stats.exportCsv(null));
 
 		// Empty / null statistics handle defaults cleanly without NaN or division by zero
 		Statistics emptyStats = new Statistics(null, null, null);

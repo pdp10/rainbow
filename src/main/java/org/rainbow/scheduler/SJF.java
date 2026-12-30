@@ -45,11 +45,6 @@ import org.rainbow.data.*;
 public class SJF implements Batch {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5016L;
-
-	/**
 	 * The ready queue. The behaviour is FIFO (FCFS).
 	 */
 	protected LinkedList<PCB> readyQueue;
@@ -63,7 +58,7 @@ public class SJF implements Batch {
 	 * It creates the SJF policy.
 	 */
 	public SJF() {
-		readyQueue = new LinkedList<PCB>();
+		readyQueue = new LinkedList<>();
 	}
 
 	/**
@@ -126,7 +121,7 @@ public class SJF implements Batch {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> sp = new ArrayList<SimulatedProcess>(
+		ArrayList<SimulatedProcess> sp = new ArrayList<>(
 				readyQueue.size());
 		Iterator<PCB> itReadyQueue = readyQueue.iterator();
 		while (itReadyQueue.hasNext()) {

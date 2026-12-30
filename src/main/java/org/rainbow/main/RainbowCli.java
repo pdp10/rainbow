@@ -595,25 +595,25 @@ public final class RainbowCli {
 		StringBuilder sb = new StringBuilder(512);
 		sb.append("{\"ok\":true,\"version\":").append(jsonString(RainbowConfig.APPLICATION_VERSION));
 		sb.append(",\"schedulingPolicies\":");
-		appendStringArray(sb, Arrays.asList(RainbowConfig.getSchedulingPolicies()));
+		appendStringArray(sb, Arrays.asList(SchedulingPolicyType.selectableDisplayNames()));
 		sb.append(",\"icppSchedulingPolicies\":");
-		appendStringArray(sb, Arrays.asList(RainbowConfig.getSchedulingPoliciesICPP()));
+		appendStringArray(sb, Arrays.asList(SchedulingPolicyType.icppDisplayNames()));
 		sb.append(",\"assignmentPolicies\":");
-		appendStringArray(sb, Arrays.asList(RainbowConfig.getAssignmentPolicies()));
+		appendStringArray(sb, Arrays.asList(AssignmentPolicyType.displayNames()));
 		sb.append(",\"concurrencyProtocols\":");
-		List<String> protos = new ArrayList<String>();
+		List<String> protos = new ArrayList<>();
 		for (ConcurrencyProtocol p : ConcurrencyProtocol.values()) {
 			protos.add(p.name());
 		}
 		appendStringArray(sb, protos);
 		sb.append(",\"schedulingClasses\":");
-		List<String> classes = new ArrayList<String>();
+		List<String> classes = new ArrayList<>();
 		for (SchedulingClass sc : SchedulingClass.values()) {
 			classes.add(sc.getDisplayName());
 		}
 		appendStringArray(sb, classes);
 		sb.append(",\"timeSharingPolicies\":");
-		List<String> ts = new ArrayList<String>();
+		List<String> ts = new ArrayList<>();
 		for (SchedulingPolicyType t : SchedulingPolicyType.values()) {
 			if (t.isUserSelectable() && t.isTimeSharing()) {
 				ts.add(t.getDisplayName());

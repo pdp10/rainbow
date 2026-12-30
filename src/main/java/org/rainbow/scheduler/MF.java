@@ -48,11 +48,6 @@ import org.rainbow.data.*;
 public class MF extends TimeSharing implements Interactive {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5006L;
-
-	/**
 	 * The vector containing the queues.
 	 */
 	protected ArrayList<LinkedList<PCB>> levelQueues;
@@ -89,7 +84,7 @@ public class MF extends TimeSharing implements Interactive {
 		super(timeSlice);
 		this.levels = level;
 		levelQueues = new ArrayList<LinkedList<PCB>>(levels);
-		processLevelMap = new TreeMap<Integer, Integer>();
+		processLevelMap = new TreeMap<>();
 		levelQueues.add(new LinkedList<PCB>());
 	}
 
@@ -177,7 +172,7 @@ public class MF extends TimeSharing implements Interactive {
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<SimulatedProcess>(
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(
 				size() + levelQueues.size());
 		for (int i = 0; i < levelQueues.size(); i++) {
 			LinkedList<PCB> queue = levelQueues.get(i);

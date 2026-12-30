@@ -31,7 +31,7 @@ import org.rainbow.scheduler.assignment.AssignmentPolicy;
  */
 public class RainbowPIScheduler extends RainbowScheduler {
 
-	private final Map<PCB, Resource> blockedOn = new HashMap<PCB, Resource>();
+	private final Map<PCB, Resource> blockedOn = new HashMap<>();
 	private boolean piEvent = false;
 
 	/**

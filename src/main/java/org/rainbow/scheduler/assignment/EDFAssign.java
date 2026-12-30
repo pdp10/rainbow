@@ -21,8 +21,6 @@ import org.rainbow.data.Request;
  */
 public class EDFAssign extends AbstractOrderedAssign {
 
-	private static final long serialVersionUID = -5213L;
-
 	private static final Comparator<Request> EDF_REQUEST_ORDER = (a, b) -> {
 		int cmp = Integer.compare(a.getAbsoluteDeadline(), b.getAbsoluteDeadline());
 		if (cmp != 0) {

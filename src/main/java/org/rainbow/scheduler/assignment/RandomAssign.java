@@ -43,11 +43,6 @@ import org.rainbow.data.*;
 public class RandomAssign implements AssignmentPolicy {
 
 	/**
-	 * To serializable
-	 */
-	private static final long serialVersionUID = -5014L;
-
-	/**
 	 * The queue of request processes.
 	 */
 	protected LinkedList<Request> requestQueue;
@@ -61,7 +56,7 @@ public class RandomAssign implements AssignmentPolicy {
 	 * It creates the random queue.
 	 */
 	public RandomAssign() {
-		requestQueue = new LinkedList<Request>();
+		requestQueue = new LinkedList<>();
 	}
 
 	/**
@@ -99,7 +94,7 @@ public class RandomAssign implements AssignmentPolicy {
 	 * {@inheritDoc}
 	 */
 	public ArrayList<Request> getRequestsQueue() {
-		ArrayList<Request> requests = new ArrayList<Request>(requestQueue.size());
+		ArrayList<Request> requests = new ArrayList<>(requestQueue.size());
 		Iterator<Request> itRequestQueue = requestQueue.iterator();
 		while (itRequestQueue.hasNext()) {
 			requests.add(itRequestQueue.next());

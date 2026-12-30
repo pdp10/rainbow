@@ -227,4 +227,47 @@ class PythonScriptSchedulingTest {
 		assertFalse(states.getLast().isDeadlock());
 		assertEquals(2, states.getLast().getTerminated().size());
 	}
+
+	@Test
+	void peekReadyCachesStatefulSelectionUntilQueueChangesAndRejectsBoolAsIndex() {
+		String statefulScript = """
+				calls = 0
+				def select_next(ready, tick, ctx):
+				    global calls
+				    calls += 1
+				    return (len(ready) - 1, f"calls={calls}")
+				""";
+		try (PythonScriptScheduling policy = new PythonScriptScheduling(2, "stateful.py", statefulScript)) {
+			PCB p1 = pcb("P1", 0, 3, 1);
+			PCB p2 = pcb("P2", 0, 3, 5);
+			policy.insert(p1);
+			policy.insert(p2);
+
+			// Repeated peekReady() + extract() must invoke select_next ONLY ONCE
+			assertSame(p2, policy.peekReady());
+			assertSame(p2, policy.peekReady());
+			assertEquals("calls=1", policy.getStatusNote());
+			assertSame(p2, policy.extract());
+			assertEquals("calls=1", policy.getStatusNote());
+
+			// Inserting a new process invalidates the cache so next peek calls select_next again
+			PCB p3 = pcb("P3", 0, 3, 9);
+			policy.insert(p3);
+			assertSame(p3, policy.peekReady());
+			assertEquals("calls=2", policy.getStatusNote());
+		}
+
+		// Unsuccessful / edge return type: bool (True is a subclass of int in Python) must fall back to index 0
+		String boolReturnScript = """
+				def select_next(ready, tick, ctx):
+				    return True
+				""";
+		try (PythonScriptScheduling policy = new PythonScriptScheduling(2, "bool.py", boolReturnScript)) {
+			PCB p1 = pcb("P1", 0, 3, 1);
+			PCB p2 = pcb("P2", 0, 3, 5);
+			policy.insert(p1);
+			policy.insert(p2);
+			assertSame(p1, policy.extract());
+		}
+	}
 }

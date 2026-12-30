@@ -73,10 +73,7 @@ words:
   modify: عدّلت
   remove: أزلت
   accept: قبلت
-  processParameters: معلمات العمليات
-  resourceParameters: معلمات الموردات
   preemptive: وقائيّة
-  accessParameters: معلمات المنفذات
   quantum: '[قونتثم]'
   requestDuration: مدة الطلب
   ICPPTT: Immediate Ceiling Priority Protocol

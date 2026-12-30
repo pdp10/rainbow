@@ -6,6 +6,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -66,9 +67,9 @@ public class StatisticsPane extends BorderPane {
 	private record KpiRow(String category, String metric, String value, String detail) {
 	}
 
-	private final TableView<KpiRow> summaryTable = new TableView<KpiRow>();
-	private final TableView<ProcessStatistics> processTable = new TableView<ProcessStatistics>();
-	private final TableView<DiagnosticFinding> insightsTable = new TableView<DiagnosticFinding>();
+	private final TableView<KpiRow> summaryTable = new TableView<>();
+	private final TableView<ProcessStatistics> processTable = new TableView<>();
+	private final TableView<DiagnosticFinding> insightsTable = new TableView<>();
 
 	private final CategoryAxis xAxis = new CategoryAxis();
 	private final NumberAxis yAxis = new NumberAxis();
@@ -506,7 +507,7 @@ public class StatisticsPane extends BorderPane {
 		Node target = getActiveTabContent();
 		Tab sel = (tabs != null) ? tabs.getSelectionModel().getSelectedItem() : null;
 		String base = (sel != null && sel.getText() != null)
-				? "rainbow-" + sel.getText().toLowerCase().replaceAll("[^a-z0-9]+", "-")
+				? "rainbow-" + sel.getText().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-")
 				: "rainbow-statistics";
 		try {
 			File saved = FxSnapshot.exportPngWithDialog(
@@ -617,12 +618,12 @@ public class StatisticsPane extends BorderPane {
 			return;
 		}
 		final int maxSeries = 24;
-		List<SimulatedProcess> dynamicProcs = new ArrayList<SimulatedProcess>();
-		List<SimulatedProcess> staticProcs = new ArrayList<SimulatedProcess>();
+		List<SimulatedProcess> dynamicProcs = new ArrayList<>();
+		List<SimulatedProcess> staticProcs = new ArrayList<>();
 		Map<Integer, List<int[]>> compressedByPid = new HashMap<Integer, List<int[]>>();
 
 		for (SimulatedProcess p : lastPriorityProcesses) {
-			List<int[]> pts = new ArrayList<int[]>();
+			List<int[]> pts = new ArrayList<>();
 			int lastVal = Integer.MIN_VALUE;
 			int lastTick = -1;
 			boolean changed = false;
@@ -661,7 +662,7 @@ public class StatisticsPane extends BorderPane {
 			}
 		}
 
-		List<SimulatedProcess> chosen = new ArrayList<SimulatedProcess>(maxSeries);
+		List<SimulatedProcess> chosen = new ArrayList<>(maxSeries);
 		for (SimulatedProcess p : dynamicProcs) {
 			if (chosen.size() >= maxSeries) {
 				break;
@@ -709,7 +710,7 @@ public class StatisticsPane extends BorderPane {
 	}
 
 	private static List<KpiRow> buildKpiRows(Statistics stats) {
-		List<KpiRow> rows = new ArrayList<KpiRow>(14);
+		List<KpiRow> rows = new ArrayList<>(14);
 		List<Double> cores = stats.getPerCoreUtilizationPercent();
 
 		// Efficiency
@@ -810,7 +811,7 @@ public class StatisticsPane extends BorderPane {
 
 		List<ProcessStatistics> rows = stats.getProcessesStatistics();
 		if (rows.size() > 40) {
-			rows = new ArrayList<ProcessStatistics>(rows);
+			rows = new ArrayList<>(rows);
 			rows.sort((a, b) -> Integer.compare(
 					b.getCPUUsage() + b.getWaitingTime(),
 					a.getCPUUsage() + a.getWaitingTime()));

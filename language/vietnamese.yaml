@@ -73,10 +73,7 @@ words:
   modify: Sửa
   remove: Xóa
   accept: Chấp nhận
-  processParameters: Tham số tiến trình
-  resourceParameters: Tham số tài nguyên
   preemptive: Có chiếm quyền
-  accessParameters: Tham số truy cập tài nguyên
   quantum: Lượng tử
   requestDuration: Thời lượng giữ
   ICPPTT: Giao thức Ưu tiên Trần Tức thì (ICPP)

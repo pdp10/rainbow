@@ -22,8 +22,6 @@ import org.rainbow.data.State;
  */
 public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 
-	private static final long serialVersionUID = -5102L;
-
 	/**
 	 * Creates a Linux EEVDF scheduler with {@code timeSlice} as the default request slice.
 	 *

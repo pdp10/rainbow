@@ -43,9 +43,9 @@ public class Simulation {
 	public Simulation(Configuration configuration, SimulationListener listener) {
 		this.listener = listener;
 		this.currentState = null;
-		this.executingProcesses = new ArrayList<SimulatedProcess>();
+		this.executingProcesses = new ArrayList<>();
 		this.multiCoreTimeline = new ArrayList<List<SimulatedProcess>>();
-		this.stateTimeline = new ArrayList<State>();
+		this.stateTimeline = new ArrayList<>();
 		this.evolution = new Evolution(configuration);
 	}
 

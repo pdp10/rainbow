@@ -50,9 +50,9 @@ class ConfigurationAndValidationTest {
 		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
 		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
 		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
-		assertTrue(RainbowConfig.getSchedulingPolicies().length >= 45);
-		assertTrue(RainbowConfig.getSchedulingPoliciesICPP().length >= 37);
-		assertEquals(15, RainbowConfig.getAssignmentPolicies().length);
+		assertEquals(45, SchedulingPolicyType.selectableDisplayNames().length);
+		assertTrue(SchedulingPolicyType.icppDisplayNames().length >= 37);
+		assertEquals(15, AssignmentPolicyType.displayNames().length);
 	}
 
 	@Test
@@ -68,8 +68,6 @@ class ConfigurationAndValidationTest {
 		assertInstanceOf(PriorityRoundRobin.class, withSched(cfg, "Priority Round Robin"));
 		assertInstanceOf(PreemptiveOnPriorityRoundRobin.class,
 				withSched(cfg, "Preemptive on Priority Round Robin"));
-		assertInstanceOf(LinuxScheduling.class, withSched(cfg, "Linux"));
-		assertInstanceOf(UNIXScheduling.class, withSched(cfg, "UNIX"));
 		assertInstanceOf(HPF.class, withSched(cfg, "Highest Priority First"));
 		assertInstanceOf(PreemptiveHPF.class, withSched(cfg, "Preemptive Highest Priority First"));
 		assertInstanceOf(HRRN.class, withSched(cfg, "Highest Remaining Ratio First"));
@@ -202,15 +200,17 @@ class ConfigurationAndValidationTest {
 	}
 
 	@Test
-	void inputControlValidatesPoliciesAndQuantum() {
-		assertFalse(InputControl.isSchedulingPolicyWrong("First In First Out"));
-		assertFalse(InputControl.isSchedulingPolicyWrong("Round Robin"));
-		assertTrue(InputControl.isSchedulingPolicyWrong("NonExistent"));
+	void inputControlAndPolicyTypesValidatePoliciesAndQuantum() {
+		assertTrue(SchedulingPolicyType.isKnownDisplayName("First In First Out"));
+		assertTrue(SchedulingPolicyType.isKnownDisplayName("Round Robin"));
+		assertFalse(SchedulingPolicyType.isKnownDisplayName("NonExistent"));
+		assertFalse(SchedulingPolicyType.isKnownDisplayName("Linux"));
+		assertFalse(SchedulingPolicyType.isKnownDisplayName("Custom Policy (Python)"));
 
-		assertFalse(InputControl.isAssignmentPolicyWrong("First In First Out"));
-		assertFalse(InputControl.isAssignmentPolicyWrong("Random"));
-		assertFalse(InputControl.isAssignmentPolicyWrong("Highest Priority First"));
-		assertTrue(InputControl.isAssignmentPolicyWrong("NonExistent"));
+		assertTrue(AssignmentPolicyType.isKnownDisplayName("First In First Out"));
+		assertTrue(AssignmentPolicyType.isKnownDisplayName("Random"));
+		assertTrue(AssignmentPolicyType.isKnownDisplayName("Highest Priority First"));
+		assertFalse(AssignmentPolicyType.isKnownDisplayName("NonExistent"));
 
 		assertFalse(InputControl.isQuantumWrong("1"));
 		assertFalse(InputControl.isQuantumWrong(String.valueOf(RainbowConfig.getMaxQuantum())));
@@ -316,7 +316,6 @@ class ConfigurationAndValidationTest {
 
 		Configuration sample = svc.loadYaml(new java.io.File(examplesDir, "perf-high_contention_60_tasks_20_locks.yaml"));
 		java.nio.file.Path tmpYaml = java.nio.file.Files.createTempFile("rainbow-roundtrip", ".yaml");
-		java.nio.file.Path tmpMd = java.nio.file.Files.createTempFile("rainbow-export", ".md");
 		try {
 			svc.saveYaml(sample, tmpYaml.toFile());
 			Configuration reloaded = svc.loadYaml(tmpYaml.toFile());
@@ -325,37 +324,62 @@ class ConfigurationAndValidationTest {
 			assertEquals(sample.getProcesses().size(), reloaded.getProcesses().size());
 			assertEquals(sample.getResources().size(), reloaded.getResources().size());
 
-			svc.exportMarkdown(sample, tmpMd.toFile());
-			String md = java.nio.file.Files.readString(tmpMd);
-			assertTrue(md.contains(sample.getSchedulingPolicy()));
-			assertTrue(md.contains("| --- |"));
-
 			String yamlText = svc.toYamlString(sample);
 			Configuration parsedInline = svc.fromYamlString(yamlText);
 			assertEquals(sample.getProcesses().size(), parsedInline.getProcesses().size());
 			assertThrows(java.io.IOException.class, () -> svc.fromYamlString(""));
+			assertThrows(IllegalArgumentException.class, () -> svc.saveYaml(null, tmpYaml.toFile()));
 		} finally {
 			java.nio.file.Files.deleteIfExists(tmpYaml);
-			java.nio.file.Files.deleteIfExists(tmpMd);
 		}
 	}
 
 	@Test
 	void nullInputsToValidationAndConfigFactoriesAreHandledSafely() {
-		assertTrue(InputControl.isSchedulingPolicyWrong(null));
-		assertTrue(InputControl.isAssignmentPolicyWrong(null));
+		assertFalse(SchedulingPolicyType.isKnownDisplayName(null));
+		assertFalse(AssignmentPolicyType.isKnownDisplayName(null));
+		assertEquals(SchedulingPolicyType.FIFO, SchedulingPolicyType.fromName(null));
+		assertEquals(AssignmentPolicyType.FIFO, AssignmentPolicyType.fromName(null));
 
 		assertInstanceOf(FIFO.class, PolicyFactory.createSchedulingPolicy(null));
 		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(null));
 
 		Configuration nullPolicies = new Configuration(
-				null, null, new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
+				null, null, new ArrayList<>(), new ArrayList<>());
 		assertInstanceOf(FIFO.class, PolicyFactory.createSchedulingPolicy(nullPolicies));
 		assertInstanceOf(FIFOAssign.class, PolicyFactory.createAssignmentPolicy(nullPolicies));
 
-		SystemBounds bad = new SystemBounds(0, 100, 100, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000);
-		assertEquals("max_number_processes", bad.findFirstInvalidField());
+		// Exercise every SystemBounds invalid field check (unsuccessful paths)
+		assertEquals("max_number_processes",
+				new SystemBounds(0, 100, 100, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_number_resources",
+				new SystemBounds(10, 0, 100, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_number_accesses",
+				new SystemBounds(10, 10, 0, 10, 10, -50, 50, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_activation_time",
+				new SystemBounds(10, 10, 10, 0, 10, -50, 50, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_execution_time",
+				new SystemBounds(10, 10, 10, 10, 0, -50, 50, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("min_priority",
+				new SystemBounds(10, 10, 10, 10, 10, 1, 50, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_priority",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 0, 0, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("min_ceiling_priority",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 1, 99, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_ceiling_priority",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 0, 10, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_multiplicity",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 0, 10, 5, 15000).findFirstInvalidField());
+		assertEquals("max_quantum",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 10, 0, 5, 15000).findFirstInvalidField());
+		assertEquals("number_levels_MF_policies",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 10, 10, 0, 15000).findFirstInvalidField());
 		assertNull(SystemBounds.defaults().findFirstInvalidField());
+
+		// RainbowConfig saveConfiguration rejects invalid bounds without corrupting defaults
+		assertTrue(RainbowConfig.saveConfiguration("Bad", 0, 10, 10, 10, 10, -10, 10, 0, 10, 5, 5, 5));
+		assertEquals("max_number_processes", RainbowConfig.getLastErrorField());
+		assertTrue(RainbowConfig.setRainbowConfig());
 	}
 
 	@Test
@@ -390,7 +414,6 @@ class ConfigurationAndValidationTest {
 			assertEquals(ConcurrencyProtocol.PRIORITY_INHERITANCE, reloaded.getConcurrencyProtocol());
 			assertEquals(4, reloaded.getCpuCores());
 			assertEquals(30, reloaded.getPeriodicHorizon());
-			assertFalse(reloaded.isICPP());
 			assertEquals("Schema v2 Test", reloaded.getTitle());
 			assertEquals("Verification", reloaded.getCategory());
 			assertEquals("Round-trip test for Linux v2.0 schema fields", reloaded.getDescription());
@@ -593,7 +616,6 @@ class ConfigurationAndValidationTest {
 			custom.setRagShowPriorityBadges(false);
 			custom.setRagShowAccessModes(false);
 			custom.setRagShowResourceMeta(false);
-			custom.setStatsShowKpiStrip(false);
 			custom.setStatsColumnPreset(UiSettings.StatsColumnPreset.REALTIME);
 			custom.setStatsShowWaitSeries(false);
 			custom.setStatsShowResponseSeries(true);
@@ -619,7 +641,6 @@ class ConfigurationAndValidationTest {
 			assertFalse(loaded.isRagShowPriorityBadges());
 			assertFalse(loaded.isRagShowAccessModes());
 			assertFalse(loaded.isRagShowResourceMeta());
-			assertFalse(loaded.isStatsShowKpiStrip());
 			assertEquals(UiSettings.StatsColumnPreset.REALTIME, loaded.getStatsColumnPreset());
 			assertFalse(loaded.isStatsShowWaitSeries());
 			assertTrue(loaded.isStatsShowResponseSeries());

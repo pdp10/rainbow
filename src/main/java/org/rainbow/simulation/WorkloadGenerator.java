@@ -128,11 +128,11 @@ public final class WorkloadGenerator {
 
 	private static Configuration buildGeneralRandom(Random rng, long seed, int n, int cores) {
 		int resCount = Math.max(1, Math.min(3, n / 3));
-		ArrayList<Resource> resources = new ArrayList<Resource>(resCount);
+		ArrayList<Resource> resources = new ArrayList<>(resCount);
 		for (int i = 0; i < resCount; i++) {
 			resources.add(new NoPreemptiveResource("Res" + (i + 1), 1 + (i % 2), 15));
 		}
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
 			int act = rng.nextInt(Math.max(4, n));
 			int exec = 3 + rng.nextInt(9);
@@ -156,7 +156,7 @@ public final class WorkloadGenerator {
 	}
 
 	private static Configuration buildMixedInteractiveBatch(Random rng, long seed, int n, int cores) {
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		int batchCount = Math.max(1, n / 3);
 		for (int i = 0; i < batchCount; i++) {
 			int exec = 10 + rng.nextInt(9);
@@ -181,7 +181,7 @@ public final class WorkloadGenerator {
 	}
 
 	private static Configuration buildRealTimeSuite(Random rng, long seed, int n, int cores, double targetU) {
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		double perTaskU = (targetU * cores) / n;
 		int[] periods = { 8, 10, 12, 16, 20, 24, 30 };
 		double actualU = 0.0;
@@ -210,11 +210,11 @@ public final class WorkloadGenerator {
 	}
 
 	private static Configuration buildPriorityInversion(Random rng, long seed, int n, int cores) {
-		ArrayList<Resource> resources = new ArrayList<Resource>();
+		ArrayList<Resource> resources = new ArrayList<>();
 		NoPreemptiveResource busLock = new NoPreemptiveResource("SharedBus", 1, 20);
 		resources.add(busLock);
 
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		SimulatedProcess low = new SimulatedProcess("LowTask", 0, 7, 2);
 		low.addNewAccessRequest(busLock, 0, 5);
 		procs.add(low);
@@ -244,11 +244,11 @@ public final class WorkloadGenerator {
 
 	private static Configuration buildDeadlockCycle(long seed, int n, int cores) {
 		int cycleLen = Math.max(2, Math.min(8, n));
-		ArrayList<Resource> resources = new ArrayList<Resource>(cycleLen);
+		ArrayList<Resource> resources = new ArrayList<>(cycleLen);
 		for (int i = 0; i < cycleLen; i++) {
 			resources.add(new NoPreemptiveResource("Lock" + (i + 1), 1, 10));
 		}
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(cycleLen);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(cycleLen);
 		for (int i = 0; i < cycleLen; i++) {
 			Resource first = resources.get(i);
 			Resource second = resources.get((i + 1) % cycleLen);
@@ -269,11 +269,11 @@ public final class WorkloadGenerator {
 
 	private static Configuration buildLockContention(Random rng, long seed, int n, int cores) {
 		int resCount = Math.max(1, Math.min(3, n / 3));
-		ArrayList<Resource> resources = new ArrayList<Resource>(resCount);
+		ArrayList<Resource> resources = new ArrayList<>(resCount);
 		for (int i = 0; i < resCount; i++) {
 			resources.add(new NoPreemptiveResource("DB_Shard" + (i + 1), 1, 12));
 		}
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
 			int act = rng.nextInt(4);
 			int exec = 5 + rng.nextInt(5);
@@ -296,7 +296,7 @@ public final class WorkloadGenerator {
 	}
 
 	private static Configuration buildAiPrefillDecode(Random rng, long seed, int n, int cores) {
-		ArrayList<SimulatedProcess> procs = new ArrayList<SimulatedProcess>(n);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		int prefillCount = Math.max(1, n / 3);
 		for (int i = 0; i < prefillCount; i++) {
 			int exec = 9 + rng.nextInt(6);

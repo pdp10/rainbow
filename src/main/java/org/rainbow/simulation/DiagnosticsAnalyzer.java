@@ -13,13 +13,11 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
@@ -101,7 +99,7 @@ public final class DiagnosticsAnalyzer {
 	 */
 	public static List<DiagnosticFinding> analyze(
 			Configuration config, List<State> stateTrace, Statistics stats) {
-		List<DiagnosticFinding> findings = new ArrayList<DiagnosticFinding>();
+		List<DiagnosticFinding> findings = new ArrayList<>();
 		List<State> states = (stateTrace != null) ? stateTrace : Collections.emptyList();
 
 		if (config == null && states.isEmpty() && stats == null) {
@@ -196,13 +194,13 @@ public final class DiagnosticsAnalyzer {
 			}
 		}
 
-		Map<String, Integer> color = new HashMap<String, Integer>();
-		List<String> stack = new ArrayList<String>();
+		Map<String, Integer> color = new HashMap<>();
+		List<String> stack = new ArrayList<>();
 		for (String node : adj.keySet()) {
 			if (color.getOrDefault(node, 0) == 0) {
 				List<String> found = dfsCycle(node, adj, color, stack);
 				if (!found.isEmpty()) {
-					List<String> clean = new ArrayList<String>(found.size());
+					List<String> clean = new ArrayList<>(found.size());
 					for (String k : found) {
 						clean.add(k.length() > 2 ? k.substring(2) : k);
 					}
@@ -222,7 +220,7 @@ public final class DiagnosticsAnalyzer {
 			if (c == 1) {
 				int idx = stack.indexOf(next);
 				if (idx >= 0) {
-					List<String> cycle = new ArrayList<String>(stack.subList(idx, stack.size()));
+					List<String> cycle = new ArrayList<>(stack.subList(idx, stack.size()));
 					cycle.add(next);
 					return cycle;
 				}
@@ -483,9 +481,9 @@ public final class DiagnosticsAnalyzer {
 		if (stats == null || stats.getTotalBlockedWaitTime() < 6 || stats.getBlockedWaitRatioPercent() < 40.0) {
 			return;
 		}
-		Map<String, Integer> waitTicksByResource = new HashMap<String, Integer>();
-		Map<String, Integer> peakTickByResource = new HashMap<String, Integer>();
-		Map<String, Integer> peakCountByResource = new HashMap<String, Integer>();
+		Map<String, Integer> waitTicksByResource = new HashMap<>();
+		Map<String, Integer> peakTickByResource = new HashMap<>();
+		Map<String, Integer> peakCountByResource = new HashMap<>();
 
 		for (int t = 0; t < states.size(); t++) {
 			State st = states.get(t);

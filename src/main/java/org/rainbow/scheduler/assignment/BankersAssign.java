@@ -24,9 +24,7 @@ import org.rainbow.data.Request;
  */
 public class BankersAssign implements AssignmentPolicy {
 
-	private static final long serialVersionUID = -5208L;
-
-	private final LinkedList<Request> requestsQueue = new LinkedList<Request>();
+	private final LinkedList<Request> requestsQueue = new LinkedList<>();
 
 	/** Creates a Banker's Algorithm deadlock-avoidance assignment policy. */
 	public BankersAssign() {
@@ -61,7 +59,7 @@ public class BankersAssign implements AssignmentPolicy {
 
 	@Override
 	public ArrayList<Request> getRequestsQueue() {
-		return new ArrayList<Request>(requestsQueue);
+		return new ArrayList<>(requestsQueue);
 	}
 
 	@Override

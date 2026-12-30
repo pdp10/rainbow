@@ -71,13 +71,17 @@ public class AboutDialog extends Dialog<Void> {
 			if (in != null) {
 				return base + "Contributors:\n" + new String(in.readAllBytes(), StandardCharsets.UTF_8);
 			}
-		} catch (Exception ignored) {
+		} catch (Exception ex) {
+			System.getLogger(AboutDialog.class.getName())
+					.log(System.Logger.Level.DEBUG, "Unable to load classpath contributors: {0}", ex.getMessage());
 		}
 		Path contrib = Paths.get("contributors.txt");
 		if (Files.isRegularFile(contrib)) {
 			try {
 				return base + "Contributors:\n" + Files.readString(contrib, StandardCharsets.UTF_8);
-			} catch (Exception ignored) {
+			} catch (Exception ex) {
+				System.getLogger(AboutDialog.class.getName())
+						.log(System.Logger.Level.DEBUG, "Unable to read contributors.txt: {0}", ex.getMessage());
 			}
 		}
 		return base;

@@ -73,10 +73,7 @@ words:
   modify: Modifioida
   remove: Eliminoida
   accept: Hyväksyä
-  processParameters: Parametri -lta jalostaa
-  resourceParameters: Parametri -lta varat
   preemptive: Prelaatti
-  accessParameters: Parametri -lta pääsy
   quantum: Kvantti
   requestDuration: Aika -lta anomus
   ICPPTT: Immediate Ceiling Priority Protocol

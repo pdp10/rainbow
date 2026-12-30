@@ -142,7 +142,6 @@ public final class UiSettings {
 	private boolean ragShowResourceMeta = true;
 
 	// Statistics pane options
-	private boolean statsShowKpiStrip = true;
 	private StatsColumnPreset statsColumnPreset = StatsColumnPreset.FULL;
 	private boolean statsShowWaitSeries = true;
 	private boolean statsShowResponseSeries = true;
@@ -254,7 +253,6 @@ public final class UiSettings {
 			s.setRagShowAccessModes(boolVal(root, "ragShowAccessModes", s.ragShowAccessModes));
 			s.setRagShowResourceMeta(boolVal(root, "ragShowResourceMeta", s.ragShowResourceMeta));
 
-			s.setStatsShowKpiStrip(boolVal(root, "statsShowKpiStrip", s.statsShowKpiStrip));
 			s.setStatsColumnPreset(StatsColumnPreset.fromName(strVal(root, "statsColumnPreset")));
 			s.setStatsShowWaitSeries(boolVal(root, "statsShowWaitSeries", s.statsShowWaitSeries));
 			s.setStatsShowResponseSeries(boolVal(root, "statsShowResponseSeries", s.statsShowResponseSeries));
@@ -323,7 +321,6 @@ public final class UiSettings {
 		sb.append("  \"ragShowPriorityBadges\": ").append(ragShowPriorityBadges).append(",\n");
 		sb.append("  \"ragShowAccessModes\": ").append(ragShowAccessModes).append(",\n");
 		sb.append("  \"ragShowResourceMeta\": ").append(ragShowResourceMeta).append(",\n");
-		sb.append("  \"statsShowKpiStrip\": ").append(statsShowKpiStrip).append(",\n");
 		sb.append("  \"statsColumnPreset\": \"").append(statsColumnPreset.name()).append("\",\n");
 		sb.append("  \"statsShowWaitSeries\": ").append(statsShowWaitSeries).append(",\n");
 		sb.append("  \"statsShowResponseSeries\": ").append(statsShowResponseSeries).append(",\n");
@@ -600,20 +597,6 @@ public final class UiSettings {
 	 * @param v flag
 	 */
 	public void setRagShowResourceMeta(boolean v) { this.ragShowResourceMeta = v; }
-
-	/**
-	 * Returns whether the top KPI summary strip is visible in Statistics.
-	 *
-	 * @return {@code true} if enabled
-	 */
-	public boolean isStatsShowKpiStrip() { return statsShowKpiStrip; }
-
-	/**
-	 * Sets whether the top KPI summary strip is visible in Statistics.
-	 *
-	 * @param v flag
-	 */
-	public void setStatsShowKpiStrip(boolean v) { this.statsShowKpiStrip = v; }
 
 	/**
 	 * Returns active Statistics table column preset.
