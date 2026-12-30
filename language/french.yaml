@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Diagnostics et cas limites"
   perfExamples: "Performance et tests de charge"
   fourQuadrantLayout: "Disposition 4 Quadrants"
+  freebsdExamples: "FreeBSD cas réels"
+  minixExamples: "MINIX 3 micronoyau"

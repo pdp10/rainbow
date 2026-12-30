@@ -115,6 +115,13 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new AgingPriorityAssign();
 		}
+	},
+	/** Rosenkrantz Wait-Die timestamp deadlock-prevention policy (older waits, younger rolls back). */
+	WAIT_DIE("Wait-Die (Deadlock Prevention)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new WaitDieAssign();
+		}
 	};
 
 	private static final Map<String, AssignmentPolicyType> BY_NAME = new LinkedHashMap<>();

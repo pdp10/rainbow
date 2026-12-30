@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Diagnostik og grænsetilfælde"
   perfExamples: "Ydeevne og belastningstest"
   fourQuadrantLayout: "4-Kvadrant Layout"
+  freebsdExamples: "FreeBSD virkelige eksempler"
+  minixExamples: "MINIX 3 mikrokerne"

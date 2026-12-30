@@ -1,0 +1,45 @@
+# Rainbow 4.19.0 Real-Time Example
+version: '2.0'
+metadata:
+  title: Constant Bandwidth Server (EDF-CBS) — Temporal Isolation on Task Overrun
+  category: Real-Time & Safety-Critical
+  description: >-
+    Abeni & Buttazzo Constant Bandwidth Server (EDF-CBS) temporal isolation scenario:
+    MisbehavingVideo overruns its reserved budget (runtime=3, period=10) by executing for
+    12 ticks. Under plain EDF it causes deadline misses; under CBS its server deadline is
+    postponed (d += T) whenever budget hits 0, isolating FlightControl and Telemetry cleanly!
+schedulingPolicy: Constant Bandwidth Server (EDF-CBS)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 3
+concurrencyProtocol: ICPP
+cpuCores: 1
+resources: []
+processes:
+  - name: MisbehavingVideo
+    activationTime: 0
+    executionTime: 12
+    basePriority: 10
+    runtime: 3
+    period: 10
+    deadline: 30
+  - name: FlightControl_1
+    activationTime: 1
+    executionTime: 2
+    basePriority: 25
+    runtime: 2
+    period: 8
+    deadline: 9
+  - name: FlightControl_2
+    activationTime: 9
+    executionTime: 2
+    basePriority: 25
+    runtime: 2
+    period: 8
+    deadline: 17
+  - name: TelemetrySync
+    activationTime: 2
+    executionTime: 3
+    basePriority: 18
+    runtime: 3
+    period: 12
+    deadline: 14

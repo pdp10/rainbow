@@ -699,6 +699,80 @@ class SchedulingPoliciesTest {
 		assertEquals("RT_Ctrl", ds.get(3), "Once server budget exhausts, hard real-time task must preempt aperiodic");
 	}
 
+	@Test
+	void universityCurriculumPoliciesDemonstrateCoreTextbookProperties() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+
+		// 1. Virtual Round Robin (VRR): I/O-unblocked tasks complete via auxiliary queue without deadlock
+		Configuration vrrCfg = svc.loadYaml(new java.io.File("examples/scheduler-virtual_round_robin_io.yaml"));
+		org.rainbow.simulation.Simulation vrrSim = new org.rainbow.simulation.Simulation(vrrCfg, null);
+		vrrSim.end();
+		assertFalse(vrrSim.getCurrentState().isDeadlock());
+		assertEquals(4, vrrSim.getCurrentState().getTerminated().size());
+
+		// 2. Fair-Share (Group-Fair): UserB (1 process) gets ~50% of early CPU vs UserA (4 processes)
+		SimulatedProcess a1 = new SimulatedProcess("UserA_1", 0, 6, 5);
+		SimulatedProcess a2 = new SimulatedProcess("UserA_2", 0, 6, 5);
+		SimulatedProcess a3 = new SimulatedProcess("UserA_3", 0, 6, 5);
+		SimulatedProcess b1 = new SimulatedProcess("UserB_1", 0, 6, 5);
+		List<String> fs = runTimeline("Fair-Share Scheduling (Group-Fair)", 2, a1, a2, a3, b1);
+		assertEquals(24, fs.size());
+		long userBFirst12 = fs.subList(0, 12).stream().filter("UserB_1"::equals).count();
+		assertEquals(6, userBFirst12, "Fair-Share must give UserB 50% (6/12) of the first 12 ticks despite 3:1 process count");
+
+		// 3. Guaranteed Scheduling: late-arriving process with ratio=0.0 immediately receives CPU
+		SimulatedProcess early = new SimulatedProcess("Early", 0, 8, 5);
+		SimulatedProcess late = new SimulatedProcess("Late", 4, 4, 5);
+		List<String> gs = runTimeline("Guaranteed Scheduling (Entitled Ratio)", 2, early, late);
+		assertEquals(12, gs.size());
+		assertEquals("Late", gs.get(4), "Guaranteed Scheduling must preempt for newly arrived process with ratio 0.0");
+
+		// 4. OSTEP MLFQ Rule 5: periodic priority boost prevents LongBatch starvation under continuous arrivals
+		Configuration mlfqCfg = svc.loadYaml(new java.io.File("examples/scheduler-ostep_mlfq_priority_boost.yaml"));
+		org.rainbow.simulation.Simulation mlfqSim = new org.rainbow.simulation.Simulation(mlfqCfg, null);
+		mlfqSim.end();
+		assertFalse(mlfqSim.getCurrentState().isDeadlock());
+		assertEquals(6, mlfqSim.getCurrentState().getTerminated().size());
+
+		// 5. HPF with Aging: LowPrio process finishes well before all high-priority bursts conclude
+		Configuration agingCfg = svc.loadYaml(new java.io.File("examples/scheduler-hpf_aging_starvation_free.yaml"));
+		org.rainbow.simulation.Simulation agingSim = new org.rainbow.simulation.Simulation(agingCfg, null);
+		agingSim.end();
+		assertEquals(5, agingSim.getCurrentState().getTerminated().size());
+		org.rainbow.simulation.Statistics agingStats = new org.rainbow.simulation.Statistics(
+				agingSim.getCurrentState(),
+				agingSim.getFullStateTrace().stream().map(State::getRunning).toList(),
+				agingSim.getFullStateTrace());
+		int lowTurnAround = -1;
+		for (var row : agingStats.getProcessesStatistics()) {
+			if ("LowPrio_Report".equals(row.getProcess().getName())) {
+				lowTurnAround = row.getTurnAround();
+			}
+		}
+		assertTrue(lowTurnAround > 0 && lowTurnAround < 30,
+				"HPF with Aging must allow LowPrio_Report to finish before all high bursts end, got turnaround=" + lowTurnAround);
+
+		// 6. POSIX Sporadic Server: serves urgent aperiodic within budget then protects hard RT tasks
+		Configuration spCfg = svc.loadYaml(new java.io.File("examples/realtime-sporadic_server_posix.yaml"));
+		org.rainbow.simulation.Simulation spSim = new org.rainbow.simulation.Simulation(spCfg, null);
+		spSim.end();
+		assertFalse(spSim.getCurrentState().isDeadlock());
+		assertEquals(7, spSim.getCurrentState().getTerminated().size());
+
+		// 7. Constant Bandwidth Server (EDF-CBS): isolates FlightControl from MisbehavingVideo overrun
+		Configuration cbsCfg = svc.loadYaml(new java.io.File("examples/realtime-cbs_temporal_isolation.yaml"));
+		org.rainbow.simulation.Simulation cbsSim = new org.rainbow.simulation.Simulation(cbsCfg, null);
+		cbsSim.end();
+		assertFalse(cbsSim.getCurrentState().isDeadlock());
+		assertEquals(4, cbsSim.getCurrentState().getTerminated().size());
+		org.rainbow.simulation.Statistics cbsStats = new org.rainbow.simulation.Statistics(
+				cbsSim.getCurrentState(),
+				cbsSim.getFullStateTrace().stream().map(State::getRunning).toList(),
+				cbsSim.getFullStateTrace());
+		assertEquals(cbsStats.getDeadlinesTotal(), cbsStats.getDeadlinesMet(),
+				"EDF-CBS must isolate well-behaved FlightControl/Telemetry with 100% deadlines met");
+	}
+
 	private static final class StubDispatcher implements ProcessDispatcherInterface {
 		private final HashMap<Integer, PCB> table;
 		private PCB current;

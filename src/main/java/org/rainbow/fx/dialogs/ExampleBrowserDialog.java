@@ -103,6 +103,8 @@ public class ExampleBrowserDialog extends Dialog<File> {
 				"Linux",
 				"Windows",
 				"macOS",
+				"FreeBSD",
+				"MINIX 3",
 				"Real-Time & Safety-Critical",
 				"AI & GPU Clusters",
 				"Diagnostics & Edge Cases",
@@ -306,6 +308,12 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		}
 		if (name.startsWith("macos-")) {
 			return "macOS";
+		}
+		if (name.startsWith("freebsd-")) {
+			return "FreeBSD";
+		}
+		if (name.startsWith("minix-")) {
+			return "MINIX 3";
 		}
 		if (name.startsWith("realtime-")) {
 			return "Real-Time & Safety-Critical";

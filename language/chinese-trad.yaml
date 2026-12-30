@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "診斷與邊界案例"
   perfExamples: "效能與壓力測試"
   fourQuadrantLayout: "四象限版面"
+  freebsdExamples: "FreeBSD 真實案例"
+  minixExamples: "MINIX 3 微核心"

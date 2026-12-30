@@ -1,0 +1,52 @@
+# Rainbow 4.19.0 MINIX 3 Microkernel Example
+version: "2.0"
+metadata:
+  title: MINIX 3 User-Space Servers (PM, VFS, TTY) & Reincarnation
+  category: MINIX 3
+  description: >-
+    Illustrates Tanenbaum's MINIX 3 microkernel architecture where system services
+    (Process Manager, VFS, TTY Driver) execute in isolated user-space processes on
+    high-priority queues (Q0-Q4) coordinating over shared IPC endpoints while user
+    processes run on lower queues with periodic sched-server anti-starvation boosts.
+schedulingPolicy: MINIX 3 Microkernel (16-Level)
+assignmentPolicy: Highest Priority First
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+cpuCores: 1
+resources:
+  - name: IpcEndpoint
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 28
+processes:
+  - name: PM_Server
+    activationTime: 0
+    executionTime: 5
+    basePriority: 27
+  - name: VFS_Server
+    activationTime: 1
+    executionTime: 6
+    basePriority: 24
+  - name: TTY_Driver
+    activationTime: 2
+    executionTime: 4
+    basePriority: 21
+  - name: UserShell
+    activationTime: 0
+    executionTime: 8
+    basePriority: 6
+  - name: BackgroundIndex
+    activationTime: 0
+    executionTime: 12
+    basePriority: -6
+accesses:
+  - processName: PM_Server
+    resourceName: IpcEndpoint
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE
+  - processName: VFS_Server
+    resourceName: IpcEndpoint
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE

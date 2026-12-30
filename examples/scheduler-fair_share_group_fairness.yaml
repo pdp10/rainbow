@@ -1,0 +1,36 @@
+# Rainbow 4.19.0 University CS Example
+version: '2.0'
+metadata:
+  title: Fair-Share Group Scheduling — User A (4 Jobs) vs. User B (1 Job)
+  category: Classic CPU Scheduling
+  description: >-
+    Tanenbaum Ch. 2 Fair-Share classic exam scenario: UserA launches 4 compute jobs
+    while UserB launches 1 job. Under plain Round Robin, UserA captures 80% of the CPU
+    and UserB only 20%. Under Fair-Share Scheduling, CPU is split 50% / 50% per user group!
+schedulingPolicy: Fair-Share Scheduling (Group-Fair)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+resources: []
+processes:
+  - name: UserA_1
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: UserA_2
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: UserA_3
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: UserA_4
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: UserB_1
+    activationTime: 0
+    executionTime: 12
+    basePriority: 5

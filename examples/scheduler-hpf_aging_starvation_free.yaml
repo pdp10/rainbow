@@ -1,0 +1,37 @@
+# Rainbow 4.19.0 University CS Example
+version: '2.0'
+metadata:
+  title: HPF with Aging — Eliminating Indefinite Low-Priority Starvation
+  category: Classic CPU Scheduling
+  description: >-
+    Silberschatz Ch. 5 classic aging demonstration: LowPrio_Report arrives at t=0 with
+    priority 1 while continuous high-priority tasks (priority 10) arrive. Under standard
+    Preemptive HPF, LowPrio_Report starves until t=24; under HPF with Aging, its effective
+    priority steadily climbs until it preempts and makes guaranteed forward progress!
+schedulingPolicy: HPF with Aging (Starvation-Free)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+resources: []
+processes:
+  - name: LowPrio_Report
+    activationTime: 0
+    executionTime: 6
+    basePriority: 1
+  - name: HighBurst_1
+    activationTime: 0
+    executionTime: 6
+    basePriority: 10
+  - name: HighBurst_2
+    activationTime: 4
+    executionTime: 6
+    basePriority: 10
+  - name: HighBurst_3
+    activationTime: 8
+    executionTime: 6
+    basePriority: 10
+  - name: HighBurst_4
+    activationTime: 12
+    executionTime: 6
+    basePriority: 10

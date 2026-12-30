@@ -229,8 +229,9 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 				"Linux",
 				"Windows",
 				"macOS",
-				"FreeBSD & MINIX",
-				"Proportional / Cloud",
+				"FreeBSD",
+				"MINIX 3",
+				"Proportional / Fair-Share",
 				"Real-Time",
 				"AI / GPU");
 		suiteFilterCombo.setValue("All Suites");
@@ -550,16 +551,21 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		case "Linux" -> v.startsWith("linux");
 		case "Windows" -> v.startsWith("windows");
 		case "macOS" -> v.startsWith("macos");
-		case "FreeBSD & MINIX" -> v.startsWith("freebsd") || v.startsWith("minix");
-		case "Proportional / Cloud" -> v.contains("stride") || v.contains("lottery") || v.contains("weighted fair");
+		case "FreeBSD" -> v.startsWith("freebsd");
+		case "MINIX 3" -> v.startsWith("minix");
+		case "Proportional / Fair-Share" -> v.contains("stride") || v.contains("lottery")
+				|| v.contains("weighted fair") || v.contains("fair-share") || v.contains("guaranteed");
 		case "Real-Time" -> v.contains("monotonic") || v.contains("laxity") || v.contains("arinc")
-				|| v.contains("mixed-criticality") || v.contains("deferrable");
+				|| v.contains("mixed-criticality") || v.contains("deferrable")
+				|| v.contains("sporadic") || v.contains("constant bandwidth");
 		case "AI / GPU" -> v.startsWith("ai ");
 		case "Classic" -> !v.startsWith("linux") && !v.startsWith("windows") && !v.startsWith("macos")
 				&& !v.startsWith("freebsd") && !v.startsWith("minix")
 				&& !v.contains("stride") && !v.contains("lottery") && !v.contains("weighted fair")
+				&& !v.contains("fair-share") && !v.contains("guaranteed")
 				&& !v.contains("monotonic") && !v.contains("laxity") && !v.contains("arinc")
 				&& !v.contains("mixed-criticality") && !v.contains("deferrable")
+				&& !v.contains("sporadic") && !v.contains("constant bandwidth")
 				&& !v.startsWith("ai ");
 		default -> true;
 		};

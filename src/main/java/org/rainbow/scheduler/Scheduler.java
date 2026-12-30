@@ -44,6 +44,7 @@ import org.rainbow.data.*;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 import org.rainbow.scheduler.assignment.BankersAssign;
+import org.rainbow.scheduler.assignment.WaitDieAssign;
 
 /**
  * Abstract discrete-event scheduler coordinating process activation, resource
@@ -377,6 +378,46 @@ public abstract class Scheduler {
 				}
 			}
 			return true;
+		}
+		if (resource instanceof NoPreemptiveResource
+				&& assignment.get(resource) instanceof WaitDieAssign
+				&& isYoungerThanAnyHolder(currentPcb, attributedPcbs)) {
+			// Wait-Die: younger requester aborts/rolls back its held locks so no circular wait can form
+			List<Resource> rolledBack = currentPcb.rollbackHeldNonPreemptiveResources();
+			for (Resource heldRes : rolledBack) {
+				LinkedList<PCB> holders = currentAttribution.get(heldRes);
+				if (holders != null) {
+					holders.remove(currentPcb);
+				}
+				signalNextWaitingProcess(heldRes);
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns {@code true} if {@code requester} is younger (later activation time, or higher PID on ties)
+	 * than at least one current holder in {@code holders}, triggering Wait-Die rollback.
+	 *
+	 * @param requester requesting process control block
+	 * @param holders   current resource holders
+	 * @return {@code true} if requester is younger than any holder
+	 */
+	protected boolean isYoungerThanAnyHolder(PCB requester, LinkedList<PCB> holders) {
+		if (requester == null || holders == null || holders.isEmpty()) {
+			return false;
+		}
+		int reqAct = requester.getSimulatedProcess().getActivationTime();
+		int reqId = requester.getSimulatedProcess().getId();
+		for (PCB holder : holders) {
+			if (holder == null || holder == requester) {
+				continue;
+			}
+			int hAct = holder.getSimulatedProcess().getActivationTime();
+			int hId = holder.getSimulatedProcess().getId();
+			if (hAct < reqAct || (hAct == reqAct && hId < reqId)) {
+				return true;
+			}
 		}
 		return false;
 	}

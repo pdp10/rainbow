@@ -1,0 +1,56 @@
+# Rainbow 4.19.0 FreeBSD Real-World Example
+version: "2.0"
+metadata:
+  title: FreeBSD ULE 4-Core SMP Interactive vs. Ports Build
+  category: FreeBSD
+  description: >-
+    Demonstrates FreeBSD's ULE scheduler across 4 SMP cores: interactive SSH/shell
+    and Postgres query threads maintain low sleep/run interactivity scores and preempt
+    heavy parallel Clang/ports build workers while keeping all 4 cores saturated.
+schedulingPolicy: FreeBSD ULE (Interactive)
+assignmentPolicy: First In First Out
+timeSlice: 3
+concurrencyProtocol: PRIORITY_INHERITANCE
+cpuCores: 4
+migrationCost: 1
+resources:
+  - name: VfsCacheLock
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 15
+processes:
+  - name: PortsBuild_0
+    activationTime: 0
+    executionTime: 16
+    basePriority: 5
+  - name: PortsBuild_1
+    activationTime: 0
+    executionTime: 16
+    basePriority: 5
+  - name: PortsBuild_2
+    activationTime: 0
+    executionTime: 16
+    basePriority: 5
+  - name: PortsBuild_3
+    activationTime: 0
+    executionTime: 16
+    basePriority: 5
+  - name: SshShell
+    activationTime: 3
+    executionTime: 5
+    basePriority: 6
+  - name: PostgresTxn
+    activationTime: 5
+    executionTime: 6
+    basePriority: 8
+accesses:
+  - processName: SshShell
+    resourceName: VfsCacheLock
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE
+  - processName: PostgresTxn
+    resourceName: VfsCacheLock
+    requestTime: 2
+    requestDuration: 2
+    mode: WRITE

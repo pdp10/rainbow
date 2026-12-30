@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Diagnostiek & Randgevallen"
   perfExamples: "Prestaties & Stresstests"
   fourQuadrantLayout: "4-Kwadranten Indeling"
+  freebsdExamples: "FreeBSD praktijkvoorbeelden"
+  minixExamples: "MINIX 3 microkernel"

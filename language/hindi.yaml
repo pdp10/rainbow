@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "निदान और विशेष स्थितियाँ"
   perfExamples: "प्रदर्शन और तनाव परीक्षण"
   fourQuadrantLayout: "4-चतुर्थांश लेआउट"
+  freebsdExamples: "FreeBSD वास्तविक उदाहरण"
+  minixExamples: "MINIX 3 माइक्रोकर्नेल"

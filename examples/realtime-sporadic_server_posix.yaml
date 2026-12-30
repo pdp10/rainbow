@@ -1,0 +1,55 @@
+# Rainbow 4.19.0 Real-Time Example
+version: '2.0'
+metadata:
+  title: POSIX Sporadic Server — Per-Consumption Replenishment vs. Deferrable
+  category: Real-Time & Safety-Critical
+  description: >-
+    Sprunt, Sha & Lehoczky POSIX SCHED_SPORADIC scenario: urgent aperiodic operator alarms
+    execute within a bounded server capacity C_s=2, with each consumed chunk scheduled for
+    individual replenishment exactly T_s=6 ticks after consumption begins — avoiding the
+    Deferrable Server back-to-back burst jitter and protecting periodic RMS control loops.
+schedulingPolicy: Real-Time Sporadic Server (POSIX)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 2
+concurrencyProtocol: ICPP
+cpuCores: 1
+resources: []
+processes:
+  - name: SensorLoop_1
+    activationTime: 0
+    executionTime: 2
+    basePriority: 20
+    period: 8
+    deadline: 8
+  - name: SensorLoop_2
+    activationTime: 8
+    executionTime: 2
+    basePriority: 20
+    period: 8
+    deadline: 16
+  - name: SensorLoop_3
+    activationTime: 16
+    executionTime: 2
+    basePriority: 20
+    period: 8
+    deadline: 24
+  - name: ControlActuator_1
+    activationTime: 0
+    executionTime: 3
+    basePriority: 15
+    period: 12
+    deadline: 12
+  - name: ControlActuator_2
+    activationTime: 12
+    executionTime: 3
+    basePriority: 15
+    period: 12
+    deadline: 24
+  - name: AperiodicAlarm_1
+    activationTime: 4
+    executionTime: 3
+    basePriority: 10
+  - name: AperiodicAlarm_2
+    activationTime: 11
+    executionTime: 2
+    basePriority: 10

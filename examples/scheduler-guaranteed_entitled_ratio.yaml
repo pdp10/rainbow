@@ -1,0 +1,32 @@
+# Rainbow 4.19.0 University CS Example
+version: '2.0'
+metadata:
+  title: Guaranteed Scheduling — Actual-to-Entitled (1/N) CPU Ratio
+  category: Classic CPU Scheduling
+  description: >-
+    Tanenbaum Ch. 2 Guaranteed Scheduling scenario: processes arrive at staggered times
+    and accumulate 1/N entitled CPU ticks while active. The newly arriving process has
+    ratio 0.0 and immediately receives CPU until its actual/entitled fulfillment catches up.
+schedulingPolicy: Guaranteed Scheduling (Entitled Ratio)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+resources: []
+processes:
+  - name: LongJob_P1
+    activationTime: 0
+    executionTime: 16
+    basePriority: 5
+  - name: MediumJob_P2
+    activationTime: 4
+    executionTime: 10
+    basePriority: 5
+  - name: LateInteractive_P3
+    activationTime: 8
+    executionTime: 8
+    basePriority: 5
+  - name: ShortArrival_P4
+    activationTime: 12
+    executionTime: 6
+    basePriority: 5

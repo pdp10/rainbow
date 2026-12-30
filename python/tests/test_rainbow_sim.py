@@ -23,18 +23,22 @@ class RainbowSimTest(unittest.TestCase):
     def test_list_policies_reports_all_suites(self) -> None:
         info = list_policies()
         self.assertTrue(info["ok"])
-        self.assertGreaterEqual(len(info["schedulingPolicies"]), 38)
-        self.assertEqual(len(info["assignmentPolicies"]), 14)
+        self.assertGreaterEqual(len(info["schedulingPolicies"]), 45)
+        self.assertEqual(len(info["assignmentPolicies"]), 15)
         self.assertEqual(len(info["concurrencyProtocols"]), 6)
         self.assertIn("Windows NT Priority (32-Level)", info["schedulingPolicies"])
         self.assertIn("macOS QoS Unified (XNU Clutch)", info["schedulingPolicies"])
         self.assertIn("FreeBSD ULE (Interactive)", info["schedulingPolicies"])
         self.assertIn("MINIX 3 Microkernel (16-Level)", info["schedulingPolicies"])
+        self.assertIn("Virtual Round Robin (VRR)", info["schedulingPolicies"])
+        self.assertIn("Fair-Share Scheduling (Group-Fair)", info["schedulingPolicies"])
+        self.assertIn("Constant Bandwidth Server (EDF-CBS)", info["schedulingPolicies"])
         self.assertIn("ARINC 653 Partitioned (TDMA)", info["schedulingPolicies"])
         self.assertIn("AI Tiresias (Least-Attained Service)", info["schedulingPolicies"])
         self.assertIn("AI Dominant Resource Fairness (DRF)", info["assignmentPolicies"])
         self.assertIn("Banker's Algorithm (Deadlock Avoidance)", info["assignmentPolicies"])
         self.assertIn("Aging Priority (Starvation-Free)", info["assignmentPolicies"])
+        self.assertIn("Wait-Die (Deadlock Prevention)", info["assignmentPolicies"])
 
     def test_run_scenario_from_yaml_path_and_timeline(self) -> None:
         scenario = REPO_ROOT / "examples" / "realtime-nasa_mars_pathfinder_rms_pi.yaml"
@@ -53,11 +57,11 @@ class RainbowSimTest(unittest.TestCase):
         self.assertIn("blockedWaitTime", res["processes"][0])
         self.assertIn("deadlineLateness", res["processes"][0])
 
-    def test_compare_policies_across_all_28_cpu_policies(self) -> None:
+    def test_compare_policies_across_all_cpu_policies(self) -> None:
         scenario = REPO_ROOT / "examples" / "realtime-satellite_edf_srp_attitude.yaml"
         bench = compare_policies(scenario, mode="cpu")
         self.assertTrue(bench["ok"])
-        self.assertEqual(len(bench["results"]), 38)
+        self.assertEqual(len(bench["results"]), 45)
         for row in bench["results"]:
             self.assertFalse(row["deadlock"], f"Unexpected deadlock for {row['variant']}")
 
@@ -119,9 +123,9 @@ class RainbowSimTest(unittest.TestCase):
             self.assertFalse(res["deadlock"])
             self.assertEqual(res["schedulingPolicy"], "Custom Policy (Python)")
 
-            # Compare with custom Python policy -> 38 built-in + 1 custom = 39 variants!
+            # Compare with custom Python policy -> 45 built-in + 1 custom = 46 variants!
             bench = compare_policies(yaml_path, mode="cpu", python_policy=stride_script)
-            self.assertEqual(len(bench["results"]), 39)
+            self.assertEqual(len(bench["results"]), 46)
             self.assertTrue(any("stride_scheduling.py" in r["variant"] for r in bench["results"]))
 
         # Also verify UUniFast periodic workload generator

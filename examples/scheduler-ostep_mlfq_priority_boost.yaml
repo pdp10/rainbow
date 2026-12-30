@@ -1,0 +1,41 @@
+# Rainbow 4.19.0 University CS Example
+version: '2.0'
+metadata:
+  title: OSTEP MLFQ Rule 5 — Periodic Priority Boost Preventing Starvation
+  category: Classic CPU Scheduling
+  description: >-
+    Arpaci-Dusseau OSTEP Ch. 8 scenario: a long CPU-bound job demotes down to the lowest
+    queue while a stream of short interactive jobs continuously arrives in Q0. Compare
+    against classic Preemptive MF (which starves LongBatch until all interactive jobs finish)
+    versus OSTEP MLFQ Rule 5 periodic priority boost every S ticks!
+schedulingPolicy: MLFQ with Periodic Boost (OSTEP)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+resources: []
+processes:
+  - name: LongBatch
+    activationTime: 0
+    executionTime: 16
+    basePriority: 5
+  - name: ShortJob_1
+    activationTime: 4
+    executionTime: 4
+    basePriority: 5
+  - name: ShortJob_2
+    activationTime: 7
+    executionTime: 4
+    basePriority: 5
+  - name: ShortJob_3
+    activationTime: 10
+    executionTime: 4
+    basePriority: 5
+  - name: ShortJob_4
+    activationTime: 13
+    executionTime: 4
+    basePriority: 5
+  - name: ShortJob_5
+    activationTime: 16
+    executionTime: 4
+    basePriority: 5

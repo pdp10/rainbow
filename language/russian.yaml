@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Диагностика и граничные случаи"
   perfExamples: "Производительность и стресс-тесты"
   fourQuadrantLayout: "Макет 4 Квадранта"
+  freebsdExamples: "FreeBSD реальные примеры"
+  minixExamples: "MINIX 3 микроядро"

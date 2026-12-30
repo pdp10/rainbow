@@ -339,4 +339,22 @@ class AssignmentPoliciesTest {
 		assertEquals(4, safeSim.getCurrentState().getTerminated().size(),
 				"All 4 philosophers must complete safely under Banker's Algorithm");
 	}
+
+	@Test
+	void waitDiePreventsDeadlockOnDiningPhilosophers() throws Exception {
+		WaitDieAssign wd = new WaitDieAssign();
+		assertNull(wd.extract());
+		wd.insert(null);
+		assertEquals(0, wd.size());
+
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		org.rainbow.data.Configuration wdCfg = svc.loadYaml(
+				new java.io.File("examples/scheduler_assign_wait_die_deadlock_prevention.yaml"));
+		org.rainbow.simulation.Simulation wdSim = new org.rainbow.simulation.Simulation(wdCfg, null);
+		wdSim.end();
+		assertFalse(wdSim.getCurrentState().isDeadlock(),
+				"Wait-Die timestamp deadlock prevention must break Dining Philosophers circular wait");
+		assertEquals(4, wdSim.getCurrentState().getTerminated().size(),
+				"All 4 philosophers must complete cleanly under Wait-Die");
+	}
 }

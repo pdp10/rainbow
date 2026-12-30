@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Tanılama ve Uç Durumlar"
   perfExamples: "Performans ve Stres Testleri"
   fourQuadrantLayout: "4 Bölmeli Düzen"
+  freebsdExamples: "FreeBSD Gerçek Dünya"
+  minixExamples: "MINIX 3 Mikroçekirdek"

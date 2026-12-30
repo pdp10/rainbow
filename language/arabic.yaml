@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "التشخيص وحالات الحد"
   perfExamples: "الأداء واختبار الإجهاد"
   fourQuadrantLayout: "تخطيط 4 أرباع"
+  freebsdExamples: "FreeBSD العالم الحقيقي"
+  minixExamples: "نواة MINIX 3 المصغرة"

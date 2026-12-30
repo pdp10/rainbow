@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Diagnosztika és szélsőséges esetek"
   perfExamples: "Teljesítmény és terhelésteszt"
   fourQuadrantLayout: "4-Negyedes Elrendezés"
+  freebsdExamples: "FreeBSD valós példák"
+  minixExamples: "MINIX 3 mikrokerneles"

@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "診断とエッジケース"
   perfExamples: "パフォーマンスと負荷テスト"
   fourQuadrantLayout: "4分割レイアウト"
+  freebsdExamples: "FreeBSD 実世界"
+  minixExamples: "MINIX 3 マイクロカーネル"

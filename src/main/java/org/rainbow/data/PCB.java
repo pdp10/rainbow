@@ -233,6 +233,50 @@ public class PCB {
 	}
 
 	/**
+	 * Rolls back all currently held non-preemptive resources for Wait-Die deadlock prevention,
+	 * rewinding this process's execution checkpoint and access cursor to the earliest rolled-back
+	 * lock acquisition so it can cleanly re-acquire its locks after waiting.
+	 *
+	 * @return list of released non-preemptive resources (empty if none were held)
+	 */
+	public List<Resource> rollbackHeldNonPreemptiveResources() {
+		List<Resource> held = new ArrayList<Resource>();
+		for (UseResource u : usedResources) {
+			if (u.getResource() instanceof NoPreemptiveResource) {
+				held.add(u.getResource());
+			}
+		}
+		if (held.isEmpty()) {
+			return held;
+		}
+		ArrayList<Access> accessesList = process.getAccessesList();
+		int minIdx = nextRequest;
+		int rollbackTime = executedTime;
+		for (int i = 0; i < Math.min(nextRequest, accessesList.size()); i++) {
+			Access acc = accessesList.get(i);
+			if (acc != null && held.contains(acc.getResource())
+					&& acc.getRequestTime() + acc.getDuration() > executedTime) {
+				if (acc.getRequestTime() < rollbackTime || i < minIdx) {
+					rollbackTime = Math.min(rollbackTime, acc.getRequestTime());
+					minIdx = Math.min(minIdx, i);
+				}
+			}
+		}
+		if (minIdx >= accessesList.size()) {
+			minIdx = 0;
+			rollbackTime = 0;
+		}
+		usedResources.removeIf(u -> u.getResource() instanceof NoPreemptiveResource);
+		executedTime = Math.max(0, rollbackTime);
+		remainingTime = Math.max(1, process.getExecutionTime() - executedTime);
+		nextRequest = Math.max(0, minIdx);
+		resource = null;
+		accessDuration = null;
+		accessMode = AccessMode.EXCLUSIVE;
+		return held;
+	}
+
+	/**
 	 * It returns the resources that is released.
 	 * 
 	 * @return a stack of resources.

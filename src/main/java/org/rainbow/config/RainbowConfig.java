@@ -47,7 +47,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.18.1";
+	public static final String APPLICATION_VERSION = "4.19.0";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -107,7 +107,14 @@ public final class RainbowConfig {
 			"Stride Scheduling (Proportional Share)",
 			"Lottery Scheduling (Proportional Share)",
 			"Weighted Fair Queuing (WFQ / DRR)",
-			"Real-Time Deferrable Server"
+			"Real-Time Deferrable Server",
+			"Virtual Round Robin (VRR)",
+			"Fair-Share Scheduling (Group-Fair)",
+			"Guaranteed Scheduling (Entitled Ratio)",
+			"MLFQ with Periodic Boost (OSTEP)",
+			"HPF with Aging (Starvation-Free)",
+			"Real-Time Sporadic Server (POSIX)",
+			"Constant Bandwidth Server (EDF-CBS)"
 	};
 
 	private static final String[] SCHEDULING_POLICIES_ICPP = new String[] {
@@ -140,7 +147,14 @@ public final class RainbowConfig {
 			"Stride Scheduling (Proportional Share)",
 			"Lottery Scheduling (Proportional Share)",
 			"Weighted Fair Queuing (WFQ / DRR)",
-			"Real-Time Deferrable Server"
+			"Real-Time Deferrable Server",
+			"Virtual Round Robin (VRR)",
+			"Fair-Share Scheduling (Group-Fair)",
+			"Guaranteed Scheduling (Entitled Ratio)",
+			"MLFQ with Periodic Boost (OSTEP)",
+			"HPF with Aging (Starvation-Free)",
+			"Real-Time Sporadic Server (POSIX)",
+			"Constant Bandwidth Server (EDF-CBS)"
 	};
 
 	private static final String[] ASSIGNMENT_POLICIES = new String[] {
@@ -157,7 +171,8 @@ public final class RainbowConfig {
 			"EDF (Earliest Deadline First)",
 			"AI Dominant Resource Fairness (DRF)",
 			"Banker's Algorithm (Deadlock Avoidance)",
-			"Aging Priority (Starvation-Free)"
+			"Aging Priority (Starvation-Free)",
+			"Wait-Die (Deadlock Prevention)"
 	};
 
 	private RainbowConfig() {

@@ -299,6 +299,55 @@ public enum SchedulingPolicyType {
 			return new DeferrableServerScheduling(timeSlice);
 		}
 	},
+	/** Stallings Virtual Round Robin returning unblocked I/O processes to a priority auxiliary queue. */
+	VIRTUAL_ROUND_ROBIN("Virtual Round Robin (VRR)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new VirtualRoundRobinScheduling(timeSlice);
+		}
+	},
+	/** Tanenbaum / Unix Fair-Share scheduler dividing CPU equally across user/tenant groups. */
+	FAIR_SHARE("Fair-Share Scheduling (Group-Fair)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new FairShareScheduling(timeSlice);
+		}
+	},
+	/** Tanenbaum Guaranteed Scheduling dispatching the process with lowest actual/entitled CPU ratio. */
+	GUARANTEED_SCHEDULING("Guaranteed Scheduling (Entitled Ratio)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new GuaranteedScheduling(timeSlice);
+		}
+	},
+	/** Arpaci-Dusseau OSTEP MLFQ with anti-gaming allotment accounting and Rule 5 periodic boost. */
+	OSTEP_MLFQ_BOOST("MLFQ with Periodic Boost (OSTEP)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new OstepMlfqScheduling(timeSlice, mfLevels);
+		}
+	},
+	/** Silberschatz Highest Priority First with dynamic wait-time aging preventing starvation. */
+	HPF_AGING("HPF with Aging (Starvation-Free)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new AgingHPFScheduling(timeSlice, minPrio, maxPrio);
+		}
+	},
+	/** POSIX SCHED_SPORADIC real-time server scheduling per-consumption replenishments. */
+	RT_SPORADIC_SERVER("Real-Time Sporadic Server (POSIX)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new SporadicServerScheduling(timeSlice);
+		}
+	},
+	/** Abeni &amp; Buttazzo Constant Bandwidth Server (EDF-CBS) enforcing temporal isolation on overruns. */
+	RT_CBS("Constant Bandwidth Server (EDF-CBS)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new ConstantBandwidthServerScheduling(timeSlice);
+		}
+	},
 	/** User-authored custom scheduling policy executed via a local Python 3 bridge. */
 	CUSTOM_PYTHON("Custom Policy (Python)", true, true, false) {
 		@Override
@@ -411,6 +460,13 @@ public enum SchedulingPolicyType {
 		case LOTTERY_SCHEDULING -> "Probabilistic proportional-share Lottery Scheduling drawing winning tickets each quantum (deterministic seed).";
 		case WEIGHTED_FAIR_QUEUING -> "Weighted Fair Queuing / Deficit Round Robin (WFQ / DRR) allocating starvation-free weighted quantum budgets per round.";
 		case RT_DEFERRABLE_SERVER -> "Real-Time Deferrable Server serving urgent aperiodic events from a bounded periodic capacity budget while protecting hard real-time tasks.";
+		case VIRTUAL_ROUND_ROBIN -> "Stallings Virtual Round Robin (VRR) routing I/O-unblocked processes to a high-priority auxiliary queue for their leftover unused quantum.";
+		case FAIR_SHARE -> "Fair-Share (Group-Fair) scheduler dividing CPU equally across user/tenant groups (prefix before _/-/#) rather than per individual process.";
+		case GUARANTEED_SCHEDULING -> "Tanenbaum Guaranteed Scheduling tracking each process's actual-to-entitled CPU ratio (1/N share) and dispatching the most under-served task.";
+		case OSTEP_MLFQ_BOOST -> "OSTEP Multilevel Feedback Queue with anti-gaming level allotment (Rule 4) and periodic global priority boost to Q0 (Rule 5) preventing starvation.";
+		case HPF_AGING -> "Silberschatz starvation-free Highest Priority First boosting waiting processes' effective priority over time until they run.";
+		case RT_SPORADIC_SERVER -> "POSIX SCHED_SPORADIC real-time server replenishing each consumed aperiodic chunk exactly T_s ticks later to preserve the full RMS bound.";
+		case RT_CBS -> "Constant Bandwidth Server (EDF-CBS) postponing a task's server deadline d += T on budget overrun to isolate well-behaved real-time tasks.";
 		case CUSTOM_PYTHON -> "User-defined custom scheduling policy executed interactively via the local Python 3 bridge.";
 		};
 	}

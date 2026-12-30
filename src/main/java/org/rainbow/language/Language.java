@@ -387,6 +387,8 @@ public final class Language {
 		words.put("linuxExamples", "Linux Real-World");
 		words.put("windowsExamples", "Windows Real-World");
 		words.put("macosExamples", "macOS Real-World");
+		words.put("freebsdExamples", "FreeBSD Real-World");
+		words.put("minixExamples", "MINIX 3 Microkernel");
 		words.put("realtimeExamples", "Real-Time & Safety-Critical");
 		words.put("classicExamples", "Classic CPU Scheduling");
 		words.put("resourceExamples", "Resource Assignment & Deadlock");
@@ -883,6 +885,12 @@ public final class Language {
 	/** Returns localized macOS real-world examples submenu label.
 	 * @return localized text */
 	public static String getMacosExamples() { return word("macosExamples"); }
+	/** Returns localized FreeBSD real-world examples submenu label.
+	 * @return localized text */
+	public static String getFreebsdExamples() { return word("freebsdExamples"); }
+	/** Returns localized MINIX 3 microkernel examples submenu label.
+	 * @return localized text */
+	public static String getMinixExamples() { return word("minixExamples"); }
 	/** Returns localized real-time &amp; safety-critical examples submenu label.
 	 * @return localized text */
 	public static String getRealtimeExamples() { return word("realtimeExamples"); }

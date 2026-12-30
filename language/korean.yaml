@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "진단 및 엣지 케이스"
   perfExamples: "성능 및 스트레스 테스트"
   fourQuadrantLayout: "4분할 레이아웃"
+  freebsdExamples: "FreeBSD 실전 예제"
+  minixExamples: "MINIX 3 마이크로커널"

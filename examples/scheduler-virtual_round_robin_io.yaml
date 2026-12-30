@@ -1,0 +1,58 @@
+# Rainbow 4.19.0 University CS Example
+version: "2.0"
+metadata:
+  title: Virtual Round Robin (VRR) — Auxiliary Queue for I/O-Bound Tasks
+  category: Classic CPU Scheduling
+  description: >-
+    Stallings textbook Virtual Round Robin scenario: two I/O-bound processes frequently
+    block on a shared DiskController before exhausting their quantum=4. Under classic
+    Round Robin they lose their remaining slice; under VRR they return to the priority
+    auxiliary queue to finish their leftover ticks ahead of CPU-bound batch jobs.
+schedulingPolicy: Virtual Round Robin (VRR)
+assignmentPolicy: First In First Out
+timeSlice: 4
+concurrencyProtocol: NONE
+cpuCores: 1
+resources:
+  - name: DiskController
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+processes:
+  - name: CpuBatch_A
+    activationTime: 0
+    executionTime: 14
+    basePriority: 5
+  - name: CpuBatch_B
+    activationTime: 0
+    executionTime: 14
+    basePriority: 5
+  - name: IoInteractive_1
+    activationTime: 1
+    executionTime: 8
+    basePriority: 5
+  - name: IoInteractive_2
+    activationTime: 2
+    executionTime: 8
+    basePriority: 5
+accesses:
+  - processName: IoInteractive_1
+    resourceName: DiskController
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE
+  - processName: IoInteractive_1
+    resourceName: DiskController
+    requestTime: 5
+    requestDuration: 2
+    mode: WRITE
+  - processName: IoInteractive_2
+    resourceName: DiskController
+    requestTime: 1
+    requestDuration: 2
+    mode: WRITE
+  - processName: IoInteractive_2
+    resourceName: DiskController
+    requestTime: 5
+    requestDuration: 2
+    mode: WRITE

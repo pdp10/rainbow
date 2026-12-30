@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Diagnósticos e Casos Limite"
   perfExamples: "Desempenho e Testes de Estresse"
   fourQuadrantLayout: "Layout de 4 Quadrantes"
+  freebsdExamples: "FreeBSD casos reais"
+  minixExamples: "MINIX 3 micronúcleo"

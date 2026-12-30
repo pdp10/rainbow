@@ -1,0 +1,90 @@
+# Rainbow 4.19.0 Resource Assignment Example
+version: "2.0"
+metadata:
+  title: Wait-Die Deadlock Prevention — Timestamp Rollback on Dining Philosophers
+  category: Resource Assignment & Deadlock
+  description: >-
+    Rosenkrantz, Stearns & Lewis (1978) Wait-Die deadlock prevention on the 4-Philosopher
+    circular-wait cycle. Compare FIFO (instant deadlock), Banker's Algorithm (avoidance),
+    and Wait-Die (prevention): older philosophers wait while the youngest philosopher
+    requesting an older holder's fork rolls back its held fork — breaking the cycle cleanly!
+schedulingPolicy: Round Robin
+assignmentPolicy: Wait-Die (Deadlock Prevention)
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+resources:
+  - name: Fork0
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork1
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork2
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Fork3
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+processes:
+  - name: Phil0_Oldest
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil1
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil2
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Phil3_Youngest
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+accesses:
+  - processName: Phil0_Oldest
+    resourceName: Fork0
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil0_Oldest
+    resourceName: Fork1
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil1
+    resourceName: Fork1
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil1
+    resourceName: Fork2
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil2
+    resourceName: Fork2
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil2
+    resourceName: Fork3
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Phil3_Youngest
+    resourceName: Fork3
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Phil3_Youngest
+    resourceName: Fork0
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE

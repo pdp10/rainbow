@@ -610,6 +610,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Menu linuxMenu = boundMenu(Language::getLinuxExamples);
 		Menu windowsMenu = boundMenu(Language::getWindowsExamples);
 		Menu macosMenu = boundMenu(Language::getMacosExamples);
+		Menu freebsdMenu = boundMenu(Language::getFreebsdExamples);
+		Menu minixMenu = boundMenu(Language::getMinixExamples);
 		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
 		Menu aiMenu = boundMenu(Language::getAiExamples);
 		Menu diagnosticsMenu = boundMenu(Language::getDiagnosticsExamples);
@@ -631,6 +633,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 					windowsMenu.getItems().add(item);
 				} else if (name.startsWith("macos-")) {
 					macosMenu.getItems().add(item);
+				} else if (name.startsWith("freebsd-")) {
+					freebsdMenu.getItems().add(item);
+				} else if (name.startsWith("minix-")) {
+					minixMenu.getItems().add(item);
 				} else if (name.startsWith("realtime-")) {
 					realtimeMenu.getItems().add(item);
 				} else if (name.startsWith("ai-")) {
@@ -649,7 +655,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		}
 		examplesMenu.getItems().addAll(
-				linuxMenu, windowsMenu, macosMenu, realtimeMenu, aiMenu, diagnosticsMenu, perfMenu,
+				linuxMenu, windowsMenu, macosMenu, freebsdMenu, minixMenu,
+				realtimeMenu, aiMenu, diagnosticsMenu, perfMenu,
 				new SeparatorMenuItem(),
 				classicMenu, resourceMenu, icppMenu);
 		return examplesMenu;

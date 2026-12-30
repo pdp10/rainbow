@@ -208,3 +208,5 @@ words:
   diagnosticsExamples: "Diagnostiikka ja ääritapaukset"
   perfExamples: "Suorituskyky ja rasitustestaus"
   fourQuadrantLayout: "4-Neljänneksen Asettelu"
+  freebsdExamples: "FreeBSD käytännön esimerkit"
+  minixExamples: "MINIX 3 mikroydin"

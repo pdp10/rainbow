@@ -4,6 +4,23 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.0] - 2026-12-30
+
+### Added
+- **8 University CS Curriculum Scheduling & Concurrency Policies (45 Selectable CPU Policies + 15 Resource Assignment Policies)**:
+  - **`Virtual Round Robin (VRR)`** *(Stallings)*: Tracks unused quantum when processes block on resources and routes wakeups through a high-priority auxiliary queue for leftover ticks.
+  - **`Fair-Share Scheduling (Group-Fair)`** *(Tanenbaum / cgroup)*: Splits CPU equally per user/tenant group prefix (`UserA_*` vs. `UserB_*`) rather than per individual process.
+  - **`Guaranteed Scheduling (Entitled Ratio)`** *(Tanenbaum)*: Accumulates `1/N` entitled CPU ticks and dispatches the lowest `actual / entitled` fulfillment ratio.
+  - **`MLFQ with Periodic Boost (OSTEP)`** *(Arpaci-Dusseau Ch. 8)*: Full Rules 1–5 including per-level allotment accounting (anti-gaming) and periodic global Rule 5 priority boosts to `Q0`.
+  - **`HPF with Aging (Starvation-Free)`** *(Silberschatz Ch. 5)*: Dynamically ages waiting ready processes so low-priority jobs cannot starve indefinitely.
+  - **`Real-Time Sporadic Server (POSIX)`** *(Sprunt, Sha & Lehoczky)*: Schedules individual per-consumption replenishments at `t_a + T_s`, preserving the full Liu-Layland RMS bound.
+  - **`Constant Bandwidth Server (EDF-CBS)`** *(Abeni & Buttazzo)*: Postpones a task's dynamic server deadline `d = d + T` whenever it overruns budget `Q`, enforcing strict temporal isolation.
+  - **`Wait-Die (Deadlock Prevention)`** *(Rosenkrantz et al.)*: Timestamp-based deadlock prevention in `Scheduler` & `PCB` where older requesters wait and younger requesters roll back held locks — breaking circular wait cycles such as Dining Philosophers automatically.
+- **Dedicated `FreeBSD Real-World` & `MINIX 3 Microkernel` Submenus**: Added top-level `File → Open Example` submenus, `ExampleBrowserDialog` suites, and `ComparePoliciesDialog` chart filters for **FreeBSD** (`freebsd-*.yaml`) and **MINIX 3** (`minix-*.yaml`), localized across all **27 languages**.
+- **10 New Curated Example Scenarios (82 Total)**: Added dedicated FreeBSD SMP and MINIX 3 IPC server scenarios plus 8 textbook University CS scenarios covering every new policy.
+
+---
+
 ## [4.18.1] - 2026-12-30
 
 ### Fixed
