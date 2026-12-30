@@ -1,4 +1,4 @@
-# Rainbow 4.9.0 — User Manual
+# Rainbow 4.9.1 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| **Document Version** | 4.9.0 |
-| **Software Release** | Rainbow 4.9.0 (JavaFX 27 Edition) |
+| **Document Version** | 4.9.1 |
+| **Software Release** | Rainbow 4.9.1 (JavaFX 27 Edition) |
 | **Release Date** | December 30, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -20,6 +20,7 @@
 
 | Version | Date | Author | Summary of Changes |
 | --- | --- | --- | --- |
+| 4.9.1 | 2026-12-30 | Rainbow Team | Updated bottom status bar to display live per-tick Event Log entries during execution (while preserving initial, completed, and deadlock status messages). |
 | 4.9.0 | 2026-12-30 | Rainbow Team | Made all tooltips persistent until the pointer moves away, folded policy/scenario/tick-decision descriptions into the Scheduling Policy dropdown tooltip (removing redundant top bars), pinned the Gantt X-axis to the bottom of the viewport, and redesigned the Resource Allocation Graph with Adaptive Auto-Fit Graph + 1-click Lock Contention Cards modes persisted in `settings.json`. |
 | 4.8.0 | 2026-12-30 | Rainbow Team | Added Left Graphical Activity Rail, rich per-process Gantt hover telemetry, per-view `⚙` visualization options across Gantt/RAG/Statistics/Event Log, Fit-to-Window zoom, toggleable Quick Policy Bar, `"Open Example"` capitalization fix, and automatic cross-platform JSON settings persistence (`~/.local/rainbow/settings.json`, macOS `Application Support`, Windows `%APPDATA%`). |
 | 4.7.0 | 2026-12-30 | Rainbow Team | Redesigned default workspace into an uncluttered profiler-style Timeline (`66%`) + RAG (`34%`, auto-collapsed on pure CPU scenarios) + full-width tabbed bottom drawer, moved `Ready Queue` & `Terminated` to optional views, added `4-Quadrant Layout` preset, and decluttered `StatisticsPane` with a single slim KPI strip and full-width `Table | Chart | Priority` sub-tabs. |
@@ -54,11 +55,11 @@
 
 ## 1. Introduction
 
-**Rainbow 4.9.0** is an interactive, open-source educational and analytical simulator designed for operating-systems students, instructors, and practitioners. It models how single-core or symmetric multi-core (`1..16` CPUs) multitasking kernels dispatch competing processes, resolve contention over preemptive and non-preemptive shared resources (`READ` / `WRITE`), detect deadlock conditions, and mitigate priority inversion using **ICPP**, **Priority Inheritance (`rt_mutex` / VxWorks / Turnstile)**, **Windows AutoBoost**, **Stack Resource Policy (SRP)**, or **NPCS**.
+**Rainbow 4.9.1** is an interactive, open-source educational and analytical simulator designed for operating-systems students, instructors, and practitioners. It models how single-core or symmetric multi-core (`1..16` CPUs) multitasking kernels dispatch competing processes, resolve contention over preemptive and non-preemptive shared resources (`READ` / `WRITE`), detect deadlock conditions, and mitigate priority inversion using **ICPP**, **Priority Inheritance (`rt_mutex` / VxWorks / Turnstile)**, **Windows AutoBoost**, **Stack Resource Policy (SRP)**, or **NPCS**.
 
 Unlike batch-only simulation scripts, Rainbow lets you author deterministic or periodic scenarios in schema-validated **YAML**, step **forward** and **backward** tick-by-tick (or use configurable **Auto-Play**), inspect Resource Allocation Graphs at every state transition, benchmark policy variants side by side, and export Markdown reports.
 
-### What Is New in Rainbow 4.9.0 / 4.8.x
+### What Is New in Rainbow 4.9.x / 4.8.x
 
 - **Modern Java & Dependencies:** Targets Java 25+ (OpenJDK 25) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3.
 - **Pure-JavaFX 27 User Interface:** Hardware-accelerated vector Resource Allocation Graph, zoomable Gantt execution timeline with hover tooltips, KPI cards, comparative bar charts, Light/Dark themes, and Auto-Play with configurable interval (`0.1s`–`5.0s`, default `0.5s`).
@@ -100,7 +101,7 @@ rainbow.bat
 Or run the packaged fat JAR directly:
 
 ```bash
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.9.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.9.1-jar-with-dependencies.jar
 ```
 
 ---
@@ -139,7 +140,7 @@ Application defaults and validation bounds are loaded on startup from `config/co
 
 | YAML Key | Default Value | Valid / Enforced Range |
 | --- | --- | --- |
-| `application_name` | `Rainbow 4.9.0` | Non-empty string |
+| `application_name` | `Rainbow 4.9.1` | Non-empty string |
 | `bounds.max_number_processes` | `100` | `1 .. 10000` |
 | `bounds.max_number_resources` | `100` | `1 .. 10000` |
 | `bounds.max_number_accesses` | `500` | `1 .. 20000` |
@@ -276,7 +277,7 @@ Once a scenario is loaded, the discrete-event timeline is precomputed determinis
 
 ## 8. Multi-Language Localization
 
-Rainbow 4.9.0 includes 24 YAML localization bundles under `language/` (validated against `schemas/rainbow-language.schema.json` and `schemas/rainbow-language-names.schema.json`):
+Rainbow 4.9.1 includes 24 YAML localization bundles under `language/` (validated against `schemas/rainbow-language.schema.json` and `schemas/rainbow-language-names.schema.json`):
 
 English, Italian, German, French, Spanish, Portuguese, Dutch, Norwegian, Swedish, Finnish, Danish, Russian, Ukrainian, Polish, Greek, Japanese, Korean, Chinese (Simplified), Chinese (Traditional), Arabic, Hungarian, Indonesian, Persian, and Esperanto.
 
@@ -297,7 +298,7 @@ Selecting any language in the **Language** menu translates menus, buttons, toolt
 
 ### Reporting Issues
 
-File issues and feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues). Include your Rainbow version (`4.9.0`), JDK version, active policy settings, and the `.yaml` scenario reproducing the behavior.
+File issues and feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues). Include your Rainbow version (`4.9.1`), JDK version, active policy settings, and the `.yaml` scenario reproducing the behavior.
 
 ---
 
@@ -317,7 +318,7 @@ File issues and feature requests at [https://github.com/pdp10/rainbow/issues](ht
 
 ### Architecture and UML Overview
 
-Rainbow 4.9.0 maintains an acyclic 13-package architecture separating simulation & scheduling logic from the JavaFX 27 UI and dockable workspace (`doc/uml_class_diagrams/`).
+Rainbow 4.9.1 maintains an acyclic 13-package architecture separating simulation & scheduling logic from the JavaFX 27 UI and dockable workspace (`doc/uml_class_diagrams/`).
 
 ![Layered Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
 

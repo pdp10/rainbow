@@ -102,7 +102,7 @@ public class UserManualDialog extends Dialog<Void> {
 			} catch (IOException ignored) {
 			}
 		}
-		return "# Rainbow 4.9.0 User Manual\n\nManual file `doc/user_manual/user_manual.md` is available at:\n\n"
+		return "# Rainbow 4.9.1 User Manual\n\nManual file `doc/user_manual/user_manual.md` is available at:\n\n"
 				+ REMOTE_MANUAL_URL + "\n";
 	}
 

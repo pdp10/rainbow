@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.9.1] - 2026-12-30
+
+### Changed
+- **Live Event Log in Bottom Status Bar**: Updated the bottom status bar in `RainbowFXApp` to display the current tick's concise Event Log entry (`[FLAGS] Running — Decision Reason`, with full hover tooltip if truncated) while stepping or running, while preserving `"Simulation at the initial state"`, `"Simulation completed"`, and deadlock termination messages. Also ensured `status-pill-warn` resets cleanly after priority-boost ticks.
+
+---
+
 ## [4.9.0] - 2026-12-30
 
 ### Changed

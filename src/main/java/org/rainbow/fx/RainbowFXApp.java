@@ -772,9 +772,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		statusPill.getStyleClass().addAll("status-pill", "status-pill-neutral");
 		statusLabel = new Label();
 		statusLabel.setMinWidth(140);
-
-		Region spacer = new Region();
-		HBox.setHgrow(spacer, Priority.ALWAYS);
+		statusLabel.setMaxWidth(Double.MAX_VALUE);
+		HBox.setHgrow(statusLabel, Priority.ALWAYS);
 
 		tickScrubber = new Slider(0, 1, 0);
 		tickScrubber.setPrefWidth(220);
@@ -792,7 +791,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		tickLabel = new Label(Language.getTickWord() + " 0 / 0");
 		tickLabel.setStyle("-fx-font-weight: bold;");
 
-		HBox bar = new HBox(10, statusPill, statusLabel, spacer, tickScrubber, tickLabel);
+		HBox bar = new HBox(10, statusPill, statusLabel, tickScrubber, tickLabel);
 		bar.getStyleClass().add("status-bar");
 		bar.setAlignment(Pos.CENTER_LEFT);
 		return bar;
@@ -1235,6 +1234,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		resourcesGraphPane.updateState(state);
 		simulationTables.updateState(state);
 		updateExplainerBar(state != null ? state.getDecisionReason() : null);
+		int currentTick = (simulation != null) ? simulation.getCurrentTick() : 0;
+		String eventSummary = (eventLogPane != null)
+				? eventLogPane.getEventSummaryForTick(currentTick, state)
+				: (state != null ? state.getDecisionReason() : "");
 		if (state != null && state.isDeadlock()) {
 			runningGraphPane.setStatusText(
 					Language.getDeadlockSimulationTerminated(),
@@ -1244,16 +1247,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			runningGraphPane.setStatusText(
 					Language.getIcppViolation(),
 					"-fx-text-fill: #dc2626; -fx-font-weight: bold;");
-			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
-					"status-pill-danger", Language.getIcppViolation());
+			setStatus(eventSummary, "status-pill-danger", Language.getIcppViolation());
 		} else if (state != null && state.isPriorityInversion()) {
 			runningGraphPane.setStatusText("", null);
-			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
-					"status-pill-warn", Language.getPriorityBoosted());
+			setStatus(eventSummary, "status-pill-warn", Language.getPriorityBoosted());
 		} else {
 			runningGraphPane.setStatusText("", null);
-			setStatus(configuration != null ? configuration.getSchedulingPolicy() : "",
-					"status-pill-neutral", Language.getStatusRunning());
+			setStatus(eventSummary, "status-pill-neutral", Language.getStatusRunning());
 		}
 		updateTickLabel();
 	}
@@ -1760,9 +1760,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void setStatus(String message, String pillClass, String pillText) {
-		statusLabel.setText(message == null ? "" : message);
+		String text = (message == null) ? "" : message;
+		statusLabel.setText(text);
+		statusLabel.setTooltip(text.isBlank() ? null : I18n.tooltip(text));
 		statusPill.setText(pillText == null ? "" : pillText);
-		statusPill.getStyleClass().removeAll("status-pill-neutral", "status-pill-ok", "status-pill-danger");
+		statusPill.getStyleClass().removeAll("status-pill-neutral", "status-pill-ok", "status-pill-warn", "status-pill-danger");
 		statusPill.getStyleClass().add(pillClass);
 	}
 

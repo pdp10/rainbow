@@ -259,6 +259,58 @@ public class EventLogPane extends BorderPane {
 	}
 
 	/**
+	 * Returns a concise single-line Event Log summary for {@code tick} suitable for the main
+	 * window status bar, falling back to {@code state} if the precomputed trace does not contain it.
+	 *
+	 * @param tick  1-based simulation tick
+	 * @param state fallback state snapshot (may be {@code null})
+	 * @return single-line event summary string (never {@code null})
+	 */
+	public String getEventSummaryForTick(int tick, State state) {
+		for (EventRow row : allRows) {
+			if (row.tick() == tick) {
+				return formatEventLine(row.running(), row.flags(), row.reason());
+			}
+		}
+		if (state == null) {
+			return "";
+		}
+		String running = formatRunning(state);
+		StringBuilder flags = new StringBuilder();
+		if (state.isDeadlock()) {
+			appendFlag(flags, "DEADLOCK");
+		}
+		if (state.isCeilingPriorityViolation()) {
+			appendFlag(flags, "ICPP");
+		}
+		if (state.isDeadlineMissed()) {
+			appendFlag(flags, "MISS");
+		}
+		if (state.isPriorityInversion()) {
+			appendFlag(flags, "BOOST");
+		}
+		String reason = state.getDecisionReason().isBlank() ? "" : state.getDecisionReason();
+		return formatEventLine(running, flags.toString(), reason);
+	}
+
+	private static String formatEventLine(String running, String flags, String reason) {
+		StringBuilder sb = new StringBuilder();
+		if (flags != null && !flags.isBlank()) {
+			sb.append('[').append(flags).append("] ");
+		}
+		if (running != null && !running.isBlank()) {
+			sb.append(running);
+		}
+		if (reason != null && !reason.isBlank()) {
+			if (!sb.isEmpty()) {
+				sb.append(" \u2014 ");
+			}
+			sb.append(reason);
+		}
+		return sb.toString();
+	}
+
+	/**
 	 * Highlights the row matching {@code tick} without triggering a seek loop.
 	 *
 	 * @param tick current simulation tick (1-based)
