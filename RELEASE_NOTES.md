@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.4.0] - 2026-12-30
+
+### Added
+- **Consolidated Full Simulation Output Export (YAML v2.0)**: Added `SimulationYamlExporter` (`File → Export → Simulation Results (YAML)...`, `Ctrl+Shift+E`, and CLI `--format yaml`) plus JSON Schema `schemas/rainbow-simulation-output.schema.json`, exporting the embedded input configuration, summary KPIs, per-process metrics, active priorities, and full tick-by-tick execution trace into a single interoperable YAML file.
+- **Searchable Example Browser, Welcome Screen & Open Recent**: Added `ExampleBrowserDialog` (`Ctrl+Shift+O`) with live search and suite filtering across all 72 YAML scenarios (displaying metadata titles, descriptions, policies, protocols, and core counts), a modern Welcome card with quick-launch featured scenarios when no file is open, and persisted `File → Open Recent` history.
+- **Dockable Event Trace (`EventLogPane`)**: Added a filterable, searchable tick-by-tick event log (`All`, `Switches`, `Boosts`, `Deadlines`, `Alerts`) docked in the workspace with click-to-seek navigation and active-tick synchronization.
+- **Side-by-Side Visual Gantt Diff & Apply Selected (`ComparePoliciesDialog`)**: Added one-click **Apply Selected** (or double-click row) to apply any benchmarked policy/protocol/SMP variant directly to the workspace, plus a **Visual Gantt Diff (A vs. B)** tab with synchronized tick scrubbing and delta KPI bar.
+- **Active Priority Over Time Chart & Cross-View Process Highlighting**: Added an `Active Priority Over Time` line-chart tab inside `StatisticsPane` visualizing dynamic priority boosts/decay across ticks, plus click-to-highlight process synchronization across Gantt lanes, RAG nodes/edges, and simulation tables (`Esc` to clear).
+- **Quick Quantum & Context-Switch Controls, Keyboard Shortcuts & YAML Inspector**: Added live `Quantum` (auto-enabled for time-sharing/Python policies) and `Context Switch Cost` spinners to the Quick Policy toolbar, a `Help → Keyboard Shortcuts` (`F1`) reference dialog, and a read-only **YAML Source** tab with one-click *Copy YAML* in `SummaryDialog`.
+
+### Changed
+- **Consolidated `File → Export` Submenu**: Grouped `Simulation Results (YAML)...` (primary), `Save Gantt Snapshot (png)`, `Export Statistics (csv)`, and `Export (md)` cleanly under `File → Export`, localized across all 24 languages.
+
+---
+
 ## [4.3.1] - 2026-12-30
 
 ### Added

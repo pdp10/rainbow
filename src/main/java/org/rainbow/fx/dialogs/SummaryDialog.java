@@ -5,6 +5,8 @@ import java.util.List;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -12,8 +14,13 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import org.rainbow.data.Access;
@@ -23,6 +30,7 @@ import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.language.Language;
 
 /**
@@ -151,10 +159,33 @@ public class SummaryDialog extends Dialog<Void> {
 		accTable.getColumns().addAll(aProc, aRes, aReq, aDur, aMode);
 		accTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
+		String yamlSource = new ConfigurationFileService().toYamlString(conf);
+		TextArea yamlArea = new TextArea(yamlSource);
+		yamlArea.setEditable(false);
+		yamlArea.setStyle("-fx-font-family: 'Monospaced'; -fx-font-size: 12px;");
+		VBox.setVgrow(yamlArea, Priority.ALWAYS);
+
+		Label copiedHint = new Label();
+		copiedHint.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 11px;");
+		Button copyYamlBtn = new Button(Language.getCopyYaml());
+		copyYamlBtn.setOnAction(e -> {
+			ClipboardContent content = new ClipboardContent();
+			content.putString(yamlSource);
+			Clipboard.getSystemClipboard().setContent(content);
+			copiedHint.setText("Copied!");
+		});
+		Region yamlSpacer = new Region();
+		HBox.setHgrow(yamlSpacer, Priority.ALWAYS);
+		HBox yamlBar = new HBox(8, copiedHint, yamlSpacer, copyYamlBtn);
+		yamlBar.setAlignment(Pos.CENTER_RIGHT);
+		VBox yamlBox = new VBox(8, yamlBar, yamlArea);
+		yamlBox.setPadding(new Insets(8));
+
 		TabPane tabs = new TabPane(
 				new Tab(Language.getProcesses(), procTable),
 				new Tab(Language.getResources(), resTable),
-				new Tab(Language.getAccessesToResources(), accTable));
+				new Tab(Language.getAccessesToResources(), accTable),
+				new Tab(Language.getYamlSource(), yamlBox));
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 
 		VBox root = new VBox(12, header, tabs);

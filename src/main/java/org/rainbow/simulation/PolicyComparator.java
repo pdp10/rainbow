@@ -167,6 +167,79 @@ public final class PolicyComparator {
 		return results;
 	}
 
+	/**
+	 * Reconstructs the {@link Configuration} corresponding to a benchmark {@code variantLabel}
+	 * produced by {@link #evaluateVariants(Configuration, ComparisonMode)}.
+	 *
+	 * @param base         baseline configuration
+	 * @param mode         benchmark dimension
+	 * @param variantLabel variant display label from {@link ComparisonResult#variant()}
+	 * @return cloned configuration representing that variant, or {@code null} if unrecognized
+	 */
+	public static Configuration buildVariantConfiguration(
+			Configuration base, ComparisonMode mode, String variantLabel) {
+		if (base == null || mode == null || variantLabel == null || variantLabel.isBlank()) {
+			return null;
+		}
+		return switch (mode) {
+		case CPU_POLICIES -> {
+			if (base.hasPythonPolicy()) {
+				String pyLabel = base.getPythonPolicyLabel().isEmpty()
+						? SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName()
+						: "Python: " + base.getPythonPolicyLabel();
+				if (pyLabel.equals(variantLabel)) {
+					yield base.copyWith(
+							SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName(),
+							base.getAssignmentPolicy(),
+							base.getConcurrencyProtocol(),
+							base.getCpuCores());
+				}
+			}
+			for (SchedulingPolicyType type : SchedulingPolicyType.values()) {
+				if (type.isUserSelectable() && type.getDisplayName().equals(variantLabel)) {
+					ConcurrencyProtocol proto = base.getConcurrencyProtocol();
+					if (proto == ConcurrencyProtocol.ICPP && !type.isIcppSupported()) {
+						proto = ConcurrencyProtocol.NONE;
+					}
+					yield base.copyWith(
+							type.getDisplayName(), base.getAssignmentPolicy(), proto, base.getCpuCores());
+				}
+			}
+			yield null;
+		}
+		case ASSIGNMENT_POLICIES -> {
+			for (AssignmentPolicyType type : AssignmentPolicyType.values()) {
+				if (type.getDisplayName().equals(variantLabel)) {
+					yield base.copyWith(
+							base.getSchedulingPolicy(), type.getDisplayName(),
+							base.getConcurrencyProtocol(), base.getCpuCores());
+				}
+			}
+			yield null;
+		}
+		case LOCK_PROTOCOLS -> {
+			for (ConcurrencyProtocol proto : ConcurrencyProtocol.values()) {
+				if (proto.getDisplayName().equals(variantLabel)) {
+					yield base.copyWith(
+							base.getSchedulingPolicy(), base.getAssignmentPolicy(), proto, base.getCpuCores());
+				}
+			}
+			yield null;
+		}
+		case SMP_SCALING -> {
+			for (int cores : new int[] { 1, 2, 4, 8 }) {
+				String label = cores + (cores == 1 ? " Core" : " Cores");
+				if (label.equals(variantLabel)) {
+					yield base.copyWith(
+							base.getSchedulingPolicy(), base.getAssignmentPolicy(),
+							base.getConcurrencyProtocol(), cores);
+				}
+			}
+			yield null;
+		}
+		};
+	}
+
 	private static ComparisonResult runVariant(String label, Configuration cfg) {
 		Simulation sim = new Simulation(cfg, null);
 		sim.end();

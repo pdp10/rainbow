@@ -30,6 +30,7 @@ import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.io.ConfigurationFileService;
+import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 import org.rainbow.simulation.Evolution;
@@ -339,6 +340,9 @@ public final class RainbowCli {
 				? (100.0 * totalCpuBusy) / (ticks * Math.max(1, cfg.getCpuCores()))
 				: 0.0;
 
+		if ("yaml".equals(format) || "yml".equals(format)) {
+			return SimulationYamlExporter.toYamlString(cfg);
+		}
 		if ("csv".equals(format)) {
 			return singleRunToCsv(stats);
 		}
@@ -586,7 +590,7 @@ public final class RainbowCli {
 		out.println("  --headless [file]          Run in headless mode without JavaFX UI");
 		out.println("  --input, -i <file | ->     Input YAML file (or '-' to read YAML from stdin)");
 		out.println("  --compare <mode>           Benchmark variants: cpu | assignment | protocols | smp");
-		out.println("  --format, -f <fmt>         Output format: json (default) | csv | markdown");
+		out.println("  --format, -f <fmt>         Output format: json (default) | yaml | csv | markdown");
 		out.println("  --scheduling <name>        Override CPU scheduling policy");
 		out.println("  --assignment <name>        Override resource assignment policy");
 		out.println("  --protocol <token>         Override lock protocol (NONE, ICPP, PRIORITY_INHERITANCE, WINDOWS_AUTOBOOST, SRP, NPCS)");

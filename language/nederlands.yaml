@@ -186,3 +186,14 @@ words:
   migrationCost: Migratiekosten
   cpuAffinity: CPU-affiniteit
   exportMarkdownShort: Markdown exporteren
+  eventLog: "Gebeurtenislogboek"
+  priorityChartTitle: "Actieve Prioriteit in de Tijd"
+  browseExamples: "Voorbeelden Bladeren..."
+  openRecent: "Recent Geopend"
+  exportMenu: "Exporteren"
+  exportYamlOutput: "Simulatieresultaten (YAML)..."
+  keyboardShortcuts: "Sneltoetsen"
+  yamlSource: "YAML-bron"
+  copyYaml: "YAML Kopiëren"
+  applySelected: "Selectie Toepassen"
+  visualGanttDiff: "Visuele Gantt-vergelijking (A vs. B)"

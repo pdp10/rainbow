@@ -76,6 +76,16 @@ class RainbowCliTest {
 				"--compare", "smp", "--format", "csv");
 		assertEquals(0, cmpCsv.exitCode(), cmpCsv.stderr());
 		assertTrue(cmpCsv.stdout().contains("Variant,Ticks,Deadlock"));
+
+		CliOutput fullYaml = invoke(null,
+				"--headless", "examples/realtime-nasa_mars_pathfinder_rms_pi.yaml",
+				"--format", "yaml");
+		assertEquals(0, fullYaml.exitCode(), fullYaml.stderr());
+		assertTrue(fullYaml.stdout().contains("kind: simulation_output"));
+		assertTrue(fullYaml.stdout().contains("configuration:"));
+		assertTrue(fullYaml.stdout().contains("summary:"));
+		assertTrue(fullYaml.stdout().contains("processes:"));
+		assertTrue(fullYaml.stdout().contains("timeline:"));
 	}
 
 	@Test

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -77,6 +78,8 @@ public class SimulationTables {
 
 	private List<SimulatedProcess> configuredProcesses = new ArrayList<SimulatedProcess>();
 	private List<Resource> configuredResources = new ArrayList<Resource>();
+	private Consumer<String> onProcessSelected;
+	private boolean syncingSelection = false;
 
 	/**
 	 * Initializes all four independent {@link TableView} components and their columns.
@@ -86,6 +89,54 @@ public class SimulationTables {
 		setupProcessTable(readyTable, false);
 		setupProcessTable(terminatedTable, false);
 		setupResourcesTable();
+		wireProcessSelection(processesTable);
+		wireProcessSelection(readyTable);
+		wireProcessSelection(terminatedTable);
+	}
+
+	private void wireProcessSelection(TableView<ProcessRow> table) {
+		table.setOnMouseClicked(ev -> {
+			if (syncingSelection || onProcessSelected == null) {
+				return;
+			}
+			ProcessRow sel = table.getSelectionModel().getSelectedItem();
+			if (sel != null) {
+				onProcessSelected.accept(sel.name);
+			}
+		});
+	}
+
+	/**
+	 * Registers a callback invoked when the user clicks a process row in any process table.
+	 *
+	 * @param listener process selection handler
+	 */
+	public void setOnProcessSelected(Consumer<String> listener) {
+		this.onProcessSelected = listener;
+	}
+
+	/**
+	 * Synchronizes row selection in the Processes table to match {@code processName}.
+	 *
+	 * @param processName highlighted process name, or {@code null} to clear selection
+	 */
+	public void setHighlightedProcess(String processName) {
+		syncingSelection = true;
+		try {
+			if (processName == null || processName.isBlank()) {
+				processesTable.getSelectionModel().clearSelection();
+				return;
+			}
+			for (int i = 0; i < processesTable.getItems().size(); i++) {
+				if (processName.equals(processesTable.getItems().get(i).name)) {
+					processesTable.getSelectionModel().select(i);
+					return;
+				}
+			}
+			processesTable.getSelectionModel().clearSelection();
+		} finally {
+			syncingSelection = false;
+		}
 	}
 
 	/**

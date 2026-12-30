@@ -24,7 +24,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -45,7 +47,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.3.1";
+	public static final String APPLICATION_VERSION = "4.4.0";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -697,5 +699,66 @@ public final class RainbowConfig {
 
 	static String getLastErrorField() {
 		return lastErrorField;
+	}
+
+	private static final int MAX_RECENT_FILES = 8;
+
+	/**
+	 * Returns recently opened or saved scenario file paths (newest first), filtered to files
+	 * that still exist on disk.
+	 *
+	 * @return list of existing recent scenario paths (at most 8 entries)
+	 */
+	public static List<Path> getRecentFiles() {
+		Path store = getUserConfigDirectory().resolve("recent.txt");
+		List<Path> result = new ArrayList<Path>();
+		if (!Files.isRegularFile(store)) {
+			return result;
+		}
+		try {
+			for (String line : Files.readAllLines(store, StandardCharsets.UTF_8)) {
+				String trimmed = line.trim();
+				if (trimmed.isEmpty()) {
+					continue;
+				}
+				Path p = Paths.get(trimmed);
+				if (Files.isRegularFile(p) && !result.contains(p)) {
+					result.add(p);
+					if (result.size() >= MAX_RECENT_FILES) {
+						break;
+					}
+				}
+			}
+		} catch (IOException ex) {
+			LOG.log(System.Logger.Level.DEBUG, "Unable to read recent files list: {0}", ex.getMessage());
+		}
+		return result;
+	}
+
+	/**
+	 * Prepends {@code file} to the persisted recent scenarios list under {@code ~/.config/rainbow/recent.txt}.
+	 *
+	 * @param file scenario YAML path to record
+	 */
+	public static void addRecentFile(Path file) {
+		if (file == null) {
+			return;
+		}
+		Path abs = file.toAbsolutePath().normalize();
+		List<Path> current = getRecentFiles();
+		List<String> updated = new ArrayList<String>(MAX_RECENT_FILES);
+		updated.add(abs.toString());
+		for (Path p : current) {
+			if (!p.equals(abs) && updated.size() < MAX_RECENT_FILES) {
+				updated.add(p.toString());
+			}
+		}
+		Path store = getUserConfigDirectory().resolve("recent.txt");
+		try {
+			Files.createDirectories(store.getParent());
+			Files.write(store, updated, StandardCharsets.UTF_8);
+		} catch (IOException ex) {
+			LOG.log(System.Logger.Level.DEBUG, "Unable to save recent files list: {0}", ex.getMessage());
+		}
 	}
 }

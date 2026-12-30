@@ -186,3 +186,14 @@ words:
   migrationCost: Κόστος μετεγκατάστασης
   cpuAffinity: Συνάφεια CPU
   exportMarkdownShort: Εξαγωγή Markdown
+  eventLog: "Αρχείο Συμβάντων"
+  priorityChartTitle: "Ενεργή Προτεραιότητα στον Χρόνο"
+  browseExamples: "Περιήγηση Παραδειγμάτων..."
+  openRecent: "Πρόσφατα Αρχεία"
+  exportMenu: "Εξαγωγή"
+  exportYamlOutput: "Αποτελέσματα Προσομοίωσης (YAML)..."
+  keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
+  yamlSource: "Πηγαίος Κώδικας YAML"
+  copyYaml: "Αντιγραφή YAML"
+  applySelected: "Εφαρμογή Επιλεγμένου"
+  visualGanttDiff: "Οπτική Σύγκριση Gantt (A vs. B)"

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -46,6 +47,8 @@ public class ResourcesGraphPane extends BorderPane {
 	private List<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
 	private State currentState;
 	private boolean darkMode = false;
+	private String highlightedProcessName = null;
+	private Consumer<String> onProcessSelected;
 
 	/**
 	 * Creates the Resource Allocation Graph pane with legend and scrollable canvas.
@@ -102,6 +105,25 @@ public class ResourcesGraphPane extends BorderPane {
 	 */
 	public void updateState(State state) {
 		this.currentState = state;
+		rebuild();
+	}
+
+	/**
+	 * Registers a callback invoked when the user clicks a process card in the RAG diagram.
+	 *
+	 * @param listener process selection handler
+	 */
+	public void setOnProcessSelected(Consumer<String> listener) {
+		this.onProcessSelected = listener;
+	}
+
+	/**
+	 * Highlights edges and node card for {@code processName}, dimming unrelated edges.
+	 *
+	 * @param processName process name to highlight, or {@code null} to clear
+	 */
+	public void setHighlightedProcess(String processName) {
+		this.highlightedProcessName = (processName != null && !processName.isBlank()) ? processName : null;
 		rebuild();
 	}
 
@@ -182,9 +204,20 @@ public class ResourcesGraphPane extends BorderPane {
 			node.setLayoutX(x);
 			node.setLayoutY(bottomY);
 			node.getStyleClass().add("rag-process-card");
-			node.setStyle(cycles.cycleNodes().contains("P:" + p.getName())
-					? "-fx-border-color: #dc2626; -fx-border-width: 2.5;"
-					: "");
+			boolean isCycleNode = cycles.cycleNodes().contains("P:" + p.getName());
+			boolean isHighlighted = highlightedProcessName != null && highlightedProcessName.equals(p.getName());
+			if (isCycleNode) {
+				node.setStyle("-fx-border-color: #dc2626; -fx-border-width: 2.5;");
+			} else if (isHighlighted) {
+				node.setStyle("-fx-border-color: #2563eb; -fx-border-width: 2.5;");
+			} else if (highlightedProcessName != null) {
+				node.setOpacity(0.45);
+			}
+			node.setOnMouseClicked(ev -> {
+				if (onProcessSelected != null) {
+					onProcessSelected.accept(p.getName());
+				}
+			});
 
 			Label title = new Label(p.getName());
 			title.setStyle("-fx-font-weight: bold;");
@@ -240,6 +273,9 @@ public class ResourcesGraphPane extends BorderPane {
 									: (mode == AccessMode.SHARED ? sharedColor : allocColor);
 							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2,
 									edgeColor, false, inCycle ? 3.2 : 2.0);
+							if (highlightedProcessName != null && !highlightedProcessName.equals(p.getName())) {
+								arrow.setOpacity(0.22);
+							}
 							Tooltip.install(arrow, new Tooltip(
 									ra.getResource().getName() + " \u2192 " + p.getName()
 											+ " (" + mode.getToken()
@@ -270,6 +306,9 @@ public class ResourcesGraphPane extends BorderPane {
 							Color edgeColor = inCycle ? Color.web("#dc2626") : reqColor;
 							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2,
 									edgeColor, true, inCycle ? 3.2 : 2.0);
+							if (highlightedProcessName != null && !highlightedProcessName.equals(p.getName())) {
+								arrow.setOpacity(0.22);
+							}
 							Tooltip.install(arrow, new Tooltip(
 									p.getName() + " \u2192 " + ra.getResource().getName()
 											+ " (" + mode.getToken() + ", "

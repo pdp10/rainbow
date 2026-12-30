@@ -186,3 +186,14 @@ words:
   migrationCost: Biaya Migrasi
   cpuAffinity: Afinitas CPU
   exportMarkdownShort: Ekspor Markdown
+  eventLog: "Log Kejadian"
+  priorityChartTitle: "Prioritas Aktif Seiring Waktu"
+  browseExamples: "Jelajahi Contoh..."
+  openRecent: "Buka Terbaru"
+  exportMenu: "Ekspor"
+  exportYamlOutput: "Hasil Simulasi (YAML)..."
+  keyboardShortcuts: "Pintasan Keyboard"
+  yamlSource: "Sumber YAML"
+  copyYaml: "Salin YAML"
+  applySelected: "Terapkan Pilihan"
+  visualGanttDiff: "Perbandingan Visual Gantt (A vs. B)"

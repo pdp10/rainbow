@@ -427,6 +427,17 @@ public final class Language {
 		words.put("contextSwitchCost", "Context Switch Cost");
 		words.put("migrationCost", "Migration Cost");
 		words.put("cpuAffinity", "CPU Affinity");
+		words.put("eventLog", "Event Log");
+		words.put("priorityChartTitle", "Active Priority Over Time");
+		words.put("browseExamples", "Browse Examples...");
+		words.put("openRecent", "Open Recent");
+		words.put("exportMenu", "Export");
+		words.put("exportYamlOutput", "Simulation Results (YAML)...");
+		words.put("keyboardShortcuts", "Keyboard Shortcuts");
+		words.put("yamlSource", "YAML Source");
+		words.put("copyYaml", "Copy YAML");
+		words.put("applySelected", "Apply Selected");
+		words.put("visualGanttDiff", "Visual Gantt Diff (A vs. B)");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -987,4 +998,37 @@ public final class Language {
 	/** Returns localized CPU affinity core mask field label.
 	 * @return localized text */
 	public static String getCpuAffinity() { return word("cpuAffinity"); }
+	/** Returns localized Event Log view label.
+	 * @return localized text */
+	public static String getEventLog() { return word("eventLog"); }
+	/** Returns localized Active Priority Over Time chart title.
+	 * @return localized text */
+	public static String getPriorityChartTitle() { return word("priorityChartTitle"); }
+	/** Returns localized Browse Examples dialog menu label.
+	 * @return localized text */
+	public static String getBrowseExamples() { return word("browseExamples"); }
+	/** Returns localized Open Recent submenu label.
+	 * @return localized text */
+	public static String getOpenRecent() { return word("openRecent"); }
+	/** Returns localized Export submenu label.
+	 * @return localized text */
+	public static String getExportMenu() { return word("exportMenu"); }
+	/** Returns localized full YAML simulation output export label.
+	 * @return localized text */
+	public static String getExportYamlOutput() { return word("exportYamlOutput"); }
+	/** Returns localized Keyboard Shortcuts menu and dialog title.
+	 * @return localized text */
+	public static String getKeyboardShortcuts() { return word("keyboardShortcuts"); }
+	/** Returns localized YAML Source tab label.
+	 * @return localized text */
+	public static String getYamlSource() { return word("yamlSource"); }
+	/** Returns localized Copy YAML button label.
+	 * @return localized text */
+	public static String getCopyYaml() { return word("copyYaml"); }
+	/** Returns localized Apply Selected button label.
+	 * @return localized text */
+	public static String getApplySelected() { return word("applySelected"); }
+	/** Returns localized Visual Gantt Diff tab label.
+	 * @return localized text */
+	public static String getVisualGanttDiff() { return word("visualGanttDiff"); }
 }

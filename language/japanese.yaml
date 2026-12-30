@@ -186,3 +186,14 @@ words:
   migrationCost: マイグレーションコスト
   cpuAffinity: CPU アフィニティ
   exportMarkdownShort: Markdown 出力
+  eventLog: "イベントログ"
+  priorityChartTitle: "アクティブ優先度の推移"
+  browseExamples: "サンプルを参照..."
+  openRecent: "最近使ったファイル"
+  exportMenu: "エクスポート"
+  exportYamlOutput: "シミュレーション結果 (YAML)..."
+  keyboardShortcuts: "キーボードショートカット"
+  yamlSource: "YAML ソース"
+  copyYaml: "YAML をコピー"
+  applySelected: "選択を適用"
+  visualGanttDiff: "ガント比較 (A 対 B)"

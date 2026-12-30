@@ -186,3 +186,14 @@ words:
   migrationCost: هزینه مهاجرت
   cpuAffinity: وابستگی CPU
   exportMarkdownShort: خروجی Markdown
+  eventLog: "گزارش رویدادها"
+  priorityChartTitle: "اولویت فعال در طول زمان"
+  browseExamples: "مرور نمونه‌ها..."
+  openRecent: "باز کردن موارد اخیر"
+  exportMenu: "خروجی گرفتن"
+  exportYamlOutput: "نتایج شبیه‌سازی (YAML)..."
+  keyboardShortcuts: "میانبرهای صفحه‌کلید"
+  yamlSource: "کد YAML"
+  copyYaml: "کپی YAML"
+  applySelected: "اعمال انتخاب‌شده"
+  visualGanttDiff: "مقایسه گانت (A و B)"

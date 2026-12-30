@@ -186,3 +186,14 @@ words:
   migrationCost: تكلفة الترحيل
   cpuAffinity: تخصيص المعالجات
   exportMarkdownShort: تصدير Markdown
+  eventLog: "سجل الأحداث"
+  priorityChartTitle: "الأولوية النشطة عبر الزمن"
+  browseExamples: "تصفح الأمثلة..."
+  openRecent: "فتح الملفات الأخيرة"
+  exportMenu: "تصدير"
+  exportYamlOutput: "نتائج المحاكاة (YAML)..."
+  keyboardShortcuts: "اختصارات لوحة المفاتيح"
+  yamlSource: "مصدر YAML"
+  copyYaml: "نسخ YAML"
+  applySelected: "تطبيق المحدد"
+  visualGanttDiff: "مقارنة مخطط جانت (A و B)"

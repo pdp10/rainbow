@@ -383,6 +383,27 @@ public class ConfigurationFileService {
 	 * @throws IllegalArgumentException if {@code configuration} is {@code null}
 	 */
 	public String toYamlString(Configuration configuration) {
+		Map<String, Object> root = toYamlMap(configuration);
+		DumperOptions dumperOptions = new DumperOptions();
+		dumperOptions.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
+		dumperOptions.setPrettyFlow(true);
+		dumperOptions.setIndent(2);
+		dumperOptions.setIndicatorIndent(2);
+		dumperOptions.setIndentWithIndicator(true);
+		dumperOptions.setSplitLines(false);
+		Yaml yaml = new Yaml(dumperOptions);
+		return yaml.dump(root);
+	}
+
+	/**
+	 * Converts a {@link Configuration} into a schema-compliant ordered map suitable for
+	 * standalone YAML serialization or embedding inside a simulation output report.
+	 *
+	 * @param configuration configuration to convert
+	 * @return ordered key-value map representing the v2.0 configuration
+	 * @throws IllegalArgumentException if {@code configuration} is {@code null}
+	 */
+	public Map<String, Object> toYamlMap(Configuration configuration) {
 		if (configuration == null) {
 			throw new IllegalArgumentException("configuration must not be null");
 		}
@@ -477,16 +498,7 @@ public class ConfigurationFileService {
 			}
 		}
 		root.put("accesses", accessList);
-
-		DumperOptions dumperOptions = new DumperOptions();
-		dumperOptions.setDefaultFlowStyle(DumperOptions.FlowStyle.BLOCK);
-		dumperOptions.setPrettyFlow(true);
-		dumperOptions.setIndent(2);
-		dumperOptions.setIndicatorIndent(2);
-		dumperOptions.setIndentWithIndicator(true);
-		dumperOptions.setSplitLines(false);
-		Yaml yaml = new Yaml(dumperOptions);
-		return yaml.dump(root);
+		return root;
 	}
 
 	/**
@@ -504,7 +516,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.3.1 Configuration\n");
+			output.write("# Rainbow 4.4.0 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}

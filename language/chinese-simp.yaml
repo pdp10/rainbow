@@ -186,3 +186,14 @@ words:
   migrationCost: 跨核迁移开销
   cpuAffinity: CPU 亲和性
   exportMarkdownShort: 导出 Markdown
+  eventLog: "事件日志"
+  priorityChartTitle: "活动优先级随时间变化"
+  browseExamples: "浏览示例..."
+  openRecent: "最近打开"
+  exportMenu: "导出"
+  exportYamlOutput: "模拟结果 (YAML)..."
+  keyboardShortcuts: "键盘快捷键"
+  yamlSource: "YAML 源码"
+  copyYaml: "复制 YAML"
+  applySelected: "应用所选"
+  visualGanttDiff: "甘特图对比 (A 与 B)"

@@ -1,0 +1,291 @@
+package org.rainbow.fx.views;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.IntConsumer;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
+import org.rainbow.fx.util.I18n;
+import org.rainbow.language.Language;
+
+/**
+ * Dockable tick-by-tick simulation event trace displaying running processes,
+ * scheduler decision reasons, and alert flags with filtering and click-to-seek navigation.
+ */
+public class EventLogPane extends BorderPane {
+
+	/** Immutable trace row representing a single simulation tick. */
+	public record EventRow(
+			int tick,
+			String running,
+			String flags,
+			String reason,
+			boolean contextSwitch,
+			boolean priorityBoost,
+			boolean icppViolation,
+			boolean deadlineMiss,
+			boolean deadlock) {
+	}
+
+	private enum TraceFilter {
+		ALL("All Ticks"),
+		SWITCHES("Dispatches & Switches"),
+		BOOSTS("Priority Boosts"),
+		DEADLINES("Deadline Misses"),
+		ALERTS("Alerts (ICPP / Deadlock)");
+
+		private final String label;
+
+		TraceFilter(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String toString() {
+			return label;
+		}
+	}
+
+	private final ComboBox<TraceFilter> filterCombo = new ComboBox<TraceFilter>();
+	private final TextField searchField = new TextField();
+	private final Label countLabel = new Label("0");
+	private final TableView<EventRow> table = new TableView<EventRow>();
+
+	private final List<EventRow> allRows = new ArrayList<EventRow>();
+	private IntConsumer onTickSelected;
+	private boolean syncingSelection = false;
+
+	/**
+	 * Creates the Event Trace dockable view with filter controls and click-to-seek table.
+	 */
+	@SuppressWarnings("unchecked")
+	public EventLogPane() {
+		setPadding(new Insets(6));
+
+		filterCombo.getItems().setAll(TraceFilter.values());
+		filterCombo.setValue(TraceFilter.ALL);
+		filterCombo.setPrefWidth(175);
+		filterCombo.valueProperty().addListener((obs, o, n) -> applyFilter());
+
+		searchField.setPromptText("Filter process or reason...");
+		HBox.setHgrow(searchField, Priority.ALWAYS);
+		searchField.textProperty().addListener((obs, o, n) -> applyFilter());
+
+		countLabel.setStyle("-fx-font-size: 11px; -fx-opacity: 0.75;");
+
+		HBox toolbar = new HBox(8, filterCombo, searchField, countLabel);
+		toolbar.setAlignment(Pos.CENTER_LEFT);
+		toolbar.setPadding(new Insets(0, 0, 6, 0));
+		setTop(toolbar);
+
+		TableColumn<EventRow, String> cTick = new TableColumn<EventRow, String>();
+		I18n.bind(cTick.textProperty(), Language::getTickWord);
+		cTick.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().tick())));
+		cTick.setPrefWidth(56);
+		cTick.setMaxWidth(72);
+
+		TableColumn<EventRow, String> cRunning = new TableColumn<EventRow, String>();
+		I18n.bind(cRunning.textProperty(), Language::getExecutingState);
+		cRunning.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().running()));
+		cRunning.setPrefWidth(135);
+
+		TableColumn<EventRow, String> cFlags = new TableColumn<EventRow, String>();
+		I18n.bind(cFlags.textProperty(), Language::getState);
+		cFlags.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().flags()));
+		cFlags.setPrefWidth(115);
+		cFlags.setCellFactory(col -> new TableCell<EventRow, String>() {
+			@Override
+			protected void updateItem(String item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null || item.isEmpty()) {
+					setText(null);
+					setStyle("");
+					return;
+				}
+				setText(item);
+				if (item.contains("DEADLOCK") || item.contains("ICPP") || item.contains("MISS")) {
+					setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
+				} else if (item.contains("BOOST")) {
+					setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold;");
+				} else {
+					setStyle("");
+				}
+			}
+		});
+
+		TableColumn<EventRow, String> cReason = new TableColumn<EventRow, String>();
+		I18n.bind(cReason.textProperty(), Language::getEventLog);
+		cReason.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().reason()));
+
+		table.getColumns().addAll(cTick, cRunning, cFlags, cReason);
+		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+		table.getSelectionModel().selectedItemProperty().addListener((obs, oldRow, newRow) -> {
+			if (!syncingSelection && newRow != null && onTickSelected != null) {
+				onTickSelected.accept(newRow.tick());
+			}
+		});
+		setCenter(table);
+	}
+
+	/**
+	 * Registers a callback invoked when the user clicks an event row to seek to that tick.
+	 *
+	 * @param listener tick seek handler (1-based simulation tick index)
+	 */
+	public void setOnTickSelected(IntConsumer listener) {
+		this.onTickSelected = listener;
+	}
+
+	/**
+	 * Clears all recorded trace rows.
+	 */
+	public void clear() {
+		allRows.clear();
+		table.getItems().clear();
+		countLabel.setText("0");
+	}
+
+	/**
+	 * Rebuilds the event trace from the precomputed full list of per-tick states.
+	 *
+	 * @param states per-tick state snapshots ({@code index 0} = tick 1)
+	 */
+	public void setFullTrace(List<State> states) {
+		allRows.clear();
+		if (states != null) {
+			String prevRunning = "";
+			for (int i = 0; i < states.size(); i++) {
+				State s = states.get(i);
+				if (s == null) {
+					continue;
+				}
+				String running = formatRunning(s);
+				boolean sw = (i == 0) || !running.equals(prevRunning);
+				prevRunning = running;
+
+				StringBuilder flags = new StringBuilder();
+				if (s.isDeadlock()) {
+					appendFlag(flags, "DEADLOCK");
+				}
+				if (s.isCeilingPriorityViolation()) {
+					appendFlag(flags, "ICPP");
+				}
+				if (s.isDeadlineMissed()) {
+					appendFlag(flags, "MISS");
+				}
+				if (s.isPriorityInversion()) {
+					appendFlag(flags, "BOOST");
+				}
+				String reason = s.getDecisionReason().isBlank()
+						? (sw ? "Dispatched " + running : "Continuing " + running)
+						: s.getDecisionReason();
+				allRows.add(new EventRow(
+						i + 1,
+						running,
+						flags.toString(),
+						reason,
+						sw,
+						s.isPriorityInversion(),
+						s.isCeilingPriorityViolation(),
+						s.isDeadlineMissed(),
+						s.isDeadlock()));
+			}
+		}
+		applyFilter();
+	}
+
+	/**
+	 * Highlights the row matching {@code tick} without triggering a seek loop.
+	 *
+	 * @param tick current simulation tick (1-based)
+	 */
+	public void highlightTick(int tick) {
+		if (syncingSelection) {
+			return;
+		}
+		syncingSelection = true;
+		try {
+			List<EventRow> visible = table.getItems();
+			for (int i = 0; i < visible.size(); i++) {
+				if (visible.get(i).tick() == tick) {
+					table.getSelectionModel().select(i);
+					table.scrollTo(Math.max(0, i - 2));
+					return;
+				}
+			}
+			table.getSelectionModel().clearSelection();
+		} finally {
+			syncingSelection = false;
+		}
+	}
+
+	private void applyFilter() {
+		TraceFilter mode = (filterCombo.getValue() != null) ? filterCombo.getValue() : TraceFilter.ALL;
+		String query = (searchField.getText() != null) ? searchField.getText().trim().toLowerCase(Locale.ROOT) : "";
+		List<EventRow> filtered = new ArrayList<EventRow>();
+		for (EventRow row : allRows) {
+			boolean matchMode = switch (mode) {
+			case ALL -> true;
+			case SWITCHES -> row.contextSwitch();
+			case BOOSTS -> row.priorityBoost();
+			case DEADLINES -> row.deadlineMiss();
+			case ALERTS -> row.icppViolation() || row.deadlock();
+			};
+			if (!matchMode) {
+				continue;
+			}
+			if (!query.isEmpty()) {
+				String hay = (row.running() + " " + row.flags() + " " + row.reason()).toLowerCase(Locale.ROOT);
+				if (!hay.contains(query)) {
+					continue;
+				}
+			}
+			filtered.add(row);
+		}
+		syncingSelection = true;
+		try {
+			table.setItems(FXCollections.observableArrayList(filtered));
+		} finally {
+			syncingSelection = false;
+		}
+		countLabel.setText(filtered.size() + " / " + allRows.size());
+	}
+
+	private static String formatRunning(State s) {
+		List<SimulatedProcess> cores = s.getRunningProcesses();
+		if (cores != null && cores.size() > 1) {
+			StringBuilder sb = new StringBuilder();
+			for (int c = 0; c < cores.size(); c++) {
+				if (c > 0) {
+					sb.append(" | ");
+				}
+				SimulatedProcess p = cores.get(c);
+				sb.append("C").append(c).append(":").append(p != null ? p.getName() : "idle");
+			}
+			return sb.toString();
+		}
+		SimulatedProcess r = s.getRunning();
+		return (r != null) ? r.getName() : "(idle)";
+	}
+
+	private static void appendFlag(StringBuilder sb, String tag) {
+		if (!sb.isEmpty()) {
+			sb.append(' ');
+		}
+		sb.append(tag);
+	}
+}

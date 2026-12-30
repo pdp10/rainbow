@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-simulation-output.schema.json",
+  "title": "Rainbow 4.4.0 Simulation Output Report",
+  "description": "Self-contained YAML/JSON export consolidating the input Rainbow configuration, aggregate simulation KPIs, per-process metrics, and full tick-by-tick execution trace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "kind",
+    "generatedBy",
+    "generatedAt",
+    "configuration",
+    "summary",
+    "processes",
+    "timeline"
+  ],
+  "properties": {
+    "version": {
+      "const": "2.0"
+    },
+    "kind": {
+      "const": "simulation_output"
+    },
+    "generatedBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "configuration": {
+      "type": "object",
+      "description": "Embedded Rainbow v2.0 input configuration."
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticks",
+        "deadlock",
+        "throughputPercent",
+        "cpuUsagePercent",
+        "averageWaitingTime",
+        "averageResponseTime",
+        "averageTurnaroundTime",
+        "deadlinesMet",
+        "deadlinesTotal",
+        "priorityBoostTicks",
+        "icppViolationTicks",
+        "deadlineMissTicks"
+      ],
+      "properties": {
+        "ticks": { "type": "integer", "minimum": 0 },
+        "deadlock": { "type": "boolean" },
+        "throughputPercent": { "type": "number" },
+        "cpuUsagePercent": { "type": "number" },
+        "averageWaitingTime": { "type": "number" },
+        "averageResponseTime": { "type": "number" },
+        "averageTurnaroundTime": { "type": "number" },
+        "deadlinesMet": { "type": "integer", "minimum": 0 },
+        "deadlinesTotal": { "type": "integer", "minimum": 0 },
+        "priorityBoostTicks": { "type": "integer", "minimum": 0 },
+        "icppViolationTicks": { "type": "integer", "minimum": 0 },
+        "deadlineMissTicks": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "activationTime",
+          "executionTime",
+          "basePriority",
+          "schedulingClass",
+          "waitingTime",
+          "responseTime",
+          "turnaroundTime",
+          "cpuUsageTicks",
+          "cpuUsagePercent",
+          "deadlineConfigured"
+        ],
+        "properties": {
+          "name": { "type": "string" },
+          "activationTime": { "type": "integer" },
+          "executionTime": { "type": "integer" },
+          "basePriority": { "type": "integer" },
+          "schedulingClass": { "type": "string" },
+          "waitingTime": { "type": "integer" },
+          "responseTime": { "type": "integer" },
+          "turnaroundTime": { "type": "integer" },
+          "cpuUsageTicks": { "type": "integer" },
+          "cpuUsagePercent": { "type": "number" },
+          "deadlineConfigured": { "type": "boolean" },
+          "absoluteDeadline": { "type": "integer" },
+          "completionTick": { "type": "integer" },
+          "deadlineMet": { "type": "boolean" }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tick",
+          "running",
+          "runningCores",
+          "ready",
+          "priorityBoosted",
+          "icppViolation",
+          "deadlineMissed",
+          "deadlock"
+        ],
+        "properties": {
+          "tick": { "type": "integer", "minimum": 0 },
+          "running": { "type": ["string", "null"] },
+          "runningCores": {
+            "type": "array",
+            "items": { "type": ["string", "null"] }
+          },
+          "ready": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "attributed": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "blocked": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          },
+          "activePriorities": {
+            "type": "object",
+            "additionalProperties": { "type": "integer" }
+          },
+          "priorityBoosted": { "type": "boolean" },
+          "icppViolation": { "type": "boolean" },
+          "deadlineMissed": { "type": "boolean" },
+          "deadlock": { "type": "boolean" },
+          "decisionReason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -186,3 +186,14 @@ words:
   migrationCost: Migradkosto
   cpuAffinity: CPU-afineco
   exportMarkdownShort: Eksporti Markdown
+  eventLog: "Eventoprotokolo"
+  priorityChartTitle: "Aktiva Prioritato laŭ Tempo"
+  browseExamples: "Foliumi Ekzemplojn..."
+  openRecent: "Malfermi Lastajn"
+  exportMenu: "Eksporti"
+  exportYamlOutput: "Simuladaj Rezultoj (YAML)..."
+  keyboardShortcuts: "Klavkombinoj"
+  yamlSource: "YAML-fonto"
+  copyYaml: "Kopii YAML"
+  applySelected: "Apliki Elektitan"
+  visualGanttDiff: "Vida Gantt-Komparo (A kontraŭ B)"

@@ -186,3 +186,14 @@ words:
   migrationCost: Siirtokustannus
   cpuAffinity: CPU-affiniteetti
   exportMarkdownShort: Vie Markdown
+  eventLog: "Tapahtumaloki"
+  priorityChartTitle: "Aktiivinen Prioriteetti Ajan Suhteen"
+  browseExamples: "Selaa Esimerkkejä..."
+  openRecent: "Viimeisimmät Tiedostot"
+  exportMenu: "Vie"
+  exportYamlOutput: "Simulaation Tulokset (YAML)..."
+  keyboardShortcuts: "Pikanäppäimet"
+  yamlSource: "YAML-lähde"
+  copyYaml: "Kopioi YAML"
+  applySelected: "Käytä Valittua"
+  visualGanttDiff: "Visuaalinen Gantt-vertailu (A vs. B)"

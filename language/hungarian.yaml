@@ -186,3 +186,14 @@ words:
   migrationCost: Migrációs költség
   cpuAffinity: CPU-affinitás
   exportMarkdownShort: Markdown export
+  eventLog: "Eseménynapló"
+  priorityChartTitle: "Aktív Prioritás Időben"
+  browseExamples: "Példák Böngészése..."
+  openRecent: "Legutóbbi Fájlok"
+  exportMenu: "Exportálás"
+  exportYamlOutput: "Szimulációs Eredmények (YAML)..."
+  keyboardShortcuts: "Billentyűparancsok"
+  yamlSource: "YAML Forrás"
+  copyYaml: "YAML Másolása"
+  applySelected: "Kijelölt Alkalmazása"
+  visualGanttDiff: "Vizuális Gantt Összehasonlítás (A vs. B)"

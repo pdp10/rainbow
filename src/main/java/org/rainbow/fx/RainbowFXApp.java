@@ -14,12 +14,15 @@ import java.util.Optional;
 import java.util.function.Supplier;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.fx.dialogs.ComparePoliciesDialog;
+import org.rainbow.fx.dialogs.ExampleBrowserDialog;
+import org.rainbow.fx.dialogs.KeyboardShortcutsDialog;
 import org.rainbow.fx.dialogs.LanguagePickerDialog;
 import org.rainbow.fx.dialogs.PythonPolicyDialog;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.util.ProcessColorPalette;
+import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -52,6 +55,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
@@ -59,9 +63,11 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -75,6 +81,7 @@ import org.rainbow.fx.dialogs.SummaryDialog;
 import org.rainbow.fx.dialogs.UserManualDialog;
 import org.rainbow.fx.dock.DockWorkspace;
 import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
+import org.rainbow.fx.views.EventLogPane;
 import org.rainbow.fx.views.ResourcesGraphPane;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.fx.views.SimulationTables;
@@ -98,6 +105,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private static final String VIEW_READY = "ready";
 	private static final String VIEW_RESOURCES = "resources";
 	private static final String VIEW_TERMINATED = "terminated";
+	private static final String VIEW_EVENT_LOG = "eventlog";
 	private static final String VIEW_STATISTICS = "statistics";
 
 	private final ConfigurationFileService fileService = new ConfigurationFileService();
@@ -109,10 +117,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private BorderPane rootPane;
 
 	private DockWorkspace dockWorkspace;
+	private StackPane centerStack;
+	private VBox welcomeOverlay;
+	private VBox welcomeRecentBox;
 	private RunningGraphPane runningGraphPane;
 	private ResourcesGraphPane resourcesGraphPane;
 	private SimulationTables simulationTables;
+	private EventLogPane eventLogPane;
 	private StatisticsPane statisticsPane;
+	private String highlightedProcessName = null;
 
 	private Label statusPill;
 	private Label statusLabel;
@@ -140,7 +153,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Button btnForward;
 	private Button btnEnd;
 
+	private Menu recentMenu;
 	private MenuItem mniSave;
+	private MenuItem mniExportYaml;
 	private MenuItem mniExportMd;
 	private MenuItem mniExportCsv;
 	private MenuItem mniExportPng;
@@ -160,6 +175,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private ComboBox<String> quickAssignCombo;
 	private ComboBox<ConcurrencyProtocol> quickProtocolCombo;
 	private Spinner<Integer> quickCoresSpinner;
+	private Spinner<Integer> quickQuantumSpinner;
+	private Spinner<Integer> quickCtxSwitchSpinner;
 	private boolean syncingQuickControls = false;
 
 	private Configuration configuration;
@@ -232,8 +249,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		runningGraphPane = new RunningGraphPane();
 		runningGraphPane.setOnTickClicked(this::seekToTick);
+		runningGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
 		resourcesGraphPane = new ResourcesGraphPane();
+		resourcesGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
 		simulationTables = new SimulationTables();
+		simulationTables.setOnProcessSelected(this::toggleHighlightedProcess);
+		eventLogPane = new EventLogPane();
+		eventLogPane.setOnTickSelected(this::seekToTick);
 		statisticsPane = new StatisticsPane();
 
 		boolean dark = resolveDarkMode(RainbowConfig.getTheme());
@@ -253,6 +275,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT);
 		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
 				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT);
+		dockWorkspace.registerView(VIEW_EVENT_LOG, Language::getEventLog,
+				() -> FxIcons.vector("log", 15), eventLogPane, ZoneSlot.BOTTOM_LEFT);
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
 				() -> FxIcons.vector("stats", 15), statisticsPane, ZoneSlot.BOTTOM_RIGHT);
 
@@ -262,14 +286,19 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
 
+		welcomeOverlay = buildWelcomeOverlay();
+		centerStack = new StackPane(dockWorkspace, welcomeOverlay);
 		rootPane.setTop(topChrome);
-		rootPane.setCenter(dockWorkspace);
+		rootPane.setCenter(centerStack);
 		rootPane.setBottom(buildStatusBar());
 
 		if (configuration != null) {
+			welcomeOverlay.setVisible(false);
+			welcomeOverlay.setManaged(false);
 			initViewsForConfiguration(configuration);
 			updateControlsState();
 		} else {
+			refreshWelcomeRecentList();
 			updateControlsState();
 			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getReadyState());
 		}
@@ -281,12 +310,23 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniNew.setAccelerator(new KeyCodeCombination(KeyCode.N, KeyCombination.SHORTCUT_DOWN));
 		MenuItem mniOpen = boundMenuItem(Language::getOpenConfiguration, FxIcons.vector("open", 15), e -> openConfigurationFile());
 		mniOpen.setAccelerator(new KeyCodeCombination(KeyCode.O, KeyCombination.SHORTCUT_DOWN));
+		MenuItem mniBrowseExamples = boundMenuItem(Language::getBrowseExamples, FxIcons.vector("search", 15), e -> openExampleBrowser());
+		mniBrowseExamples.setAccelerator(new KeyCodeCombination(KeyCode.O, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
 		Menu mniExamples = buildExamplesMenu();
+		recentMenu = boundMenu(Language::getOpenRecent);
+		rebuildRecentMenu();
 		mniSave = boundMenuItem(Language::getSave, FxIcons.vector("save", 15), e -> saveConfiguration());
 		mniSave.setAccelerator(new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN));
-		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.vector("export", 15), e -> exportMarkdown());
-		mniExportCsv = boundMenuItem(Language::getExportCsv, FxIcons.vector("stats", 15), e -> exportCsv());
+
+		Menu exportMenu = boundMenu(Language::getExportMenu);
+		exportMenu.setGraphic(FxIcons.vector("export", 15));
+		mniExportYaml = boundMenuItem(Language::getExportYamlOutput, FxIcons.vector("export", 15), e -> exportYamlOutput());
+		mniExportYaml.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
 		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportGanttPng());
+		mniExportCsv = boundMenuItem(Language::getExportCsv, FxIcons.vector("stats", 15), e -> exportCsv());
+		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.vector("summary", 15), e -> exportMarkdown());
+		exportMenu.getItems().addAll(mniExportYaml, mniExportPng, new SeparatorMenuItem(), mniExportCsv, mniExportMd);
+
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.vector("summary", 15), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
 			if (confirmSaveIfDirty()) {
@@ -298,8 +338,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				Platform.exit();
 			}
 		});
-		fileMenu.getItems().addAll(mniNew, mniOpen, mniExamples, mniSave,
-				new SeparatorMenuItem(), mniExportMd, mniExportCsv, mniExportPng, mniSummary,
+		fileMenu.getItems().addAll(mniNew, mniOpen, mniBrowseExamples, mniExamples, recentMenu, mniSave,
+				new SeparatorMenuItem(), exportMenu, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -323,11 +363,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		CheckMenuItem vReady = createViewCheckItem(VIEW_READY, Language::getReadyQueue);
 		CheckMenuItem vRes = createViewCheckItem(VIEW_RESOURCES, Language::getResources);
 		CheckMenuItem vTerm = createViewCheckItem(VIEW_TERMINATED, Language::getTerminated);
+		CheckMenuItem vEventLog = createViewCheckItem(VIEW_EVENT_LOG, Language::getEventLog);
 		CheckMenuItem vStats = createViewCheckItem(VIEW_STATISTICS, Language::getStatistics);
 		MenuItem vDefaultLayout = boundMenuItem(Language::getDefaultLayout, null, e -> dockWorkspace.applyDefaultLayout());
 		MenuItem vMaximumLayout = boundMenuItem(Language::getMaximumLayout, null, e -> dockWorkspace.applyMaximumLayout());
 		viewsMenu.getItems().addAll(vRunning, vRag, new SeparatorMenuItem(),
-				vProcs, vReady, vRes, vTerm, vStats, new SeparatorMenuItem(),
+				vProcs, vReady, vRes, vTerm, vEventLog, vStats, new SeparatorMenuItem(),
 				vDefaultLayout, vMaximumLayout);
 
 		Menu langMenu = buildLanguageMenu();
@@ -361,9 +402,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		Menu helpMenu = boundMenu(Language::getHelp);
 		MenuItem mniDocs = boundMenuItem(Language::getHelp, FxIcons.vector("help", 15), e -> openHelp());
+		MenuItem mniShortcuts = boundMenuItem(Language::getKeyboardShortcuts, FxIcons.vector("keyboard", 15), e -> showKeyboardShortcuts());
+		mniShortcuts.setAccelerator(new KeyCodeCombination(KeyCode.F1));
 		MenuItem mniAbout = boundMenuItem(() -> Language.getAbout() + RainbowConfig.getApplicationName(),
 				FxIcons.vector("info", 15), e -> new AboutDialog(primaryStage).showAndWait());
-		helpMenu.getItems().addAll(mniDocs, mniAbout);
+		helpMenu.getItems().addAll(mniDocs, mniShortcuts, new SeparatorMenuItem(), mniAbout);
 
 		return new MenuBar(fileMenu, simMenu, viewsMenu, langMenu, themeMenu, helpMenu);
 	}
@@ -443,15 +486,34 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		quickProtocolCombo.setOnAction(e -> applyQuickToolbarOverride());
 
 		quickCoresSpinner = new Spinner<Integer>(1, 16, 1);
-		quickCoresSpinner.setPrefWidth(68);
+		quickCoresSpinner.setPrefWidth(64);
 		quickCoresSpinner.setTooltip(I18n.tooltip(Language::getCpuCores));
 		quickCoresSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
 
 		Label coresLbl = new Label();
 		I18n.bind(coresLbl.textProperty(), () -> Language.getCpuCores() + ":");
 
+		quickQuantumSpinner = new Spinner<Integer>(1, Math.max(20, RainbowConfig.getMaxQuantum()), 2);
+		quickQuantumSpinner.setPrefWidth(64);
+		quickQuantumSpinner.setTooltip(I18n.tooltip(Language::getQuantum));
+		quickQuantumSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
+
+		Label quantumLbl = new Label();
+		I18n.bind(quantumLbl.textProperty(), () -> Language.getQuantum() + ":");
+
+		quickCtxSwitchSpinner = new Spinner<Integer>(0, 20, 0);
+		quickCtxSwitchSpinner.setPrefWidth(64);
+		quickCtxSwitchSpinner.setTooltip(I18n.tooltip(Language::getContextSwitchCost));
+		quickCtxSwitchSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
+
+		Label ctxLbl = new Label();
+		I18n.bind(ctxLbl.textProperty(), () -> Language.getContextSwitchCost() + ":");
+
 		return new ToolBar(
-				quickSchedCombo, quickAssignCombo, quickProtocolCombo, coresLbl, quickCoresSpinner);
+				quickSchedCombo, quickAssignCombo, quickProtocolCombo,
+				coresLbl, quickCoresSpinner,
+				quantumLbl, quickQuantumSpinner,
+				ctxLbl, quickCtxSwitchSpinner);
 	}
 
 	private Menu buildLanguageMenu() {
@@ -538,15 +600,27 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			Configuration cfg = fileService.loadYaml(file);
+			recordRecentFile(file);
 			loadSimulation(cfg, true);
+			setStatus(Language.getOpenConfiguration() + ": " + file.getName(), "status-pill-neutral", Language.getStatusLoaded());
 		} catch (IOException ex) {
 			showError(Language.getER001(), ex.getMessage());
 		}
 	}
 
+	private void openExampleBrowser() {
+		ExampleBrowserDialog.browse(primaryStage).ifPresent(this::loadExampleFile);
+	}
+
+	private void showKeyboardShortcuts() {
+		new KeyboardShortcutsDialog(primaryStage).showAndWait();
+	}
+
 	private void showCompareDialog() {
 		if (configuration != null) {
-			new ComparePoliciesDialog(primaryStage, configuration).showAndWait();
+			boolean dark = resolveDarkMode(RainbowConfig.getTheme());
+			ComparePoliciesDialog.compareAndApply(primaryStage, configuration, dark)
+					.ifPresent(applied -> loadSimulation(applied, false));
 		}
 	}
 
@@ -597,6 +671,12 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		}
 		Configuration updated = configuration.copyWith(sched, assign, proto, cores);
+		if (quickQuantumSpinner != null && quickQuantumSpinner.getValue() != null) {
+			updated.setTimeSlice(quickQuantumSpinner.getValue().intValue());
+		}
+		if (quickCtxSwitchSpinner != null && quickCtxSwitchSpinner.getValue() != null) {
+			updated.setContextSwitchCost(quickCtxSwitchSpinner.getValue().intValue());
+		}
 		loadSimulation(updated, false);
 	}
 
@@ -739,6 +819,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			Configuration loaded = fileService.loadYaml(chosen);
+			recordRecentFile(chosen);
 			loadSimulation(loaded, true);
 			setStatus(Language.getOpenConfiguration() + ": " + chosen.getName(), "status-pill-neutral", Language.getStatusLoaded());
 		} catch (IOException ex) {
@@ -764,12 +845,37 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			fileService.saveYaml(configuration, chosen);
+			recordRecentFile(chosen);
 			configurationSaved = true;
 			setStatus(Language.getSave() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusSaved());
 			return true;
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
 			return false;
+		}
+	}
+
+	private void exportYamlOutput() {
+		if (configuration == null) {
+			return;
+		}
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle(Language.getExportYamlOutput());
+		chooser.getExtensionFilters().add(
+				new FileChooser.ExtensionFilter(Language.getExportYamlOutput(), "*.yaml", "*.yml"));
+		File chosen = chooser.showSaveDialog(primaryStage);
+		if (chosen == null) {
+			return;
+		}
+		String lower = chosen.getName().toLowerCase();
+		if (!lower.endsWith(".yaml") && !lower.endsWith(".yml")) {
+			chosen = new File(chosen.getAbsolutePath() + ".yaml");
+		}
+		try {
+			SimulationYamlExporter.exportYaml(configuration, chosen);
+			setStatus(Language.getExportYamlOutput() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusExported());
+		} catch (IOException ex) {
+			showError(Language.getER002(), ex.getMessage());
 		}
 	}
 
@@ -862,11 +968,53 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.configuration = cfg;
 		this.simulation = sim;
 		this.configurationSaved = saved;
+		clearHighlightedProcess();
+		if (welcomeOverlay != null) {
+			welcomeOverlay.setVisible(false);
+			welcomeOverlay.setManaged(false);
+		}
 		initViewsForConfiguration(sim.getEffectiveConfiguration());
+		populateEventLog(cfg);
 		runningGraphPane.setTotalDuration(sim.getDuration());
 		updateScenarioBanner(cfg);
 		onSimulationReset();
 		updateControlsState();
+	}
+
+	private void populateEventLog(Configuration cfg) {
+		if (eventLogPane == null || cfg == null) {
+			return;
+		}
+		final List<State> fullStates = new ArrayList<State>();
+		Simulation probe = new Simulation(cfg, new SimulationListener() {
+			@Override
+			public void onSimulationReset() {
+			}
+
+			@Override
+			public void onStateChanged(State state) {
+			}
+
+			@Override
+			public void onRunningTimelineUpdated(List<SimulatedProcess> executed) {
+			}
+
+			@Override
+			public void onStateTimelineUpdated(List<State> states) {
+				fullStates.clear();
+				fullStates.addAll(states);
+			}
+
+			@Override
+			public void onStatisticsUpdated(Statistics statistics) {
+			}
+
+			@Override
+			public void onSimulationTerminated() {
+			}
+		});
+		probe.end();
+		eventLogPane.setFullTrace(fullStates);
 	}
 
 	private void seekToTick(int targetTick) {
@@ -1170,6 +1318,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onStateTimelineUpdated(List<State> states) {
 		runningGraphPane.updateStateTimeline(states);
+		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
+		if (viewCfg != null && statisticsPane != null) {
+			statisticsPane.updatePriorityHistory(viewCfg.getProcesses(), states);
+		}
 	}
 
 	@Override
@@ -1206,6 +1358,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (runningGraphPane != null) {
 			runningGraphPane.setCurrentTick(tick);
 		}
+		if (eventLogPane != null) {
+			eventLogPane.highlightTick(tick);
+		}
 		if (tickScrubber != null) {
 			updatingScrubber = true;
 			try {
@@ -1229,6 +1384,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnModify.setDisable(!hasConf);
 		btnSummary.setDisable(!hasConf);
 		mniSave.setDisable(!hasConf);
+		if (mniExportYaml != null) {
+			mniExportYaml.setDisable(!hasConf);
+		}
 		mniExportMd.setDisable(!hasConf);
 		if (mniExportCsv != null) {
 			mniExportCsv.setDisable(!hasConf || tick == 0);
@@ -1248,11 +1406,25 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				quickAssignCombo.setDisable(!hasConf);
 				quickProtocolCombo.setDisable(!hasConf);
 				quickCoresSpinner.setDisable(!hasConf);
+				boolean timeSharing = hasConf && (SchedulingPolicyType.fromName(configuration.getSchedulingPolicy()).isTimeSharing()
+						|| configuration.hasPythonPolicy());
+				if (quickQuantumSpinner != null) {
+					quickQuantumSpinner.setDisable(!timeSharing);
+				}
+				if (quickCtxSwitchSpinner != null) {
+					quickCtxSwitchSpinner.setDisable(!hasConf);
+				}
 				if (hasConf) {
 					quickSchedCombo.setValue(configuration.getSchedulingPolicy());
 					quickAssignCombo.setValue(configuration.getAssignmentPolicy());
 					quickProtocolCombo.setValue(configuration.getConcurrencyProtocol());
 					quickCoresSpinner.getValueFactory().setValue(configuration.getCpuCores());
+					if (quickQuantumSpinner != null) {
+						quickQuantumSpinner.getValueFactory().setValue(Math.max(1, configuration.getTimeSlice()));
+					}
+					if (quickCtxSwitchSpinner != null) {
+						quickCtxSwitchSpinner.getValueFactory().setValue(Math.max(0, configuration.getContextSwitchCost()));
+					}
 				}
 			} finally {
 				syncingQuickControls = false;
@@ -1373,6 +1545,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			if (dropped != null && confirmSaveIfDirty()) {
 				try {
 					Configuration loaded = fileService.loadYaml(dropped);
+					recordRecentFile(dropped);
 					loadSimulation(loaded, true);
 					setStatus(Language.getOpenConfiguration() + ": " + dropped.getName(), "status-pill-neutral", Language.getStatusLoaded());
 					success = true;
@@ -1416,8 +1589,183 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			} else if (event.getCode() == KeyCode.END) {
 				simEnd();
 				event.consume();
+			} else if (event.getCode() == KeyCode.ESCAPE && highlightedProcessName != null) {
+				clearHighlightedProcess();
+				event.consume();
 			}
 		});
+	}
+
+	private void toggleHighlightedProcess(String processName) {
+		if (processName == null || processName.isBlank() || processName.equals(highlightedProcessName)) {
+			clearHighlightedProcess();
+			return;
+		}
+		highlightedProcessName = processName;
+		if (runningGraphPane != null) {
+			runningGraphPane.setHighlightedProcess(processName);
+		}
+		if (resourcesGraphPane != null) {
+			resourcesGraphPane.setHighlightedProcess(processName);
+		}
+		if (simulationTables != null) {
+			simulationTables.setHighlightedProcess(processName);
+		}
+	}
+
+	private void clearHighlightedProcess() {
+		highlightedProcessName = null;
+		if (runningGraphPane != null) {
+			runningGraphPane.setHighlightedProcess(null);
+		}
+		if (resourcesGraphPane != null) {
+			resourcesGraphPane.setHighlightedProcess(null);
+		}
+		if (simulationTables != null) {
+			simulationTables.setHighlightedProcess(null);
+		}
+	}
+
+	private void recordRecentFile(File file) {
+		if (file == null) {
+			return;
+		}
+		RainbowConfig.addRecentFile(file.toPath());
+		rebuildRecentMenu();
+		refreshWelcomeRecentList();
+	}
+
+	private void rebuildRecentMenu() {
+		if (recentMenu == null) {
+			return;
+		}
+		recentMenu.getItems().clear();
+		List<Path> recent = RainbowConfig.getRecentFiles();
+		if (recent.isEmpty()) {
+			MenuItem empty = new MenuItem("(empty)");
+			empty.setDisable(true);
+			recentMenu.getItems().add(empty);
+			return;
+		}
+		for (Path p : recent) {
+			MenuItem item = new MenuItem(p.getFileName().toString());
+			item.setOnAction(e -> loadExampleFile(p.toFile()));
+			recentMenu.getItems().add(item);
+		}
+	}
+
+	private VBox buildWelcomeOverlay() {
+		VBox card = new VBox(14);
+		card.setAlignment(Pos.CENTER);
+		card.setMaxWidth(640);
+		card.setPadding(new Insets(28));
+		card.getStyleClass().add("card-pane");
+		card.setStyle("-fx-background-radius: 12; -fx-border-radius: 12;");
+
+		Image logoImg = FxIcons.loadImage("general", "logo2");
+		if (logoImg != null) {
+			ImageView iv = new ImageView(logoImg);
+			iv.setFitWidth(64);
+			iv.setFitHeight(64);
+			iv.setPreserveRatio(true);
+			card.getChildren().add(iv);
+		}
+
+		Label title = new Label(RainbowConfig.getApplicationName());
+		title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
+
+		Label subtitle = new Label("OS Process Scheduling, Shared Resource Allocation & Real-Time Kernel Simulator");
+		subtitle.setStyle("-fx-font-size: 13px; -fx-opacity: 0.78;");
+		subtitle.setWrapText(true);
+
+		Button btnBrowse = new Button();
+		I18n.bind(btnBrowse.textProperty(), Language::getBrowseExamples);
+		btnBrowse.setGraphic(FxIcons.vector("search", 15));
+		btnBrowse.setDefaultButton(true);
+		btnBrowse.setOnAction(e -> openExampleBrowser());
+
+		Button btnNewCfg = new Button();
+		I18n.bind(btnNewCfg.textProperty(), Language::getNewConfiguration);
+		btnNewCfg.setGraphic(FxIcons.vector("new", 15));
+		btnNewCfg.setOnAction(e -> createConfiguration());
+
+		Button btnOpenCfg = new Button();
+		I18n.bind(btnOpenCfg.textProperty(), Language::getOpenConfiguration);
+		btnOpenCfg.setGraphic(FxIcons.vector("open", 15));
+		btnOpenCfg.setOnAction(e -> openConfigurationFile());
+
+		Button btnRand = new Button();
+		I18n.bind(btnRand.textProperty(), Language::getRandomLabel);
+		btnRand.setGraphic(FxIcons.vector("random", 15));
+		btnRand.setOnAction(e -> createRandomConfiguration());
+
+		Button btnPy = new Button();
+		I18n.bind(btnPy.textProperty(), Language::getPythonPolicy);
+		btnPy.setGraphic(FxIcons.vector("code", 15));
+		btnPy.setOnAction(e -> showPythonPolicyDialog());
+
+		FlowPane actions = new FlowPane(10, 10, btnBrowse, btnNewCfg, btnOpenCfg, btnRand, btnPy);
+		actions.setAlignment(Pos.CENTER);
+
+		Label featuredTitle = new Label("Featured Scenarios");
+		featuredTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-opacity: 0.8;");
+		FlowPane featured = new FlowPane(8, 8);
+		featured.setAlignment(Pos.CENTER);
+		String[][] picks = {
+				{ "NASA Mars Pathfinder (RMS + PI)", "examples/realtime-nasa_mars_pathfinder_rms_pi.yaml" },
+				{ "Windows 11 EcoQoS", "examples/windows-11_foreground_ecoqos.yaml" },
+				{ "macOS QoS Clutch", "examples/macos-qos_unified_clutch_tiers.yaml" },
+				{ "Linux EEVDF (6.6+)", "examples/linux-eevdf_interactive_vs_batch.yaml" }
+		};
+		for (String[] pick : picks) {
+			File f = new File(pick[1]);
+			if (f.isFile()) {
+				Button b = new Button(pick[0]);
+				b.setStyle("-fx-font-size: 11px;");
+				b.setOnAction(e -> loadExampleFile(f));
+				featured.getChildren().add(b);
+			}
+		}
+
+		welcomeRecentBox = new VBox(4);
+		welcomeRecentBox.setAlignment(Pos.CENTER);
+
+		Label tip = new Label("Tip: Drag & drop any .yaml scenario onto this window, or press F1 for keyboard shortcuts.");
+		tip.setStyle("-fx-font-size: 11px; -fx-opacity: 0.65;");
+
+		card.getChildren().addAll(title, subtitle, actions, featuredTitle, featured, welcomeRecentBox, tip);
+
+		VBox wrapper = new VBox(card);
+		wrapper.setAlignment(Pos.CENTER);
+		wrapper.setPadding(new Insets(24));
+		return wrapper;
+	}
+
+	private void refreshWelcomeRecentList() {
+		if (welcomeRecentBox == null) {
+			return;
+		}
+		welcomeRecentBox.getChildren().clear();
+		List<Path> recent = RainbowConfig.getRecentFiles();
+		if (recent.isEmpty()) {
+			return;
+		}
+		Label hdr = new Label();
+		I18n.bind(hdr.textProperty(), Language::getOpenRecent);
+		hdr.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-opacity: 0.8;");
+		FlowPane flow = new FlowPane(8, 6);
+		flow.setAlignment(Pos.CENTER);
+		int count = 0;
+		for (Path p : recent) {
+			Button b = new Button(p.getFileName().toString());
+			b.setStyle("-fx-font-size: 11px;");
+			b.setOnAction(e -> loadExampleFile(p.toFile()));
+			flow.getChildren().add(b);
+			if (++count >= 4) {
+				break;
+			}
+		}
+		welcomeRecentBox.getChildren().addAll(hdr, flow);
 	}
 
 	private CheckMenuItem createViewCheckItem(String viewId, Supplier<String> titleSupplier) {

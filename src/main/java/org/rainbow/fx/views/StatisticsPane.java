@@ -1,22 +1,28 @@
 package org.rainbow.fx.views;
 
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.function.Supplier;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
+import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 import org.rainbow.simulation.ProcessStatistics;
@@ -38,6 +44,10 @@ public class StatisticsPane extends BorderPane {
 	private final CategoryAxis xAxis = new CategoryAxis();
 	private final NumberAxis yAxis = new NumberAxis();
 	private final BarChart<String, Number> barChart = new BarChart<String, Number>(xAxis, yAxis);
+
+	private final NumberAxis prioXAxis = new NumberAxis();
+	private final NumberAxis prioYAxis = new NumberAxis();
+	private final LineChart<Number, Number> priorityChart = new LineChart<Number, Number>(prioXAxis, prioYAxis);
 
 	private final TableView<ProcessStatistics> table = new TableView<ProcessStatistics>();
 
@@ -108,8 +118,26 @@ public class StatisticsPane extends BorderPane {
 		table.getColumns().addAll(colName, colResp, colWait, colTurn, colCpu, colCpuPct, colDeadline);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
-		SplitPane split = new SplitPane(table, barChart);
-		split.setDividerPositions(0.55);
+		priorityChart.setAnimated(false);
+		priorityChart.setCreateSymbols(false);
+		priorityChart.setLegendVisible(true);
+		I18n.bind(priorityChart.titleProperty(), Language::getPriorityChartTitle);
+		I18n.bind(prioXAxis.labelProperty(), Language::getTickWord);
+		I18n.bind(prioYAxis.labelProperty(), Language::getBasePriority);
+
+		Tab metricsTab = new Tab();
+		I18n.bind(metricsTab.textProperty(), Language::getStatistics);
+		metricsTab.setContent(barChart);
+
+		Tab priorityTab = new Tab();
+		I18n.bind(priorityTab.textProperty(), Language::getPriorityChartTitle);
+		priorityTab.setContent(priorityChart);
+
+		TabPane chartTabs = new TabPane(metricsTab, priorityTab);
+		chartTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+
+		SplitPane split = new SplitPane(table, chartTabs);
+		split.setDividerPositions(0.52);
 		setCenter(split);
 	}
 
@@ -135,6 +163,45 @@ public class StatisticsPane extends BorderPane {
 		avgTurnVal.setText("0.00");
 		table.getItems().clear();
 		barChart.getData().clear();
+		priorityChart.getData().clear();
+	}
+
+	/**
+	 * Plots each process's active priority trajectory across simulation ticks, highlighting
+	 * dynamic priority boosts (Windows AutoBoost, Linux PI, ICPP) and decay (macOS XNU, MLFQ).
+	 *
+	 * @param processes configured processes in the simulation
+	 * @param states    per-tick state snapshots executed so far
+	 */
+	public void updatePriorityHistory(List<SimulatedProcess> processes, List<State> states) {
+		priorityChart.getData().clear();
+		if (processes == null || processes.isEmpty() || states == null || states.isEmpty()) {
+			return;
+		}
+		for (SimulatedProcess p : processes) {
+			XYChart.Series<Number, Number> series = new XYChart.Series<Number, Number>();
+			series.setName(p.getName());
+			int lastVal = Integer.MIN_VALUE;
+			for (int t = 0; t < states.size(); t++) {
+				State st = states.get(t);
+				if (st == null) {
+					continue;
+				}
+				Integer active = st.getActivePriorities().get(p.getId());
+				if (active != null) {
+					int val = active.intValue();
+					if (lastVal != Integer.MIN_VALUE && val != lastVal) {
+						// Step transition for crisp visual jumps on boost/release
+						series.getData().add(new XYChart.Data<Number, Number>(t, lastVal));
+					}
+					series.getData().add(new XYChart.Data<Number, Number>(t, val));
+					lastVal = val;
+				}
+			}
+			if (!series.getData().isEmpty()) {
+				priorityChart.getData().add(series);
+			}
+		}
 	}
 
 	/**

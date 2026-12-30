@@ -330,4 +330,82 @@ class SimulationAndStatisticsTest {
 		assertEquals(0, sim.getCurrentTick());
 		assertEquals(0, stateTimelineCount[0]);
 	}
+
+	@Test
+	void simulationYamlExporterProducesCompleteInteroperableYamlAndRejectsNulls() throws Exception {
+		assertThrows(IllegalArgumentException.class,
+				() -> org.rainbow.io.SimulationYamlExporter.toYamlString(null));
+		assertThrows(IllegalArgumentException.class,
+				() -> org.rainbow.io.SimulationYamlExporter.exportYaml(null, null));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		SimulatedProcess p1 = new SimulatedProcess("Nav", 0, 3, 10);
+		p1.setRelativeDeadline(6);
+		SimulatedProcess p2 = new SimulatedProcess("Log", 1, 2, 2);
+		procs.add(p1);
+		procs.add(p2);
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First",
+				procs, new ArrayList<Resource>(), 1);
+		cfg.setTitle("YAML Export Test");
+
+		java.nio.file.Path tmpYaml = java.nio.file.Files.createTempFile("rainbow-output-", ".yaml");
+		try {
+			org.rainbow.io.SimulationYamlExporter.exportYaml(cfg, tmpYaml.toFile());
+			String yamlText = java.nio.file.Files.readString(tmpYaml);
+			assertTrue(yamlText.contains("version: '2.0'") || yamlText.contains("version: \"2.0\"") || yamlText.contains("version: 2.0"));
+			assertTrue(yamlText.contains("kind: simulation_output"));
+			assertTrue(yamlText.contains("configuration:"));
+			assertTrue(yamlText.contains("summary:"));
+			assertTrue(yamlText.contains("processes:"));
+			assertTrue(yamlText.contains("timeline:"));
+
+			// Parse back with SnakeYAML SafeConstructor to verify valid structured YAML
+			org.yaml.snakeyaml.LoaderOptions opts = new org.yaml.snakeyaml.LoaderOptions();
+			opts.setAllowDuplicateKeys(false);
+			Object parsed = new org.yaml.snakeyaml.Yaml(
+					new org.yaml.snakeyaml.constructor.SafeConstructor(opts)).load(yamlText);
+			assertInstanceOf(java.util.Map.class, parsed);
+			java.util.Map<?, ?> root = (java.util.Map<?, ?>) parsed;
+			assertEquals("2.0", root.get("version"));
+			assertEquals("simulation_output", root.get("kind"));
+			assertInstanceOf(java.util.Map.class, root.get("configuration"));
+			assertInstanceOf(java.util.Map.class, root.get("summary"));
+			assertInstanceOf(java.util.List.class, root.get("processes"));
+			assertInstanceOf(java.util.List.class, root.get("timeline"));
+			assertEquals(2, ((java.util.List<?>) root.get("processes")).size());
+			assertFalse(((java.util.List<?>) root.get("timeline")).isEmpty());
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpYaml);
+		}
+	}
+
+	@Test
+	void policyComparatorBuildsVariantConfigurationsAndRejectsUnknownVariants() {
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(new SimulatedProcess("P1", 0, 3, 5));
+		procs.add(new SimulatedProcess("P2", 0, 2, 1));
+		Configuration base = new Configuration(
+				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 2);
+
+		Configuration edf = PolicyComparator.buildVariantConfiguration(
+				base, PolicyComparator.ComparisonMode.CPU_POLICIES, "Linux SCHED_DEADLINE (EDF)");
+		assertNotNull(edf);
+		assertEquals("Linux SCHED_DEADLINE (EDF)", edf.getSchedulingPolicy());
+
+		Configuration smp4 = PolicyComparator.buildVariantConfiguration(
+				base, PolicyComparator.ComparisonMode.SMP_SCALING, "4 Cores");
+		assertNotNull(smp4);
+		assertEquals(4, smp4.getCpuCores());
+
+		Configuration srp = PolicyComparator.buildVariantConfiguration(
+				base, PolicyComparator.ComparisonMode.LOCK_PROTOCOLS, "Stack Resource Policy (SRP)");
+		assertNotNull(srp);
+		assertEquals(org.rainbow.data.ConcurrencyProtocol.SRP, srp.getConcurrencyProtocol());
+
+		assertNull(PolicyComparator.buildVariantConfiguration(
+				base, PolicyComparator.ComparisonMode.CPU_POLICIES, "NonExistentPolicy"));
+		assertNull(PolicyComparator.buildVariantConfiguration(
+				null, PolicyComparator.ComparisonMode.CPU_POLICIES, "Round Robin"));
+	}
 }

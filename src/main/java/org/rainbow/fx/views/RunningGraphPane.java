@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -67,6 +68,9 @@ public class RunningGraphPane extends BorderPane {
 	private boolean darkMode = false;
 	private boolean updatingScrollBars = false;
 	private IntConsumer onTickClicked;
+	private Consumer<String> onProcessSelected;
+	private String highlightedProcessName = null;
+	private HBox headerBar;
 
 	private double leftMargin = 100;
 	private double rowHeight = 28;
@@ -109,6 +113,7 @@ public class RunningGraphPane extends BorderPane {
 		HBox header = new HBox(10, statusBanner, spacer, coreViewToggle, overlayCheck, zoomTitle, zoomSlider, zoomLabel);
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.setPadding(new Insets(0, 0, 8, 0));
+		this.headerBar = header;
 		setTop(header);
 
 		hScroll.setOrientation(Orientation.HORIZONTAL);
@@ -156,6 +161,18 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private void handleCanvasClick(double mx, double my) {
+		if (mx < leftMargin && my >= topMargin) {
+			if (onProcessSelected != null && !coreViewToggle.isSelected() && !processNames.isEmpty()) {
+				double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
+				int rows = processNames.size();
+				int visualRow = (int) Math.floor((my - topMargin + scrollY) / rowHeight);
+				int procIdx = rows - 1 - visualRow;
+				if (procIdx >= 0 && procIdx < processNames.size()) {
+					onProcessSelected.accept(processNames.get(procIdx));
+				}
+			}
+			return;
+		}
 		if (onTickClicked == null || totalDuration <= 0 || mx < leftMargin || my < topMargin) {
 			return;
 		}
@@ -180,6 +197,39 @@ public class RunningGraphPane extends BorderPane {
 	 */
 	public void setOnTickClicked(IntConsumer listener) {
 		this.onTickClicked = listener;
+	}
+
+	/**
+	 * Registers a callback invoked when the user clicks a process lane label on the left axis.
+	 *
+	 * @param listener process selection handler
+	 */
+	public void setOnProcessSelected(Consumer<String> listener) {
+		this.onProcessSelected = listener;
+	}
+
+	/**
+	 * Highlights the named process across Gantt bars and axis labels, dimming unrelated processes.
+	 * Pass {@code null} to clear highlighting.
+	 *
+	 * @param processName process name to highlight, or {@code null}
+	 */
+	public void setHighlightedProcess(String processName) {
+		this.highlightedProcessName = (processName != null && !processName.isBlank()) ? processName : null;
+		redraw();
+	}
+
+	/**
+	 * Toggles compact headerless presentation suitable for embedded side-by-side comparisons.
+	 *
+	 * @param compact {@code true} to hide the top controls bar
+	 */
+	public void setCompactMode(boolean compact) {
+		if (headerBar != null) {
+			headerBar.setVisible(!compact);
+			headerBar.setManaged(!compact);
+		}
+		redraw();
 	}
 
 	/**
@@ -488,7 +538,11 @@ public class RunningGraphPane extends BorderPane {
 				continue;
 			}
 			if (r < yLabels.size()) {
-				gc.fillText(truncate(yLabels.get(r), 18), 10, y + rowHeight * 0.63);
+				String lbl = yLabels.get(r);
+				boolean isHl = highlightedProcessName != null && !coreMode && highlightedProcessName.equals(lbl);
+				gc.setFill(isHl ? (darkMode ? Color.web("#38bdf8") : Color.web("#2563eb")) : textColor);
+				gc.setFont(isHl ? Font.font("SansSerif", FontWeight.BOLD, 12) : labelFont);
+				gc.fillText(truncate(lbl, 18), 10, y + rowHeight * 0.63);
 			}
 		}
 		gc.restore();
@@ -516,7 +570,9 @@ public class RunningGraphPane extends BorderPane {
 						i++;
 					}
 					int end = i;
-					Color color = ProcessColorPalette.colorForIndex(r, processNames.size());
+					Color color = adjustHighlightColor(
+							ProcessColorPalette.colorForIndex(r, processNames.size()),
+							processNames.get(r));
 					drawExecutionBlock(gc, r, rows, start, end, firstTick, lastTick,
 							scrollX, scrollY, plotBottom, color, "C" + core);
 				}
@@ -534,7 +590,9 @@ public class RunningGraphPane extends BorderPane {
 					i++;
 				}
 				int end = i;
-				Color color = ProcessColorPalette.colorForIndex(row, processNames.size());
+				Color color = adjustHighlightColor(
+						ProcessColorPalette.colorForIndex(row, processNames.size()),
+						processNames.get(row));
 				drawExecutionBlock(gc, row, rows, start, end, firstTick, lastTick,
 						scrollX, scrollY, plotBottom, color, null);
 			}
@@ -560,7 +618,9 @@ public class RunningGraphPane extends BorderPane {
 					i++;
 				}
 				int end = i;
-				Color color = ProcessColorPalette.colorForIndex(proc, processNames.size());
+				Color color = adjustHighlightColor(
+						ProcessColorPalette.colorForIndex(proc, processNames.size()),
+						processNames.get(proc));
 				drawExecutionBlock(gc, rowIdx, rows, start, end, firstTick, lastTick,
 						scrollX, scrollY, plotBottom, color, processNames.get(proc));
 			}
@@ -723,6 +783,13 @@ public class RunningGraphPane extends BorderPane {
 			}
 		}
 		return -1;
+	}
+
+	private Color adjustHighlightColor(Color base, String procName) {
+		if (highlightedProcessName == null || highlightedProcessName.equals(procName)) {
+			return base;
+		}
+		return new Color(base.getRed(), base.getGreen(), base.getBlue(), 0.25);
 	}
 
 	private void drawExecutionBlock(GraphicsContext gc, int row, int totalRows, int start, int end,

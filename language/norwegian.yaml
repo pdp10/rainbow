@@ -186,3 +186,14 @@ words:
   migrationCost: Migreringskostnad
   cpuAffinity: CPU-affinitet
   exportMarkdownShort: Eksporter Markdown
+  eventLog: "Hendelseslogg"
+  priorityChartTitle: "Aktiv Prioritet over Tid"
+  browseExamples: "Bla gjennom Eksempler..."
+  openRecent: "Åpne Nylige"
+  exportMenu: "Eksporter"
+  exportYamlOutput: "Simuleringsresultater (YAML)..."
+  keyboardShortcuts: "Tastatursnarveier"
+  yamlSource: "YAML-kilde"
+  copyYaml: "Kopier YAML"
+  applySelected: "Bruk Valgt"
+  visualGanttDiff: "Visuell Gantt-sammenligning (A vs. B)"

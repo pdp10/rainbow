@@ -186,3 +186,14 @@ words:
   migrationCost: Migrationskosten
   cpuAffinity: CPU-Affinität
   exportMarkdownShort: Markdown exportieren
+  eventLog: "Ereignisprotokoll"
+  priorityChartTitle: "Aktive Priorität im Zeitverlauf"
+  browseExamples: "Beispiele Durchsuchen..."
+  openRecent: "Zuletzt Geöffnet"
+  exportMenu: "Exportieren"
+  exportYamlOutput: "Simulationsergebnisse (YAML)..."
+  keyboardShortcuts: "Tastaturkürzel"
+  yamlSource: "YAML-Quelle"
+  copyYaml: "YAML Kopieren"
+  applySelected: "Auswahl Anwenden"
+  visualGanttDiff: "Visueller Gantt-Vergleich (A vs. B)"

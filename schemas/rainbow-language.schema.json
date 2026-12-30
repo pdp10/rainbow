@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-language.schema.json",
-  "title": "Rainbow 4.3.1 UI Language Bundle",
+  "title": "Rainbow 4.4.0 UI Language Bundle",
   "description": "Schema for localized UI strings in language/*.yaml.",
   "type": "object",
   "required": [
@@ -202,7 +202,18 @@
         "exportMarkdownShort",
         "contextSwitchCost",
         "migrationCost",
-        "cpuAffinity"
+        "cpuAffinity",
+        "eventLog",
+        "priorityChartTitle",
+        "browseExamples",
+        "openRecent",
+        "exportMenu",
+        "exportYamlOutput",
+        "keyboardShortcuts",
+        "yamlSource",
+        "copyYaml",
+        "applySelected",
+        "visualGanttDiff"
       ],
       "additionalProperties": false,
       "properties": {
@@ -947,6 +958,50 @@
           "minLength": 1
         },
         "cpuAffinity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "eventLog": {
+          "type": "string",
+          "minLength": 1
+        },
+        "priorityChartTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "browseExamples": {
+          "type": "string",
+          "minLength": 1
+        },
+        "openRecent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportMenu": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exportYamlOutput": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keyboardShortcuts": {
+          "type": "string",
+          "minLength": 1
+        },
+        "yamlSource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "copyYaml": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applySelected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visualGanttDiff": {
           "type": "string",
           "minLength": 1
         }
