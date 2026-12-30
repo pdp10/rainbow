@@ -546,4 +546,94 @@ class ConfigurationAndValidationTest {
 			assertFalse(row.deadlock(), "Unexpected deadlock in assignment comparison for " + row.variant());
 		}
 	}
+
+	@Test
+	void uiSettingsResolvesPlatformPathsPersistsJsonAndHandlesCorruptOrMissingFiles() throws Exception {
+		// Platform-specific default paths (Linux, macOS, Windows with & without APPDATA)
+		java.nio.file.Path linuxPath = UiSettings.resolveSettingsPath("Linux", "/home/alice", null);
+		assertEquals(java.nio.file.Paths.get("/home/alice", ".local", "rainbow", "settings.json"), linuxPath);
+
+		java.nio.file.Path macPath = UiSettings.resolveSettingsPath("Mac OS X", "/Users/alice", null);
+		assertEquals(java.nio.file.Paths.get("/Users/alice", "Library", "Application Support", "Rainbow", "settings.json"), macPath);
+
+		java.nio.file.Path winPath = UiSettings.resolveSettingsPath("Windows 11", "C:/Users/alice", "C:/Users/alice/AppData/Roaming");
+		assertEquals(java.nio.file.Paths.get("C:/Users/alice/AppData/Roaming", "Rainbow", "settings.json"), winPath);
+
+		java.nio.file.Path winFallback = UiSettings.resolveSettingsPath("Windows 11", "/home/win", null);
+		assertEquals(java.nio.file.Paths.get("/home/win", "AppData", "Roaming", "Rainbow", "settings.json"), winFallback);
+
+		// Happy path: save & reload all visualization settings cleanly
+		java.nio.file.Path tmpSettings = java.nio.file.Files.createTempFile("rainbow-ui-settings-", ".json");
+		try {
+			UiSettings custom = new UiSettings();
+			custom.setPolicyBarVisible(false);
+			custom.setWindowWidth(1440);
+			custom.setWindowHeight(900);
+			custom.setGanttShowReadyOverlay(false);
+			custom.setGanttShowBlockedOverlay(true);
+			custom.setGanttShowDeadlines(false);
+			custom.setGanttShowTickCursor(false);
+			custom.setGanttShowGridLines(false);
+			custom.setGanttShowBlockLabels(false);
+			custom.setGanttRowDensity(UiSettings.RowDensity.SPACIOUS);
+			custom.setGanttZoom(1.75);
+			custom.setRagHideUninvolvedProcesses(true);
+			custom.setRagShowPriorityBadges(false);
+			custom.setRagShowAccessModes(false);
+			custom.setRagShowResourceMeta(false);
+			custom.setStatsShowKpiStrip(false);
+			custom.setStatsColumnPreset(UiSettings.StatsColumnPreset.REALTIME);
+			custom.setStatsShowWaitSeries(false);
+			custom.setStatsShowResponseSeries(true);
+			custom.setStatsShowTurnaroundSeries(false);
+			custom.setEventLogHideIdleTicks(true);
+			custom.setEventLogAutoFollow(false);
+			custom.save(tmpSettings);
+
+			UiSettings loaded = UiSettings.load(tmpSettings);
+			assertFalse(loaded.isPolicyBarVisible());
+			assertEquals(1440.0, loaded.getWindowWidth(), 0.1);
+			assertEquals(900.0, loaded.getWindowHeight(), 0.1);
+			assertFalse(loaded.isGanttShowReadyOverlay());
+			assertTrue(loaded.isGanttShowBlockedOverlay());
+			assertFalse(loaded.isGanttShowDeadlines());
+			assertFalse(loaded.isGanttShowTickCursor());
+			assertFalse(loaded.isGanttShowGridLines());
+			assertFalse(loaded.isGanttShowBlockLabels());
+			assertEquals(UiSettings.RowDensity.SPACIOUS, loaded.getGanttRowDensity());
+			assertEquals(1.75, loaded.getGanttZoom(), 0.01);
+			assertTrue(loaded.isRagHideUninvolvedProcesses());
+			assertFalse(loaded.isRagShowPriorityBadges());
+			assertFalse(loaded.isRagShowAccessModes());
+			assertFalse(loaded.isRagShowResourceMeta());
+			assertFalse(loaded.isStatsShowKpiStrip());
+			assertEquals(UiSettings.StatsColumnPreset.REALTIME, loaded.getStatsColumnPreset());
+			assertFalse(loaded.isStatsShowWaitSeries());
+			assertTrue(loaded.isStatsShowResponseSeries());
+			assertFalse(loaded.isStatsShowTurnaroundSeries());
+			assertTrue(loaded.isEventLogHideIdleTicks());
+			assertFalse(loaded.isEventLogAutoFollow());
+
+			// Unsuccessful paths: corrupt JSON and out-of-range/unknown tokens fall back safely
+			java.nio.file.Files.writeString(tmpSettings, "{ broken json !!!");
+			UiSettings fallback = UiSettings.load(tmpSettings);
+			assertTrue(fallback.isPolicyBarVisible());
+			assertEquals(UiSettings.RowDensity.NORMAL, fallback.getGanttRowDensity());
+
+			java.nio.file.Files.writeString(tmpSettings,
+					"{\"ganttZoom\": 99.0, \"ganttRowDensity\": \"UNKNOWN\", \"statsColumnPreset\": \"BOGUS\", \"windowWidth\": 100}");
+			UiSettings clamped = UiSettings.load(tmpSettings);
+			assertEquals(2.5, clamped.getGanttZoom(), 0.001);
+			assertEquals(960.0, clamped.getWindowWidth(), 0.001);
+			assertEquals(UiSettings.RowDensity.NORMAL, clamped.getGanttRowDensity());
+			assertEquals(UiSettings.StatsColumnPreset.FULL, clamped.getStatsColumnPreset());
+		} finally {
+			java.nio.file.Files.deleteIfExists(tmpSettings);
+		}
+
+		// Missing file and null paths handled cleanly
+		UiSettings missing = UiSettings.load(java.nio.file.Paths.get("/nonexistent/rainbow/settings.json"));
+		assertTrue(missing.isGanttShowDeadlines());
+		assertThrows(IllegalArgumentException.class, () -> missing.save(null));
+	}
 }

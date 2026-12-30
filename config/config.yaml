@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json
 # Updated on: Wed 2026.12.30 at 01:49:02 pm GMT
 version: '2.0'
-application_name: Rainbow 4.7.0
+application_name: Rainbow 4.8.0
 bounds:
   max_number_processes: 100
   max_number_resources: 100

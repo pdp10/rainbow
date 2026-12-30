@@ -377,7 +377,7 @@ public final class Language {
 		words.put("icppViolation", "ICPP Violation");
 		words.put("comparePolicies", "Compare policies...");
 		words.put("pythonPolicy", "Python Policy...");
-		words.put("openExample", "Open example");
+		words.put("openExample", "Open Example");
 		words.put("playSpeed", "Interval (s)");
 		words.put("userManual", "User Manual");
 		words.put("openExternally", "Open Externally");

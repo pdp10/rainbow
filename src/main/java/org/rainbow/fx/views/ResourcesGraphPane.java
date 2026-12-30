@@ -13,22 +13,28 @@ import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Line;
 import javafx.scene.shape.Polygon;
+import org.rainbow.config.UiSettings;
 import org.rainbow.data.AccessMode;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 import org.rainbow.data.State;
@@ -42,11 +48,18 @@ public class ResourcesGraphPane extends BorderPane {
 	private final Pane graphCanvas = new Pane();
 	private final ScrollPane scrollPane = new ScrollPane(graphCanvas);
 	private final Label legendCycle = new Label();
+	private final CheckMenuItem optHideUninvolved = new CheckMenuItem("Hide Uninvolved Processes");
+	private final CheckMenuItem optPriorityBadges = new CheckMenuItem("Priority Boost Badges");
+	private final CheckMenuItem optAccessModes = new CheckMenuItem("Access Mode Labels (R/W)");
+	private final CheckMenuItem optResourceMeta = new CheckMenuItem("Resource Multiplicity / Ceiling");
 
 	private List<Resource> resources = new ArrayList<Resource>();
 	private List<SimulatedProcess> processes = new ArrayList<SimulatedProcess>();
 	private State currentState;
 	private boolean darkMode = false;
+	private boolean syncingSettings = false;
+	private UiSettings uiSettings = new UiSettings();
+	private Runnable onSettingsChanged;
 	private String highlightedProcessName = null;
 	private Consumer<String> onProcessSelected;
 
@@ -65,7 +78,36 @@ public class ResourcesGraphPane extends BorderPane {
 		legendCycle.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
 		legendCycle.setVisible(false);
 		legendCycle.setManaged(false);
-		HBox legend = new HBox(18, legendAlloc, legendRequest, legendCycle);
+		optHideUninvolved.setSelected(false);
+		optPriorityBadges.setSelected(true);
+		optAccessModes.setSelected(true);
+		optResourceMeta.setSelected(true);
+		Runnable syncOpts = () -> {
+			if (syncingSettings) {
+				return;
+			}
+			uiSettings.setRagHideUninvolvedProcesses(optHideUninvolved.isSelected());
+			uiSettings.setRagShowPriorityBadges(optPriorityBadges.isSelected());
+			uiSettings.setRagShowAccessModes(optAccessModes.isSelected());
+			uiSettings.setRagShowResourceMeta(optResourceMeta.isSelected());
+			if (onSettingsChanged != null) {
+				onSettingsChanged.run();
+			}
+			rebuild();
+		};
+		optHideUninvolved.setOnAction(e -> syncOpts.run());
+		optPriorityBadges.setOnAction(e -> syncOpts.run());
+		optAccessModes.setOnAction(e -> syncOpts.run());
+		optResourceMeta.setOnAction(e -> syncOpts.run());
+
+		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
+		optsBtn.setFocusTraversable(false);
+		optsBtn.setTooltip(new Tooltip("Resource graph options"));
+		optsBtn.getItems().addAll(optHideUninvolved, optPriorityBadges, optAccessModes, optResourceMeta);
+
+		Region spacer = new Region();
+		HBox.setHgrow(spacer, Priority.ALWAYS);
+		HBox legend = new HBox(14, legendAlloc, legendRequest, legendCycle, spacer, optsBtn);
 		legend.setAlignment(Pos.CENTER_LEFT);
 		legend.setPadding(new Insets(0, 0, 8, 0));
 		setTop(legend);
@@ -73,6 +115,27 @@ public class ResourcesGraphPane extends BorderPane {
 		scrollPane.setFitToWidth(true);
 		scrollPane.setFitToHeight(true);
 		setCenter(scrollPane);
+	}
+
+	/**
+	 * Binds persistent {@link UiSettings} and a change listener to this Resource Graph pane.
+	 *
+	 * @param settings persistent settings object
+	 * @param onChange callback invoked whenever a visualization option changes
+	 */
+	public void bindSettings(UiSettings settings, Runnable onChange) {
+		this.uiSettings = (settings != null) ? settings : new UiSettings();
+		this.onSettingsChanged = onChange;
+		syncingSettings = true;
+		try {
+			optHideUninvolved.setSelected(uiSettings.isRagHideUninvolvedProcesses());
+			optPriorityBadges.setSelected(uiSettings.isRagShowPriorityBadges());
+			optAccessModes.setSelected(uiSettings.isRagShowAccessModes());
+			optResourceMeta.setSelected(uiSettings.isRagShowResourceMeta());
+		} finally {
+			syncingSettings = false;
+		}
+		rebuild();
 	}
 
 	/**
@@ -171,15 +234,18 @@ public class ResourcesGraphPane extends BorderPane {
 
 			Label title = new Label(r.getName());
 			title.setStyle("-fx-font-weight: bold;");
-			String meta = "M: " + r.getMultiplicity();
-			if (r instanceof NoPreemptiveResource) {
-				meta += "  •  C: " + ((NoPreemptiveResource) r).getCeilingPriority();
-			} else if (r instanceof PreemptiveResource) {
-				meta += "  •  P";
+			card.getChildren().add(title);
+			if (optResourceMeta.isSelected()) {
+				String meta = "M: " + r.getMultiplicity();
+				if (r instanceof NoPreemptiveResource) {
+					meta += "  •  C: " + ((NoPreemptiveResource) r).getCeilingPriority();
+				} else if (r instanceof PreemptiveResource) {
+					meta += "  •  P";
+				}
+				Label sub = new Label(meta);
+				sub.setStyle("-fx-font-size: 11px;");
+				card.getChildren().add(sub);
 			}
-			Label sub = new Label(meta);
-			sub.setStyle("-fx-font-size: 11px;");
-			card.getChildren().addAll(title, sub);
 
 			String tip = r.getName() + "\n" + Language.getMultiplicity() + ": " + r.getMultiplicity()
 					+ "\n" + Language.getPreemptive() + ": " + (r instanceof PreemptiveResource);
@@ -193,9 +259,17 @@ public class ResourcesGraphPane extends BorderPane {
 			resAnchors.put(r.getName(), new double[] { x + cardWidth / 2.0, topY + resHeight });
 		}
 
+		Set<Integer> involvedProcIds = collectInvolvedProcessIds(currentState);
+		List<SimulatedProcess> visibleProcs = new ArrayList<SimulatedProcess>();
+		for (SimulatedProcess p : processes) {
+			if (!optHideUninvolved.isSelected() || currentState == null || involvedProcIds.contains(p.getId())) {
+				visibleProcs.add(p);
+			}
+		}
+
 		Map<String, double[]> procAnchors = new LinkedHashMap<String, double[]>();
-		for (int i = 0; i < processes.size(); i++) {
-			SimulatedProcess p = processes.get(i);
+		for (int i = 0; i < visibleProcs.size(); i++) {
+			SimulatedProcess p = visibleProcs.get(i);
 			double x = 24 + i * (procWidth + spacing);
 
 			VBox node = new VBox();
@@ -227,7 +301,7 @@ public class ResourcesGraphPane extends BorderPane {
 			Integer activePrio = (currentState != null)
 					? currentState.getActivePriorities().get(p.getId())
 					: null;
-			if (activePrio != null && activePrio.intValue() != basePrio) {
+			if (optPriorityBadges.isSelected() && activePrio != null && activePrio.intValue() != basePrio) {
 				Label prioTag = new Label("P: " + basePrio + " \u2192 " + activePrio + " \u2191");
 				prioTag.setStyle("-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #d97706;");
 				node.getChildren().add(prioTag);
@@ -272,7 +346,8 @@ public class ResourcesGraphPane extends BorderPane {
 									? Color.web("#dc2626")
 									: (mode == AccessMode.SHARED ? sharedColor : allocColor);
 							Group arrow = createArrow(rPt[0], rPt[1] + 2, pPt[0], pPt[1] - 2,
-									edgeColor, false, inCycle ? 3.2 : 2.0);
+									edgeColor, false, inCycle ? 3.2 : 2.0,
+									optAccessModes.isSelected() ? (mode == AccessMode.SHARED ? "R" : "W") : null);
 							if (highlightedProcessName != null && !highlightedProcessName.equals(p.getName())) {
 								arrow.setOpacity(0.22);
 							}
@@ -305,7 +380,8 @@ public class ResourcesGraphPane extends BorderPane {
 									"P:" + p.getName() + "->R:" + ra.getResource().getName());
 							Color edgeColor = inCycle ? Color.web("#dc2626") : reqColor;
 							Group arrow = createArrow(pPt[0], pPt[1] - 2, rPt[0], rPt[1] + 2,
-									edgeColor, true, inCycle ? 3.2 : 2.0);
+									edgeColor, true, inCycle ? 3.2 : 2.0,
+									optAccessModes.isSelected() ? (mode == AccessMode.SHARED ? "R?" : "W?") : null);
 							if (highlightedProcessName != null && !highlightedProcessName.equals(p.getName())) {
 								arrow.setOpacity(0.22);
 							}
@@ -323,8 +399,38 @@ public class ResourcesGraphPane extends BorderPane {
 		graphCanvas.getChildren().add(arrowsLayer);
 		double minW = Math.max(480,
 				24 + Math.max(resources.size() * (cardWidth + spacing),
-						processes.size() * (procWidth + spacing)));
+						visibleProcs.size() * (procWidth + spacing)));
 		graphCanvas.setPrefSize(minW, bottomY + procHeight + 28);
+	}
+
+	private static Set<Integer> collectInvolvedProcessIds(State state) {
+		Set<Integer> ids = new HashSet<Integer>();
+		if (state == null) {
+			return ids;
+		}
+		if (state.getAttributedResources() != null) {
+			for (ResourceAttribution ra : state.getAttributedResources()) {
+				if (ra != null && ra.getProcessList() != null) {
+					for (SimulatedProcess p : ra.getProcessList()) {
+						if (p != null) {
+							ids.add(p.getId());
+						}
+					}
+				}
+			}
+		}
+		if (state.getBlockedQueues() != null) {
+			for (ResourceAttribution ra : state.getBlockedQueues()) {
+				if (ra != null && ra.getProcessList() != null) {
+					for (SimulatedProcess p : ra.getProcessList()) {
+						if (p != null) {
+							ids.add(p.getId());
+						}
+					}
+				}
+			}
+		}
+		return ids;
 	}
 
 	private record CycleAnalysis(Set<String> cycleNodes, Set<String> cycleEdges) {
@@ -393,7 +499,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private static Group createArrow(double x1, double y1, double x2, double y2,
-			Color color, boolean dashed, double strokeWidth) {
+			Color color, boolean dashed, double strokeWidth, String badgeText) {
 		Line line = new Line(x1, y1, x2, y2);
 		line.setStroke(color);
 		line.setStrokeWidth(strokeWidth);
@@ -411,6 +517,15 @@ public class ResourcesGraphPane extends BorderPane {
 		Polygon head = new Polygon(x2, y2, ax1, ay1, ax2, ay2);
 		head.setFill(color);
 
-		return new Group(line, head);
+		Group group = new Group(line, head);
+		if (badgeText != null && !badgeText.isEmpty()) {
+			Label tag = new Label(badgeText);
+			tag.setStyle("-fx-font-size: 9px; -fx-font-weight: bold; -fx-padding: 0 3 0 3; "
+					+ "-fx-background-color: rgba(15,23,42,0.75); -fx-text-fill: #f8fafc; -fx-background-radius: 3;");
+			tag.setLayoutX((x1 + x2) / 2.0 - 8);
+			tag.setLayoutY((y1 + y2) / 2.0 - 7);
+			group.getChildren().add(tag);
+		}
+		return group;
 	}
 }

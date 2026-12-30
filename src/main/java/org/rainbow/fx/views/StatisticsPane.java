@@ -6,23 +6,32 @@ import java.util.function.Supplier;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import org.rainbow.config.UiSettings;
+import org.rainbow.config.UiSettings.StatsColumnPreset;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
+import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 import org.rainbow.simulation.ProcessStatistics;
@@ -60,6 +69,27 @@ public class StatisticsPane extends BorderPane {
 	private final LineChart<Number, Number> priorityChart = new LineChart<Number, Number>(prioXAxis, prioYAxis);
 
 	private final TableView<ProcessStatistics> table = new TableView<ProcessStatistics>();
+	private final HBox kpiCardsBox = new HBox(6);
+	private final CheckMenuItem optShowKpi = new CheckMenuItem("Show KPI Summary Strip");
+	private final RadioMenuItem optColsFull = new RadioMenuItem("Columns: Full Analytics");
+	private final RadioMenuItem optColsBasic = new RadioMenuItem("Columns: Basic OS");
+	private final RadioMenuItem optColsRealtime = new RadioMenuItem("Columns: Real-Time / SLO");
+	private final CheckMenuItem optSeriesWait = new CheckMenuItem("Chart: Waiting Time");
+	private final CheckMenuItem optSeriesResp = new CheckMenuItem("Chart: Response Time");
+	private final CheckMenuItem optSeriesTurn = new CheckMenuItem("Chart: Turnaround Time");
+
+	private TableColumn<ProcessStatistics, String> colReadyWait;
+	private TableColumn<ProcessStatistics, String> colBlockedWait;
+	private TableColumn<ProcessStatistics, String> colTurn;
+	private TableColumn<ProcessStatistics, String> colSlow;
+	private TableColumn<ProcessStatistics, String> colCpuPct;
+	private TableColumn<ProcessStatistics, String> colPre;
+	private TableColumn<ProcessStatistics, String> colDeadline;
+
+	private Statistics lastStats;
+	private UiSettings uiSettings = new UiSettings();
+	private Runnable onSettingsChanged;
+	private boolean syncingSettings = false;
 
 	/**
 	 * Creates the Statistics panel with a compact single-row KPI strip and full-width sub-tabs
@@ -82,9 +112,61 @@ public class StatisticsPane extends BorderPane {
 		Tooltip.install(cTurn, turnTip);
 		VBox cDl = kpiCard(Language::getDeadline, deadlinesVal);
 
-		HBox kpiStrip = new HBox(6, cCpu, cThru, cFair, cSw, cWait, cResp, cTurn, cDl);
-		kpiStrip.setPadding(new Insets(0, 0, 6, 0));
-		setTop(kpiStrip);
+		kpiCardsBox.getChildren().addAll(cCpu, cThru, cFair, cSw, cWait, cResp, cTurn, cDl);
+		HBox.setHgrow(kpiCardsBox, Priority.ALWAYS);
+
+		optShowKpi.setSelected(true);
+		ToggleGroup colGroup = new ToggleGroup();
+		optColsFull.setToggleGroup(colGroup);
+		optColsBasic.setToggleGroup(colGroup);
+		optColsRealtime.setToggleGroup(colGroup);
+		optColsFull.setSelected(true);
+		optSeriesWait.setSelected(true);
+		optSeriesResp.setSelected(true);
+		optSeriesTurn.setSelected(true);
+
+		Runnable syncOpts = () -> {
+			if (syncingSettings) {
+				return;
+			}
+			uiSettings.setStatsShowKpiStrip(optShowKpi.isSelected());
+			if (optColsBasic.isSelected()) {
+				uiSettings.setStatsColumnPreset(StatsColumnPreset.BASIC);
+			} else if (optColsRealtime.isSelected()) {
+				uiSettings.setStatsColumnPreset(StatsColumnPreset.REALTIME);
+			} else {
+				uiSettings.setStatsColumnPreset(StatsColumnPreset.FULL);
+			}
+			uiSettings.setStatsShowWaitSeries(optSeriesWait.isSelected());
+			uiSettings.setStatsShowResponseSeries(optSeriesResp.isSelected());
+			uiSettings.setStatsShowTurnaroundSeries(optSeriesTurn.isSelected());
+			applyOptionsToUi();
+			if (onSettingsChanged != null) {
+				onSettingsChanged.run();
+			}
+		};
+		optShowKpi.setOnAction(e -> syncOpts.run());
+		optColsFull.setOnAction(e -> syncOpts.run());
+		optColsBasic.setOnAction(e -> syncOpts.run());
+		optColsRealtime.setOnAction(e -> syncOpts.run());
+		optSeriesWait.setOnAction(e -> syncOpts.run());
+		optSeriesResp.setOnAction(e -> syncOpts.run());
+		optSeriesTurn.setOnAction(e -> syncOpts.run());
+
+		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
+		optsBtn.setFocusTraversable(false);
+		optsBtn.setTooltip(new Tooltip("Statistics view options"));
+		optsBtn.getItems().addAll(
+				optShowKpi,
+				new SeparatorMenuItem(),
+				optColsFull, optColsBasic, optColsRealtime,
+				new SeparatorMenuItem(),
+				optSeriesWait, optSeriesResp, optSeriesTurn);
+
+		HBox topBar = new HBox(6, kpiCardsBox, optsBtn);
+		topBar.setAlignment(Pos.CENTER_RIGHT);
+		topBar.setPadding(new Insets(0, 0, 6, 0));
+		setTop(topBar);
 
 		barChart.setAnimated(false);
 		barChart.setLegendVisible(true);
@@ -101,39 +183,39 @@ public class StatisticsPane extends BorderPane {
 		colResp.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getResponseTime() < 0 ? "--" : String.valueOf(c.getValue().getResponseTime())));
 
-		TableColumn<ProcessStatistics, String> colReadyWait = new TableColumn<ProcessStatistics, String>();
+		colReadyWait = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colReadyWait.textProperty(), Language::getReadyWait);
 		colReadyWait.setCellValueFactory(c -> new SimpleStringProperty(
 				String.valueOf(c.getValue().getReadyWaitTime())));
 
-		TableColumn<ProcessStatistics, String> colBlockedWait = new TableColumn<ProcessStatistics, String>();
+		colBlockedWait = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colBlockedWait.textProperty(), Language::getBlockedWait);
 		colBlockedWait.setCellValueFactory(c -> new SimpleStringProperty(
 				String.valueOf(c.getValue().getBlockedWaitTime())));
 
-		TableColumn<ProcessStatistics, String> colTurn = new TableColumn<ProcessStatistics, String>();
+		colTurn = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colTurn.textProperty(), Language::getTurnAround);
 		colTurn.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getTurnAround() < 0 ? "--" : String.valueOf(c.getValue().getTurnAround())));
 
-		TableColumn<ProcessStatistics, String> colSlow = new TableColumn<ProcessStatistics, String>();
+		colSlow = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colSlow.textProperty(), Language::getSlowdown);
 		colSlow.setCellValueFactory(c -> new SimpleStringProperty(
 				c.getValue().getNormalizedTurnAround() < 0
 						? "--"
 						: FMT.format(c.getValue().getNormalizedTurnAround()) + "x"));
 
-		TableColumn<ProcessStatistics, String> colCpuPct = new TableColumn<ProcessStatistics, String>();
+		colCpuPct = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colCpuPct.textProperty(), Language::getCpuUsagePercentage);
 		colCpuPct.setCellValueFactory(c -> new SimpleStringProperty(
 				FMT.format(c.getValue().getCPUUsagePercent()) + "%"));
 
-		TableColumn<ProcessStatistics, String> colPre = new TableColumn<ProcessStatistics, String>();
+		colPre = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colPre.textProperty(), Language::getPreemptions);
 		colPre.setCellValueFactory(c -> new SimpleStringProperty(
 				String.valueOf(c.getValue().getPreemptions())));
 
-		TableColumn<ProcessStatistics, String> colDeadline = new TableColumn<ProcessStatistics, String>();
+		colDeadline = new TableColumn<ProcessStatistics, String>();
 		I18n.bind(colDeadline.textProperty(), Language::getDeadline);
 		colDeadline.setCellValueFactory(c -> {
 			ProcessStatistics ps = c.getValue();
@@ -191,9 +273,54 @@ public class StatisticsPane extends BorderPane {
 	}
 
 	/**
+	 * Binds persistent {@link UiSettings} and a change listener to this Statistics pane.
+	 *
+	 * @param settings persistent settings object
+	 * @param onChange callback invoked whenever the user changes a visualization option
+	 */
+	public void bindSettings(UiSettings settings, Runnable onChange) {
+		this.uiSettings = (settings != null) ? settings : new UiSettings();
+		this.onSettingsChanged = onChange;
+		syncingSettings = true;
+		try {
+			optShowKpi.setSelected(uiSettings.isStatsShowKpiStrip());
+			switch (uiSettings.getStatsColumnPreset()) {
+			case BASIC -> optColsBasic.setSelected(true);
+			case REALTIME -> optColsRealtime.setSelected(true);
+			default -> optColsFull.setSelected(true);
+			}
+			optSeriesWait.setSelected(uiSettings.isStatsShowWaitSeries());
+			optSeriesResp.setSelected(uiSettings.isStatsShowResponseSeries());
+			optSeriesTurn.setSelected(uiSettings.isStatsShowTurnaroundSeries());
+		} finally {
+			syncingSettings = false;
+		}
+		applyOptionsToUi();
+	}
+
+	private void applyOptionsToUi() {
+		boolean showKpi = optShowKpi.isSelected();
+		kpiCardsBox.setVisible(showKpi);
+		kpiCardsBox.setManaged(showKpi);
+
+		StatsColumnPreset preset = uiSettings.getStatsColumnPreset();
+		if (colReadyWait != null) {
+			colReadyWait.setVisible(preset != StatsColumnPreset.REALTIME);
+			colBlockedWait.setVisible(preset != StatsColumnPreset.BASIC);
+			colTurn.setVisible(preset != StatsColumnPreset.REALTIME);
+			colSlow.setVisible(preset == StatsColumnPreset.FULL);
+			colCpuPct.setVisible(preset != StatsColumnPreset.REALTIME);
+			colPre.setVisible(preset != StatsColumnPreset.BASIC);
+			colDeadline.setVisible(preset != StatsColumnPreset.BASIC);
+		}
+		rebuildBarChartSeries(lastStats);
+	}
+
+	/**
 	 * Clears all KPI values, table rows, and chart series.
 	 */
 	public void clear() {
+		lastStats = null;
 		cpuUtilVal.setText("0.00%");
 		throughputVal.setText("0.00%");
 		fairnessVal.setText("1.00");
@@ -251,6 +378,7 @@ public class StatisticsPane extends BorderPane {
 	 */
 	@SuppressWarnings("unchecked")
 	public void updateStatistics(Statistics stats) {
+		this.lastStats = stats;
 		if (stats == null) {
 			clear();
 			return;
@@ -301,7 +429,15 @@ public class StatisticsPane extends BorderPane {
 		}
 
 		table.setItems(FXCollections.observableArrayList(stats.getProcessesStatistics()));
+		rebuildBarChartSeries(stats);
+	}
 
+	@SuppressWarnings("unchecked")
+	private void rebuildBarChartSeries(Statistics stats) {
+		barChart.getData().clear();
+		if (stats == null) {
+			return;
+		}
 		XYChart.Series<String, Number> waitSeries = new XYChart.Series<String, Number>();
 		waitSeries.setName(Language.getWaitingTime());
 		XYChart.Series<String, Number> respSeries = new XYChart.Series<String, Number>();
@@ -315,6 +451,14 @@ public class StatisticsPane extends BorderPane {
 			respSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getResponseTime())));
 			turnSeries.getData().add(new XYChart.Data<String, Number>(name, Math.max(0, ps.getTurnAround())));
 		}
-		barChart.getData().setAll(waitSeries, respSeries, turnSeries);
+		if (optSeriesWait.isSelected()) {
+			barChart.getData().add(waitSeries);
+		}
+		if (optSeriesResp.isSelected()) {
+			barChart.getData().add(respSeries);
+		}
+		if (optSeriesTurn.isSelected()) {
+			barChart.getData().add(turnSeries);
+		}
 	}
 }

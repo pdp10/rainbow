@@ -8,17 +8,22 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import org.rainbow.config.UiSettings;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
+import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 
@@ -63,11 +68,16 @@ public class EventLogPane extends BorderPane {
 	private final ComboBox<TraceFilter> filterCombo = new ComboBox<TraceFilter>();
 	private final TextField searchField = new TextField();
 	private final Label countLabel = new Label("0");
+	private final CheckMenuItem optHideIdle = new CheckMenuItem("Hide Idle Ticks");
+	private final CheckMenuItem optAutoFollow = new CheckMenuItem("Auto-Follow Playhead");
 	private final TableView<EventRow> table = new TableView<EventRow>();
 
 	private final List<EventRow> allRows = new ArrayList<EventRow>();
 	private IntConsumer onTickSelected;
 	private boolean syncingSelection = false;
+	private boolean syncingSettings = false;
+	private UiSettings uiSettings = new UiSettings();
+	private Runnable onSettingsChanged;
 
 	/**
 	 * Creates the Event Trace dockable view with filter controls and click-to-seek table.
@@ -87,7 +97,28 @@ public class EventLogPane extends BorderPane {
 
 		countLabel.setStyle("-fx-font-size: 11px; -fx-opacity: 0.75;");
 
-		HBox toolbar = new HBox(8, filterCombo, searchField, countLabel);
+		optHideIdle.setSelected(false);
+		optAutoFollow.setSelected(true);
+		Runnable syncOpts = () -> {
+			if (syncingSettings) {
+				return;
+			}
+			uiSettings.setEventLogHideIdleTicks(optHideIdle.isSelected());
+			uiSettings.setEventLogAutoFollow(optAutoFollow.isSelected());
+			if (onSettingsChanged != null) {
+				onSettingsChanged.run();
+			}
+			applyFilter();
+		};
+		optHideIdle.setOnAction(e -> syncOpts.run());
+		optAutoFollow.setOnAction(e -> syncOpts.run());
+
+		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
+		optsBtn.setFocusTraversable(false);
+		optsBtn.setTooltip(new Tooltip("Event Log options"));
+		optsBtn.getItems().addAll(optHideIdle, optAutoFollow);
+
+		HBox toolbar = new HBox(8, filterCombo, searchField, countLabel, optsBtn);
 		toolbar.setAlignment(Pos.CENTER_LEFT);
 		toolbar.setPadding(new Insets(0, 0, 6, 0));
 		setTop(toolbar);
@@ -139,6 +170,25 @@ public class EventLogPane extends BorderPane {
 			}
 		});
 		setCenter(table);
+	}
+
+	/**
+	 * Binds persistent {@link UiSettings} and a change listener to this Event Log pane.
+	 *
+	 * @param settings persistent settings object
+	 * @param onChange callback invoked whenever a visualization option changes
+	 */
+	public void bindSettings(UiSettings settings, Runnable onChange) {
+		this.uiSettings = (settings != null) ? settings : new UiSettings();
+		this.onSettingsChanged = onChange;
+		syncingSettings = true;
+		try {
+			optHideIdle.setSelected(uiSettings.isEventLogHideIdleTicks());
+			optAutoFollow.setSelected(uiSettings.isEventLogAutoFollow());
+		} finally {
+			syncingSettings = false;
+		}
+		applyFilter();
 	}
 
 	/**
@@ -214,7 +264,7 @@ public class EventLogPane extends BorderPane {
 	 * @param tick current simulation tick (1-based)
 	 */
 	public void highlightTick(int tick) {
-		if (syncingSelection) {
+		if (syncingSelection || !optAutoFollow.isSelected()) {
 			return;
 		}
 		syncingSelection = true;
@@ -238,6 +288,9 @@ public class EventLogPane extends BorderPane {
 		String query = (searchField.getText() != null) ? searchField.getText().trim().toLowerCase(Locale.ROOT) : "";
 		List<EventRow> filtered = new ArrayList<EventRow>();
 		for (EventRow row : allRows) {
+			if (optHideIdle.isSelected() && "(idle)".equals(row.running())) {
+				continue;
+			}
 			boolean matchMode = switch (mode) {
 			case ALL -> true;
 			case SWITCHES -> row.contextSwitch();

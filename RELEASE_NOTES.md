@@ -4,6 +4,27 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.8.0] - 2026-12-30
+
+### Added
+- **Left Graphical Activity Rail**: Added a slim 46 px VS Code / JetBrains-style left icon bar (`RainbowFXApp`) for one-click toggling of every dockable view (`Gantt`, `RAG`, `Processes`, `Statistics`, `Event Log`, `Resources`, `Ready Queue`, `Terminated`) with active-view indicator highlights, plus quick tools (`Toggle Quick Policy Bar`, `Browse Examples`, `Compare Policies`, `Python Policy`, `Keyboard Shortcuts`).
+- **Rich Per-Process Gantt Hover Telemetry**: Hovering over process labels or execution/wait bars in `RunningGraphPane` now shows live per-process metrics (response time, ready vs. blocked wait, turnaround & slowdown, CPU %, preemptions, SMP core migrations, signed deadline margin) alongside tick-level state, active vs. base priority, and scheduler `decisionReason`.
+- **Per-View Visualization Options (`⚙`) & Fit-to-Window**:
+  - **Gantt Timeline (`RunningGraphPane`)**: Fit-to-Window zoom button plus `⚙` menu for Ready/Blocked wait overlays, Deadline markers, Active Tick cursor, Grid lines, inline Block labels, and Compact / Normal / Spacious row density.
+  - **Resource Allocation Graph (`ResourcesGraphPane`)**: `⚙` menu to hide uninvolved processes, toggle priority-boost badges, `READ`/`WRITE` access-mode tags, and resource multiplicity/ceiling subtitles.
+  - **Statistics (`StatisticsPane`)**: `⚙` menu to toggle the top KPI strip, switch table column presets (`Full`, `Basic`, `Real-Time`), and filter bar-chart series (`Waiting`, `Response`, `Turnaround`).
+  - **Event Log (`EventLogPane`)**: `⚙` menu to hide idle ticks and toggle auto-follow playhead.
+  - **Toggleable Quick Policy Bar**: Can be hidden from the Left Rail or `Views → Quick Policy Bar` to reclaim vertical screen space.
+- **Persistent Cross-Platform GUI Settings (`UiSettings`)**: All visualization toggles, row density, zoom level, column presets, policy-bar visibility, and window dimensions are automatically saved to JSON and restored on startup:
+  - Linux / Unix: `~/.local/rainbow/settings.json`
+  - macOS: `~/Library/Application Support/Rainbow/settings.json`
+  - Windows: `%APPDATA%\Rainbow\settings.json`
+
+### Fixed
+- **UI Capitalization**: Updated `"Open example"` to `"Open Example"` in `Language.java` and `language/english.yaml`.
+
+---
+
 ## [4.7.0] - 2026-12-30
 
 ### Changed

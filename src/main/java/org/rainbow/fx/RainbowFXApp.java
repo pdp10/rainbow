@@ -84,6 +84,7 @@ import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.fx.views.SimulationTables;
 import org.rainbow.fx.views.StatisticsPane;
 import org.rainbow.config.RainbowConfig;
+import org.rainbow.config.UiSettings;
 import org.rainbow.language.Language;
 import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.simulation.Simulation;
@@ -107,11 +108,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private final ConfigurationFileService fileService = new ConfigurationFileService();
 	private final Map<String, CheckMenuItem> viewCheckItems = new LinkedHashMap<>();
+	private final Map<String, Button> activityViewButtons = new LinkedHashMap<>();
 	private final Map<String, RadioMenuItem> languageMenuItems = new LinkedHashMap<>();
 
+	private UiSettings uiSettings = new UiSettings();
 	private Stage primaryStage;
 	private Scene scene;
 	private BorderPane rootPane;
+	private ToolBar policyToolBar;
+	private CheckMenuItem mniTogglePolicyBar;
+	private Button btnActivityPolicyBar;
+	private Button btnActivityCompare;
 
 	private DockWorkspace dockWorkspace;
 	private RunningGraphPane runningGraphPane;
@@ -194,6 +201,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	public void start(Stage stage) {
 		this.primaryStage = stage;
 		RainbowConfig.setRainbowConfig();
+		uiSettings = UiSettings.loadDefault();
 		Language.setLanguage(RainbowConfig.getLanguage());
 		ProcessColorPalette.setColorblindMode(RainbowConfig.isColorblindPalette());
 
@@ -204,7 +212,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 
 		rootPane = new BorderPane();
-		scene = new Scene(rootPane, 1240, 820);
+		scene = new Scene(rootPane, uiSettings.getWindowWidth(), uiSettings.getWindowHeight());
 		applyTheme(RainbowConfig.getTheme());
 		buildUI();
 		installDragAndDrop();
@@ -223,6 +231,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				event.consume();
 			} else {
 				stopAutoPlay();
+				saveUiSettingsQuietly();
 				saveLayoutQuietly();
 				if (dockWorkspace != null) {
 					dockWorkspace.closeFloatingWindows();
@@ -237,18 +246,24 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			dockWorkspace.closeFloatingWindows();
 		}
 		viewCheckItems.clear();
+		activityViewButtons.clear();
 		languageMenuItems.clear();
 
+		Runnable saveSettings = this::saveUiSettingsQuietly;
 		runningGraphPane = new RunningGraphPane();
 		runningGraphPane.setOnTickClicked(this::seekToTick);
 		runningGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
+		runningGraphPane.bindSettings(uiSettings, saveSettings);
 		resourcesGraphPane = new ResourcesGraphPane();
 		resourcesGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
+		resourcesGraphPane.bindSettings(uiSettings, saveSettings);
 		simulationTables = new SimulationTables();
 		simulationTables.setOnProcessSelected(this::toggleHighlightedProcess);
 		eventLogPane = new EventLogPane();
 		eventLogPane.setOnTickSelected(this::seekToTick);
+		eventLogPane.bindSettings(uiSettings, saveSettings);
 		statisticsPane = new StatisticsPane();
+		statisticsPane.bindSettings(uiSettings, saveSettings);
 
 		boolean dark = resolveDarkMode(RainbowConfig.getTheme());
 		runningGraphPane.setDarkMode(dark);
@@ -275,13 +290,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
 				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT, false);
 
+		policyToolBar = buildPolicyToolBar();
+		applyPolicyBarVisibility(uiSettings.isPolicyBarVisible(), false);
 		VBox topChrome = new VBox(
-				buildMenuBar(), buildToolBar(), buildPolicyToolBar(), buildExplainerBar(), buildScenarioBanner());
+				buildMenuBar(), buildToolBar(), policyToolBar, buildExplainerBar(), buildScenarioBanner());
+		VBox activityRail = buildActivityRail();
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
 
 		rootPane.setTop(topChrome);
+		rootPane.setLeft(activityRail);
 		rootPane.setCenter(dockWorkspace);
 		rootPane.setBottom(buildStatusBar());
 
@@ -316,6 +335,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
 			if (confirmSaveIfDirty()) {
 				stopAutoPlay();
+				saveUiSettingsQuietly();
 				saveLayoutQuietly();
 				if (dockWorkspace != null) {
 					dockWorkspace.closeFloatingWindows();
@@ -350,12 +370,16 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		CheckMenuItem vTerm = createViewCheckItem(VIEW_TERMINATED, Language::getTerminated);
 		CheckMenuItem vEventLog = createViewCheckItem(VIEW_EVENT_LOG, Language::getEventLog);
 		CheckMenuItem vStats = createViewCheckItem(VIEW_STATISTICS, Language::getStatistics);
+		mniTogglePolicyBar = new CheckMenuItem("Quick Policy Bar");
+		mniTogglePolicyBar.setSelected(uiSettings.isPolicyBarVisible());
+		mniTogglePolicyBar.setOnAction(e -> applyPolicyBarVisibility(mniTogglePolicyBar.isSelected(), true));
 		MenuItem vDefaultLayout = boundMenuItem(Language::getDefaultLayout, null, e -> dockWorkspace.applyDefaultLayout());
 		MenuItem vQuadLayout = boundMenuItem(Language::getFourQuadrantLayout, null,
 				e -> dockWorkspace.applyFourQuadrantLayout(VIEW_STATISTICS));
 		MenuItem vMaximumLayout = boundMenuItem(Language::getMaximumLayout, null, e -> dockWorkspace.applyMaximumLayout());
 		viewsMenu.getItems().addAll(vRunning, vRag, new SeparatorMenuItem(),
 				vProcs, vStats, vEventLog, vRes, vReady, vTerm, new SeparatorMenuItem(),
+				mniTogglePolicyBar, new SeparatorMenuItem(),
 				vDefaultLayout, vQuadLayout, vMaximumLayout);
 
 		Menu langMenu = buildLanguageMenu();
@@ -1215,6 +1239,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			simulationTables.updateState(null);
 		}
 		statisticsPane.clear();
+		runningGraphPane.updateStatistics(null);
 		runningGraphPane.setStatusText(Language.getSimulationAtInitialState(), null);
 		setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getStatusInitial());
 		updateExplainerBar(null);
@@ -1274,6 +1299,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onStatisticsUpdated(Statistics statistics) {
 		statisticsPane.updateStatistics(statistics);
+		runningGraphPane.updateStatistics(statistics);
 	}
 
 	@Override
@@ -1341,6 +1367,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniSummary.setDisable(!hasConf);
 		if (mniCompare != null) {
 			mniCompare.setDisable(!hasConf);
+		}
+		if (btnActivityCompare != null) {
+			btnActivityCompare.setDisable(!hasConf);
 		}
 		if (quickSchedCombo != null) {
 			syncingQuickControls = true;
@@ -1614,8 +1643,127 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			return;
 		}
 		for (Map.Entry<String, CheckMenuItem> entry : viewCheckItems.entrySet()) {
-			entry.getValue().setSelected(dockWorkspace.isViewOpen(entry.getKey()));
+			boolean open = dockWorkspace.isViewOpen(entry.getKey());
+			entry.getValue().setSelected(open);
+			Button railBtn = activityViewButtons.get(entry.getKey());
+			if (railBtn != null) {
+				railBtn.getStyleClass().remove("activity-btn-active");
+				if (open) {
+					railBtn.getStyleClass().add("activity-btn-active");
+				}
+			}
 		}
+	}
+
+	private VBox buildActivityRail() {
+		VBox rail = new VBox(4);
+		rail.getStyleClass().add("activity-bar");
+		rail.setAlignment(Pos.TOP_CENTER);
+		rail.setPrefWidth(46);
+		rail.setMinWidth(46);
+		rail.setMaxWidth(46);
+		rail.setPadding(new Insets(6, 3, 6, 3));
+
+		Button bGantt = activityViewButton(VIEW_RUNNING, "gantt", Language::getGraphOfRunningProcesses);
+		Button bRag = activityViewButton(VIEW_RAG, "graph", Language::getGraphOfResourcesAssignment);
+		Button bProcs = activityViewButton(VIEW_PROCESSES, "table", Language::getProcesses);
+		Button bStats = activityViewButton(VIEW_STATISTICS, "stats", Language::getStatistics);
+		Button bLog = activityViewButton(VIEW_EVENT_LOG, "log", Language::getEventLog);
+
+		Separator sepMid = new Separator();
+		sepMid.setMaxWidth(28);
+
+		Button bRes = activityViewButton(VIEW_RESOURCES, "resources", Language::getResources);
+		Button bReady = activityViewButton(VIEW_READY, "ready", Language::getReadyQueue);
+		Button bTerm = activityViewButton(VIEW_TERMINATED, "done", Language::getTerminated);
+
+		Region spacer = new Region();
+		VBox.setVgrow(spacer, Priority.ALWAYS);
+
+		Separator sepBot = new Separator();
+		sepBot.setMaxWidth(28);
+
+		btnActivityPolicyBar = activityToolButton("sliders", () -> "Toggle Quick Policy Bar",
+				e -> applyPolicyBarVisibility(!uiSettings.isPolicyBarVisible(), true));
+		updatePolicyBarButtonStyle();
+
+		Button bBrowse = activityToolButton("search", Language::getBrowseExamples, e -> openExampleBrowser());
+		btnActivityCompare = activityToolButton("compare", Language::getComparePolicies, e -> showCompareDialog());
+		Button bPython = activityToolButton("code", Language::getPythonPolicy, e -> showPythonPolicyDialog());
+		Button bKeys = activityToolButton("keyboard", Language::getKeyboardShortcuts, e -> showKeyboardShortcuts());
+
+		rail.getChildren().addAll(
+				bGantt, bRag, bProcs, bStats, bLog,
+				sepMid,
+				bRes, bReady, bTerm,
+				spacer,
+				sepBot,
+				btnActivityPolicyBar, bBrowse, btnActivityCompare, bPython, bKeys);
+		return rail;
+	}
+
+	private Button activityViewButton(String viewId, String iconKey, Supplier<String> tipSupplier) {
+		Button btn = new Button();
+		btn.setGraphic(FxIcons.vector(iconKey, 18));
+		btn.setTooltip(I18n.tooltip(tipSupplier));
+		btn.setFocusTraversable(false);
+		btn.getStyleClass().add("activity-btn");
+		btn.setPrefSize(38, 34);
+		btn.setOnAction(e -> {
+			if (dockWorkspace != null) {
+				boolean currentlyOpen = dockWorkspace.isViewOpen(viewId);
+				dockWorkspace.setViewOpen(viewId, !currentlyOpen);
+			}
+		});
+		activityViewButtons.put(viewId, btn);
+		return btn;
+	}
+
+	private Button activityToolButton(String iconKey, Supplier<String> tipSupplier,
+			javafx.event.EventHandler<javafx.event.ActionEvent> action) {
+		Button btn = new Button();
+		btn.setGraphic(FxIcons.vector(iconKey, 17));
+		btn.setTooltip(I18n.tooltip(tipSupplier));
+		btn.setFocusTraversable(false);
+		btn.getStyleClass().add("activity-btn");
+		btn.setPrefSize(38, 32);
+		btn.setOnAction(action);
+		return btn;
+	}
+
+	private void applyPolicyBarVisibility(boolean visible, boolean persist) {
+		uiSettings.setPolicyBarVisible(visible);
+		if (policyToolBar != null) {
+			policyToolBar.setVisible(visible);
+			policyToolBar.setManaged(visible);
+		}
+		if (mniTogglePolicyBar != null) {
+			mniTogglePolicyBar.setSelected(visible);
+		}
+		updatePolicyBarButtonStyle();
+		if (persist) {
+			saveUiSettingsQuietly();
+		}
+	}
+
+	private void updatePolicyBarButtonStyle() {
+		if (btnActivityPolicyBar != null) {
+			btnActivityPolicyBar.getStyleClass().remove("activity-btn-active");
+			if (uiSettings.isPolicyBarVisible()) {
+				btnActivityPolicyBar.getStyleClass().add("activity-btn-active");
+			}
+		}
+	}
+
+	private void saveUiSettingsQuietly() {
+		if (uiSettings == null) {
+			return;
+		}
+		if (scene != null && scene.getWidth() >= 960 && scene.getHeight() >= 640) {
+			uiSettings.setWindowWidth(scene.getWidth());
+			uiSettings.setWindowHeight(scene.getHeight());
+		}
+		uiSettings.saveDefaultQuietly();
 	}
 
 	private void applyTheme(String themeName) {
