@@ -4,6 +4,23 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.12.0] - 2026-12-30
+
+### Added
+- **Industry-Standard In-App Help Center (`UserManualDialog`, `RainbowFXApp`)**:
+  - Tabbed Documentation Center providing direct in-app access to **User Manual**, **Developer Guide & Architecture**, and **Release Notes**.
+  - Live full-text search with match counts, synchronized section Table of Contents, and **`← Previous` / `Next →`** section navigation.
+  - Rich Markdown rendering including styled tables (`GridPane`), inline **bold** / *italic* / `code` / clickable external hyperlinks, callout boxes, copyable code blocks (`Copy` → `Copied`), automatic Light/Dark theme inheritance, **`Open Externally`**, and **`Report an Issue…`**.
+  - Expanded **Help** menu with dedicated entries for **User Manual**, **Developer Guide & Architecture**, **Release Notes**, **Keyboard Shortcuts (`F1`)**, and **About Rainbow**.
+- **Software Architecture & Design Patterns Documentation (`doc/developer_manual/developer_manual.md`)**:
+  - Added a dedicated **Software Design Patterns Used in Rainbow** section cataloging 10 architectural patterns (Strategy, Type-Safe Registry / Factory Method, Template Method, Observer / Listener, Memento / Compressed Event Sourcing, Adapter / Process-IPC Bridge, Composite Docking, Reactive Data Binding / Facade, Value Objects / Versioned Settings Migration, and Fluent Builder) mapped directly to concrete classes and packages.
+  - Updated the 13-package acyclic architecture diagram, extension recipes, and verification checklist for Rainbow 4.12.0.
+
+### Changed
+- **Rewritten User Manual (`doc/user_manual/user_manual.md`)**: Comprehensive overhaul documenting the focused 3-view workspace (**`Execution timeline`**, **`Resource assignment`**, **`Statistics`**), Left Graphical Activity Rail, persistent `settings.json`, all 32 CPU scheduling policies, 12 resource assignment policies, 6 lock protocols, headless CLI & Python SDK, complete KPI reference, keyboard shortcuts, and glossary.
+
+---
+
 ## [4.11.0] - 2026-12-30
 
 ### Added

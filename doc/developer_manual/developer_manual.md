@@ -1,6 +1,6 @@
-# Rainbow 4.11.0 Developer Manual
+# Rainbow 4.12.0 — Developer Manual & Architecture Guide
 
-- **Author:** Piero Dalle Pezze
+- **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
 - **Repository:** [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow)
 
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This guide is intended for contributors maintaining or extending **Rainbow 4.11.0**.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.12.0**.
 
 ---
 
@@ -16,85 +16,176 @@ This guide is intended for contributors maintaining or extending **Rainbow 4.11.
 
 - **Git** 2.x
 - **JDK 25+** (verified on OpenJDK 25)
-- **Bundled Maven Wrapper** (`./mvnw` / `mvnw.cmd`, resolving Apache Maven 3.9.16, JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3 automatically)
+- **Bundled Maven Wrapper** (`./mvnw` / `mvnw.cmd` — resolves Apache Maven 3.9.16, JavaFX 27.0.1.1, SnakeYAML 2.7, JaCoCo 0.8.16, and JUnit 6.1.3 automatically)
+- **Python 3.9+** (optional, for running the zero-dependency `python/tests` suite and custom Python scheduling policies)
 
 ---
 
-## 3. Clone, Build, Test & Document
+## 3. Build, Test, Coverage & Verification Commands
 
 ```bash
 # Clone the repository
 git clone https://github.com/pdp10/rainbow.git
 cd rainbow
 
-# Compile and run all JUnit 6 unit tests (headless)
-./mvnw test
+# Full clean compile, JUnit 6 suite, runnable assembly JAR, and JaCoCo coverage report
+./mvnw -B clean verify
 
-# Build the self-contained runnable assembly JAR (target/rainbow-4.11.0-jar-with-dependencies.jar)
-./mvnw package
-
-# Generate and validate strict Javadocs (-Xdoclint:all)
+# Validate strict Javadocs (-Xdoclint:all)
 ./mvnw javadoc:javadoc
 
-# Launch Rainbow
+# Run Python SDK & custom policy unit tests (treating ResourceWarnings as errors)
+python3 -W error::ResourceWarning -m unittest discover -s python/tests -v
+
+# Launch GUI
 ./rainbow.sh      # Linux / macOS
 rainbow.bat       # Windows
 ```
 
 ---
 
-## 4. Continuous Integration & Releases
+## 4. Layered 13-Package Architecture
 
-Rainbow uses **GitHub Actions**:
+Rainbow enforces a strict **Directed Acyclic Graph (DAG)** across 13 Java packages. Crucially, the simulation kernel (`data`, `config`, `scheduler`, `simulation`, `io`, `language`) has **zero JavaFX imports**, allowing the exact same engine to run inside the JavaFX desktop application, the headless CLI (`--headless` / `--batch`), and pure-JVM unit tests.
 
-- **`.github/workflows/ci.yml`**: Builds with Maven and runs the JUnit 6 suite on JDK 25 on pushes and pull requests, then verifies packaging and headless GUI startup via `xvfb-run`.
-- **`.github/workflows/release.yml`**: On pushed version tags matching `v*`, packages `.tar.gz` and `.zip` distributions and attaches them to the GitHub Release.
-
----
-
-## 5. Package Architecture & UML Diagrams
+```text
+org.rainbow.main  (Entry point & Headless CLI)
+   ├──► org.rainbow.fx  (Desktop App, Activity Rail, Menus, Themes)
+   │       ├──► org.rainbow.fx.dock     (4-Quadrant Dockable Workspace)
+   │       ├──► org.rainbow.fx.views    (Timeline, Resource Assignment, Statistics, Tables, Event Log)
+   │       ├──► org.rainbow.fx.dialogs  (Help Center, Config Editor, Compare, Python Policy, About)
+   │       └──► org.rainbow.fx.util     (I18n Reactive Binding, SVG FxIcons, ProcessColorPalette)
+   └──► org.rainbow.simulation          (Evolution, Simulation, Statistics, PolicyComparator)
+           ├──► org.rainbow.scheduler   (Discrete-Event Engines, PolicyFactory, 35 CPU Policies)
+           │       └──► org.rainbow.scheduler.assignment  (12 Resource Assignment Policies)
+           ├──► org.rainbow.io          (YAML v2.0 Config & Full Simulation Output Exporter)
+           ├──► org.rainbow.config      (RainbowConfig, SystemBounds, UiSettings, InputControl)
+           ├──► org.rainbow.language    (24-Locale YAML Bundle Loader)
+           └──► org.rainbow.data        (Domain Model: Process, Resource, Access, State, Configuration)
+```
 
 | Package | Responsibility |
 | --- | --- |
-| `org.rainbow.main` | Entry point (`Rainbow`) delegating startup to `RainbowFXApp`. |
-| `org.rainbow.config` | Immutable system limits record (`SystemBounds`), user/classpath config management (`RainbowConfig`), and validator (`InputControl`). |
-| `org.rainbow.data` | Domain entities (`SimulatedProcess`, `PCB`, `Resource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`, `RandomConfigurationGenerator`). |
-| `org.rainbow.scheduler` | Discrete-event engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 19 CPU scheduling policies (including Linux CFS, EEVDF, RT FIFO/RR, EDF Deadline, Unified). |
-| `org.rainbow.scheduler.assignment` | Resource blocked-queue and RW assignment policies (`AssignmentPolicyType`, `FIFOAssign`, `HPFAssign`, `RandomAssign`, `CFSAssign`, `SRTFAssign`, `ReaderPreferringRWAssign`, `WriterPreferringRWAssign`). |
-| `org.rainbow.simulation` | UI-independent timeline engine (`Evolution`, `Simulation`, `SimulationListener`, `Statistics`, `ProcessStatistics`, `PolicyComparator`). |
-| `org.rainbow.io` | Schema-validated YAML v2.0 load/save (`schemas/rainbow-configuration.schema.json`) and Markdown export (`ConfigurationFileService`). |
-| `org.rainbow.language` | Multi-language YAML bundle loader (`schemas/rainbow-language.schema.json`) and accessors (`Language`) supporting 24 languages via user directory or classpath fallback. |
-| `org.rainbow.fx` | Primary JavaFX 27 application window (`RainbowFXApp`), quick toolbar selectors, *Open Example* browser, and Light/Dark CSS themes. |
-| `org.rainbow.fx.util` | JavaFX UI helpers (`I18n` reactive localization binding, `FxIcons` icon loader, `ProcessColorPalette`). |
-| `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant dockable workspace (`DockWorkspace`, `DockZone`, `DockableView`) with persisted layout support. |
-| `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `SimulationTables`, `StatisticsPane`). |
-| `org.rainbow.fx.dialogs` | Modal JavaFX dialogs (`ConfigurationDialog`, `ComparePoliciesDialog`, `SummaryDialog`, `UserManualDialog`, `LanguagePickerDialog`, `AboutDialog`). |
+| `org.rainbow.main` | Entry point (`Rainbow`) dispatching GUI launch to `RainbowFXApp` or headless/batch JSON/YAML execution to `RainbowCli`. |
+| `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` system settings, `UiSettings` cross-platform JSON preferences (`~/.local/rainbow/settings.json`), and `InputControl` validation. |
+| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`, `RandomConfigurationGenerator`). |
+| `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 35 CPU/accelerator scheduling policies (including `PythonScriptScheduling`). |
+| `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 12 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, and `DominantResourceFairnessAssign`). |
+| `org.rainbow.simulation` | UI-independent timeline navigation (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), and side-by-side policy benchmarking (`PolicyComparator`). |
+| `org.rainbow.io` | Schema-validated YAML v2.0 scenario load/save (`ConfigurationFileService`) and full simulation output exporter (`SimulationYamlExporter`). |
+| `org.rainbow.language` | Multi-language YAML bundle loader (`Language`) covering 24 locales with classpath fallback. |
+| `org.rainbow.fx` | Primary JavaFX 27 application (`RainbowFXApp`), Left Activity Rail, Quick Policy Bar, and OS-native Light/Dark CSS themes. |
+| `org.rainbow.fx.util` | Reactive localization bindings (`I18n`), non-auto-hiding tooltip configuration, HiDPI vector `SVGPath` icons (`FxIcons`), `FxSnapshot`, and Okabe-Ito `ProcessColorPalette`. |
+| `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant docking framework (`DockWorkspace`, `DockZone`, `DockableView`) with versioned layout persistence (`layout.version=3`). |
+| `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `StatisticsPane`, `SimulationTables`, `EventLogPane`). |
+| `org.rainbow.fx.dialogs` | Modal dialogs (`UserManualDialog` Help Center, `ConfigurationDialog`, `ComparePoliciesDialog`, `ExampleBrowserDialog`, `PythonPolicyDialog`, `SummaryDialog`, `KeyboardShortcutsDialog`, `LanguagePickerDialog`, `AboutDialog`). |
 
-All UML diagrams (and their Graphviz `.dot` sources under [`doc/uml_class_diagrams/src/`](../uml_class_diagrams/src/)) reflect the Rainbow 4.0.0 codebase:
+---
 
-### 5.1 Package Architecture
-![Rainbow 4.0.0 Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
+## 5. Software Design Patterns Used in Rainbow
 
-### 5.2 Domain Data Model (`org.rainbow.data`)
+Rainbow's maintainability across 135+ source files relies on well-defined classical and modern design patterns. Every major subsystem maps cleanly to a specific pattern:
+
+### 5.1 Strategy Pattern (`SchedulingPolicy` & `AssignmentPolicy`)
+- **Where:** `org.rainbow.scheduler.SchedulingPolicy` (35 implementations) and `org.rainbow.scheduler.assignment.AssignmentPolicy` (12 implementations).
+- **Why:** CPU scheduling algorithms (FIFO, EEVDF, Windows NT, macOS Clutch, RMS, Tiresias LAS, LLM Continuous Batching, Custom Python) and resource-wakeup algorithms (FIFO, HPF, SRW Lock, DRF, EDF) vary independently of the discrete-event clock and resource-lock mechanics.
+- **How:** `Scheduler` delegates ready-queue insertion/extraction to a `SchedulingPolicy` (`extends Serializable, AutoCloseable`) and blocked-queue wakeup selection to an `AssignmentPolicy`. Policies can be swapped live from the GUI toolbar, `ComparePoliciesDialog`, or CLI flags without touching the kernel loop.
+
+### 5.2 Type-Safe Registry & Factory Method Pattern (`SchedulingPolicyType`, `AssignmentPolicyType`, `PolicyFactory`)
+- **Where:** `org.rainbow.scheduler.SchedulingPolicyType`, `org.rainbow.scheduler.assignment.AssignmentPolicyType`, and `org.rainbow.scheduler.PolicyFactory`.
+- **Why:** Eliminates brittle string-to-class reflection or scattered `if/else` chains when instantiating policies from YAML configurations, CLI flags, or UI dropdowns.
+- **How:** Each enum constant encapsulates its canonical YAML display name, capabilities (`icppSupported`, `timeSharing`, `userSelectable`), human-readable `getDescription()`, and an abstract `create(...)` Factory Method. `PolicyFactory` resolves names in $O(1)$ via an immutable `Map` lookup.
+
+### 5.3 Template Method Pattern (`Scheduler` Hierarchy & `AbstractOrderedAssign`)
+- **Where:** Abstract `org.rainbow.scheduler.Scheduler` extended by `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, and `RainbowSmpScheduler`; and `AbstractOrderedAssign` in `org.rainbow.scheduler.assignment`.
+- **Why:** All lock protocols share the same discrete-event lifecycle (arrival activation, resource release, request acquisition, deadlock detection, context-switch accounting, state recording) while differing only in priority elevation, preemption gating, or ceiling-violation hooks.
+- **How:** The base class defines the invariant tick loop (`run()`) and exposes protected protocol hooks (`onResourceAcquired`, `onResourceReleased`, `onBlocked`, `resolveActivePriority`) overridden by each specialized subclass.
+
+### 5.4 Observer / Listener Pattern (`Simulation` → `SimulationListener`)
+- **Where:** `org.rainbow.simulation.Simulation` and `org.rainbow.simulation.SimulationListener` (implemented by `RainbowFXApp` and test listeners).
+- **Why:** Keeps `org.rainbow.simulation` 100% free of JavaFX dependencies while pushing state transitions, timeline updates, statistics snapshots, and termination events cleanly to any attached UI.
+- **How:** `Simulation` accepts an optional `SimulationListener` (pass `null` for headless CLI/batch execution) and invokes lifecycle callbacks (`onSimulationReset`, `onStateChanged`, `onRunningTimelineUpdated`, `onMultiCoreTimelineUpdated`, `onStateTimelineUpdated`, `onStatisticsUpdated`, `onSimulationTerminated`).
+
+### 5.5 Memento / Compressed Event-Sourcing Pattern (`Evolution` & `State`)
+- **Where:** `org.rainbow.simulation.Evolution` and `org.rainbow.data.State`.
+- **Why:** Interactive forward/backward stepping, arbitrary timeline scrubbing (`seekToTick`), and instant Event Log loading require deterministic random-access history without duplicating full process/resource snapshots at every tick of a 15,000-tick run.
+- **How:** `Evolution` precomputes the run once and stores run-length-compressed `State` intervals paired with a monotonic `intervalEndTicks[]` array. Stepping forward/backward runs in amortized $O(1)$ time, and `expandAllStates()` exposes the exact trace to `EventLogPane` with zero redundant re-simulation.
+
+### 5.6 Adapter & Process-IPC Bridge Pattern (`PythonScriptScheduling` & `RainbowClient`)
+- **Where:** `org.rainbow.scheduler.PythonScriptScheduling` (Java → Python) and `python/rainbow_sim/client.py` (Python → Java).
+- **Why:** Enables users to write custom scheduling algorithms in Python 3 and execute high-throughput parameter sweeps from Jupyter/NumPy without embedding a fragile JNI/Jython runtime inside the JVM.
+- **How:** `PythonScriptScheduling` adapts a local Python 3 subprocess communicating over line-delimited JSON stdin/stdout to the Java `SchedulingPolicy` interface (`AutoCloseable` ensures deterministic process cleanup). Conversely, `RainbowClient` maintains a persistent `java -jar rainbow.jar --batch` worker over JSONL pipes.
+
+### 5.7 Composite & State-Persisted Docking Pattern (`DockWorkspace` → `DockZone` → `DockableView`)
+- **Where:** `org.rainbow.fx.dock.*`.
+- **Why:** Replaces deprecated Swing/InfoNode docking libraries with a lightweight, pure-JavaFX 27 layout tree supporting drag-and-drop, auto-collapsing empty quadrants, minimize-to-bar, maximize/restore, and undocking into themed floating `Stage` windows.
+- **How:** `DockWorkspace` composes `SplitPane` containers holding four `DockZone` instances, each managing a `TabPane` of `DockableView` leaves. Layout topology persists to `layout.properties` with explicit schema migration (`LAYOUT_SCHEMA_VERSION = "3"`).
+
+### 5.8 Reactive Data Binding & Facade Pattern (`I18n` & `Language`)
+- **Where:** `org.rainbow.fx.util.I18n` and `org.rainbow.language.Language`.
+- **Why:** Allows switching between all 24 UI languages live at runtime without tearing down the JavaFX scene graph or losing simulation progress.
+- **How:** `I18n` maintains an observable `IntegerProperty` locale epoch; every menu, column header, tab title, and tooltip binds to `I18n.createBinding(Language::get...)`. Changing language increments the epoch, triggering instant in-place re-evaluation across all windows. `I18n.configureTooltip(...)` also centralizes non-auto-hiding (`Duration.INDEFINITE`) tooltip behavior.
+
+### 5.9 Value Object, Defensive Bounds & Versioned Settings Migration
+- **Where:** `org.rainbow.config.SystemBounds` (Java `record`), `org.rainbow.config.UiSettings` (cross-platform JSON persistence with versioned defaults migration `1.0 → 1.1 → 1.2`), and `org.rainbow.fx.views.StatisticsPane.KpiRow` (`record`).
+- **Why:** Guarantees thread-safe immutability for system bounds, safe clamping/fallbacks against malformed user JSON, and seamless upgrades when new UI defaults are introduced.
+
+### 5.10 Fluent Builder Pattern (`ScenarioBuilder`)
+- **Where:** `python/rainbow_sim/builder.py`.
+- **Why:** Simplifies programmatic generation of complex periodic, real-time (UUniFast), and multi-resource scenarios in Python experiments with upfront input validation before YAML serialization.
+
+---
+
+## 6. UML Class & Sequence Diagrams
+
+All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagrams/src/`) illustrate the core package and class relationships:
+
+### 6.1 Package Architecture
+![Rainbow Package Architecture](../uml_class_diagrams/UML_Package_Architecture.png)
+
+### 6.2 Domain Data Model (`org.rainbow.data`)
 ![Rainbow Data Model Class Diagram](../uml_class_diagrams/UML_Data_Model.png)
 
-### 5.3 Scheduler & Assignment Policies (`org.rainbow.scheduler.*`)
+### 6.3 Scheduler & Assignment Policies (`org.rainbow.scheduler.*`)
 ![Scheduler and Assignment Policies Class Diagram](../uml_class_diagrams/UML_Scheduler_And_Assignment.png)
 
-### 5.4 Simulation Engine & Support Services (`org.rainbow.simulation`, `io`, `config`, `language`)
+### 6.4 Simulation Engine & Support Services (`org.rainbow.simulation`, `io`, `config`, `language`)
 ![Simulation Engine and Support Services Class Diagram](../uml_class_diagrams/UML_Simulation_And_Support.png)
 
-### 5.5 JavaFX 27 UI & Dockable Workspace (`org.rainbow.fx.*`)
+### 6.5 JavaFX 27 UI & Dockable Workspace (`org.rainbow.fx.*`)
 ![JavaFX 27 UI and Docking Class Diagram](../uml_class_diagrams/UML_JavaFX_UI_And_Docking.png)
 
-### 5.6 Runtime Simulation Sequence
+### 6.6 Runtime Simulation Sequence
 ![Simulation Execution and UI Update Sequence](../uml_class_diagrams/UML_Simulation_Sequence.png)
 
 ---
 
-## 6. Contribution Workflow
+## 7. Extension Recipes
 
-1. Create a focused branch off the target integration branch (`feature/<topic>`, `bugfix/<topic>`, or `hotfix/<topic>`).
-2. Add or update JUnit 6 tests in `src/test/java/` covering new behavior or bug fixes.
-3. Ensure `mvn test` and `mvn javadoc:javadoc` (with `-Xdoclint:all`) pass without warnings or errors.
-4. Open a Pull Request describing the motivation, architectural changes, and verification steps.
+### Adding a New CPU Scheduling Policy
+1. Implement `SchedulingPolicy` in `org.rainbow.scheduler` (provide `insert`, `extract`, `isEmpty`, `getReadyQueue`, and optionally override `onTick` / `getLastDecisionReason`).
+2. Register a new constant in `SchedulingPolicyType` with its display name, capabilities, `getDescription()` entry, and `create(...)` factory method.
+3. Add positive and edge-case unit tests in `SchedulingPoliciesTest` and verify schema/example round-trips in `ConfigurationAndValidationTest`.
+
+### Adding a New Resource Assignment Policy
+1. Extend `AbstractOrderedAssign` (or implement `AssignmentPolicy`) in `org.rainbow.scheduler.assignment`.
+2. Register the new constant in `AssignmentPolicyType`.
+3. Add unit tests in `AssignmentPoliciesTest`.
+
+### Adding a New Scenario Example
+1. Add a YAML v2.0 file under `examples/` conforming to `schemas/rainbow-configuration.schema.json` (prefix with `linux-`, `windows-`, `macos-`, `realtime-`, `ai-`, `scheduler_icpp-`, or `scheduler_assign_` for automatic menu categorization).
+2. Update the exact example count assertion in `ConfigurationAndValidationTest` and verify `./mvnw -B clean verify` passes.
+
+---
+
+## 8. Continuous Integration, Testing & Contribution Workflow
+
+- **`.github/workflows/ci.yml`:** Compiles on JDK 25, runs all JUnit 6 tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks via `xvfb-run`.
+- **`.github/workflows/release.yml`:** Automatically packages `.tar.gz` and `.zip` distributions on pushed `v*` tags and attaches them to GitHub Releases.
+- **Test Standards:** Every feature must cover both happy paths and unsuccessful/error paths (invalid inputs, corrupt files, null arguments, boundary clamping).
+
+### Pull Request Checklist
+1. Branch off `main` (`feature/<topic>`, `bugfix/<topic>`).
+2. Preserve the acyclic 13-package DAG (never import `javafx.*` outside `org.rainbow.fx.*`).
+3. Ensure `./mvnw -B clean verify`, `./mvnw javadoc:javadoc`, and `python3 -W error::ResourceWarning -m unittest discover -s python/tests -v` all pass cleanly.
+4. Keep `RELEASE_NOTES.md`, `doc/user_manual/user_manual.md`, and `doc/developer_manual/developer_manual.md` synchronized with behavioral changes.

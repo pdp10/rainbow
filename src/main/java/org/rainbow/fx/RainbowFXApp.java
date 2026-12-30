@@ -410,12 +410,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		themeMenu.getItems().addAll(tLight, tDark, tSystem, new SeparatorMenuItem(), mniColorblind);
 
 		Menu helpMenu = boundMenu(Language::getHelp);
-		MenuItem mniDocs = boundMenuItem(Language::getHelp, FxIcons.vector("help", 15), e -> openHelp());
+		MenuItem mniDocs = boundMenuItem(Language::getUserManual, FxIcons.vector("help", 15),
+				e -> openHelp(UserManualDialog.DocTab.USER_MANUAL));
+		MenuItem mniDevGuide = new MenuItem("Developer Guide & Architecture", FxIcons.vector("code", 15));
+		mniDevGuide.setOnAction(e -> openHelp(UserManualDialog.DocTab.DEVELOPER_MANUAL));
+		MenuItem mniReleaseNotes = new MenuItem("Release Notes", FxIcons.vector("summary", 15));
+		mniReleaseNotes.setOnAction(e -> openHelp(UserManualDialog.DocTab.RELEASE_NOTES));
 		MenuItem mniShortcuts = boundMenuItem(Language::getKeyboardShortcuts, FxIcons.vector("keyboard", 15), e -> showKeyboardShortcuts());
 		mniShortcuts.setAccelerator(new KeyCodeCombination(KeyCode.F1));
 		MenuItem mniAbout = boundMenuItem(() -> Language.getAbout() + RainbowConfig.getApplicationName(),
 				FxIcons.vector("info", 15), e -> new AboutDialog(primaryStage).showAndWait());
-		helpMenu.getItems().addAll(mniDocs, mniShortcuts, new SeparatorMenuItem(), mniAbout);
+		helpMenu.getItems().addAll(mniDocs, mniDevGuide, mniReleaseNotes, mniShortcuts, new SeparatorMenuItem(), mniAbout);
 
 		return new MenuBar(fileMenu, simMenu, viewsMenu, langMenu, themeMenu, helpMenu);
 	}
@@ -1765,8 +1770,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return true;
 	}
 
-	private void openHelp() {
-		new UserManualDialog(primaryStage, uri -> getHostServices().showDocument(uri)).showAndWait();
+	private void openHelp(UserManualDialog.DocTab tab) {
+		new UserManualDialog(primaryStage, uri -> getHostServices().showDocument(uri), tab).showAndWait();
 	}
 
 	private void showError(String title, String message) {
