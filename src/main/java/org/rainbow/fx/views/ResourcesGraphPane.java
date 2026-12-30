@@ -1,5 +1,7 @@
 package org.rainbow.fx.views;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +21,9 @@ import javafx.scene.Group;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -44,6 +48,7 @@ import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
+import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.language.Language;
@@ -78,6 +83,7 @@ public class ResourcesGraphPane extends BorderPane {
 	private Runnable onSettingsChanged;
 	private String highlightedProcessName = null;
 	private Consumer<String> onProcessSelected;
+	private Consumer<String> onStatusMessage;
 	private double lastViewportW = -1;
 	private double lastViewportH = -1;
 
@@ -148,10 +154,18 @@ public class ResourcesGraphPane extends BorderPane {
 		optAccessModes.setOnAction(e -> syncOpts.run());
 		optResourceMeta.setOnAction(e -> syncOpts.run());
 
+		MenuItem mniExportPng = new MenuItem("Export Resource View as PNG...");
+		mniExportPng.setOnAction(e -> exportResourcePng());
+		MenuItem mniCopyImg = new MenuItem("Copy Resource View to Clipboard");
+		mniCopyImg.setOnAction(e -> copyResourceToClipboard());
+
 		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
 		optsBtn.setFocusTraversable(false);
 		optsBtn.setTooltip(I18n.tooltip("Resource graph options"));
-		optsBtn.getItems().addAll(optHideUninvolved, optPriorityBadges, optAccessModes, optResourceMeta);
+		optsBtn.getItems().addAll(
+				optHideUninvolved, optPriorityBadges, optAccessModes, optResourceMeta,
+				new SeparatorMenuItem(),
+				mniExportPng, mniCopyImg);
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -269,6 +283,38 @@ public class ResourcesGraphPane extends BorderPane {
 	 */
 	public void setOnProcessSelected(Consumer<String> listener) {
 		this.onProcessSelected = listener;
+	}
+
+	/**
+	 * Registers a callback for reporting export/clipboard status messages to the main status bar.
+	 *
+	 * @param listener status message callback
+	 */
+	public void setOnStatusMessage(Consumer<String> listener) {
+		this.onStatusMessage = listener;
+	}
+
+	private void exportResourcePng() {
+		try {
+			File saved = FxSnapshot.exportPngWithDialog(
+					this,
+					getScene() != null ? getScene().getWindow() : null,
+					"Export Resource Assignment View as PNG",
+					"rainbow-resource-assignment");
+			if (saved != null && onStatusMessage != null) {
+				onStatusMessage.accept("Exported PNG: " + saved.getName());
+			}
+		} catch (IOException ex) {
+			if (onStatusMessage != null) {
+				onStatusMessage.accept("PNG export failed: " + ex.getMessage());
+			}
+		}
+	}
+
+	private void copyResourceToClipboard() {
+		if (FxSnapshot.copyToClipboard(this) && onStatusMessage != null) {
+			onStatusMessage.accept("Copied Resource assignment image to clipboard");
+		}
 	}
 
 	/**

@@ -4,6 +4,20 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.13.0] - 2026-12-30
+
+### Added
+- **Automated Diagnostics & Root-Cause Analyzer (`DiagnosticsAnalyzer`, `StatisticsPane` → `Insights` tab)**:
+  - Automatically detects and explains **Deadlock circular wait chains**, **Unbounded Priority Inversion windows** (and active PI/ICPP mitigation summaries), **Real-Time deadline misses & Liu–Layland RMS/EDF utilization bounds**, **Starvation & Convoy Effect outliers**, **Lock Contention hotspots**, and **SMP load imbalance / migration churn**.
+  - Clicking any finding row with a `Tick` badge jumps the entire simulation workspace directly to that tick.
+- **Execution Timeline Profiler Enhancements (`RunningGraphPane`)**:
+  - **Perfetto-Style Drag-to-Measure Window (`[t₁..t₂]`)**: Click-and-drag across the timeline to measure duration, CPU busy %, and context switches inside any custom tick window (double-click or `Esc` clears).
+  - **Lock-Handoff Dependency Arrows & Preemption Markers**: Visualizes resource hand-offs (`holder → unblocked waiter`) and involuntary preemptions directly on process lanes (toggleable & persisted in `settings.json`).
+- **Cross-View Process Highlighting (`StatisticsPane`)**: Clicking a process row in `Statistics → Processes` now cross-highlights that process across `Execution timeline`, `Resource assignment`, `SimulationTables`, and `Statistics`.
+- **2x HiDPI PNG Export & Clipboard Copy (`FxSnapshot`)**: Upgraded image snapshots to crisp 2x resolution and added **Export PNG…** and **Copy to Clipboard** actions in the `⚙` menus of `Execution timeline`, `Resource assignment`, and `Statistics`.
+
+---
+
 ## [4.12.1] - 2026-12-30
 
 ### Added

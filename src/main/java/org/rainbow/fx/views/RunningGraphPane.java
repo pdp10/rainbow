@@ -1,5 +1,7 @@
 package org.rainbow.fx.views;
 
+import java.io.File;
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.ScrollBar;
 import javafx.scene.control.SeparatorMenuItem;
@@ -40,6 +43,7 @@ import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
+import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.language.Language;
@@ -69,6 +73,8 @@ public class RunningGraphPane extends BorderPane {
 	private final CheckMenuItem optTickCursor = new CheckMenuItem("Active Tick Cursor");
 	private final CheckMenuItem optGridLines = new CheckMenuItem("Grid Lines");
 	private final CheckMenuItem optBlockLabels = new CheckMenuItem("Block Labels");
+	private final CheckMenuItem optHandoffs = new CheckMenuItem("Lock-Handoff Arrows");
+	private final CheckMenuItem optPreemptions = new CheckMenuItem("Preemption Markers");
 	private final RadioMenuItem optCompactRows = new RadioMenuItem("Compact Rows");
 	private final RadioMenuItem optNormalRows = new RadioMenuItem("Normal Rows");
 	private final RadioMenuItem optSpaciousRows = new RadioMenuItem("Spacious Rows");
@@ -96,8 +102,17 @@ public class RunningGraphPane extends BorderPane {
 	private Runnable onSettingsChanged;
 	private IntConsumer onTickClicked;
 	private Consumer<String> onProcessSelected;
+	private Consumer<String> onStatusMessage;
 	private String highlightedProcessName = null;
 	private HBox headerBar;
+
+	// Perfetto-style drag-to-measure selection window [selectionStartTick..selectionEndTick)
+	private double dragPressX = -1;
+	private int dragAnchorTick = -1;
+	private boolean isDraggingSelection = false;
+	private boolean suppressNextClick = false;
+	private int selectionStartTick = -1;
+	private int selectionEndTick = -1;
 
 	private double leftMargin = 100;
 	private double rowHeight = 28;
@@ -147,6 +162,8 @@ public class RunningGraphPane extends BorderPane {
 		optTickCursor.setSelected(true);
 		optGridLines.setSelected(true);
 		optBlockLabels.setSelected(true);
+		optHandoffs.setSelected(true);
+		optPreemptions.setSelected(true);
 		ToggleGroup densityGroup = new ToggleGroup();
 		optCompactRows.setToggleGroup(densityGroup);
 		optNormalRows.setToggleGroup(densityGroup);
@@ -163,6 +180,8 @@ public class RunningGraphPane extends BorderPane {
 			uiSettings.setGanttShowTickCursor(optTickCursor.isSelected());
 			uiSettings.setGanttShowGridLines(optGridLines.isSelected());
 			uiSettings.setGanttShowBlockLabels(optBlockLabels.isSelected());
+			uiSettings.setGanttShowHandoffs(optHandoffs.isSelected());
+			uiSettings.setGanttShowPreemptions(optPreemptions.isSelected());
 			if (optCompactRows.isSelected()) {
 				uiSettings.setGanttRowDensity(RowDensity.COMPACT);
 			} else if (optSpaciousRows.isSelected()) {
@@ -179,18 +198,28 @@ public class RunningGraphPane extends BorderPane {
 		optTickCursor.setOnAction(e -> syncOptsToSettings.run());
 		optGridLines.setOnAction(e -> syncOptsToSettings.run());
 		optBlockLabels.setOnAction(e -> syncOptsToSettings.run());
+		optHandoffs.setOnAction(e -> syncOptsToSettings.run());
+		optPreemptions.setOnAction(e -> syncOptsToSettings.run());
 		optCompactRows.setOnAction(e -> syncOptsToSettings.run());
 		optNormalRows.setOnAction(e -> syncOptsToSettings.run());
 		optSpaciousRows.setOnAction(e -> syncOptsToSettings.run());
+
+		MenuItem mniExportPng = new MenuItem("Export Timeline as PNG...");
+		mniExportPng.setOnAction(e -> exportTimelinePng());
+		MenuItem mniCopyImg = new MenuItem("Copy Timeline to Clipboard");
+		mniCopyImg.setOnAction(e -> copyTimelineToClipboard());
 
 		optionsMenuBtn.setGraphic(FxIcons.vector("gear", 14));
 		optionsMenuBtn.setFocusTraversable(false);
 		optionsMenuBtn.setTooltip(I18n.tooltip("Gantt visualization options"));
 		optionsMenuBtn.getItems().addAll(
 				optReadyOverlay, optBlockedOverlay, optDeadlines,
+				optHandoffs, optPreemptions,
 				optTickCursor, optGridLines, optBlockLabels,
 				new SeparatorMenuItem(),
-				optCompactRows, optNormalRows, optSpaciousRows);
+				optCompactRows, optNormalRows, optSpaciousRows,
+				new SeparatorMenuItem(),
+				mniExportPng, mniCopyImg);
 
 		Label zoomTitle = new Label();
 		I18n.bind(zoomTitle.textProperty(), Language::getZoom);
@@ -242,7 +271,112 @@ public class RunningGraphPane extends BorderPane {
 		hoverTooltip.setConsumeAutoHidingEvents(false);
 		canvas.setOnMouseMoved(e -> updateHoverTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY()));
 		canvas.setOnMouseExited(e -> hoverTooltip.hide());
-		canvas.setOnMouseClicked(e -> handleCanvasClick(e.getX(), e.getY()));
+		canvas.setOnMousePressed(e -> {
+			if (e.isPrimaryButtonDown() && e.getX() >= leftMargin && e.getY() >= topMargin
+					&& e.getY() <= lastPlotBottom && maxExecutedTicks() > 0) {
+				dragPressX = e.getX();
+				dragAnchorTick = pixelXToTick(e.getX());
+				isDraggingSelection = false;
+			} else {
+				dragPressX = -1;
+				isDraggingSelection = false;
+			}
+		});
+		canvas.setOnMouseDragged(e -> {
+			if (dragPressX >= 0 && Math.abs(e.getX() - dragPressX) >= 5.0) {
+				isDraggingSelection = true;
+				hoverTooltip.hide();
+				int curTick = pixelXToTick(e.getX());
+				int maxT = Math.max(1, maxExecutedTicks());
+				selectionStartTick = Math.max(0, Math.min(maxT - 1, Math.min(dragAnchorTick, curTick)));
+				selectionEndTick = Math.max(selectionStartTick + 1, Math.min(maxT, Math.max(dragAnchorTick, curTick) + 1));
+				redraw();
+			}
+		});
+		canvas.setOnMouseReleased(e -> {
+			if (isDraggingSelection) {
+				suppressNextClick = true;
+				isDraggingSelection = false;
+				dragPressX = -1;
+				redraw();
+			} else {
+				dragPressX = -1;
+			}
+		});
+		canvas.setOnMouseClicked(e -> {
+			if (suppressNextClick) {
+				suppressNextClick = false;
+				return;
+			}
+			if (e.getClickCount() >= 2 && hasSelection()) {
+				clearSelection();
+				return;
+			}
+			handleCanvasClick(e.getX(), e.getY());
+		});
+	}
+
+	private int maxExecutedTicks() {
+		return (configuredCores > 1 && !multiCoreRows.isEmpty())
+				? multiCoreRows.size()
+				: timeline.length;
+	}
+
+	private int pixelXToTick(double mx) {
+		double scrollX = hScroll.isVisible() ? hScroll.getValue() : 0;
+		return (int) Math.floor((mx - leftMargin + scrollX) / tickWidth);
+	}
+
+	/**
+	 * Returns whether a Perfetto-style drag measurement window is currently active.
+	 *
+	 * @return {@code true} if a tick window is selected
+	 */
+	public boolean hasSelection() {
+		return selectionStartTick >= 0 && selectionEndTick > selectionStartTick;
+	}
+
+	/**
+	 * Clears the active drag-to-measure tick selection band.
+	 */
+	public void clearSelection() {
+		if (hasSelection()) {
+			selectionStartTick = -1;
+			selectionEndTick = -1;
+			redraw();
+		}
+	}
+
+	/**
+	 * Registers a callback for reporting export/clipboard status messages to the main status bar.
+	 *
+	 * @param listener status message callback
+	 */
+	public void setOnStatusMessage(Consumer<String> listener) {
+		this.onStatusMessage = listener;
+	}
+
+	private void exportTimelinePng() {
+		try {
+			File saved = FxSnapshot.exportPngWithDialog(
+					this,
+					getScene() != null ? getScene().getWindow() : null,
+					"Export Execution Timeline as PNG",
+					"rainbow-execution-timeline");
+			if (saved != null && onStatusMessage != null) {
+				onStatusMessage.accept("Exported PNG: " + saved.getName());
+			}
+		} catch (IOException ex) {
+			if (onStatusMessage != null) {
+				onStatusMessage.accept("PNG export failed: " + ex.getMessage());
+			}
+		}
+	}
+
+	private void copyTimelineToClipboard() {
+		if (FxSnapshot.copyToClipboard(this) && onStatusMessage != null) {
+			onStatusMessage.accept("Copied Execution timeline image to clipboard");
+		}
 	}
 
 	private void handleCanvasClick(double mx, double my) {
@@ -334,6 +468,8 @@ public class RunningGraphPane extends BorderPane {
 			optTickCursor.setSelected(uiSettings.isGanttShowTickCursor());
 			optGridLines.setSelected(uiSettings.isGanttShowGridLines());
 			optBlockLabels.setSelected(uiSettings.isGanttShowBlockLabels());
+			optHandoffs.setSelected(uiSettings.isGanttShowHandoffs());
+			optPreemptions.setSelected(uiSettings.isGanttShowPreemptions());
 			switch (uiSettings.getGanttRowDensity()) {
 			case COMPACT -> optCompactRows.setSelected(true);
 			case SPACIOUS -> optSpaciousRows.setSelected(true);
@@ -449,6 +585,8 @@ public class RunningGraphPane extends BorderPane {
 		stateTimeline = new ArrayList<State>();
 		configuredCores = 1;
 		currentTick = 0;
+		selectionStartTick = -1;
+		selectionEndTick = -1;
 		updatingScrollBars = true;
 		hScroll.setValue(0);
 		vScroll.setValue(0);
@@ -662,9 +800,20 @@ public class RunningGraphPane extends BorderPane {
 						scrollX, scrollY, contentTop, plotBottom);
 			}
 			drawProcessLanes(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+			if (optPreemptions.isSelected()) {
+				drawPreemptionMarkers(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+			}
+			if (optHandoffs.isSelected()) {
+				drawLockHandoffArrows(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+			}
 			if (optDeadlines.isSelected()) {
 				drawDeadlineMarkers(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
 			}
+		}
+
+		// Perfetto-style drag-to-measure selection window
+		if (hasSelection()) {
+			drawSelectionWindow(gc, scrollX, plotRight, plotBottom);
 		}
 
 		// Current simulation tick cursor
@@ -830,6 +979,205 @@ public class RunningGraphPane extends BorderPane {
 				gc.fillRect(x, y, w, h);
 			}
 		}
+	}
+
+	private void drawPreemptionMarkers(GraphicsContext gc, int rows, int firstTick, int lastTick,
+			double scrollX, double scrollY, double contentTop, double plotBottom) {
+		if (stateTimeline.size() < 2) {
+			return;
+		}
+		int maxT = Math.min(lastTick, Math.min(maxExecutedTicks(), stateTimeline.size()) - 1);
+		int minT = Math.max(1, firstTick);
+		Color markerColor = darkMode ? Color.web("#fbbf24") : Color.web("#d97706");
+
+		for (int t = minT; t <= maxT; t++) {
+			State curr = stateTimeline.get(t);
+			if (curr == null) {
+				continue;
+			}
+			Set<Integer> readyNow = collectIds(curr.getReady());
+			if (readyNow.isEmpty()) {
+				continue;
+			}
+			double x = leftMargin + t * tickWidth - scrollX;
+			for (int r = 0; r < processModels.size(); r++) {
+				if (!wasRowRunningAtTick(r, t - 1) || wasRowRunningAtTick(r, t)) {
+					continue;
+				}
+				if (!readyNow.contains(processModels.get(r).getId())) {
+					continue;
+				}
+				double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + 2;
+				if (y + 8 < topMargin || y > plotBottom) {
+					continue;
+				}
+				gc.setFill(markerColor);
+				double[] xs = { x - 3.5, x + 3.5, x };
+				double[] ys = { y, y, y + 6.0 };
+				gc.fillPolygon(xs, ys, 3);
+			}
+		}
+	}
+
+	private boolean wasRowRunningAtTick(int row, int tick) {
+		if (tick < 0) {
+			return false;
+		}
+		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
+			return coreForRowAtTick(row, tick) >= 0;
+		}
+		return tick < timeline.length && timeline[tick] == row;
+	}
+
+	private void drawLockHandoffArrows(GraphicsContext gc, int rows, int firstTick, int lastTick,
+			double scrollX, double scrollY, double contentTop, double plotBottom) {
+		if (stateTimeline.size() < 2) {
+			return;
+		}
+		int maxT = Math.min(lastTick, stateTimeline.size() - 1);
+		int minT = Math.max(1, firstTick);
+		int drawn = 0;
+		final int maxArrowsPerFrame = 80;
+
+		for (int t = minT; t <= maxT && drawn < maxArrowsPerFrame; t++) {
+			State prev = stateTimeline.get(t - 1);
+			State curr = stateTimeline.get(t);
+			if (prev == null || curr == null || prev.getBlockedQueues() == null
+					|| prev.getAttributedResources() == null || curr.getAttributedResources() == null) {
+				continue;
+			}
+			Map<String, Set<Integer>> prevHolders = mapResourceProcessIds(prev.getAttributedResources());
+			Map<String, Set<Integer>> currHolders = mapResourceProcessIds(curr.getAttributedResources());
+			Map<String, Set<Integer>> prevBlocked = mapResourceProcessIds(prev.getBlockedQueues());
+
+			double x = leftMargin + t * tickWidth - scrollX;
+			for (Map.Entry<String, Set<Integer>> be : prevBlocked.entrySet()) {
+				String resName = be.getKey();
+				Set<Integer> nowHeld = currHolders.get(resName);
+				Set<Integer> wasHeld = prevHolders.get(resName);
+				if (nowHeld == null || wasHeld == null) {
+					continue;
+				}
+				for (Integer waiterId : be.getValue()) {
+					if (!nowHeld.contains(waiterId)) {
+						continue;
+					}
+					Integer toRow = idToRow.get(waiterId);
+					if (toRow == null) {
+						continue;
+					}
+					for (Integer oldHolderId : wasHeld) {
+						if (oldHolderId.equals(waiterId) || nowHeld.contains(oldHolderId)) {
+							continue;
+						}
+						Integer fromRow = idToRow.get(oldHolderId);
+						if (fromRow == null) {
+							continue;
+						}
+						double y1 = contentTop + (rows - 1 - fromRow) * rowHeight - scrollY + rowHeight * 0.5;
+						double y2 = contentTop + (rows - 1 - toRow) * rowHeight - scrollY + rowHeight * 0.5;
+						if ((y1 < topMargin && y2 < topMargin) || (y1 > plotBottom && y2 > plotBottom)) {
+							continue;
+						}
+						boolean relevant = (highlightedProcessName == null)
+								|| highlightedProcessName.equals(processNames.get(fromRow))
+								|| highlightedProcessName.equals(processNames.get(toRow));
+						Color arrowColor = darkMode
+								? Color.rgb(45, 212, 191, relevant ? 0.85 : 0.22)
+								: Color.rgb(13, 148, 136, relevant ? 0.85 : 0.22);
+						double ctrlX = x + Math.min(18.0, Math.max(8.0, tickWidth * 0.55));
+						double midY = (y1 + y2) * 0.5;
+
+						gc.save();
+						gc.setStroke(arrowColor);
+						gc.setLineWidth(1.4);
+						gc.beginPath();
+						gc.moveTo(x, y1);
+						gc.quadraticCurveTo(ctrlX, midY, x, y2);
+						gc.stroke();
+
+						double dir = (y2 >= y1) ? 1.0 : -1.0;
+						gc.setFill(arrowColor);
+						gc.fillPolygon(
+								new double[] { x, x - 3.5, x + 3.5 },
+								new double[] { y2, y2 - dir * 5.5, y2 - dir * 5.5 },
+								3);
+						gc.restore();
+						drawn++;
+						break;
+					}
+				}
+			}
+		}
+	}
+
+	private static Map<String, Set<Integer>> mapResourceProcessIds(List<ResourceAttribution> list) {
+		Map<String, Set<Integer>> map = new HashMap<String, Set<Integer>>();
+		if (list != null) {
+			for (ResourceAttribution ra : list) {
+				if (ra != null && ra.getResource() != null && ra.getProcessList() != null) {
+					Set<Integer> ids = map.computeIfAbsent(ra.getResource().getName(), k -> new HashSet<Integer>());
+					for (SimulatedProcess p : ra.getProcessList()) {
+						if (p != null) {
+							ids.add(p.getId());
+						}
+					}
+				}
+			}
+		}
+		return map;
+	}
+
+	private void drawSelectionWindow(GraphicsContext gc, double scrollX, double plotRight, double plotBottom) {
+		double x1 = Math.max(leftMargin, leftMargin + selectionStartTick * tickWidth - scrollX);
+		double x2 = Math.min(plotRight, leftMargin + selectionEndTick * tickWidth - scrollX);
+		if (x2 <= x1) {
+			return;
+		}
+		gc.setFill(darkMode ? Color.rgb(53, 132, 228, 0.18) : Color.rgb(37, 99, 235, 0.14));
+		gc.fillRect(x1, topMargin, x2 - x1, plotBottom - topMargin);
+		gc.setStroke(darkMode ? Color.web("#60a5fa") : Color.web("#2563eb"));
+		gc.setLineWidth(1.4);
+		gc.strokeLine(x1, topMargin, x1, plotBottom);
+		gc.strokeLine(x2, topMargin, x2, plotBottom);
+
+		// Compute live window metrics over [selectionStartTick .. selectionEndTick)
+		int span = selectionEndTick - selectionStartTick;
+		int cores = Math.max(1, configuredCores);
+		int busy = 0;
+		int switches = 0;
+		int[] prevOwners = new int[cores];
+		for (int c = 0; c < cores; c++) {
+			prevOwners[c] = -1;
+		}
+		for (int t = selectionStartTick; t < selectionEndTick; t++) {
+			for (int c = 0; c < cores; c++) {
+				int proc = procForCoreAtTick(c, t);
+				if (proc >= 0) {
+					busy++;
+					if (prevOwners[c] >= 0 && prevOwners[c] != proc) {
+						switches++;
+					}
+					prevOwners[c] = proc;
+				}
+			}
+		}
+		double utilPct = (span > 0) ? (100.0 * busy / (span * cores)) : 0.0;
+		String label = "[" + selectionStartTick + ".." + selectionEndTick + "] (\u0394" + span + "t)  \u00B7  CPU "
+				+ FMT.format(utilPct) + "%  \u00B7  " + switches + " ctx sw";
+		Font pillFont = Font.font("SansSerif", FontWeight.BOLD, 11);
+		Text probe = new Text(label);
+		probe.setFont(pillFont);
+		double pillW = probe.getLayoutBounds().getWidth() + 14;
+		double pillH = 20;
+		double pillX = Math.max(leftMargin + 4, Math.min(plotRight - pillW - 4, (x1 + x2 - pillW) * 0.5));
+		double pillY = topMargin + 4;
+
+		gc.setFill(darkMode ? Color.web("#1e3a5f", 0.94) : Color.web("#1d4ed8", 0.92));
+		gc.fillRoundRect(pillX, pillY, pillW, pillH, 6, 6);
+		gc.setFill(Color.WHITE);
+		gc.setFont(pillFont);
+		gc.fillText(label, pillX + 7, pillY + 14);
 	}
 
 	private void drawDeadlineMarkers(GraphicsContext gc, int rows, int firstTick, int lastTick,

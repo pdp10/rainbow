@@ -525,4 +525,77 @@ class SimulationAndStatisticsTest {
 		assertEquals(cfg.getProcesses().size(), stats.getProcessesStatistics().size());
 		assertTrue(stats.getCpuUtilizationPercent() > 0.0 && stats.getCpuUtilizationPercent() <= 100.0);
 	}
+
+	@Test
+	void diagnosticsAnalyzerDetectsDeadlockPriorityInversionRealTimeAndHealthyRuns() throws Exception {
+		// Defensive empty/null inputs
+		assertTrue(DiagnosticsAnalyzer.analyze(null, null, null).isEmpty());
+		assertTrue(DiagnosticsAnalyzer.extractDeadlockCycle(null).isEmpty());
+
+		// 1. Deadlock example produces CRITICAL Deadlock finding with circular wait trail
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		Configuration dlCfg = svc.loadYaml(new java.io.File("examples/deadlock.yaml"));
+		Simulation dlSim = new Simulation(dlCfg, null);
+		dlSim.end();
+		List<DiagnosticsAnalyzer.DiagnosticFinding> dlFindings = DiagnosticsAnalyzer.analyze(
+				dlSim.getEffectiveConfiguration(), dlSim.getFullStateTrace(), dlSim.computeStatistics());
+		assertTrue(dlFindings.stream().anyMatch(f ->
+				f.severity() == DiagnosticsAnalyzer.Severity.CRITICAL
+						&& "Deadlock".equals(f.category())
+						&& f.jumpTick() >= 0));
+
+		// 2. Unbounded Priority Inversion detection (H blocked on R held by L while M runs)
+		NoPreemptiveResource lockR = new NoPreemptiveResource("LockR", 1, 10);
+		SimulatedProcess low = new SimulatedProcess("Low", 0, 5, 1);
+		assertTrue(low.addNewAccessRequest(lockR, 0, 4));
+		SimulatedProcess med = new SimulatedProcess("Med", 1, 4, 5);
+		SimulatedProcess high = new SimulatedProcess("High", 1, 2, 10);
+		assertTrue(high.addNewAccessRequest(lockR, 0, 2));
+		ArrayList<SimulatedProcess> piProcs = new ArrayList<>();
+		piProcs.add(low);
+		piProcs.add(med);
+		piProcs.add(high);
+		ArrayList<Resource> piRes = new ArrayList<>();
+		piRes.add(lockR);
+		Configuration piCfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", piProcs, piRes, 1);
+		piCfg.setConcurrencyProtocol(org.rainbow.data.ConcurrencyProtocol.NONE);
+		Simulation piSim = new Simulation(piCfg, null);
+		piSim.end();
+		List<DiagnosticsAnalyzer.DiagnosticFinding> piFindings = DiagnosticsAnalyzer.analyze(
+				piSim.getEffectiveConfiguration(), piSim.getFullStateTrace(), piSim.computeStatistics());
+		assertTrue(piFindings.stream().anyMatch(f ->
+				f.severity() == DiagnosticsAnalyzer.Severity.WARNING
+						&& "Priority Inversion".equals(f.category())
+						&& f.jumpTick() >= 0));
+
+		// 3. Overloaded real-time task set triggers CRITICAL Real-Time SLO / Schedulability
+		SimulatedProcess rt1 = new SimulatedProcess("RT1", 0, 4, 5);
+		rt1.setRelativeDeadline(5);
+		SimulatedProcess rt2 = new SimulatedProcess("RT2", 0, 4, 4);
+		rt2.setRelativeDeadline(5);
+		ArrayList<SimulatedProcess> rtProcs = new ArrayList<>();
+		rtProcs.add(rt1);
+		rtProcs.add(rt2);
+		Configuration rtCfg = new Configuration(
+				"First In First Out", "Rate Monotonic (RMS)", rtProcs, new ArrayList<Resource>(), 1);
+		Simulation rtSim = new Simulation(rtCfg, null);
+		rtSim.end();
+		List<DiagnosticsAnalyzer.DiagnosticFinding> rtFindings = DiagnosticsAnalyzer.analyze(
+				rtSim.getEffectiveConfiguration(), rtSim.getFullStateTrace(), rtSim.computeStatistics());
+		assertTrue(rtFindings.stream().anyMatch(f -> f.severity() == DiagnosticsAnalyzer.Severity.CRITICAL));
+
+		// 4. Clean healthy workload emits OK finding
+		ArrayList<SimulatedProcess> okProcs = new ArrayList<>();
+		okProcs.add(new SimulatedProcess("A", 0, 2, 1));
+		okProcs.add(new SimulatedProcess("B", 2, 2, 1));
+		Configuration okCfg = new Configuration(
+				"First In First Out", "First Come First Served", okProcs, new ArrayList<Resource>(), 1);
+		Simulation okSim = new Simulation(okCfg, null);
+		okSim.end();
+		List<DiagnosticsAnalyzer.DiagnosticFinding> okFindings = DiagnosticsAnalyzer.analyze(
+				okSim.getEffectiveConfiguration(), okSim.getFullStateTrace(), okSim.computeStatistics());
+		assertEquals(1, okFindings.size());
+		assertEquals(DiagnosticsAnalyzer.Severity.OK, okFindings.get(0).severity());
+	}
 }

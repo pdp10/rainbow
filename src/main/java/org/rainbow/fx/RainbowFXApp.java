@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -88,6 +89,7 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.UiSettings;
 import org.rainbow.language.Language;
 import org.rainbow.io.ConfigurationFileService;
+import org.rainbow.simulation.DiagnosticsAnalyzer;
 import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationListener;
 import org.rainbow.data.State;
@@ -176,6 +178,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private Configuration configuration;
 	private Simulation simulation;
+	private List<State> latestStateSlice = Collections.emptyList();
 	private boolean configurationSaved = false;
 
 	/**
@@ -249,9 +252,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		runningGraphPane = new RunningGraphPane();
 		runningGraphPane.setOnTickClicked(this::seekToTick);
 		runningGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
+		runningGraphPane.setOnStatusMessage(msg -> setStatus(msg, "status-pill-ok", Language.getStatusSaved()));
 		runningGraphPane.bindSettings(uiSettings, saveSettings);
 		resourcesGraphPane = new ResourcesGraphPane();
 		resourcesGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
+		resourcesGraphPane.setOnStatusMessage(msg -> setStatus(msg, "status-pill-ok", Language.getStatusSaved()));
 		resourcesGraphPane.bindSettings(uiSettings, saveSettings);
 		simulationTables = new SimulationTables();
 		simulationTables.setOnProcessSelected(this::toggleHighlightedProcess);
@@ -259,6 +264,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		eventLogPane.setOnTickSelected(this::seekToTick);
 		eventLogPane.bindSettings(uiSettings, saveSettings);
 		statisticsPane = new StatisticsPane();
+		statisticsPane.setOnTickSelected(this::seekToTick);
+		statisticsPane.setOnProcessSelected(this::toggleHighlightedProcess);
+		statisticsPane.setOnStatusMessage(msg -> setStatus(msg, "status-pill-ok", Language.getStatusSaved()));
 		statisticsPane.bindSettings(uiSettings, saveSettings);
 
 		boolean dark = resolveDarkMode(RainbowConfig.getTheme());
@@ -989,6 +997,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		runningGraphPane.initialize(cfg.getProcesses());
 		resourcesGraphPane.initialize(cfg.getResources(), cfg.getProcesses());
 		simulationTables.initialize(cfg.getProcesses(), cfg.getResources());
+		latestStateSlice = Collections.emptyList();
 		statisticsPane.clear();
 	}
 
@@ -1198,6 +1207,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			resourcesGraphPane.updateState(null);
 			simulationTables.updateState(null);
 		}
+		latestStateSlice = Collections.emptyList();
 		statisticsPane.clear();
 		runningGraphPane.updateStatistics(null);
 		runningGraphPane.setStatusText(Language.getSimulationAtInitialState(), null);
@@ -1252,6 +1262,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	@Override
 	public void onStateTimelineUpdated(List<State> states) {
+		this.latestStateSlice = (states != null) ? new ArrayList<State>(states) : Collections.emptyList();
 		runningGraphPane.updateStateTimeline(states);
 		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
 		if (viewCfg != null && statisticsPane != null) {
@@ -1262,6 +1273,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onStatisticsUpdated(Statistics statistics) {
 		statisticsPane.updateStatistics(statistics);
+		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
+		statisticsPane.updateDiagnostics(DiagnosticsAnalyzer.analyze(viewCfg, latestStateSlice, statistics));
 		runningGraphPane.updateStatistics(statistics);
 	}
 
@@ -1524,9 +1537,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			} else if (event.getCode() == KeyCode.END) {
 				simEnd();
 				event.consume();
-			} else if (event.getCode() == KeyCode.ESCAPE && highlightedProcessName != null) {
-				clearHighlightedProcess();
-				event.consume();
+			} else if (event.getCode() == KeyCode.ESCAPE) {
+				if (runningGraphPane != null && runningGraphPane.hasSelection()) {
+					runningGraphPane.clearSelection();
+					event.consume();
+				} else if (highlightedProcessName != null) {
+					clearHighlightedProcess();
+					event.consume();
+				}
 			}
 		});
 	}
@@ -1546,6 +1564,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (simulationTables != null) {
 			simulationTables.setHighlightedProcess(processName);
 		}
+		if (statisticsPane != null) {
+			statisticsPane.setHighlightedProcess(processName);
+		}
 	}
 
 	private void clearHighlightedProcess() {
@@ -1558,6 +1579,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		if (simulationTables != null) {
 			simulationTables.setHighlightedProcess(null);
+		}
+		if (statisticsPane != null) {
+			statisticsPane.setHighlightedProcess(null);
 		}
 	}
 

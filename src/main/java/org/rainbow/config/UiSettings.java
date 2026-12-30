@@ -129,6 +129,8 @@ public final class UiSettings {
 	private boolean ganttShowTickCursor = true;
 	private boolean ganttShowGridLines = true;
 	private boolean ganttShowBlockLabels = true;
+	private boolean ganttShowHandoffs = true;
+	private boolean ganttShowPreemptions = true;
 	private RowDensity ganttRowDensity = RowDensity.NORMAL;
 	private double ganttZoom = 1.0;
 
@@ -229,6 +231,8 @@ public final class UiSettings {
 			s.setGanttShowTickCursor(boolVal(root, "ganttShowTickCursor", s.ganttShowTickCursor));
 			s.setGanttShowGridLines(boolVal(root, "ganttShowGridLines", s.ganttShowGridLines));
 			s.setGanttShowBlockLabels(boolVal(root, "ganttShowBlockLabels", s.ganttShowBlockLabels));
+			s.setGanttShowHandoffs(boolVal(root, "ganttShowHandoffs", s.ganttShowHandoffs));
+			s.setGanttShowPreemptions(boolVal(root, "ganttShowPreemptions", s.ganttShowPreemptions));
 			s.setGanttRowDensity(RowDensity.fromName(strVal(root, "ganttRowDensity")));
 			s.setGanttZoom(doubleVal(root, "ganttZoom", s.ganttZoom));
 
@@ -310,6 +314,8 @@ public final class UiSettings {
 		sb.append("  \"ganttShowTickCursor\": ").append(ganttShowTickCursor).append(",\n");
 		sb.append("  \"ganttShowGridLines\": ").append(ganttShowGridLines).append(",\n");
 		sb.append("  \"ganttShowBlockLabels\": ").append(ganttShowBlockLabels).append(",\n");
+		sb.append("  \"ganttShowHandoffs\": ").append(ganttShowHandoffs).append(",\n");
+		sb.append("  \"ganttShowPreemptions\": ").append(ganttShowPreemptions).append(",\n");
 		sb.append("  \"ganttRowDensity\": \"").append(ganttRowDensity.name()).append("\",\n");
 		sb.append(String.format(Locale.ROOT, "  \"ganttZoom\": %.3f,%n", ganttZoom));
 		sb.append("  \"ragViewMode\": \"").append(ragViewMode.name()).append("\",\n");
@@ -468,6 +474,34 @@ public final class UiSettings {
 	 * @param v flag
 	 */
 	public void setGanttShowBlockLabels(boolean v) { this.ganttShowBlockLabels = v; }
+
+	/**
+	 * Returns whether lock-handoff dependency arrows are rendered on the Execution timeline.
+	 *
+	 * @return {@code true} if enabled
+	 */
+	public boolean isGanttShowHandoffs() { return ganttShowHandoffs; }
+
+	/**
+	 * Sets whether lock-handoff dependency arrows are rendered on the Execution timeline.
+	 *
+	 * @param v flag
+	 */
+	public void setGanttShowHandoffs(boolean v) { this.ganttShowHandoffs = v; }
+
+	/**
+	 * Returns whether involuntary preemption tick markers are rendered on the Execution timeline.
+	 *
+	 * @return {@code true} if enabled
+	 */
+	public boolean isGanttShowPreemptions() { return ganttShowPreemptions; }
+
+	/**
+	 * Sets whether involuntary preemption tick markers are rendered on the Execution timeline.
+	 *
+	 * @param v flag
+	 */
+	public void setGanttShowPreemptions(boolean v) { this.ganttShowPreemptions = v; }
 
 	/**
 	 * Returns Gantt row density preset.

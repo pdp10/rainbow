@@ -1,10 +1,14 @@
 package org.rainbow.fx.views;
 
+import java.io.File;
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
@@ -17,12 +21,14 @@ import javafx.scene.chart.StackedBarChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -33,8 +39,11 @@ import org.rainbow.config.UiSettings.StatsColumnPreset;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
+import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
+import org.rainbow.simulation.DiagnosticsAnalyzer.DiagnosticFinding;
+import org.rainbow.simulation.DiagnosticsAnalyzer.Severity;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Statistics;
 
@@ -59,6 +68,7 @@ public class StatisticsPane extends BorderPane {
 
 	private final TableView<KpiRow> summaryTable = new TableView<KpiRow>();
 	private final TableView<ProcessStatistics> processTable = new TableView<ProcessStatistics>();
+	private final TableView<DiagnosticFinding> insightsTable = new TableView<DiagnosticFinding>();
 
 	private final CategoryAxis xAxis = new CategoryAxis();
 	private final NumberAxis yAxis = new NumberAxis();
@@ -90,9 +100,14 @@ public class StatisticsPane extends BorderPane {
 	private boolean priorityChartDirty = false;
 	private Tab breakdownTab;
 	private Tab priorityTab;
+	private Tab insightsTab;
 	private TabPane tabs;
 	private UiSettings uiSettings = new UiSettings();
 	private Runnable onSettingsChanged;
+	private IntConsumer onTickSelected;
+	private Consumer<String> onProcessSelected;
+	private Consumer<String> onStatusMessage;
+	private String highlightedProcessName = null;
 	private boolean syncingSettings = false;
 
 	/**
@@ -138,16 +153,24 @@ public class StatisticsPane extends BorderPane {
 		optSeriesReady.setOnAction(e -> syncOpts.run());
 		optSeriesBlocked.setOnAction(e -> syncOpts.run());
 
+		MenuItem mniExportPng = new MenuItem("Export Active Tab as PNG...");
+		mniExportPng.setOnAction(e -> exportActiveTabPng());
+		MenuItem mniCopyImg = new MenuItem("Copy Active Tab to Clipboard");
+		mniCopyImg.setOnAction(e -> copyActiveTabToClipboard());
+
 		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
 		optsBtn.setFocusTraversable(false);
 		optsBtn.setTooltip(I18n.tooltip("Statistics view options"));
 		optsBtn.getItems().addAll(
 				optColsFull, optColsBasic, optColsRealtime,
 				new SeparatorMenuItem(),
-				optSeriesCpu, optSeriesReady, optSeriesBlocked);
+				optSeriesCpu, optSeriesReady, optSeriesBlocked,
+				new SeparatorMenuItem(),
+				mniExportPng, mniCopyImg);
 
 		setupSummaryTable();
 		setupProcessesTable();
+		setupInsightsTable();
 
 		breakdownChart.setAnimated(false);
 		breakdownChart.setLegendVisible(true);
@@ -175,7 +198,9 @@ public class StatisticsPane extends BorderPane {
 		I18n.bind(priorityTab.textProperty(), Language::getPriorityChartTitle);
 		priorityTab.setContent(priorityChart);
 
-		tabs = new TabPane(summaryTab, procsTab, breakdownTab, priorityTab);
+		insightsTab = new Tab("Insights", insightsTable);
+
+		tabs = new TabPane(summaryTab, procsTab, breakdownTab, priorityTab, insightsTab);
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 		tabs.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
 			if (newTab == breakdownTab && breakdownDirty) {
@@ -302,6 +327,207 @@ public class StatisticsPane extends BorderPane {
 		processTable.getColumns().addAll(
 				colName, colResp, colReadyWait, colBlockedWait, colTurn, colSlow, colCpuPct, colPre, colDeadline);
 		processTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+		processTable.setRowFactory(tv -> {
+			TableRow<ProcessStatistics> row = new TableRow<ProcessStatistics>() {
+				@Override
+				protected void updateItem(ProcessStatistics item, boolean empty) {
+					super.updateItem(item, empty);
+					if (empty || item == null || item.getProcess() == null || highlightedProcessName == null) {
+						setStyle("");
+					} else if (highlightedProcessName.equals(item.getProcess().getName())) {
+						setStyle("-fx-background-color: rgba(53, 132, 228, 0.22); -fx-font-weight: bold;");
+					} else {
+						setStyle("");
+					}
+				}
+			};
+			row.setOnMouseClicked(e -> {
+				if (!row.isEmpty() && row.getItem() != null && row.getItem().getProcess() != null
+						&& onProcessSelected != null) {
+					onProcessSelected.accept(row.getItem().getProcess().getName());
+				}
+			});
+			return row;
+		});
+	}
+
+	@SuppressWarnings("unchecked")
+	private void setupInsightsTable() {
+		insightsTable.setPlaceholder(new javafx.scene.control.Label("Run a simulation to inspect automated diagnostics."));
+
+		TableColumn<DiagnosticFinding, Severity> cSev = new TableColumn<DiagnosticFinding, Severity>("Severity");
+		cSev.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<Severity>(c.getValue().severity()));
+		cSev.setPrefWidth(88);
+		cSev.setMaxWidth(100);
+		cSev.setCellFactory(col -> new TableCell<DiagnosticFinding, Severity>() {
+			@Override
+			protected void updateItem(Severity item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+					setStyle("");
+				} else {
+					setText(item.getBadge());
+					String color = switch (item) {
+					case CRITICAL -> "#dc2626";
+					case WARNING -> "#d97706";
+					case INFO -> "#2563eb";
+					case OK -> "#16a34a";
+					};
+					setStyle("-fx-font-weight: bold; -fx-text-fill: " + color + ";");
+				}
+			}
+		});
+
+		TableColumn<DiagnosticFinding, String> cCat = new TableColumn<DiagnosticFinding, String>("Category");
+		cCat.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().category()));
+		cCat.setPrefWidth(120);
+		cCat.setMaxWidth(150);
+
+		TableColumn<DiagnosticFinding, String> cTitle = new TableColumn<DiagnosticFinding, String>("Finding & Root Cause");
+		cTitle.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().title() + " — " + c.getValue().explanation()));
+		cTitle.setPrefWidth(320);
+
+		TableColumn<DiagnosticFinding, String> cRec = new TableColumn<DiagnosticFinding, String>("Recommendation");
+		cRec.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().recommendation()));
+		cRec.setPrefWidth(250);
+
+		TableColumn<DiagnosticFinding, String> cTick = new TableColumn<DiagnosticFinding, String>("Tick");
+		cTick.setCellValueFactory(c -> new SimpleStringProperty(
+				c.getValue().jumpTick() >= 0 ? "t=" + c.getValue().jumpTick() : "--"));
+		cTick.setPrefWidth(68);
+		cTick.setMaxWidth(84);
+		cTick.setCellFactory(col -> new TableCell<DiagnosticFinding, String>() {
+			@Override
+			protected void updateItem(String item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+					setStyle("");
+				} else {
+					setText(item);
+					setStyle(item.startsWith("t=") ? "-fx-font-weight: bold; -fx-text-fill: #3584e4;" : "-fx-opacity: 0.6;");
+				}
+			}
+		});
+
+		insightsTable.getColumns().addAll(cSev, cCat, cTitle, cRec, cTick);
+		insightsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+		insightsTable.setRowFactory(tv -> {
+			TableRow<DiagnosticFinding> row = new TableRow<DiagnosticFinding>();
+			row.itemProperty().addListener((obs, o, n) -> {
+				if (n == null) {
+					row.setTooltip(null);
+				} else {
+					String jumpHint = n.jumpTick() >= 0 ? "\n\nClick row to jump to tick " + n.jumpTick() : "";
+					row.setTooltip(I18n.tooltip(
+							"[" + n.severity().getBadge() + "] " + n.title() + "\n"
+									+ n.explanation() + "\n\nRecommendation: " + n.recommendation() + jumpHint));
+				}
+			});
+			row.setOnMouseClicked(e -> {
+				if (!row.isEmpty() && row.getItem() != null && row.getItem().jumpTick() >= 0 && onTickSelected != null) {
+					onTickSelected.accept(row.getItem().jumpTick());
+				}
+			});
+			return row;
+		});
+	}
+
+	/**
+	 * Registers a callback invoked when the user clicks an Insight row with a jump tick.
+	 *
+	 * @param listener tick seek handler
+	 */
+	public void setOnTickSelected(IntConsumer listener) {
+		this.onTickSelected = listener;
+	}
+
+	/**
+	 * Registers a callback invoked when the user clicks a process row in the Processes tab.
+	 *
+	 * @param listener process highlight handler
+	 */
+	public void setOnProcessSelected(Consumer<String> listener) {
+		this.onProcessSelected = listener;
+	}
+
+	/**
+	 * Registers a callback for reporting export/clipboard status messages to the main status bar.
+	 *
+	 * @param listener status message callback
+	 */
+	public void setOnStatusMessage(Consumer<String> listener) {
+		this.onStatusMessage = listener;
+	}
+
+	/**
+	 * Highlights the named process row in the Processes analytics table.
+	 *
+	 * @param processName process name to highlight, or {@code null} to clear
+	 */
+	public void setHighlightedProcess(String processName) {
+		this.highlightedProcessName = (processName != null && !processName.isBlank()) ? processName : null;
+		processTable.refresh();
+	}
+
+	/**
+	 * Populates the automated Diagnostics / Insights tab and updates its alert count badge.
+	 *
+	 * @param findings list of diagnostic findings (may be {@code null} or empty)
+	 */
+	public void updateDiagnostics(List<DiagnosticFinding> findings) {
+		if (findings == null || findings.isEmpty()) {
+			insightsTable.getItems().clear();
+			if (insightsTab != null) {
+				insightsTab.setText("Insights");
+			}
+			return;
+		}
+		insightsTable.setItems(FXCollections.observableArrayList(findings));
+		int alerts = 0;
+		for (DiagnosticFinding f : findings) {
+			if (f.severity() == Severity.CRITICAL || f.severity() == Severity.WARNING) {
+				alerts++;
+			}
+		}
+		if (insightsTab != null) {
+			insightsTab.setText(alerts > 0 ? "Insights (" + alerts + ")" : "Insights");
+		}
+	}
+
+	private Node getActiveTabContent() {
+		Tab sel = (tabs != null) ? tabs.getSelectionModel().getSelectedItem() : null;
+		return (sel != null && sel.getContent() != null) ? sel.getContent() : this;
+	}
+
+	private void exportActiveTabPng() {
+		Node target = getActiveTabContent();
+		Tab sel = (tabs != null) ? tabs.getSelectionModel().getSelectedItem() : null;
+		String base = (sel != null && sel.getText() != null)
+				? "rainbow-" + sel.getText().toLowerCase().replaceAll("[^a-z0-9]+", "-")
+				: "rainbow-statistics";
+		try {
+			File saved = FxSnapshot.exportPngWithDialog(
+					target,
+					getScene() != null ? getScene().getWindow() : null,
+					"Export Statistics View as PNG",
+					base);
+			if (saved != null && onStatusMessage != null) {
+				onStatusMessage.accept("Exported PNG: " + saved.getName());
+			}
+		} catch (IOException ex) {
+			if (onStatusMessage != null) {
+				onStatusMessage.accept("PNG export failed: " + ex.getMessage());
+			}
+		}
+	}
+
+	private void copyActiveTabToClipboard() {
+		if (FxSnapshot.copyToClipboard(getActiveTabContent()) && onStatusMessage != null) {
+			onStatusMessage.accept("Copied Statistics view image to clipboard");
+		}
 	}
 
 	/**
@@ -358,6 +584,10 @@ public class StatisticsPane extends BorderPane {
 		priorityChartDirty = false;
 		summaryTable.getItems().clear();
 		processTable.getItems().clear();
+		insightsTable.getItems().clear();
+		if (insightsTab != null) {
+			insightsTab.setText("Insights");
+		}
 		breakdownChart.getData().clear();
 		priorityChart.getData().clear();
 	}
