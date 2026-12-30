@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.10.2] - 2026-12-30
+
+### Fixed
+- **Eliminated JavaFX `SVGPath` Warning on Gear Icon**: Replaced the arc-based `"gear"` icon path in `FxIcons.java` with a pure cubic-Bézier 24×24 Material Settings Gear path, fixing the JavaFX `createSVGPath2D: 0 <= tfrom <= tto <= 1 required` warning on startup.
+
+---
+
 ## [4.10.1] - 2026-12-30
 
 ### Changed
