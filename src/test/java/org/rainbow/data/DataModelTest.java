@@ -268,4 +268,29 @@ class DataModelTest {
 		assertNotNull(cfg.getAssignmentPolicy());
 		assertTrue(cfg.getTimeSlice() >= 1);
 	}
+
+	@Test
+	void periodicWorkloadExpanderComputesExactLcmHyperperiodWithCapAndEmptySafety() {
+		assertEquals(0, PeriodicWorkloadExpander.computeHyperperiod((Configuration) null));
+		assertEquals(0, PeriodicWorkloadExpander.computeHyperperiod(java.util.List.of(), 240));
+
+		SimulatedProcess nonPeriodic = new SimulatedProcess("A", 0, 3, 1);
+		assertEquals(0, PeriodicWorkloadExpander.computeHyperperiod(java.util.List.of(nonPeriodic), 240));
+
+		SimulatedProcess p1 = new SimulatedProcess("T1", 0, 1, 10);
+		p1.setPeriod(4);
+		SimulatedProcess p2 = new SimulatedProcess("T2", 0, 2, 8);
+		p2.setPeriod(6);
+		SimulatedProcess p3 = new SimulatedProcess("T3", 0, 1, 6);
+		p3.setPeriod(8);
+		// lcm(4, 6, 8) = 24
+		assertEquals(24, PeriodicWorkloadExpander.computeHyperperiod(java.util.List.of(p1, p2, p3), 240));
+
+		// Coprime periods capped cleanly
+		SimulatedProcess c1 = new SimulatedProcess("C1", 0, 1, 5);
+		c1.setPeriod(17);
+		SimulatedProcess c2 = new SimulatedProcess("C2", 0, 1, 4);
+		c2.setPeriod(19);
+		assertEquals(120, PeriodicWorkloadExpander.computeHyperperiod(java.util.List.of(c1, c2), 120));
+	}
 }

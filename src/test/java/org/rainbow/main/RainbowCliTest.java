@@ -226,4 +226,33 @@ class RainbowCliTest {
 		assertTrue(lines[4].contains("\"ok\":false") && lines[4].contains("select_next"));
 		assertTrue(lines[5].contains("\"ok\":true"), "Valid request after errors must still succeed: " + lines[5]);
 	}
+
+	@Test
+	void cliSupportsOverheadOverridesAutoHyperperiodAndDiagnosticsJson() {
+		CliOutput res = invoke(null,
+				"--headless", "examples/linux-periodic_edf_rt_control.yaml",
+				"--context-switch-cost", "1",
+				"--migration-cost", "2",
+				"--periodic-horizon", "auto",
+				"--diagnostics");
+		assertEquals(0, res.exitCode(), res.stderr());
+		assertTrue(res.stdout().contains("\"contextSwitchCost\":1"), res.stdout());
+		assertTrue(res.stdout().contains("\"migrationCost\":2"), res.stdout());
+		assertTrue(res.stdout().contains("\"diagnostics\":["), res.stdout());
+
+		CliOutput badCtx = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml", "--context-switch-cost", "-1");
+		assertEquals(1, badCtx.exitCode());
+		assertTrue(badCtx.stderr().contains("--context-switch-cost"));
+
+		CliOutput badMig = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml", "--migration-cost", "-2");
+		assertEquals(1, badMig.exitCode());
+		assertTrue(badMig.stderr().contains("--migration-cost"));
+
+		CliOutput badHor = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml", "--periodic-horizon", "-5");
+		assertEquals(1, badHor.exitCode());
+		assertTrue(badHor.stderr().contains("--periodic-horizon"));
+	}
 }

@@ -200,6 +200,22 @@ class RainbowSimTest(unittest.TestCase):
         self.assertFalse(ucb_res["deadlock"])
         self.assertTrue(any("UCB1 picked" in step["decisionReason"] for step in ucb_res["timeline"]))
 
+    def test_overhead_overrides_auto_hyperperiod_and_diagnostics(self) -> None:
+        rt_scenario = REPO_ROOT / "examples" / "linux-periodic_edf_rt_control.yaml"
+        res = run_scenario(
+            rt_scenario,
+            context_switch_cost=1,
+            migration_cost=2,
+            periodic_horizon="auto",
+            diagnostics=True,
+        )
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["contextSwitchCost"], 1)
+        self.assertEqual(res["migrationCost"], 2)
+        self.assertGreater(res["periodicHorizon"], 0)
+        self.assertIsInstance(res["diagnostics"], list)
+        self.assertGreaterEqual(len(res["diagnostics"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

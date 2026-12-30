@@ -149,7 +149,11 @@ class RainbowClient:
         protocol: str | None = None,
         cores: int | None = None,
         timeslice: int | None = None,
+        context_switch_cost: int | None = None,
+        migration_cost: int | None = None,
+        periodic_horizon: int | str | None = None,
         timeline: bool = False,
+        diagnostics: bool = False,
         python_policy: str | os.PathLike[str] | None = None,
         python_policy_source: str | None = None,
     ) -> dict[str, Any]:
@@ -165,8 +169,16 @@ class RainbowClient:
             payload["cores"] = int(cores)
         if timeslice is not None:
             payload["timeslice"] = int(timeslice)
+        if context_switch_cost is not None:
+            payload["contextSwitchCost"] = int(context_switch_cost)
+        if migration_cost is not None:
+            payload["migrationCost"] = int(migration_cost)
+        if periodic_horizon is not None:
+            payload["periodicHorizon"] = periodic_horizon
         if timeline:
             payload["timeline"] = True
+        if diagnostics:
+            payload["diagnostics"] = True
         if python_policy is not None:
             payload["pythonPolicy"] = str(Path(python_policy).expanduser().resolve())
         if python_policy_source is not None:
@@ -252,7 +264,11 @@ def run_scenario(
     protocol: str | None = None,
     cores: int | None = None,
     timeslice: int | None = None,
+    context_switch_cost: int | None = None,
+    migration_cost: int | None = None,
+    periodic_horizon: int | str | None = None,
     timeline: bool = False,
+    diagnostics: bool = False,
     python_policy: str | os.PathLike[str] | None = None,
     python_policy_source: str | None = None,
 ) -> dict[str, Any]:
@@ -265,7 +281,11 @@ def run_scenario(
             protocol=protocol,
             cores=cores,
             timeslice=timeslice,
+            context_switch_cost=context_switch_cost,
+            migration_cost=migration_cost,
+            periodic_horizon=periodic_horizon,
             timeline=timeline,
+            diagnostics=diagnostics,
             python_policy=python_policy,
             python_policy_source=python_policy_source,
         )

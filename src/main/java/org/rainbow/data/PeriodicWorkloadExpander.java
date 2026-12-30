@@ -10,15 +10,79 @@
 package org.rainbow.data;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Expands periodic process templates ({@code period > 0}) into concrete scheduled job
  * releases up to {@link Configuration#getPeriodicHorizon()} ticks without mutating
- * the caller's source configuration.
+ * the caller's source configuration. Also provides exact LCM hyperperiod calculation.
  */
 public final class PeriodicWorkloadExpander {
 
+	/** Default upper bound (in ticks) when computing automatic LCM hyperperiods. */
+	public static final int DEFAULT_MAX_HYPERPERIOD = 240;
+
 	private PeriodicWorkloadExpander() {
+	}
+
+	/**
+	 * Computes the exact least common multiple (LCM) hyperperiod across all periodic processes
+	 * ({@code period > 0}), clamped to {@code maxCap} ticks to protect against exploding horizons
+	 * on coprime periods. Returns {@code 0} when no periodic processes exist.
+	 *
+	 * @param processes list of configured processes (may be {@code null})
+	 * @param maxCap    maximum hyperperiod ceiling in ticks (clamped to at least {@code 1})
+	 * @return hyperperiod in ticks, or {@code 0} if no process defines {@code period > 0}
+	 */
+	public static int computeHyperperiod(List<SimulatedProcess> processes, int maxCap) {
+		if (processes == null || processes.isEmpty()) {
+			return 0;
+		}
+		int cap = Math.max(1, maxCap);
+		long lcm = 0;
+		int maxActivation = 0;
+		for (SimulatedProcess p : processes) {
+			if (p != null && p.getPeriod() > 0) {
+				int period = p.getPeriod();
+				maxActivation = Math.max(maxActivation, Math.max(0, p.getActivationTime()));
+				lcm = (lcm == 0) ? period : lcmCapped(lcm, period, cap);
+			}
+		}
+		if (lcm <= 0) {
+			return 0;
+		}
+		long total = lcm + maxActivation;
+		return (int) Math.min(cap, total);
+	}
+
+	/**
+	 * Computes the LCM hyperperiod for {@code config} using {@link #DEFAULT_MAX_HYPERPERIOD}.
+	 *
+	 * @param config configuration whose processes are inspected
+	 * @return hyperperiod in ticks, or {@code 0} if no periodic processes exist
+	 */
+	public static int computeHyperperiod(Configuration config) {
+		return (config != null) ? computeHyperperiod(config.getProcesses(), DEFAULT_MAX_HYPERPERIOD) : 0;
+	}
+
+	private static long lcmCapped(long a, long b, long cap) {
+		long g = gcd(a, b);
+		long reduced = a / g;
+		if (reduced > cap / b) {
+			return cap;
+		}
+		return Math.min(cap, reduced * b);
+	}
+
+	private static long gcd(long a, long b) {
+		long x = Math.abs(a);
+		long y = Math.abs(b);
+		while (y != 0) {
+			long t = x % y;
+			x = y;
+			y = t;
+		}
+		return x == 0 ? 1 : x;
 	}
 
 	/**

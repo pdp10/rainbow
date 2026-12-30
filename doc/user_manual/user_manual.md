@@ -1,4 +1,4 @@
-# Rainbow 4.14.0 — User Manual
+# Rainbow 4.15.0 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| **Document Version** | 4.14.0 |
-| **Software Release** | Rainbow 4.14.0 (JavaFX 27 Edition) |
+| **Document Version** | 4.15.0 |
+| **Software Release** | Rainbow 4.15.0 (JavaFX 27 Edition) |
 | **Release Date** | December 30, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-**Rainbow 4.14.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+**Rainbow 4.15.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on **Linux**, **macOS**, and **Windows**.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.14.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar
 ```
 
 ---
@@ -66,17 +66,19 @@ Rainbow uses a focused, profiler-style workspace designed to keep primary visual
 ### Default 3-View Layout
 
 1. **Execution timeline** *(top-left, 66% width — expands to 100% on pure CPU scenarios)*:
-   - Virtualized, zoomable Gantt chart supporting **By Process** and **By Core** (SMP) lane modes, **Fit-to-Window** zoom, click-to-seek navigation, cross-view process highlighting (click any left-axis process label; press `Esc` to clear), and persistent hover telemetry.
-   - Use the **`⚙`** options button to toggle Ready Wait overlays, Blocked Wait overlays, Deadline markers (`D`), Active Tick cursor, Grid lines, inline Block labels, and Compact / Normal / Spacious row density.
+   - Virtualized, zoomable Gantt chart supporting **By Process** and **By Core** (SMP) lane modes, **Fit-to-Window** zoom, click-to-seek navigation, **Perfetto-style drag-to-measure windows (`[t₁..t₂]`)** reporting window duration, CPU busy %, and context switches (double-click or `Esc` to clear), cross-view process highlighting, and persistent hover telemetry.
+   - Use the **`⚙`** options button to toggle Ready Wait overlays, Blocked Wait overlays, Deadline markers (`D`), **Lock-Handoff dependency arrows**, **Preemption markers**, Active Tick cursor, Grid lines, inline Block labels, Compact / Normal / Spacious row density, plus **Export Timeline as PNG… (2× HiDPI)** and **Copy Timeline to Clipboard**.
 2. **Resource assignment** *(top-right, 34% width — auto-collapsed on pure CPU scenarios)*:
    - **Cards Mode (default):** Compact per-resource contention cards sorted by urgency (`DEADLOCK` → `CONTENDED` → `HELD` → `FREE`), showing visual multiplicity slot pips (`● ○`), current holders (`[R]`/`[W]`, priority boost), and the waiting queue in exact scheduler wakeup order (`1.`, `2.`, …).
    - **Graph Mode (`Cards | Graph` toggle):** Adaptive auto-fit bipartite Resource Allocation Graph that automatically orients Left↔Right in narrow side panes and Top↔Bottom in wide panes, with smooth Bézier arrows, Gantt-matched process colors, and a red deadlock cycle trail banner.
    - **`Hide Idle Items`** (enabled by default in `⚙`): Hides free resources / idle processes behind a 1-click `"Click to show all"` pill.
 3. **Statistics** *(full-width bottom drawer)*:
    - **`Summary`** *(default)*: Structured KPI table (`Category | Metric | Value | Detail`, one row per KPI) covering Efficiency, Latency & P95 Tail Latency, Lock Contention, Fairness, Overhead, and Real-Time / SLO compliance.
-   - **`Processes`**: Sortable per-process analytics table with **`Full Analytics`**, **`Basic OS`**, and **`Real-Time / SLO`** column presets in `⚙`.
-   - **`Time Breakdown`**: Color-coded stacked bar chart decomposing each process into **CPU Executed** (blue), **Ready Wait** (slate), and **Blocked Wait** (amber).
+   - **`Processes`**: Sortable per-process analytics table with **`Full Analytics`**, **`Basic OS`**, and **`Real-Time / SLO`** column presets in `⚙`. Clicking any process row cross-highlights that process across the workspace.
+   - **`Time Breakdown`**: Color-coded stacked bar chart decomposing each process into **CPU Executed** (blue), **Ready Wait** (slate), and **Blocked Wait** (amber), with persistent per-segment hover tooltips showing exact ticks and percentage shares.
    - **`Active Priority`**: Step-function trajectory chart showing priority boosts (ICPP, PI, AutoBoost) and priority decay (MLFQ, macOS XNU) over time.
+   - **`Insights`**: Automated root-cause diagnostics detecting **Deadlock circular wait chains**, **Unbounded Priority Inversion windows**, **Real-Time deadline misses & Liu–Layland RMS/EDF utilization bounds**, **Convoy Effects / Starvation**, **Lock Contention hotspots**, and **SMP load imbalance** — click any finding row with a `Tick` badge to jump directly to that tick.
+   - Use the **`⚙`** menu on any of the three views to export a crisp **2× HiDPI PNG** or **Copy Image to Clipboard**.
 
 ### Left Graphical Activity Rail & Optional Views
 
@@ -102,7 +104,9 @@ The slim left icon rail toggles every view with active highlights and provides q
 
 ## 4. Authoring, Importing & Exporting Scenarios
 
-- **Create or Edit (`Ctrl+N` / `Simulation → Modify`):** Use the 5-tab Configuration Editor (*Policies*, *Processes*, *Resources*, *Resource Usage*, and live *YAML* source editor).
+- **Create or Edit (`Ctrl+N` / `Simulation → Modify`):** Use the 5-tab Configuration Editor (*Policies*, *Processes*, *Resources*, *Resource Usage*, and live *YAML* source editor). Supports configurable **Context-Switch Cost**, **SMP Migration Cost**, and per-process **Period** with a 1-click **`Auto LCM`** hyperperiod calculator.
+- **Synthetic Workload Generator (`File → Generate Workload…`, `Ctrl+G`):** Reproducibly generate seeded scenarios across 6 curated archetypes (*CPU-Bound vs. Interactive Mix*, *Real-Time Deadline Suite with Target Utilization U*, *Priority Inversion Stress Test*, *Circular Resource Deadlock*, *Heavy Lock Contention*, and *AI Prefill + Decode Burst*).
+- **Guided OS Labs (`Help → Guided OS Labs…`):** Non-modal interactive companion with 5 hands-on university case studies (*FCFS Convoy*, *Mars Pathfinder Priority Inversion & ICPP*, *Breaking RMS with EDF*, *Circular Deadlock Diagnosis*, and *AI Prefill vs. Decode Serving*).
 - **Schema-Validated YAML v2.0:** Scenarios validate against `schemas/rainbow-configuration.schema.json`. Drag-and-drop any `.yaml` / `.yml` file directly onto the Rainbow window to load it.
 - **Recent Files:** Quickly reopen scenarios via **File → Open Recent**.
 - **Configuration Summary (`File → Configuration Summary`):** Inspect a read-only summary or raw YAML source of the active scenario.
@@ -116,7 +120,7 @@ The slim left icon rail toggles every view with active highlights and provides q
 - **Playback & Stepping:** Use the toolbar (`Start`, `Back`, `Play/Pause`, `Forward`, `End`), adjustable **Step** size, **Interval (s)** auto-play speed (`0.1s`–`5.0s`), the bottom **timeline scrubber**, or click any tick on the Execution timeline.
 - **Conditional Event Stepping:** Select an event filter (*Any Event*, *Priority Boost*, *ICPP Violation*, *Deadline Miss*, *Deadlock*) and click **Next Event** to jump straight to the next interesting transition.
 - **Live Status Bar:** Displays `"Simulation at the initial state"` at tick 0, the live **Event Log** entry (`[State] Running — Decision Reason`) during execution, and `"Simulation completed"` (or deadlock alert) at termination.
-- **Compare Policies (`Ctrl+E`):** Benchmarks all compatible CPU policies, assignment policies, or lock protocols against the active scenario, displays ranked KPIs + a **Visual Gantt Diff (Policy A vs. Policy B)**, and lets you click **Apply Selected** to load any winner directly into the main workspace.
+- **Compare Policies (`Ctrl+E`):** Benchmarks all compatible CPU policies, assignment policies, lock protocols, or SMP core counts against the active scenario, displays ranked KPIs + a synchronized **Visual Gantt Diff (Policy A vs. Policy B)** with a color-coded **KPI Delta Table** and **Export Diff PNG**, and lets you click **Apply Selected** to load any winner directly into the main workspace.
 
 ---
 
@@ -158,20 +162,21 @@ The slim left icon rail toggles every view with active highlights and provides q
 Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research sweeps, and Jupyter notebooks:
 
 ```bash
-# Run a scenario and output full JSON metrics + tick timeline
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.14.0-jar-with-dependencies.jar \
-    --headless examples/linux-eevdf_low_latency_api.yaml --timeline
+# Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
+    --headless examples/linux-periodic_edf_rt_control.yaml \
+    --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.14.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.14.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.14.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -213,10 +218,11 @@ Install locally (`pip install -e ./python`) or add `python/` to `PYTHONPATH`:
 | `←` / `→` | Step Backward / Forward |
 | `Home` / `End` | Jump to Initial State / Final State |
 | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` | New / Open / Save Scenario |
+| `Ctrl+G` | Open Synthetic Workload Generator |
 | `Ctrl+Shift+O` | Open Searchable Example Browser |
-| `Ctrl+E` | Compare Policies Dialog |
+| `Ctrl+E` | Compare Policies & Visual Diff Dialog |
 | `Ctrl+Shift+E` | Export Simulation Data (YAML) |
-| `Esc` | Clear Process Highlighting |
+| `Esc` | Clear Timeline Drag Selection or Process Highlighting |
 | `F1` | Open Keyboard Shortcuts / Help |
 
 ### Multi-Language Localization (24 Languages)
@@ -225,7 +231,7 @@ Rainbow ships 24 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.14.0`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.15.0`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

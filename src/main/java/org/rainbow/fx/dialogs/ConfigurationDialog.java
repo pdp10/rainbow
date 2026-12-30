@@ -34,6 +34,7 @@ import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.Id;
 import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.PeriodicWorkloadExpander;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SchedulingClass;
@@ -99,6 +100,9 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 	 */
 	public ConfigurationDialog(Window owner, Configuration existing) {
 		initOwner(owner);
+		if (owner != null && owner.getScene() != null) {
+			getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+		}
 		setTitle(Language.getDataInput());
 		setResizable(true);
 		getDialogPane().setPrefSize(780, 560);
@@ -244,12 +248,28 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		quantumSpinner.setTooltip(org.rainbow.fx.util.I18n.tooltip(Language.getOnlyForTimeSharingPoliciesTT()));
 		protocolCombo.setTooltip(org.rainbow.fx.util.I18n.tooltip(Language.getICPPTT()));
 
+		Button autoLcmBtn = new Button("Auto LCM");
+		autoLcmBtn.setFocusTraversable(false);
+		autoLcmBtn.setTooltip(org.rainbow.fx.util.I18n.tooltip(
+				"Compute the least common multiple (LCM) hyperperiod across all periodic tasks (period > 0)"));
+		autoLcmBtn.setOnAction(e -> {
+			int lcm = PeriodicWorkloadExpander.computeHyperperiod(processList, PeriodicWorkloadExpander.DEFAULT_MAX_HYPERPERIOD);
+			if (lcm > 0) {
+				horizonField.setText(String.valueOf(lcm));
+				errorLabel.setText("");
+			} else {
+				errorLabel.setText("Define at least one process with Period > 0 in the Processes tab to compute LCM.");
+			}
+		});
+		HBox horizonBox = new HBox(8, horizonField, autoLcmBtn);
+		HBox.setHgrow(horizonField, Priority.ALWAYS);
+
 		grid.addRow(0, new Label(Language.getSchedulingPolicy()), schedCombo);
 		grid.addRow(1, new Label(Language.getAssignmentPolicy()), assignCombo);
 		grid.addRow(2, new Label(Language.getQuantum()), quantumSpinner);
 		grid.addRow(3, new Label(Language.getLockProtocol()), protocolCombo);
 		grid.addRow(4, new Label(Language.getCpuCores()), coresSpinner);
-		grid.addRow(5, new Label(Language.getPeriodicHorizon()), horizonField);
+		grid.addRow(5, new Label(Language.getPeriodicHorizon()), horizonBox);
 		grid.addRow(6, new Label(Language.getContextSwitchCost()), contextSwitchSpinner);
 		grid.addRow(7, new Label(Language.getMigrationCost()), migrationSpinner);
 		grid.addRow(8, new Label(Language.getScenarioTitle()), titleField);

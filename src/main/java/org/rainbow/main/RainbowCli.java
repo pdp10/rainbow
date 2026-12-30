@@ -26,6 +26,7 @@ import java.util.Map;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
+import org.rainbow.data.PeriodicWorkloadExpander;
 import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -33,6 +34,8 @@ import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
+import org.rainbow.simulation.DiagnosticsAnalyzer;
+import org.rainbow.simulation.DiagnosticsAnalyzer.DiagnosticFinding;
 import org.rainbow.simulation.Evolution;
 import org.rainbow.simulation.PolicyComparator;
 import org.rainbow.simulation.ProcessStatistics;
@@ -99,6 +102,7 @@ public final class RainbowCli {
 		boolean listPolicies = false;
 		boolean batchStdin = false;
 		boolean includeTimeline = false;
+		boolean includeDiagnostics = false;
 		String inputPath = null;
 		String format = "json";
 		String compareMode = null;
@@ -108,6 +112,9 @@ public final class RainbowCli {
 		String pythonPolicyPath = null;
 		Integer coresOverride = null;
 		Integer timeSliceOverride = null;
+		Integer ctxSwitchOverride = null;
+		Integer migrationOverride = null;
+		String horizonOverride = null;
 
 		try {
 			for (int i = 0; i < args.length; i++) {
@@ -135,6 +142,10 @@ public final class RainbowCli {
 				case "--python-policy" -> pythonPolicyPath = requireNext(args, ++i, a);
 				case "--cores" -> coresOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
 				case "--timeslice" -> timeSliceOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
+				case "--context-switch-cost" -> ctxSwitchOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
+				case "--migration-cost" -> migrationOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
+				case "--periodic-horizon" -> horizonOverride = requireNext(args, ++i, a);
+				case "--diagnostics" -> includeDiagnostics = true;
 				case "--timeline" -> includeTimeline = true;
 				case "--list-policies" -> listPolicies = true;
 				case "--batch-stdin" -> batchStdin = true;
@@ -162,7 +173,8 @@ public final class RainbowCli {
 			ConfigurationFileService svc = new ConfigurationFileService();
 			Configuration cfg = loadConfiguration(svc, inputPath, in);
 			cfg = applyOverrides(cfg, schedOverride, assignOverride, protocolOverride,
-					coresOverride, timeSliceOverride, pythonPolicyPath, null);
+					coresOverride, timeSliceOverride, ctxSwitchOverride, migrationOverride,
+					horizonOverride, pythonPolicyPath, null);
 
 			if (compareMode != null) {
 				PolicyComparator.ComparisonMode mode = parseComparisonMode(compareMode);
@@ -176,7 +188,7 @@ public final class RainbowCli {
 				return 0;
 			}
 
-			out.println(runSingleSimulation(cfg, format, includeTimeline));
+			out.println(runSingleSimulation(cfg, format, includeTimeline, includeDiagnostics));
 			return 0;
 		} catch (Exception ex) {
 			err.println("Rainbow CLI error: " + ex.getMessage());
@@ -207,6 +219,9 @@ public final class RainbowCli {
 			String protocolOverride,
 			Integer coresOverride,
 			Integer timeSliceOverride,
+			Integer ctxSwitchOverride,
+			Integer migrationOverride,
+			String horizonOverride,
 			String pythonPolicyPath,
 			String pythonPolicySource) throws IOException {
 		String sched = (schedOverride != null && !schedOverride.isBlank())
@@ -219,6 +234,29 @@ public final class RainbowCli {
 		Configuration copy = base.copyWith(sched, assign, proto, cores);
 		if (timeSliceOverride != null && timeSliceOverride.intValue() >= 1) {
 			copy.setTimeSlice(timeSliceOverride.intValue());
+		}
+		if (ctxSwitchOverride != null) {
+			if (ctxSwitchOverride.intValue() < 0) {
+				throw new IllegalArgumentException("--context-switch-cost must be >= 0");
+			}
+			copy.setContextSwitchCost(ctxSwitchOverride.intValue());
+		}
+		if (migrationOverride != null) {
+			if (migrationOverride.intValue() < 0) {
+				throw new IllegalArgumentException("--migration-cost must be >= 0");
+			}
+			copy.setMigrationCost(migrationOverride.intValue());
+		}
+		if (horizonOverride != null && !horizonOverride.isBlank()) {
+			if ("auto".equalsIgnoreCase(horizonOverride.trim())) {
+				copy.setPeriodicHorizon(PeriodicWorkloadExpander.computeHyperperiod(copy));
+			} else {
+				int h = Integer.parseInt(horizonOverride.trim());
+				if (h < 0) {
+					throw new IllegalArgumentException("--periodic-horizon must be >= 0 or 'auto'");
+				}
+				copy.setPeriodicHorizon(h);
+			}
 		}
 		if (pythonPolicyPath != null && !pythonPolicyPath.isBlank()) {
 			Path scriptPath = Path.of(pythonPolicyPath);
@@ -283,16 +321,22 @@ public final class RainbowCli {
 					String pySource = asString(req.get("pythonPolicySource"));
 					Integer cores = asInt(req.get("cores"));
 					Integer ts = asInt(req.get("timeslice"));
+					Integer ctxCost = asInt(req.get("contextSwitchCost"));
+					Integer migCost = asInt(req.get("migrationCost"));
+					Object hObj = req.get("periodicHorizon");
+					String horizonStr = (hObj != null) ? String.valueOf(hObj) : null;
 					boolean timeline = Boolean.TRUE.equals(req.get("timeline"));
+					boolean diagnostics = Boolean.TRUE.equals(req.get("diagnostics"));
 					String compare = asString(req.get("compare"));
 
-					cfg = applyOverrides(cfg, sched, assign, proto, cores, ts, pyPath, pySource);
+					cfg = applyOverrides(cfg, sched, assign, proto, cores, ts,
+							ctxCost, migCost, horizonStr, pyPath, pySource);
 					if (compare != null && !compare.isBlank()) {
 						PolicyComparator.ComparisonMode mode = parseComparisonMode(compare);
 						List<PolicyComparator.ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
 						out.println(comparisonToJson(mode, rows));
 					} else {
-						out.println(runSingleSimulation(cfg, "json", timeline));
+						out.println(runSingleSimulation(cfg, "json", timeline, diagnostics));
 					}
 					out.flush();
 				} catch (Exception ex) {
@@ -316,7 +360,8 @@ public final class RainbowCli {
 		return null;
 	}
 
-	private static String runSingleSimulation(Configuration cfg, String format, boolean includeTimeline) {
+	private static String runSingleSimulation(
+			Configuration cfg, String format, boolean includeTimeline, boolean includeDiagnostics) {
 		Simulation sim = new Simulation(cfg, null);
 		sim.end();
 		State last = sim.getCurrentState();
@@ -361,6 +406,9 @@ public final class RainbowCli {
 		sb.append(",\"concurrencyProtocol\":").append(jsonString(cfg.getConcurrencyProtocol().name()));
 		sb.append(",\"cpuCores\":").append(cfg.getCpuCores());
 		sb.append(",\"timeSlice\":").append(cfg.getTimeSlice());
+		sb.append(",\"contextSwitchCost\":").append(cfg.getContextSwitchCost());
+		sb.append(",\"migrationCost\":").append(cfg.getMigrationCost());
+		sb.append(",\"periodicHorizon\":").append(cfg.getPeriodicHorizon());
 		sb.append(",\"ticks\":").append(ticks);
 		sb.append(",\"deadlock\":").append(deadlock);
 		sb.append(",\"throughputPercent\":").append(formatNum(stats.getThroughput()));
@@ -418,6 +466,26 @@ public final class RainbowCli {
 			sb.append('}');
 		}
 		sb.append(']');
+
+		if (includeDiagnostics) {
+			List<DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+					sim.getEffectiveConfiguration(), sim.getFullStateTrace(), stats);
+			sb.append(",\"diagnostics\":[");
+			for (int i = 0; i < findings.size(); i++) {
+				DiagnosticFinding f = findings.get(i);
+				if (i > 0) {
+					sb.append(',');
+				}
+				sb.append("{\"severity\":").append(jsonString(f.severity().getBadge()))
+						.append(",\"category\":").append(jsonString(f.category()))
+						.append(",\"title\":").append(jsonString(f.title()))
+						.append(",\"explanation\":").append(jsonString(f.explanation()))
+						.append(",\"recommendation\":").append(jsonString(f.recommendation()))
+						.append(",\"jumpTick\":").append(f.jumpTick())
+						.append('}');
+			}
+			sb.append(']');
+		}
 
 		if (includeTimeline) {
 			sb.append(",\"timeline\":");
@@ -620,9 +688,13 @@ public final class RainbowCli {
 		out.println("  --assignment <name>        Override resource assignment policy");
 		out.println("  --protocol <token>         Override lock protocol (NONE, ICPP, PRIORITY_INHERITANCE, WINDOWS_AUTOBOOST, SRP, NPCS)");
 		out.println("  --python-policy <file.py>  Run a custom user-authored Python 3 scheduling policy");
-		out.println("  --cores <1..16>            Override SMP CPU core count");
-		out.println("  --timeslice <N>            Override scheduler quantum in ticks");
-		out.println("  --timeline                 Include tick-by-tick execution timeline in JSON output");
+		out.println("  --cores <1..16>              Override SMP CPU core count");
+		out.println("  --timeslice <N>              Override scheduler quantum in ticks");
+		out.println("  --context-switch-cost <N>    Override context-switch overhead in ticks (>= 0)");
+		out.println("  --migration-cost <N>         Override SMP cross-core migration penalty in ticks (>= 0)");
+		out.println("  --periodic-horizon <N|auto>  Override periodic job release horizon ('auto' computes LCM)");
+		out.println("  --diagnostics                Include automated root-cause diagnostics in JSON output");
+		out.println("  --timeline                   Include tick-by-tick execution timeline in JSON output");
 		out.println("  --list-policies            Print all supported policies, protocols, and classes as JSON");
 		out.println("  --batch-stdin              Stream JSONL requests on stdin for high-throughput batch sweeps");
 		out.println("  --version, -v              Print application version");

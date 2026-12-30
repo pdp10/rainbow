@@ -176,6 +176,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Spinner<Integer> quickCoresSpinner;
 	private Spinner<Integer> quickQuantumSpinner;
 	private Spinner<Integer> quickCtxSwitchSpinner;
+	private Spinner<Integer> quickMigrationSpinner;
 	private boolean syncingQuickControls = false;
 
 	private Configuration configuration;
@@ -553,11 +554,21 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Label ctxLbl = new Label();
 		I18n.bind(ctxLbl.textProperty(), () -> Language.getContextSwitchCost() + ":");
 
+		quickMigrationSpinner = new Spinner<Integer>(0, 20, 0);
+		quickMigrationSpinner.setPrefWidth(64);
+		quickMigrationSpinner.setTooltip(I18n.tooltip(
+				"SMP cross-core migration penalty in ticks (applies when CPU Cores > 1)"));
+		quickMigrationSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
+
+		Label migLbl = new Label();
+		I18n.bind(migLbl.textProperty(), () -> Language.getMigrationCost() + ":");
+
 		return new ToolBar(
 				quickSchedCombo, quickAssignCombo, quickProtocolCombo,
 				coresLbl, quickCoresSpinner,
 				quantumLbl, quickQuantumSpinner,
-				ctxLbl, quickCtxSwitchSpinner);
+				ctxLbl, quickCtxSwitchSpinner,
+				migLbl, quickMigrationSpinner);
 	}
 
 	private Menu buildLanguageMenu() {
@@ -723,6 +734,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		if (quickCtxSwitchSpinner != null && quickCtxSwitchSpinner.getValue() != null) {
 			updated.setContextSwitchCost(quickCtxSwitchSpinner.getValue().intValue());
+		}
+		if (quickMigrationSpinner != null && quickMigrationSpinner.getValue() != null) {
+			updated.setMigrationCost(quickMigrationSpinner.getValue().intValue());
 		}
 		loadSimulation(updated, false);
 	}
@@ -1388,6 +1402,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				if (quickCtxSwitchSpinner != null) {
 					quickCtxSwitchSpinner.setDisable(!hasConf);
 				}
+				if (quickMigrationSpinner != null) {
+					quickMigrationSpinner.setDisable(!hasConf || configuration.getCpuCores() <= 1);
+				}
 				if (hasConf) {
 					quickSchedCombo.setValue(configuration.getSchedulingPolicy());
 					quickAssignCombo.setValue(configuration.getAssignmentPolicy());
@@ -1398,6 +1415,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 					}
 					if (quickCtxSwitchSpinner != null) {
 						quickCtxSwitchSpinner.getValueFactory().setValue(Math.max(0, configuration.getContextSwitchCost()));
+					}
+					if (quickMigrationSpinner != null) {
+						quickMigrationSpinner.getValueFactory().setValue(Math.max(0, configuration.getMigrationCost()));
 					}
 				}
 			} finally {

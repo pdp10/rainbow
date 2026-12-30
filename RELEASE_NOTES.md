@@ -4,6 +4,23 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.15.0] - 2026-12-30
+
+### Added
+- **Automatic LCM Hyperperiod Calculation (`PeriodicWorkloadExpander`, `ConfigurationDialog`, `RainbowCli`)**:
+  - Added exact least-common-multiple hyperperiod computation (`PeriodicWorkloadExpander.computeHyperperiod`) with safe horizon capping (`DEFAULT_MAX_HYPERPERIOD = 240`).
+  - Added a 1-click **`Auto LCM`** button beside `Periodic Horizon` in `ConfigurationDialog` (and synced Light/Dark theme stylesheet inheritance).
+- **Live SMP Migration Cost Control (`RainbowFXApp`)**:
+  - Added a live **`Migration Cost`** spinner to the Quick Policy Bar alongside `Context Switch Cost` (automatically enabled whenever `CPU Cores > 1`).
+- **Full Overhead, Auto-Hyperperiod & Diagnostics Support in Headless CLI & Python SDK (`RainbowCli`, `rainbow_sim`)**:
+  - Added `--context-switch-cost <N>`, `--migration-cost <N>`, `--periodic-horizon <N|auto>`, and `--diagnostics` flags to `RainbowCli` (plus matching JSONL `--batch-stdin` fields and `RainbowClient.run` / `run_scenario` keyword parameters).
+  - Emits `contextSwitchCost`, `migrationCost`, `periodicHorizon`, and optional `diagnostics` root-cause findings in JSON output.
+
+### Changed
+- **Updated User Manual & Developer Guide (`doc/user_manual/user_manual.md`, `doc/developer_manual/developer_manual.md`)**: Documented all 4.13–4.15 profiler, diagnostics, policy diff, workload generator, guided labs, overhead, and hyperperiod capabilities.
+
+---
+
 ## [4.14.0] - 2026-12-30
 
 ### Added
