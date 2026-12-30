@@ -1,4 +1,4 @@
-# Rainbow 4.19.0 — User Manual
+# Rainbow 4.19.1 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| **Document Version** | 4.19.0 |
-| **Software Release** | Rainbow 4.19.0 (JavaFX 27 Edition) |
+| **Document Version** | 4.19.1 |
+| **Software Release** | Rainbow 4.19.1 (JavaFX 27 Edition) |
 | **Release Date** | December 30, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-**Rainbow 4.19.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+**Rainbow 4.19.1** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on **Linux**, **macOS**, and **Windows**.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.1-jar-with-dependencies.jar
 ```
 
 ---
@@ -104,12 +104,11 @@ The slim left icon rail toggles every view with active highlights and provides q
 
 ## 4. Authoring, Importing & Exporting Scenarios
 
-- **Create or Edit (`Ctrl+N` / `Simulation → Modify`):** Use the 5-tab Configuration Editor (*Policies*, *Processes*, *Resources*, *Resource Usage*, and live *YAML* source editor). Supports configurable **Context-Switch Cost**, **SMP Migration Cost**, and per-process **Period** with a 1-click **`Auto LCM`** hyperperiod calculator.
+- **Create or Edit (`Ctrl+N` / `Simulation → Modify`):** Use the 5-tab Configuration Editor (*Policies* including Scenario Title & Description, *Processes*, *Resources*, *Resource Usage*, and live *YAML* source editor with 1-click **Copy YAML** and **Apply YAML**). Supports configurable **Context-Switch Cost**, **SMP Migration Cost**, and per-process **Period** with a 1-click **`Auto LCM`** hyperperiod calculator.
 - **Synthetic Workload Generator (`File → Generate Workload…`, `Ctrl+G`, or toolbar dice icon):** Reproducibly generate seeded scenarios across 7 curated archetypes (*CPU-Bound vs. Interactive Mix*, *Real-Time Deadline Suite with Target Utilization U*, *Priority Inversion Stress Test*, *Circular Resource Deadlock*, *Heavy Lock Contention*, *AI Prefill + Decode Burst*, and *General Random Workload*) with clear inline guidance and live preview.
 - **Guided OS Labs (`Help → Guided OS Labs…`):** Non-modal interactive companion with 5 hands-on university case studies (*FCFS Convoy*, *Mars Pathfinder Priority Inversion & ICPP*, *Breaking RMS with EDF*, *Circular Deadlock Diagnosis*, and *AI Prefill vs. Decode Serving*).
 - **Schema-Validated YAML v2.0:** Scenarios validate against `schemas/rainbow-configuration.schema.json`. Drag-and-drop any `.yaml` / `.yml` file directly onto the Rainbow window to load it.
 - **Recent Files:** Quickly reopen scenarios via **File → Open Recent**.
-- **Configuration Summary (`File → Configuration Summary`):** Inspect a read-only summary or raw YAML source of the active scenario.
 - **Export Simulation Data (`File → Export Simulation Data (YAML)...`, `Ctrl+Shift+E`):** Exports the complete input configuration, summary KPIs, per-process statistics, and full tick-by-tick state trace into a single YAML v2.0 file validated by `schemas/rainbow-simulation-output.schema.json`.
 - **Snapshot Image (`File → Save Gantt Snapshot (png)`):** Saves a crisp PNG image of the Execution timeline.
 
@@ -167,20 +166,20 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.1-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.1-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.1-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.1-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -265,7 +264,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.0`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.1`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

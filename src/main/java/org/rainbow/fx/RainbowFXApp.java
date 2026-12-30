@@ -76,7 +76,6 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
 import org.rainbow.fx.dialogs.GuidedLabsDialog;
-import org.rainbow.fx.dialogs.SummaryDialog;
 import org.rainbow.fx.dialogs.UserManualDialog;
 import org.rainbow.fx.dialogs.WorkloadGeneratorDialog;
 import org.rainbow.fx.dock.DockWorkspace;
@@ -147,7 +146,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private Button btnSave;
 	private Button btnModify;
-	private Button btnSummary;
 	private Button btnStart;
 	private Button btnBack;
 	private Button btnPlayStop;
@@ -159,7 +157,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private MenuItem mniExportYaml;
 	private MenuItem mniExportPng;
 	private MenuItem mniModify;
-	private MenuItem mniSummary;
 	private MenuItem mniCompare;
 	private MenuItem mniStart;
 	private MenuItem mniBack;
@@ -340,7 +337,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniExportYaml.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
 		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportGanttPng());
 
-		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.vector("summary", 15), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
 			if (confirmSaveIfDirty()) {
 				stopAutoPlay();
@@ -356,7 +352,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniGenerateWorkload.setAccelerator(new KeyCodeCombination(KeyCode.G, KeyCombination.SHORTCUT_DOWN));
 		mniGenerateWorkload.setOnAction(e -> openWorkloadGenerator());
 		fileMenu.getItems().addAll(mniNew, mniGenerateWorkload, mniOpen, mniBrowseExamples, mniExamples, recentMenu, mniSave,
-				new SeparatorMenuItem(), mniExportYaml, mniExportPng, mniSummary,
+				new SeparatorMenuItem(), mniExportYaml, mniExportPng,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -446,7 +442,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnSave = vectorButton("save", false, Language::getSaveConfigurationTT, e -> saveConfiguration());
 		btnModify = vectorButton("edit", false, Language::getModifyConfigurationTT, e -> modifyConfiguration());
 		Button btnGenerate = vectorButton("random", false, () -> "Generate Workload... (Ctrl+G)", e -> openWorkloadGenerator());
-		btnSummary = vectorButton("summary", false, Language::getConfigurationSummary, e -> showSummary());
 
 		btnStart = vectorButton("start", false, Language::getMoveToInitialStateTT, e -> simStart());
 		btnBack = vectorButton("backward", false, Language::getMoveBackwardStepTT, e -> simBackward());
@@ -487,7 +482,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		btnNextEvent.setOnAction(e -> advanceToNextEvent());
 
 		return new ToolBar(
-				btnNew, btnOpen, btnSave, btnModify, btnGenerate, btnSummary,
+				btnNew, btnOpen, btnSave, btnModify, btnGenerate,
 				new Separator(),
 				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
 				stepLbl, stepSpinner, speedLbl, speedSpinner,
@@ -982,12 +977,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private void showSummary() {
-		if (configuration != null) {
-			new SummaryDialog(primaryStage, configuration).showAndWait();
-		}
-	}
-
 	private void loadSimulation(Configuration cfg, boolean saved) {
 		stopAutoPlay();
 		Simulation sim = new Simulation(cfg, this);
@@ -1375,7 +1364,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		btnSave.setDisable(!hasConf);
 		btnModify.setDisable(!hasConf);
-		btnSummary.setDisable(!hasConf);
 		mniSave.setDisable(!hasConf);
 		if (mniExportYaml != null) {
 			mniExportYaml.setDisable(!hasConf);
@@ -1384,7 +1372,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			mniExportPng.setDisable(!hasConf);
 		}
 		mniModify.setDisable(!hasConf);
-		mniSummary.setDisable(!hasConf);
 		if (mniCompare != null) {
 			mniCompare.setDisable(!hasConf);
 		}

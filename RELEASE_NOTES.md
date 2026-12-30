@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.1] - 2026-12-30
+
+### Changed
+- **Removed Redundant `Configuration Summary` Dialog & Toolbar Icon**: Deleted `SummaryDialog`, removed `File → Configuration Summary` and its top-toolbar button for a leaner UI, and moved its 1-click **`Copy YAML`** button directly into **`Simulation → Modify → YAML`** (which already displays Scenario Title, Description, Processes, Resources, Accesses, and live YAML).
+
+---
+
 ## [4.19.0] - 2026-12-30
 
 ### Added

@@ -1,4 +1,4 @@
-# Rainbow 4.19.0 — Developer Manual & Architecture Guide
+# Rainbow 4.19.1 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.19.0**.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.19.1**.
 
 ---
 
@@ -78,7 +78,7 @@ org.rainbow.main  (Entry point & Headless CLI)
 | `org.rainbow.fx.util` | Reactive localization bindings (`I18n`), non-auto-hiding tooltip configuration, HiDPI vector `SVGPath` icons (`FxIcons`), `FxSnapshot`, and Okabe-Ito `ProcessColorPalette`. |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant docking framework (`DockWorkspace`, `DockZone`, `DockableView`) with versioned layout persistence (`layout.version=3`). |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `StatisticsPane`, `SimulationTables`, `EventLogPane`). |
-| `org.rainbow.fx.dialogs` | Modal dialogs (`UserManualDialog` Help Center, `ConfigurationDialog`, `ComparePoliciesDialog`, `ExampleBrowserDialog`, `PythonPolicyDialog`, `SummaryDialog`, `KeyboardShortcutsDialog`, `LanguagePickerDialog`, `AboutDialog`). |
+| `org.rainbow.fx.dialogs` | Modal dialogs (`UserManualDialog` Help Center, `ConfigurationDialog`, `ComparePoliciesDialog`, `ExampleBrowserDialog`, `WorkloadGeneratorDialog`, `GuidedLabsDialog`, `PythonPolicyDialog`, `KeyboardShortcutsDialog`, `LanguagePickerDialog`, `AboutDialog`). |
 
 ---
 
