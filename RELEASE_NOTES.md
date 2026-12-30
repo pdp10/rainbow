@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.5.1] - 2026-12-30
+
+### Changed
+- **Consolidated `File → Export Data (YAML)...`**: Replaced the nested `Export` submenu and separate Markdown/CSV menu entries in the desktop GUI with a single unified **`File → Export Data (YAML)...`** (`Ctrl+Shift+E`, localized across all 24 languages) alongside **`Save Gantt Snapshot (png)`**, giving users one clean YAML v2.0 output file containing configuration, summary KPIs, per-process metrics, and full tick-by-tick timeline for external CLI/Python inspection.
+
+---
+
 ## [4.5.0] - 2026-12-30
 
 ### Added

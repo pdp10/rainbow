@@ -191,7 +191,7 @@ words:
   browseExamples: "Foliumi Ekzemplojn..."
   openRecent: "Malfermi Lastajn"
   exportMenu: "Eksporti"
-  exportYamlOutput: "Simuladaj Rezultoj (YAML)..."
+  exportYamlOutput: "Eksporti Datumojn (YAML)..."
   keyboardShortcuts: "Klavkombinoj"
   yamlSource: "YAML-fonto"
   copyYaml: "Kopii YAML"

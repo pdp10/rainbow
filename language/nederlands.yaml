@@ -191,7 +191,7 @@ words:
   browseExamples: "Voorbeelden Bladeren..."
   openRecent: "Recent Geopend"
   exportMenu: "Exporteren"
-  exportYamlOutput: "Simulatieresultaten (YAML)..."
+  exportYamlOutput: "Gegevens Exporteren (YAML)..."
   keyboardShortcuts: "Sneltoetsen"
   yamlSource: "YAML-bron"
   copyYaml: "YAML Kopiëren"

@@ -191,7 +191,7 @@ words:
   browseExamples: "Jelajahi Contoh..."
   openRecent: "Buka Terbaru"
   exportMenu: "Ekspor"
-  exportYamlOutput: "Hasil Simulasi (YAML)..."
+  exportYamlOutput: "Ekspor Data (YAML)..."
   keyboardShortcuts: "Pintasan Keyboard"
   yamlSource: "Sumber YAML"
   copyYaml: "Salin YAML"

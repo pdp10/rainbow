@@ -191,7 +191,7 @@ words:
   browseExamples: "تصفح الأمثلة..."
   openRecent: "فتح الملفات الأخيرة"
   exportMenu: "تصدير"
-  exportYamlOutput: "نتائج المحاكاة (YAML)..."
+  exportYamlOutput: "تصدير البيانات (YAML)..."
   keyboardShortcuts: "اختصارات لوحة المفاتيح"
   yamlSource: "مصدر YAML"
   copyYaml: "نسخ YAML"

@@ -191,7 +191,7 @@ words:
   browseExamples: "مرور نمونه‌ها..."
   openRecent: "باز کردن موارد اخیر"
   exportMenu: "خروجی گرفتن"
-  exportYamlOutput: "نتایج شبیه‌سازی (YAML)..."
+  exportYamlOutput: "خروجی داده‌ها (YAML)..."
   keyboardShortcuts: "میانبرهای صفحه‌کلید"
   yamlSource: "کد YAML"
   copyYaml: "کپی YAML"

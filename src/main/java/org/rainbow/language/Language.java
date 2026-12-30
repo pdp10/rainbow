@@ -432,7 +432,7 @@ public final class Language {
 		words.put("browseExamples", "Browse Examples...");
 		words.put("openRecent", "Open Recent");
 		words.put("exportMenu", "Export");
-		words.put("exportYamlOutput", "Simulation Results (YAML)...");
+		words.put("exportYamlOutput", "Export Data (YAML)...");
 		words.put("keyboardShortcuts", "Keyboard Shortcuts");
 		words.put("yamlSource", "YAML Source");
 		words.put("copyYaml", "Copy YAML");

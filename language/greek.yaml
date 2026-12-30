@@ -191,7 +191,7 @@ words:
   browseExamples: "Περιήγηση Παραδειγμάτων..."
   openRecent: "Πρόσφατα Αρχεία"
   exportMenu: "Εξαγωγή"
-  exportYamlOutput: "Αποτελέσματα Προσομοίωσης (YAML)..."
+  exportYamlOutput: "Εξαγωγή Δεδομένων (YAML)..."
   keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
   yamlSource: "Πηγαίος Κώδικας YAML"
   copyYaml: "Αντιγραφή YAML"

@@ -191,7 +191,7 @@ words:
   browseExamples: "Selaa Esimerkkejä..."
   openRecent: "Viimeisimmät Tiedostot"
   exportMenu: "Vie"
-  exportYamlOutput: "Simulaation Tulokset (YAML)..."
+  exportYamlOutput: "Vie Tiedot (YAML)..."
   keyboardShortcuts: "Pikanäppäimet"
   yamlSource: "YAML-lähde"
   copyYaml: "Kopioi YAML"

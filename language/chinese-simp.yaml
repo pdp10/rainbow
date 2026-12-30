@@ -191,7 +191,7 @@ words:
   browseExamples: "浏览示例..."
   openRecent: "最近打开"
   exportMenu: "导出"
-  exportYamlOutput: "模拟结果 (YAML)..."
+  exportYamlOutput: "导出数据 (YAML)..."
   keyboardShortcuts: "键盘快捷键"
   yamlSource: "YAML 源码"
   copyYaml: "复制 YAML"

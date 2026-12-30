@@ -191,7 +191,7 @@ words:
   browseExamples: "Példák Böngészése..."
   openRecent: "Legutóbbi Fájlok"
   exportMenu: "Exportálás"
-  exportYamlOutput: "Szimulációs Eredmények (YAML)..."
+  exportYamlOutput: "Adatok Exportálása (YAML)..."
   keyboardShortcuts: "Billentyűparancsok"
   yamlSource: "YAML Forrás"
   copyYaml: "YAML Másolása"

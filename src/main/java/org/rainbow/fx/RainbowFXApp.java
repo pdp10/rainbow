@@ -156,8 +156,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Menu recentMenu;
 	private MenuItem mniSave;
 	private MenuItem mniExportYaml;
-	private MenuItem mniExportMd;
-	private MenuItem mniExportCsv;
 	private MenuItem mniExportPng;
 	private MenuItem mniModify;
 	private MenuItem mniSummary;
@@ -318,14 +316,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniSave = boundMenuItem(Language::getSave, FxIcons.vector("save", 15), e -> saveConfiguration());
 		mniSave.setAccelerator(new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN));
 
-		Menu exportMenu = boundMenu(Language::getExportMenu);
-		exportMenu.setGraphic(FxIcons.vector("export", 15));
 		mniExportYaml = boundMenuItem(Language::getExportYamlOutput, FxIcons.vector("export", 15), e -> exportYamlOutput());
 		mniExportYaml.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
 		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportGanttPng());
-		mniExportCsv = boundMenuItem(Language::getExportCsv, FxIcons.vector("stats", 15), e -> exportCsv());
-		mniExportMd = boundMenuItem(Language::getExportMarkdown, FxIcons.vector("summary", 15), e -> exportMarkdown());
-		exportMenu.getItems().addAll(mniExportYaml, mniExportPng, new SeparatorMenuItem(), mniExportCsv, mniExportMd);
 
 		mniSummary = boundMenuItem(Language::getConfigurationSummary, FxIcons.vector("summary", 15), e -> showSummary());
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
@@ -339,7 +332,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			}
 		});
 		fileMenu.getItems().addAll(mniNew, mniOpen, mniBrowseExamples, mniExamples, recentMenu, mniSave,
-				new SeparatorMenuItem(), exportMenu, mniSummary,
+				new SeparatorMenuItem(), mniExportYaml, mniExportPng, mniSummary,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -879,52 +872,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
-	private void exportMarkdown() {
-		if (configuration == null) {
-			return;
-		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportMarkdown());
-		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportMarkdown(), "*.md"));
-		File chosen = chooser.showSaveDialog(primaryStage);
-		if (chosen == null) {
-			return;
-		}
-		if (!chosen.getName().toLowerCase().endsWith(".md")) {
-			chosen = new File(chosen.getAbsolutePath() + ".md");
-		}
-		try {
-			fileService.exportMarkdown(configuration, chosen);
-			setStatus(Language.getExportMarkdown() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusExported());
-		} catch (IOException ex) {
-			showError(Language.getER002(), ex.getMessage());
-		}
-	}
-
-	private void exportCsv() {
-		if (simulation == null || simulation.getCurrentTick() == 0) {
-			return;
-		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportCsv());
-		chooser.getExtensionFilters().add(
-				new FileChooser.ExtensionFilter(Language.getExportCsv(), "*.csv"));
-		File chosen = chooser.showSaveDialog(primaryStage);
-		if (chosen == null) {
-			return;
-		}
-		if (!chosen.getName().toLowerCase().endsWith(".csv")) {
-			chosen = new File(chosen.getAbsolutePath() + ".csv");
-		}
-		try {
-			simulation.computeStatistics().exportCsv(chosen);
-			setStatus(Language.getExportCsv() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusExported());
-		} catch (IOException ex) {
-			showError(Language.getER002(), ex.getMessage());
-		}
-	}
-
 	private void exportGanttPng() {
 		if (runningGraphPane == null || configuration == null) {
 			return;
@@ -1386,10 +1333,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniSave.setDisable(!hasConf);
 		if (mniExportYaml != null) {
 			mniExportYaml.setDisable(!hasConf);
-		}
-		mniExportMd.setDisable(!hasConf);
-		if (mniExportCsv != null) {
-			mniExportCsv.setDisable(!hasConf || tick == 0);
 		}
 		if (mniExportPng != null) {
 			mniExportPng.setDisable(!hasConf);

@@ -191,7 +191,7 @@ words:
   browseExamples: "예제 찾아보기..."
   openRecent: "최근 파일 열기"
   exportMenu: "내보내기"
-  exportYamlOutput: "시뮬레이션 결과 (YAML)..."
+  exportYamlOutput: "데이터 내보내기 (YAML)..."
   keyboardShortcuts: "키보드 단축키"
   yamlSource: "YAML 소스"
   copyYaml: "YAML 복사"

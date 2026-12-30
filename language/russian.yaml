@@ -191,7 +191,7 @@ words:
   browseExamples: "Обзор Примеров..."
   openRecent: "Недавние Файлы"
   exportMenu: "Экспорт"
-  exportYamlOutput: "Результаты Симуляции (YAML)..."
+  exportYamlOutput: "Экспорт Данных (YAML)..."
   keyboardShortcuts: "Горячие Клавиши"
   yamlSource: "Исходный YAML"
   copyYaml: "Копировать YAML"

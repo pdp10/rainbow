@@ -191,7 +191,7 @@ words:
   browseExamples: "Bla gjennom Eksempler..."
   openRecent: "Åpne Nylige"
   exportMenu: "Eksporter"
-  exportYamlOutput: "Simuleringsresultater (YAML)..."
+  exportYamlOutput: "Eksporter Data (YAML)..."
   keyboardShortcuts: "Tastatursnarveier"
   yamlSource: "YAML-kilde"
   copyYaml: "Kopier YAML"

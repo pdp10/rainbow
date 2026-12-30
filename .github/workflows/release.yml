@@ -60,7 +60,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $version = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) { $env:GITHUB_REF_NAME.Substring(1) } else { "4.5.0" }
+          $version = if ($env:GITHUB_REF_NAME -and $env:GITHUB_REF_NAME.StartsWith("v")) { $env:GITHUB_REF_NAME.Substring(1) } else { "4.5.1" }
           $pkgDir = "rainbow-$version-${{ matrix.os_label }}"
           $stage = "dist/$pkgDir"
           New-Item -ItemType Directory -Force -Path "$stage/target", "dist/out" | Out-Null

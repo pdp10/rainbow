@@ -191,7 +191,7 @@ words:
   browseExamples: "Огляд Прикладів..."
   openRecent: "Нещодавні Файли"
   exportMenu: "Експорт"
-  exportYamlOutput: "Результати Симуляції (YAML)..."
+  exportYamlOutput: "Експорт Даних (YAML)..."
   keyboardShortcuts: "Гарячі Клавіші"
   yamlSource: "Вихідний YAML"
   copyYaml: "Копіювати YAML"

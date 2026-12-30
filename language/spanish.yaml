@@ -191,7 +191,7 @@ words:
   browseExamples: "Explorar Ejemplos..."
   openRecent: "Abrir Recientes"
   exportMenu: "Exportar"
-  exportYamlOutput: "Resultados de Simulación (YAML)..."
+  exportYamlOutput: "Exportar Datos (YAML)..."
   keyboardShortcuts: "Atajos de Teclado"
   yamlSource: "Código YAML"
   copyYaml: "Copiar YAML"

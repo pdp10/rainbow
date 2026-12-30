@@ -191,7 +191,7 @@ words:
   browseExamples: "サンプルを参照..."
   openRecent: "最近使ったファイル"
   exportMenu: "エクスポート"
-  exportYamlOutput: "シミュレーション結果 (YAML)..."
+  exportYamlOutput: "データをエクスポート (YAML)..."
   keyboardShortcuts: "キーボードショートカット"
   yamlSource: "YAML ソース"
   copyYaml: "YAML をコピー"
