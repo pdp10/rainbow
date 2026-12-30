@@ -1,0 +1,35 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Real-Time: Overloaded Task Set (U > 1.00 & Deadline Misses)"
+  category: Diagnostics
+  description: >
+    Triggers both CRITICAL [Real-Time SLO] (missed deadlines with tardiness) and CRITICAL
+    [Schedulability] (U = 1.35 > 1.00 core capacity) in Statistics -> Insights. Even optimal
+    single-core EDF cannot schedule U > 1.00 — increase CPU Cores to 2 or switch to Mixed-Criticality FP.
+schedulingPolicy: Linux SCHED_DEADLINE (EDF)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: FlightCtrl
+    activationTime: 0
+    executionTime: 4
+    basePriority: 30
+    deadline: 6
+    schedulingClass: RT_HI_CRIT
+  - name: Guidance
+    activationTime: 0
+    executionTime: 3
+    basePriority: 25
+    deadline: 7
+    schedulingClass: RT_HI_CRIT
+  - name: PayloadLog
+    activationTime: 0
+    executionTime: 3
+    basePriority: 10
+    deadline: 8
+    schedulingClass: RT_LO_CRIT
+resources: []
+accesses: []

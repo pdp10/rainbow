@@ -416,7 +416,8 @@ public final class DiagnosticsAnalyzer {
 			return false;
 		}
 		String p = policy.toLowerCase(java.util.Locale.ROOT);
-		return p.contains("rate monotonic") || p.contains("deadline monotonic")
+		return p.contains("rate-monotonic") || p.contains("rate monotonic")
+				|| p.contains("deadline-monotonic") || p.contains("deadline monotonic")
 				|| p.contains("static priority") || p.equals("priority");
 	}
 
@@ -446,7 +447,8 @@ public final class DiagnosticsAnalyzer {
 
 		if (worstSlowdown != null) {
 			String policy = (config != null) ? config.getSchedulingPolicy() : "";
-			boolean isFcfs = policy != null && policy.toLowerCase(java.util.Locale.ROOT).contains("fcfs");
+			String pLower = (policy != null) ? policy.toLowerCase(java.util.Locale.ROOT) : "";
+			boolean isFcfs = pLower.contains("fcfs") || pLower.contains("first in first out") || pLower.contains("fifo");
 			String title = isFcfs
 					? "Convoy effect on " + worstSlowdown.getProcess().getName()
 							+ " (" + FMT.format(worstSlowdown.getNormalizedTurnAround()) + "x stretch)"

@@ -1,0 +1,41 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Healthy Baseline: Zero Hazards, Balanced SMP Execution"
+  category: Diagnostics
+  description: >
+    Triggers OK [Health] in Statistics -> Insights (0 deadlocks, 0 deadline misses, no priority
+    inversion, low contention, balanced 2-core utilization). Use as a clean reference baseline
+    to verify what a healthy workload looks like across Summary, Time Breakdown, and Insights.
+schedulingPolicy: Linux EEVDF (SCHED_OTHER 6.6+)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 2
+processes:
+  - name: ServiceA
+    activationTime: 0
+    executionTime: 4
+    basePriority: 5
+    deadline: 8
+    schedulingClass: SCHED_OTHER
+  - name: ServiceB
+    activationTime: 0
+    executionTime: 4
+    basePriority: 5
+    deadline: 8
+    schedulingClass: SCHED_OTHER
+  - name: ServiceC
+    activationTime: 4
+    executionTime: 4
+    basePriority: 5
+    deadline: 8
+    schedulingClass: SCHED_OTHER
+  - name: ServiceD
+    activationTime: 4
+    executionTime: 4
+    basePriority: 5
+    deadline: 8
+    schedulingClass: SCHED_OTHER
+resources: []
+accesses: []

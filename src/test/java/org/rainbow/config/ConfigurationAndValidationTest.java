@@ -300,7 +300,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertEquals(78, files.length);
+		assertEquals(89, files.length);
 
 		for (java.io.File f : files) {
 			Configuration loaded = svc.loadYaml(f);

@@ -619,4 +619,42 @@ class SimulationAndStatisticsTest {
 			}
 		}
 	}
+
+	@Test
+	void everyDiagnosticsEdgeCaseExampleTriggersExpectedRootCauseFinding() throws Exception {
+		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
+		Object[][] expectations = {
+				{ "examples/diagnostics-deadlock_cycle.yaml", DiagnosticsAnalyzer.Severity.CRITICAL, "Deadlock", true },
+				{ "examples/diagnostics-priority_inversion_unbounded.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Priority Inversion", true },
+				{ "examples/diagnostics-priority_inversion_mitigated.yaml", DiagnosticsAnalyzer.Severity.INFO, "Priority Inversion", true },
+				{ "examples/diagnostics-realtime_rms_bound_exceeded.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Schedulability", false },
+				{ "examples/diagnostics-realtime_overload.yaml", DiagnosticsAnalyzer.Severity.CRITICAL, "Real-Time SLO", true },
+				{ "examples/diagnostics-realtime_overload.yaml", DiagnosticsAnalyzer.Severity.CRITICAL, "Schedulability", false },
+				{ "examples/diagnostics-convoy_effect_fcfs.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Convoy Effect", true },
+				{ "examples/diagnostics-starvation_ready_queue.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Starvation", true },
+				{ "examples/diagnostics-lock_contention_hotspot.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Lock Contention", true },
+				{ "examples/diagnostics-smp_imbalance.yaml", DiagnosticsAnalyzer.Severity.WARNING, "SMP Balance", false },
+				{ "examples/diagnostics-smp_frequent_migrations.yaml", DiagnosticsAnalyzer.Severity.INFO, "SMP Migrations", false },
+				{ "examples/diagnostics-healthy_balanced_baseline.yaml", DiagnosticsAnalyzer.Severity.OK, "Health", false }
+		};
+
+		for (Object[] row : expectations) {
+			String path = (String) row[0];
+			DiagnosticsAnalyzer.Severity expectedSev = (DiagnosticsAnalyzer.Severity) row[1];
+			String expectedCat = (String) row[2];
+			boolean requireJumpTick = (Boolean) row[3];
+
+			Configuration cfg = svc.loadYaml(new java.io.File(path));
+			Simulation sim = new Simulation(cfg, null);
+			sim.end();
+			List<DiagnosticsAnalyzer.DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+					sim.getEffectiveConfiguration(), sim.getFullStateTrace(), sim.computeStatistics());
+			boolean matched = findings.stream().anyMatch(f ->
+					f.severity() == expectedSev
+							&& expectedCat.equals(f.category())
+							&& (!requireJumpTick || f.jumpTick() >= 0));
+			assertTrue(matched,
+					"Expected [" + expectedSev + "] " + expectedCat + " for " + path + " but got: " + findings);
+		}
+	}
 }

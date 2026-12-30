@@ -1,0 +1,46 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Priority Inversion: Mitigated via ICPP Ceiling Boost"
+  category: Diagnostics
+  description: >
+    Triggers INFO [Priority Inversion] (mitigated via boosted ticks) in Statistics -> Insights.
+    Identical workload to diagnostics-priority_inversion_unbounded.yaml, but with ICPP enabled:
+    LowTask is immediately boosted to ceiling priority 20 while holding SharedBus, blocking MedCPU
+    preemption so HighTask meets its deadline cleanly. Inspect Statistics -> Active Priority.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: ICPP
+cpuCores: 1
+processes:
+  - name: LowTask
+    activationTime: 0
+    executionTime: 6
+    basePriority: 2
+  - name: MedCPU
+    activationTime: 1
+    executionTime: 5
+    basePriority: 10
+  - name: HighTask
+    activationTime: 2
+    executionTime: 3
+    basePriority: 20
+    deadline: 10
+    schedulingClass: SCHED_DEADLINE
+resources:
+  - name: SharedBus
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: LowTask
+    resourceName: SharedBus
+    requestTime: 0
+    requestDuration: 4
+    mode: WRITE
+  - processName: HighTask
+    resourceName: SharedBus
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

@@ -1,4 +1,4 @@
-# Rainbow 4.15.0 — User Manual
+# Rainbow 4.16.0 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| **Document Version** | 4.15.0 |
-| **Software Release** | Rainbow 4.15.0 (JavaFX 27 Edition) |
+| **Document Version** | 4.16.0 |
+| **Software Release** | Rainbow 4.16.0 (JavaFX 27 Edition) |
 | **Release Date** | December 30, 2026 |
 | **Primary Author** | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | **Repository** | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-**Rainbow 4.15.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+**Rainbow 4.16.0** is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on **Linux**, **macOS**, and **Windows**.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.16.0-jar-with-dependencies.jar
 ```
 
 ---
@@ -163,20 +163,20 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.16.0-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.16.0-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.16.0-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.15.0-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.16.0-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -206,6 +206,24 @@ Install locally (`pip install -e ./python`) or add `python/` to `PYTHONPATH`:
 | **Overhead** | **Context Switches / Preemptions / Migrations** | Core owner transitions, involuntary preemptions before completion, and cross-core SMP migrations. |
 | **Real-Time** | **Deadlines Met (SLO %) & Max Tardiness** | Percentage of deadline-constrained jobs finishing `<= absoluteDeadline` and worst-case overrun (`+t`). |
 
+### Automated Diagnostics Edge-Case Examples (`File → Open Example → Diagnostics & Edge Cases`)
+
+Rainbow bundles **11 dedicated edge-case YAML scenarios** (also searchable under **Diagnostics & Edge Cases** in `Ctrl+Shift+O`) designed to trigger every root-cause detector in `Statistics → Insights`:
+
+| Example File | Triggered Diagnostic | Root Cause Demonstrated & Fix to Try |
+| --- | --- | --- |
+| `diagnostics-deadlock_cycle.yaml` | `CRITICAL` **Deadlock** | 3-way circular wait (`Worker1 → Lock2 → Worker2 → Lock3 → Worker3 → Lock1 → Worker1`). Enforce global lock ordering or enable `ICPP`. |
+| `diagnostics-priority_inversion_unbounded.yaml` | `WARNING` **Priority Inversion** | Mars Pathfinder pattern: `LowTask` holds `SharedBus` while `MedCPU` preempts it and `HighTask` blocks (`NONE`). Switch Lock Protocol to `ICPP` or `PRIORITY_INHERITANCE`. |
+| `diagnostics-priority_inversion_mitigated.yaml` | `INFO` **Priority Inversion** | Same contention with `ICPP` enabled — shows priority elevation ticks in `Active Priority` and zero deadline misses. |
+| `diagnostics-realtime_rms_bound_exceeded.yaml` | `WARNING` **Schedulability** | 3 periodic tasks at `U ≈ 0.87` exceeding the Liu–Layland RMS bound (`0.78`). Switch CPU policy to `Linux SCHED_DEADLINE (EDF)`. |
+| `diagnostics-realtime_overload.yaml` | `CRITICAL` **Real-Time SLO** & **Schedulability** | Overloaded task set (`U ≈ 1.35 > 1.00`) causing deadline misses even under EDF. Increase CPU Cores to `2` or use `Mixed-Criticality FP`. |
+| `diagnostics-convoy_effect_fcfs.yaml` | `WARNING` **Convoy Effect** | 16-tick batch job at `t=0` stalling short interactive UI tasks under `First In First Out`. Switch to `Linux EEVDF`, `Round Robin`, or `SRTF`. |
+| `diagnostics-starvation_ready_queue.yaml` | `WARNING` **Starvation** | Low-priority `BackupJob` continuously starved by higher-priority arrivals under `Preemptive Highest Priority First`. Switch to `HRRN` or `Linux EEVDF`. |
+| `diagnostics-lock_contention_hotspot.yaml` | `WARNING` **Lock Contention** | 4 exclusive writers serialized on a single `DB_HotLock` mutex across 4 SMP cores (`>80%` blocked wait). Shard the lock (raise `multiplicity`), switch read-only paths to `READ` + Reader-Writer policy, or shorten critical sections. |
+| `diagnostics-smp_imbalance.yaml` | `WARNING` **SMP Balance** | 3 heavy tasks pinned to Core 0 on a 4-core SMP system (`<75%` load balance). Inspect `By Core` lanes and relax `cpuAffinity`. |
+| `diagnostics-smp_frequent_migrations.yaml` | `INFO` **SMP Migrations** | Unpinned tasks thrashing across 2 cores under `Round Robin (q=1)`. Raise **Migration Cost** in the Quick Policy Bar to measure cache impact. |
+| `diagnostics-healthy_balanced_baseline.yaml` | `OK` **Health** | Balanced 2-core EEVDF workload with 0 deadlocks, 0 deadline misses, and low contention — clean reference baseline. |
+
 ---
 
 ## 9. Keyboard Shortcuts, Localization & Support
@@ -231,7 +249,7 @@ Rainbow ships 24 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.15.0`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.16.0`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

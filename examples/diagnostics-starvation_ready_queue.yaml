@@ -1,0 +1,39 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Starvation: Low-Priority Task Starved in Ready Queue (HPF)"
+  category: Diagnostics
+  description: >
+    Triggers WARNING [Starvation] in Statistics -> Insights. BackupJob (priority 1) arrives at t=0
+    but is continuously preempted and pushed back in the Ready Queue by a steady stream of higher-priority
+    tasks under Preemptive Highest Priority First. Switch to HRRN, Linux EEVDF, or Windows NT Priority
+    (Balance Set Manager) to prevent starvation.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BackupJob
+    activationTime: 0
+    executionTime: 2
+    basePriority: 1
+    schedulingClass: SCHED_IDLE
+  - name: Urgent_1
+    activationTime: 0
+    executionTime: 4
+    basePriority: 20
+  - name: Urgent_2
+    activationTime: 3
+    executionTime: 4
+    basePriority: 18
+  - name: Urgent_3
+    activationTime: 6
+    executionTime: 4
+    basePriority: 16
+  - name: Urgent_4
+    activationTime: 9
+    executionTime: 4
+    basePriority: 15
+resources: []
+accesses: []

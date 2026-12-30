@@ -446,6 +446,7 @@ public final class Language {
 		words.put("slowdown", "Slowdown");
 		words.put("preemptions", "Preemptions");
 		words.put("aiExamples", "AI & GPU Clusters");
+		words.put("diagnosticsExamples", "Diagnostics & Edge Cases");
 		words.put("fourQuadrantLayout", "4-Quadrant Layout");
 	}
 
@@ -1061,9 +1062,12 @@ public final class Language {
 	/** Returns localized Preemptions column label.
 	 * @return localized text */
 	public static String getPreemptions() { return word("preemptions"); }
-	/** Returns localized AI & GPU Clusters examples submenu label.
+	/** Returns localized AI &amp; GPU Clusters examples submenu label.
 	 * @return localized text */
 	public static String getAiExamples() { return word("aiExamples"); }
+	/** Returns localized Diagnostics &amp; Edge Cases examples submenu label.
+	 * @return localized text */
+	public static String getDiagnosticsExamples() { return word("diagnosticsExamples"); }
 	/** Returns localized 4-Quadrant Layout preset menu label.
 	 * @return localized text */
 	public static String getFourQuadrantLayout() { return word("fourQuadrantLayout"); }

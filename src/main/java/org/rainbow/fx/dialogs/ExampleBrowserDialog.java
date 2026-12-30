@@ -82,6 +82,9 @@ public class ExampleBrowserDialog extends Dialog<File> {
 	@SuppressWarnings("unchecked")
 	public ExampleBrowserDialog(Window owner) {
 		initOwner(owner);
+		if (owner != null && owner.getScene() != null) {
+			getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+		}
 		setTitle(Language.getBrowseExamples());
 		setResizable(true);
 		getDialogPane().setPrefSize(920, 600);
@@ -102,6 +105,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 				"macOS",
 				"Real-Time & Safety-Critical",
 				"AI & GPU Clusters",
+				"Diagnostics & Edge Cases",
 				"Classic CPU Scheduling",
 				"Resource Assignment & Deadlock",
 				"ICPP (Priority Ceiling)");
@@ -307,6 +311,9 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		}
 		if (name.startsWith("ai-")) {
 			return "AI & GPU Clusters";
+		}
+		if (name.startsWith("diagnostics-")) {
+			return "Diagnostics & Edge Cases";
 		}
 		if (name.startsWith("scheduler_icpp-")) {
 			return "ICPP (Priority Ceiling)";

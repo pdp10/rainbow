@@ -205,4 +205,5 @@ words:
   slowdown: "Fördröjningsfaktor"
   preemptions: "Avbrott"
   aiExamples: "AI & GPU-kluster"
+  diagnosticsExamples: "Diagnostik och gränsfall"
   fourQuadrantLayout: "4-Kvadrantslayout"

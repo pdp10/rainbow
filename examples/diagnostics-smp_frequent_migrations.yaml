@@ -1,0 +1,31 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "SMP Migrations: Frequent Cross-Core Thrashing (2 Cores)"
+  category: Diagnostics
+  description: >
+    Triggers INFO [SMP Migrations] in Statistics -> Insights when unpinned tasks repeatedly
+    bounce between Core 0 and Core 1 under fine-grained Round Robin (quantum=1). Increase
+    Migration Cost in the Quick Policy Bar (e.g., to 1-2 ticks) or pin tasks with cpuAffinity
+    to observe the L1/L2 cache-warmth impact.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 2
+migrationCost: 0
+processes:
+  - name: WorkerA
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: WorkerB
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: WorkerC
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+resources: []
+accesses: []

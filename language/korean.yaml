@@ -205,4 +205,5 @@ words:
   slowdown: "지연 배율"
   preemptions: "선점 횟수"
   aiExamples: "AI 및 GPU 클러스터"
+  diagnosticsExamples: "진단 및 엣지 케이스"
   fourQuadrantLayout: "4분할 레이아웃"

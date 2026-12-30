@@ -205,4 +205,5 @@ words:
   slowdown: "Verlangsamung"
   preemptions: "Verdrängungen"
   aiExamples: "KI & GPU-Cluster"
+  diagnosticsExamples: "Diagnose & Grenzfälle"
   fourQuadrantLayout: "4-Quadranten-Layout"

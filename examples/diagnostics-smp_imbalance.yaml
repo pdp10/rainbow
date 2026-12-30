@@ -1,0 +1,39 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "SMP Load Imbalance: Skewed Multi-Core Pinning (4 Cores)"
+  category: Diagnostics
+  description: >
+    Triggers WARNING [SMP Balance] in Statistics -> Insights (<75% Jain's core load balance).
+    Three heavy tasks are pinned exclusively to Core 0 via cpuAffinity: [0] while Core 1..3 remain
+    mostly idle. Switch Execution timeline to By Core lanes to visualize Core 0 saturation vs. idle cores,
+    then remove restrictive affinity masks to restore ~100% balance.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 4
+migrationCost: 1
+processes:
+  - name: PinnedHeavyA
+    activationTime: 0
+    executionTime: 8
+    basePriority: 10
+    cpuAffinity: [0]
+  - name: PinnedHeavyB
+    activationTime: 0
+    executionTime: 8
+    basePriority: 10
+    cpuAffinity: [0]
+  - name: PinnedHeavyC
+    activationTime: 0
+    executionTime: 8
+    basePriority: 10
+    cpuAffinity: [0]
+  - name: LightHelper
+    activationTime: 0
+    executionTime: 2
+    basePriority: 5
+    cpuAffinity: [1]
+resources: []
+accesses: []

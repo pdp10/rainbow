@@ -1,0 +1,38 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Convoy Effect: Long Batch Stalling Interactive Tasks (FCFS)"
+  category: Diagnostics
+  description: >
+    Triggers WARNING [Convoy Effect] in Statistics -> Insights. BatchHeavy arrives at t=0 and
+    monopolizes the CPU for 16 ticks under non-preemptive First In First Out (FCFS), causing
+    short 1-2 tick interactive UI tasks to suffer >8x latency stretch. Switch to Linux EEVDF,
+    Round Robin, or SRTF to eliminate head-of-line blocking.
+schedulingPolicy: First In First Out
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: BatchHeavy
+    activationTime: 0
+    executionTime: 16
+    basePriority: 2
+    schedulingClass: SCHED_BATCH
+  - name: UI_Click
+    activationTime: 1
+    executionTime: 1
+    basePriority: 10
+    schedulingClass: SCHED_OTHER
+  - name: UI_Render
+    activationTime: 2
+    executionTime: 2
+    basePriority: 10
+    schedulingClass: SCHED_OTHER
+  - name: UI_Keystroke
+    activationTime: 3
+    executionTime: 1
+    basePriority: 10
+    schedulingClass: SCHED_OTHER
+resources: []
+accesses: []

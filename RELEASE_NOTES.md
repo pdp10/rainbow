@@ -4,6 +4,26 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.16.0] - 2026-12-30
+
+### Added
+- **Diagnostics & Edge-Case Example Suite (`examples/diagnostics-*.yaml`)**:
+  - Added 11 documented, unit-test-verified YAML scenarios triggering every automated root-cause diagnostic in `Statistics → Insights`:
+    - `diagnostics-deadlock_cycle.yaml` (`CRITICAL` Deadlock circular wait chain)
+    - `diagnostics-priority_inversion_unbounded.yaml` (`WARNING` Unbounded Priority Inversion)
+    - `diagnostics-priority_inversion_mitigated.yaml` (`INFO` Priority Inversion mitigated via ICPP)
+    - `diagnostics-realtime_rms_bound_exceeded.yaml` (`WARNING` Liu–Layland RMS bound exceeded)
+    - `diagnostics-realtime_overload.yaml` (`CRITICAL` Real-Time overload & deadline misses)
+    - `diagnostics-convoy_effect_fcfs.yaml` (`WARNING` FCFS Convoy Effect)
+    - `diagnostics-starvation_ready_queue.yaml` (`WARNING` Ready-queue Starvation)
+    - `diagnostics-lock_contention_hotspot.yaml` (`WARNING` Lock Contention hotspot)
+    - `diagnostics-smp_imbalance.yaml` (`WARNING` SMP Load Imbalance)
+    - `diagnostics-smp_frequent_migrations.yaml` (`INFO` SMP Frequent Migrations)
+    - `diagnostics-healthy_balanced_baseline.yaml` (`OK` Healthy reference baseline)
+  - Added a top-level **`Diagnostics & Edge Cases`** submenu under **`File → Open Example`** (alongside Linux, Windows, macOS, Real-Time, and AI), localized across all 24 languages, and integrated into **`ExampleBrowserDialog`** (`Ctrl+Shift+O`) and **`doc/user_manual/user_manual.md`**.
+
+---
+
 ## [4.15.0] - 2026-12-30
 
 ### Added

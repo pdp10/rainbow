@@ -1,0 +1,38 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Real-Time: Exceeds Liu-Layland RMS Bound (Switch to EDF)"
+  category: Diagnostics
+  description: >
+    Triggers WARNING [Schedulability] (U = 0.87 > Liu-Layland RMS bound 0.78 for 3 tasks)
+    under static-priority Rate-Monotonic (RMS), alongside deadline pressure. Switch the CPU
+    policy to Linux SCHED_DEADLINE (EDF) to achieve 100% deadline compliance up to U = 1.00.
+schedulingPolicy: Rate-Monotonic (RMS)
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: Sensor_T5
+    activationTime: 0
+    executionTime: 2
+    basePriority: 20
+    deadline: 5
+    period: 5
+    schedulingClass: SCHED_DEADLINE
+  - name: Control_T7
+    activationTime: 0
+    executionTime: 2
+    basePriority: 15
+    deadline: 7
+    period: 7
+    schedulingClass: SCHED_DEADLINE
+  - name: Telemetry_T10
+    activationTime: 0
+    executionTime: 2
+    basePriority: 10
+    deadline: 10
+    period: 10
+    schedulingClass: SCHED_DEADLINE
+resources: []
+accesses: []

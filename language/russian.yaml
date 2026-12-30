@@ -205,4 +205,5 @@ words:
   slowdown: "Замедление"
   preemptions: "Вытеснения"
   aiExamples: "ИИ и GPU-кластеры"
+  diagnosticsExamples: "Диагностика и граничные случаи"
   fourQuadrantLayout: "Макет 4 Квадранта"

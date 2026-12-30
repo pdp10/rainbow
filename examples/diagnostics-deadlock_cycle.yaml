@@ -1,0 +1,71 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Deadlock: 3-Way Circular Wait Cycle"
+  category: Diagnostics
+  description: >
+    Triggers CRITICAL [Deadlock] in Statistics -> Insights with the exact circular wait chain
+    (Worker1 -> Lock2 -> Worker2 -> Lock3 -> Worker3 -> Lock1 -> Worker1) and a 1-click tick jump.
+    Fix by enforcing a strict global lock acquisition order (Lock1 < Lock2 < Lock3) or enabling ICPP.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 1
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: Worker1
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Worker2
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+  - name: Worker3
+    activationTime: 0
+    executionTime: 5
+    basePriority: 5
+resources:
+  - name: Lock1
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Lock2
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+  - name: Lock3
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+accesses:
+  - processName: Worker1
+    resourceName: Lock1
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Worker1
+    resourceName: Lock2
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Worker2
+    resourceName: Lock2
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Worker2
+    resourceName: Lock3
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE
+  - processName: Worker3
+    resourceName: Lock3
+    requestTime: 0
+    requestDuration: 5
+    mode: WRITE
+  - processName: Worker3
+    resourceName: Lock1
+    requestTime: 1
+    requestDuration: 3
+    mode: WRITE

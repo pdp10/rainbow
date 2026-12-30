@@ -1,0 +1,45 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Priority Inversion: Unbounded (Mars Pathfinder Pattern)"
+  category: Diagnostics
+  description: >
+    Triggers WARNING [Priority Inversion] (unbounded inversion window) in Statistics -> Insights.
+    LowTask acquires SharedBus at t=0, HighTask blocks on SharedBus at t=2, and MedCPU preempts
+    LowTask because Lock Protocol is NONE. Switch Lock Protocol to ICPP or PRIORITY_INHERITANCE to cure.
+schedulingPolicy: Preemptive Highest Priority First
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 1
+processes:
+  - name: LowTask
+    activationTime: 0
+    executionTime: 6
+    basePriority: 2
+  - name: MedCPU
+    activationTime: 1
+    executionTime: 5
+    basePriority: 10
+  - name: HighTask
+    activationTime: 2
+    executionTime: 3
+    basePriority: 20
+    deadline: 10
+    schedulingClass: SCHED_DEADLINE
+resources:
+  - name: SharedBus
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: LowTask
+    resourceName: SharedBus
+    requestTime: 0
+    requestDuration: 4
+    mode: WRITE
+  - processName: HighTask
+    resourceName: SharedBus
+    requestTime: 0
+    requestDuration: 2
+    mode: WRITE

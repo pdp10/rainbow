@@ -1,0 +1,59 @@
+# Rainbow 4.16.0 Diagnostic Edge-Case Example
+version: "2.0"
+metadata:
+  title: "Lock Contention Hotspot: Serialized Shared Mutex (4 Cores)"
+  category: Diagnostics
+  description: >
+    Triggers WARNING [Lock Contention] in Statistics -> Insights, pinpointing DB_HotLock as the
+    primary bottleneck (>80% of total waiting time spent lock-blocked) and the exact peak-waiter tick.
+    Four concurrent workers on 4 SMP cores all contend for a single exclusive mutex (multiplicity = 1).
+    Increase DB_HotLock multiplicity (sharding), switch read-only workers to READ mode with a
+    Reader-Writer policy, or shorten critical sections to relieve contention.
+schedulingPolicy: Round Robin
+assignmentPolicy: First In First Out
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 4
+processes:
+  - name: TxWriter1
+    activationTime: 0
+    executionTime: 8
+    basePriority: 5
+  - name: TxWriter2
+    activationTime: 0
+    executionTime: 8
+    basePriority: 5
+  - name: TxWriter3
+    activationTime: 0
+    executionTime: 8
+    basePriority: 5
+  - name: TxWriter4
+    activationTime: 0
+    executionTime: 8
+    basePriority: 5
+resources:
+  - name: DB_HotLock
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 10
+accesses:
+  - processName: TxWriter1
+    resourceName: DB_HotLock
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: TxWriter2
+    resourceName: DB_HotLock
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: TxWriter3
+    resourceName: DB_HotLock
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
+  - processName: TxWriter4
+    resourceName: DB_HotLock
+    requestTime: 1
+    requestDuration: 6
+    mode: WRITE
