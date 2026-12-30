@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Átlagos váró idő
   blockedProcesses: Zárolt eljárások
   configurationFile: Konfiguráció kartotékolja (*.yaml)
-  cpuUsage: CPU használat
   cpuUsagePercentage: CPU használat (%)
   deadlock: Befagyás
   deadlockSimulationTerminated: Befagyás. Szimulálást fejeztek be
-  delay: Késedelem (tizedike másodpercek)
   graphOfResourcesAssignment: Az erőforrások kinevezésének a grafikonja
   graphOfRunningProcesses: A futó eljárások grafikonja
-  hideStatistics: Irha statisztika
-  noQueue: Nincs sor
   process: Eljárás
   processes: Eljárások
   readyQueue: Kész sor
   resource: Erőforrás
   resources: Erőforrások
   responseTime: Válaszidő
-  showStatistics: Bemutatóstatisztika
   simulationAtInitialState: Szimulálás a kezdőállapotnál
   simulationCompleted: Szimulálást fejeztek be
   state: Állam
   statistics: Statisztika
-  statisticsOfProcesses: Az eljárások statisztikája
-  statisticsOfTheSimulation: A szimulálás statisztikája
   terminated: Véget ért
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Véget ért
   toActivateState: Aktiválni
   about: Körös-körül
-  configurationSummary: A konfiguráció összefoglalása
   defaultLayout: Alapértelmezett alaprajz
   exit: Kijárat
   file: Fájl
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Költözz el a végső államba
   moveToInitialStateTT: Költözz el a kezdőállapotba
   openConfigurationTT: Nyisd ki a konfiguráció panelt hogy indíts el egy új szimulálást
-  openHelpWindowTT: Nyisd ki a segítőablakot
   playAutomaticAdvancementTT: Játszd az automatikus haladást
   saveConfigurationTT: Mentsd meg a konfigurációt
   setDelaySimulationTT: Állítsd be a késedelmet a szimulálás automatikus haladásának
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Kinevezés politika
   basePriority: Közönséges prioritás
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Válaszd a beütemező politikát
   executionTime: Végrehajtás idő
   multiplicity: Sokaság
   name: Név
-  processName: Az eljárás neve
-  preemption: Preemption
   requestTime: Kérés idő
   schedulingPolicy: Politikát beütemezni
-  timeSlice: Time slice
   dataInput: Adatinput
   accessesToResources: Hozzáférések az erőforrásokhoz
   policies: Politikák
-  defaultName: Alapértelmezett név
   add: Adj össze
   modify: Módosít
   remove: Költözz ki
@@ -90,16 +76,11 @@ words:
   processParameters: Az eljárások paraméterei
   resourceParameters: Az erőforrások paraméterei
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: A hozzáférések paraméterei
   quantum: Kvantum
   requestDuration: A kérés tartama
-  addNewRowTT: Adj hozzá új vitát
-  removeSelectedRowTT: Távolítsd el a kiválasztott vitát
-  modifySelectedRowTT: Módosítsd a kiválasztott vitát
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Csak időosztásos ütemezés-politikákért
-  ER000: Error000 - Szivárvány konfiguráció fájlt nem találtak meg vagy megvesztegették. Inicializálj alapértelmezett konfigurációt
   ER001: Error001 - Kinyitott fájlt vesztegettek meg
   ER002: Error002 - Fájl, amit nem mentettek meg
   ER003: Error003 - A szimulálás tartama nagyobb, mint 15000 ketyegés
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maximális alaprajz
   ER010: Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt
   error: Hiba
-  exportMD: Exportáld (md)
   exportYAML: Exportáld (yaml)
   themes: Téma
-  lafTT: Önnek kell újraindít -hoz alkalmaz ez megjelenés és megtapint
   zoom: 'Nagyítás:'
   attributedHeld: Kiosztva (Foglalt)
   requestBlocked: Igényelve (Blokkolt)
@@ -153,19 +132,15 @@ words:
   variantLabel: Változat
   coreLanes: Magok szerint
   processLanes: Folyamatok szerint
-  deadlinesOverlay: Határidők és várakozás
   systemTheme: Rendszer
   lightTheme: Világos
   darkTheme: Sötét
   colorblindPalette: Színtévesztő paletta
-  exportCsv: Statisztika exportálása (csv)
   exportGanttPng: "Munkaterület képernyőkép mentése (png)"
   yamlEditor: YAML
   applyYaml: YAML alkalmazása
-  dragDropHint: Húzzon ide .yaml fájlt a betöltéshez
   chooseLanguage: Nyelv kiválasztása...
   stepLabel: 'Lépés:'
-  randomLabel: Véletlen
   statusInitial: Kezdeti
   statusRunning: Fut
   statusCompleted: Kész
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Aktív Prioritás Időben"
   browseExamples: "Példák Böngészése..."
   openRecent: "Legutóbbi Fájlok"
-  exportMenu: "Exportálás"
   exportYamlOutput: "Adatok Exportálása (YAML)..."
   keyboardShortcuts: "Billentyűparancsok"
-  yamlSource: "YAML Forrás"
   copyYaml: "YAML Másolása"
   applySelected: "Kijelölt Alkalmazása"
   visualGanttDiff: "Vizuális Gantt Összehasonlítás (A vs. B)"

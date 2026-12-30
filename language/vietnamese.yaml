@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Thời gian chờ trung bình
   blockedProcesses: Hàng đợi
   configurationFile: Tệp cấu hình (*.yaml, *.yml)
-  cpuUsage: Sử dụng CPU
   cpuUsagePercentage: Sử dụng CPU (%)
   deadlock: Bế tắc (Deadlock)
   deadlockSimulationTerminated: Bế tắc. Mô phỏng đã kết thúc
-  delay: Độ trễ (1/10 giây)
   graphOfResourcesAssignment: Phân bổ tài nguyên
   graphOfRunningProcesses: Dòng thời gian thực thi
-  hideStatistics: Ẩn thống kê
-  noQueue: Không có hàng đợi
   process: Tiến trình
   processes: Tiến trình
   readyQueue: Hàng đợi sẵn sàng
   resource: Tài nguyên
   resources: Tài nguyên
   responseTime: Thời gian phản hồi
-  showStatistics: Hiện thống kê
   simulationAtInitialState: Mô phỏng ở trạng thái ban đầu
   simulationCompleted: Mô phỏng hoàn tất
   state: Trạng thái
   statistics: Thống kê
-  statisticsOfProcesses: Thống kê tiến trình
-  statisticsOfTheSimulation: Thống kê mô phỏng
   terminated: Đã kết thúc
   throughput: Thông lượng
   turnAround: Thời gian hoàn thành
@@ -38,7 +31,6 @@ words:
   terminatedState: Đã kết thúc
   toActivateState: Chuẩn bị kích hoạt
   about: 'Giới thiệu '
-  configurationSummary: Tóm tắt cấu hình
   defaultLayout: Bố cục mặc định
   exit: Thoát
   file: Tệp
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Đi tới cuối
   moveToInitialStateTT: Về trạng thái đầu
   openConfigurationTT: Cấu hình mô phỏng mới
-  openHelpWindowTT: Mở hộp thoại trợ giúp
   playAutomaticAdvancementTT: Bắt đầu chạy tự động
   saveConfigurationTT: Lưu cấu hình
   setDelaySimulationTT: Đặt bước tiến mô phỏng
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Chính sách phân bổ
   basePriority: Ưu tiên cơ bản
   ceilingPriority: Ưu tiên trần
-  chooseTheSchedulingPolicy: Chọn chính sách lập lịch
   executionTime: Thời gian thực thi
   multiplicity: Số lượng đơn vị
   name: Tên
-  processName: Tên tiến trình
-  preemption: Chiếm quyền
   requestTime: Thời điểm yêu cầu
   schedulingPolicy: Chính sách lập lịch
-  timeSlice: Lượng tử thời gian
   dataInput: Nhập dữ liệu
   accessesToResources: Sử dụng tài nguyên
   policies: Chính sách
-  defaultName: Tên mặc định
   add: Thêm
   modify: Sửa
   remove: Xóa
@@ -90,16 +76,11 @@ words:
   processParameters: Tham số tiến trình
   resourceParameters: Tham số tài nguyên
   preemptive: Có chiếm quyền
-  ICPP: ICPP
   accessParameters: Tham số truy cập tài nguyên
   quantum: Lượng tử
   requestDuration: Thời lượng giữ
-  addNewRowTT: Thêm hàng mới
-  removeSelectedRowTT: Xóa hàng đã chọn
-  modifySelectedRowTT: Sửa hàng đã chọn
   ICPPTT: Giao thức Ưu tiên Trần Tức thì (ICPP)
   onlyForTimeSharingPoliciesTT: Chỉ dành cho chính sách chia sẻ thời gian
-  ER000: Error000 - Không tìm thấy hoặc hỏng tệp cấu hình Rainbow.\nKhởi tạo cấu hình mặc định
   ER001: Error001 - Tệp mở bị hỏng
   ER002: Error002 - Không thể lưu tệp
   ER003: Error003 - Thời lượng mô phỏng vượt quá 15000 nhịp
@@ -113,10 +94,8 @@ words:
   maximumLayout: Bố cục tối đa
   ER010: Error010 - Truy cập không tương thích. Xem bảng
   error: Lỗi
-  exportMD: Xuất (md)
   exportYAML: Xuất (yaml)
   themes: Giao diện
-  lafTT: Bạn cần khởi động lại để áp dụng giao diện này
   zoom: 'Thu phóng:'
   attributedHeld: Đã cấp (Đang giữ)
   requestBlocked: Yêu cầu (Bị chặn)
@@ -153,19 +132,15 @@ words:
   variantLabel: Biến thể
   coreLanes: Theo Lõi
   processLanes: Theo Tiến trình
-  deadlinesOverlay: Hạn chót và Chờ đợi
   systemTheme: Hệ thống
   lightTheme: Sáng
   darkTheme: Tối
   colorblindPalette: Bảng màu cho người mù màu
-  exportCsv: Xuất thống kê (csv)
   exportGanttPng: "Lưu ảnh chụp không gian làm việc (png)"
   yamlEditor: YAML
   applyYaml: Áp dụng YAML
-  dragDropHint: Kéo thả tệp .yaml vào đây để tải
   chooseLanguage: Chọn ngôn ngữ...
   stepLabel: 'Bước:'
-  randomLabel: Ngẫu nhiên
   statusInitial: Ban đầu
   statusRunning: Đang chạy
   statusCompleted: Hoàn tất
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Ưu tiên hoạt động theo thời gian"
   browseExamples: "Duyệt ví dụ..."
   openRecent: "Tệp gần đây"
-  exportMenu: "Xuất"
   exportYamlOutput: "Xuất dữ liệu mô phỏng (YAML)..."
   keyboardShortcuts: "Phím tắt"
-  yamlSource: "Mã nguồn YAML"
   copyYaml: "Sao chép YAML"
   applySelected: "Áp dụng mục chọn"
   visualGanttDiff: "So sánh Gantt trực quan (A vs. B)"

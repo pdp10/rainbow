@@ -5,12 +5,11 @@ Demonstrates how to run randomized real-time parameter sweeps from Python using 
 single-JVM ``--batch-stdin`` mode and optionally plot utilization vs deadline-compliance curves.
 """
 
-from __future__ import annotations
-
 import random
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 # Allow running directly without pip install
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -18,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rainbow_sim import RainbowClient  # noqa: E402
 
 
-POLICIES = [
+POLICIES: list[str] = [
     "Rate-Monotonic (RMS)",
     "Deadline-Monotonic (DMS)",
     "Linux SCHED_DEADLINE (EDF)",
@@ -26,14 +25,14 @@ POLICIES = [
 ]
 
 
-def generate_periodic_workload(rng: random.Random, target_util: float) -> dict:
+def generate_periodic_workload(rng: random.Random, target_util: float) -> dict[str, Any]:
     """Create a 3-task periodic real-time taskset targeting approximately ``target_util``."""
     periods = [6, 10, 15]
     # Split utilization across the 3 tasks using UUniFast-style weights
     weights = [rng.uniform(0.2, 1.0) for _ in periods]
     w_sum = sum(weights)
-    processes = []
-    for idx, (period, w) in enumerate(zip(periods, weights)):
+    processes: list[dict[str, Any]] = []
+    for idx, (period, w) in enumerate(zip(periods, weights, strict=True)):
         exec_time = max(1, min(period - 1, round(period * target_util * (w / w_sum))))
         deadline = max(exec_time, period - rng.randint(0, max(0, (period - exec_time) // 2)))
         processes.append(
@@ -70,15 +69,15 @@ def main() -> None:
 
     with RainbowClient() as client:
         for util in util_levels:
-            requests = []
-            meta = []
+            requests: list[dict[str, Any]] = []
+            meta: list[str] = []
             for _ in range(trials_per_level):
                 scen = generate_periodic_workload(rng, util)
                 for pol in POLICIES:
                     requests.append({"scenario": scen, "scheduling": pol})
                     meta.append(pol)
             responses = client.batch_run(requests)
-            for pol, resp in zip(meta, responses):
+            for pol, resp in zip(meta, responses, strict=True):
                 if resp["deadlinesTotal"] > 0 and resp["deadlinesMet"] == resp["deadlinesTotal"]:
                     summary[util][pol] += 1
 

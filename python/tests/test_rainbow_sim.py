@@ -1,8 +1,8 @@
 """End-to-end tests for the Python rainbow_sim wrapper against the compiled Rainbow JAR."""
 
-from __future__ import annotations
-
 import sys
+import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -20,6 +20,13 @@ from rainbow_sim import (  # noqa: E402
 
 
 class RainbowSimTest(unittest.TestCase):
+    def test_python_runtime_and_package_metadata_target_313_plus(self) -> None:
+        self.assertGreaterEqual(sys.version_info, (3, 13))
+        pyproject = tomllib.loads((REPO_ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertEqual(pyproject["project"]["requires-python"], ">=3.13")
+        self.assertEqual(pyproject["project"]["license"], "GPL-3.0-or-later")
+        self.assertTrue((REPO_ROOT / "python" / "rainbow_sim" / "py.typed").is_file())
+
     def test_list_policies_reports_all_suites(self) -> None:
         info = list_policies()
         self.assertTrue(info["ok"])
@@ -98,8 +105,6 @@ class RainbowSimTest(unittest.TestCase):
             run_scenario({"version": "1.0", "processes": []})
 
     def test_scenario_builder_saves_valid_yaml_and_runs_custom_python_policy(self) -> None:
-        import tempfile
-
         builder = (
             ScenarioBuilder(
                 scheduling_policy="Round Robin",
@@ -133,6 +138,20 @@ class RainbowSimTest(unittest.TestCase):
         p_res = run_scenario(periodic.to_dict())
         self.assertTrue(p_res["ok"])
         self.assertFalse(p_res["deadlock"])
+
+    def test_all_bundled_custom_python_policies_execute_cleanly(self) -> None:
+        scenario = REPO_ROOT / "examples" / "scheduler-round_robin_timesharing.yaml"
+        policies_dir = REPO_ROOT / "python" / "examples" / "custom_policies"
+        policy_files = sorted(policies_dir.glob("*.py"))
+        self.assertGreaterEqual(len(policy_files), 4)
+        with RainbowClient() as client:
+            for script in policy_files:
+                with self.subTest(policy=script.name):
+                    res = client.run(scenario, python_policy=script, timeline=True)
+                    self.assertTrue(res["ok"])
+                    self.assertFalse(res["deadlock"])
+                    self.assertEqual(res["schedulingPolicy"], "Custom Policy (Python)")
+                    self.assertGreater(len(res["timeline"]), 0)
 
     def test_missing_jar_and_invalid_argument_types_raise_clear_errors(self) -> None:
         with self.assertRaises(FileNotFoundError):

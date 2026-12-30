@@ -1,6 +1,11 @@
 # Rainbow Python SDK (`rainbow-sim`)
 
-Thin, zero-dependency Python client wrapping Rainbow's headless Java simulation engine (`--headless`, `--compare`, `--list-policies`, and persistent `--batch-stdin` streaming).
+Thin, zero-dependency Python 3.13+ client wrapping Rainbow's headless Java simulation engine (`--headless`, `--compare`, `--list-policies`, and persistent `--batch-stdin` streaming).
+
+## Requirements
+
+- **Python 3.13+** (zero runtime dependencies; optional `[data]` extra for `pandas`, `matplotlib`, and `pyyaml`)
+- **Java 25+** with Rainbow's built runnable JAR (`./mvnw -B package`)
 
 ## Quick Start
 
@@ -12,7 +17,10 @@ cd ..
 # 2. Install the Python wrapper in editable mode (optional)
 pip install -e python/
 
-# 3. Run the included RMS/DMS/EDF/LLF schedulability sweep example
+# 3. Run the Python SDK test suite (treating warnings as errors)
+python3 -W error -m unittest discover -s python/tests -v
+
+# 4. Run the included RMS/DMS/EDF/LLF schedulability sweep example
 python3 python/examples/schedulability_sweep.py
 ```
 
@@ -27,7 +35,7 @@ from rainbow_sim import (
     list_policies,
 )
 
-# 1. Inspect all 28 CPU policies, 11 assignment policies, and 6 lock protocols
+# 1. Inspect all 45 CPU policies, 15 assignment policies, and 6 lock protocols
 print(list_policies()["schedulingPolicies"])
 
 # 2. Generate a scenario in Python, save schema-valid YAML (openable in Rainbow GUI), and run it
@@ -41,7 +49,7 @@ yaml_path = (
     .save_yaml("/tmp/my_experiment.yaml")
 )
 
-# 3. Run with a custom Python scheduling policy & benchmark it against all 28 built-in OS policies!
+# 3. Run with a custom Python scheduling policy & benchmark it against all 45 built-in OS policies!
 res = run_scenario(
     yaml_path,
     python_policy="python/examples/custom_policies/stride_scheduling.py",

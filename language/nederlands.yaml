@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Gemiddelde wachttijd
   blockedProcesses: Geblokkeerde processen
   configurationFile: Configuratiebestand (*.yaml)
-  cpuUsage: CPU gebruik
   cpuUsagePercentage: CPU gebruik (%)
   deadlock: Deadlock
   deadlockSimulationTerminated: Deadlock. Simulatie beëindigd
-  delay: Delay (tienden van seconden)
   graphOfResourcesAssignment: Grafiek van brontoewijzing
   graphOfRunningProcesses: Grafiek van lopende processen
-  hideStatistics: Verberg statistieken
-  noQueue: Geen rij
   process: Proces
   processes: Processen
   readyQueue: Gereed-rij
   resource: Bron
   resources: Bronnen
   responseTime: Responstijd
-  showStatistics: Toon statistieken
   simulationAtInitialState: Simulatie bij de initiële toestand
   simulationCompleted: Simulatie voltooid
   state: Toestand
   statistics: Statistieken
-  statisticsOfProcesses: Statistieken van processen
-  statisticsOfTheSimulation: Statistieken van de simulatie
   terminated: Beëindigd
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Beëindigd
   toActivateState: Ter activatie
   about: 'Over '
-  configurationSummary: Samenvatting van de configuratie
   defaultLayout: Standaard layout
   exit: Uitgang
   file: Bestand
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Ga naar de eindtoestand
   moveToInitialStateTT: Ga naar de begintoestand
   openConfigurationTT: Open het configuratiepaneel om een nieuwe simulatie te starten
-  openHelpWindowTT: Open het helpvenster
   playAutomaticAdvancementTT: Ga automatisch verder
   saveConfigurationTT: Sla de configuratie op
   setDelaySimulationTT: Stel het delay in voor het automatisch verdergaan van de simulatie
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Toewijzings policy
   basePriority: Grondprioriteit
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Kies de scheduling policy
   executionTime: Executietijd
   multiplicity: Multipliciteit
   name: Naam
-  processName: Naam van het proces
-  preemption: Preëmptie
   requestTime: Request tijd
   schedulingPolicy: Scheduling policy
-  timeSlice: Time slice
   dataInput: Data invoer
   accessesToResources: Brontoegangen
   policies: Policies
-  defaultName: Standaardnaam
   add: Voeg toe
   modify: Wijzig
   remove: Verwijder
@@ -90,16 +76,11 @@ words:
   processParameters: Procesparameters
   resourceParameters: Bronparameters
   preemptive: Preëmptief
-  ICPP: ICCP
   accessParameters: Toegangsparameters
   quantum: Quantum
   requestDuration: Request duur
-  addNewRowTT: Voeg nieuwe regel toe
-  removeSelectedRowTT: Verwijder de geselecteerde regel
-  modifySelectedRowTT: Wijzig de geselecteerde regel
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Alleen voor time sharing scheduling policies
-  ER000: Error000 - Rainbow configuratiebestand niet gevonden of corrupt.\nInitialiseer standaardconfiguratie
   ER001: Error001 - Geopende bestand is corrupt
   ER002: Error002 - Bestand niet opgeslagen
   ER003: Error003 - Simulatieduur groter dan 15000 ticks
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Onverenigbare toegang. Zie de lijst
   error: Fout
-  exportMD: De uitvoer (md)
   exportYAML: De uitvoer (yaml)
   themes: Thema
-  lafTT: U most opnieuw opstarten voor toepassen zulks uiterlijk en voelen
   zoom: 'Zoom:'
   attributedHeld: Toegewezen (Bezet)
   requestBlocked: Aangevraagd (Geblokkeerd)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variant
   coreLanes: Per core
   processLanes: Per proces
-  deadlinesOverlay: Deadlines & Wachten
   systemTheme: Systeem
   lightTheme: Licht
   darkTheme: Donker
   colorblindPalette: Kleurenblind-palet
-  exportCsv: Statistieken exporteren (csv)
   exportGanttPng: "Werkruimte-schermafbeelding opslaan (png)"
   yamlEditor: YAML
   applyYaml: YAML toepassen
-  dragDropHint: Sleep een .yaml-bestand om te laden
   chooseLanguage: Taal kiezen...
   stepLabel: 'Stap:'
-  randomLabel: Willekeurig
   statusInitial: Initieel
   statusRunning: Actief
   statusCompleted: Voltooid
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Actieve Prioriteit in de Tijd"
   browseExamples: "Voorbeelden Bladeren..."
   openRecent: "Recent Geopend"
-  exportMenu: "Exporteren"
   exportYamlOutput: "Gegevens Exporteren (YAML)..."
   keyboardShortcuts: "Sneltoetsen"
-  yamlSource: "YAML-bron"
   copyYaml: "YAML Kopiëren"
   applySelected: "Selectie Toepassen"
   visualGanttDiff: "Visuele Gantt-vergelijking (A vs. B)"

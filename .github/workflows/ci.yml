@@ -26,7 +26,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
 
       - name: Validate config, language bundles, and examples against JSON Schemas
         run: |
@@ -81,15 +81,23 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
       - name: Build and run unit tests
         run: ./mvnw -B verify
+
+      - name: Run Python 3.13+ SDK tests
+        run: python3 -W error -m unittest discover -s python/tests -v
 
       - name: Verify strict Javadoc (-Xdoclint:all)
         run: ./mvnw -B javadoc:javadoc
 
       - name: Verify packaged JAR and launcher
         run: |
-          test -f target/rainbow-4.19.2-jar-with-dependencies.jar
+          test -f target/rainbow-4.19.3-jar-with-dependencies.jar
           if command -v xvfb-run >/dev/null 2>&1; then
             set +e
             xvfb-run -a timeout 4s ./rainbow.sh

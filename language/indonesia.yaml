@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Pukul rata waktu menunggu
   blockedProcesses: Menghalangi diproses
   configurationFile: Arsip bentuk ( *.yaml )
-  cpuUsage: Pemakaian cpu
   cpuUsagePercentage: Pemakaian cpu (%)
   deadlock: Jalan buntu
   deadlockSimulationTerminated: Jalan buntu. pekerjaan tiruan diakhiri
-  delay: Kelambatan (kesepuluh detik)
   graphOfResourcesAssignment: Grafik tugas sumber penghasilan
   graphOfRunningProcesses: Grafik berlari diproses
-  hideStatistics: Statistik kulit
-  noQueue: Tidak antri
   process: Proses
   processes: Proses
   readyQueue: Antri siap
   resource: Sumber
   resources: Sumber
   responseTime: Waktu jawaban
-  showStatistics: Statistik menunjukan
   simulationAtInitialState: Pekerjaan tiruan pada negara memaraf
   simulationCompleted: Pekerjaan tiruan diselesaikan
   state: Menyatakan
   statistics: Statistik
-  statisticsOfProcesses: Statistik memproses
-  statisticsOfTheSimulation: Statistik pekerjaan tiruan
   terminated: Mengakhiri
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Mengakhiri
   toActivateState: Untuk mengaktipkan
   about: Tentang
-  configurationSummary: Ringkasan bentuk
   defaultLayout: Susunan kegagalan
   exit: Pergi
   file: Arsip
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Gerak untuk negara akhir
   moveToInitialStateTT: Gerak untuk negara memaraf
   openConfigurationTT: Membuka sehelai papan bentuk untuk start pekerjaan tiruan baru
-  openHelpWindowTT: Membuka jendela membantu
   playAutomaticAdvancementTT: Main seperti kemajuan otomatis
   saveConfigurationTT: Menyelamatkan bentuk
   setDelaySimulationTT: Kumpulan kelambatan untuk seperti kemajuan otomatis pekerjaan tiruan
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Kebijakan tugas
   basePriority: 'Prioritas kaki '
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Memilih kebijakan skeduling
   executionTime: Waktu pelaksanaan
   multiplicity: Serbaragam
   name: Menyebut
-  processName: Nama cara
-  preemption: Preemption
   requestTime: Waktu permintaan
   schedulingPolicy: Kebijakan skeduling
-  timeSlice: Time slice
   dataInput: Input data
   accessesToResources: Mengakses ke sumber penghasilan
   policies: Menjaga
-  defaultName: Nama kegagalan
   add: Menambahkan
   modify: Memodifikasi
   remove: Memindahkan
@@ -90,16 +76,11 @@ words:
   processParameters: Parameter memproses
   resourceParameters: Parameter sumber penghasilan
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Parameter mengakses
   quantum: Kuantum
   requestDuration: Lamanya permintaan
-  addNewRowTT: Jajaran baru menjumlahkan
-  removeSelectedRowTT: Memindahkan jajaran dipilih
-  modifySelectedRowTT: Memodifikasi jajaran dipilih
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Hanya untuk waktu berbagi skeduling policies
-  ER000: 'Error000 - Arsip bentuk pelangi tidak menemukan atau merusak . Initialize bentuk kegagalan '
   ER001: Error001 - Arsip membuka dirusak
   ER002: Error002 - Arsip tidak menyelamatkan
   ER003: Error003 - Lamanya pekerjaan tiruan lebih besar dari 15000 detik
@@ -113,10 +94,8 @@ words:
   maximumLayout: Susunan maksimum
   ER010: Error010 - Tidak rukun mengakses . melihat meja
   error: Kesalahan
-  exportMD: Eksport (md)
   exportYAML: Eksport (yaml)
   themes: Tema
-  lafTT: Anda harus menyalakan kembali untuk mempergunakan pandangan dan rasa ini
   zoom: 'Perbesaran:'
   attributedHeld: Dialokasikan (Dipegang)
   requestBlocked: Diminta (Terblokir)
@@ -153,19 +132,15 @@ words:
   variantLabel: Varian
   coreLanes: Per Inti CPU
   processLanes: Per Proses
-  deadlinesOverlay: Tenggat & Tunggu
   systemTheme: Sistem
   lightTheme: Terang
   darkTheme: Gelap
   colorblindPalette: Palet Ramah Buta Warna
-  exportCsv: Ekspor Statistik (csv)
   exportGanttPng: "Simpan Tangkapan Layar Ruang Kerja (png)"
   yamlEditor: YAML
   applyYaml: Terapkan YAML
-  dragDropHint: Seret berkas .yaml untuk memuat
   chooseLanguage: Pilih Bahasa...
   stepLabel: 'Langkah:'
-  randomLabel: Acak
   statusInitial: Awal
   statusRunning: Berjalan
   statusCompleted: Selesai
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Prioritas Aktif Seiring Waktu"
   browseExamples: "Jelajahi Contoh..."
   openRecent: "Buka Terbaru"
-  exportMenu: "Ekspor"
   exportYamlOutput: "Ekspor Data (YAML)..."
   keyboardShortcuts: "Pintasan Keyboard"
-  yamlSource: "Sumber YAML"
   copyYaml: "Salin YAML"
   applySelected: "Terapkan Pilihan"
   visualGanttDiff: "Perbandingan Visual Gantt (A vs. B)"

@@ -6,28 +6,21 @@ words:
   averageWaitingTime: زمان انتظارمیانگین به دست بیاورید
   blockedProcesses: فراروندبازداشته شده ها
   configurationFile: فایل پیکربندی (*.yaml)
-  cpuUsage: استفاده واحدپردازشگر
   cpuUsagePercentage: استفاده واحدپردازشگر (%)
   deadlock: بن بست
   deadlockSimulationTerminated: بن بستشبیه سازی پایان داد
-  delay: ' ) دهمین ثانیه ها ( نگه بدارید'
   graphOfResourcesAssignment: ازواگذاری منابع به صورت نمودارنشان بدهید
   graphOfRunningProcesses: به صورت نمودارنشان بدهیدازاداره کردن پیش برود
-  hideStatistics: آمارمخفی بشوید
-  noQueue: هیچ ردیف
   process: فرایند
   processes: جریانها
   readyQueue: صف حاضر
   resource: منابع
   resources: منابع
   responseTime: مدت زمان پاسخگویی
-  showStatistics: آمارنشان بدهید
   simulationAtInitialState: شبیه سازی در ) به ( وضعیت ابتدائی
   simulationCompleted: شبیه سازی کامل شده
   state: ایالت
   statistics: آمار
-  statisticsOfProcesses: آمارجریانها
-  statisticsOfTheSimulation: آمارازشبیه سازی
   terminated: پایان داده شده
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: پایان داده شده
   toActivateState: به فعال می کند
   about: 'درباره '
-  configurationSummary: خلاصه ازپیکربند
   defaultLayout: طرح پیش فرض
   exit: خارج بشوید
   file: فایل
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: انتقال به وضعیت آخری
   moveToInitialStateTT: انتقال به وضعیت ابتدائی
   openConfigurationTT: بازصفحه پیکربندی که یک شبیه سازی جدیدشروع می کند
-  openHelpWindowTT: بازپنجره راهنما
   playAutomaticAdvancementTT: بازی پیشرفت خودکار
   saveConfigurationTT: پیکربندی ذخیره بنمایید
   setDelaySimulationTT: تاخیربرای پیشرفت خودکارشبیه سازی تعیین کنید
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: خطمشی واگذاری
   basePriority: اولویت پایه
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: خطمشی زمان بندی انتخاب کنید
   executionTime: زمان اجرا
   multiplicity: تعدد
   name: نام
-  processName: نام ازفرآیند
-  preemption: انحصار
   requestTime: زمان درخواست
   schedulingPolicy: خطمشی زمان بندی
-  timeSlice: Time slice
   dataInput: ورودی داده ها
   accessesToResources: دستیابی هابه منابع
   policies: خطمشی
-  defaultName: نام پیش فرض
   add: اضافه بنمایید
   modify: اصلاح کنی
   remove: خارج کنید
@@ -90,16 +76,11 @@ words:
   processParameters: پارامترهافرآیندها
   resourceParameters: پارامترهامنابع
   preemptive: انحصاری
-  ICPP: ICPP
   accessParameters: پارامترهادستیابی ها
   quantum: کوانتوم
   requestDuration: مدت درخواست
-  addNewRowTT: سطرجدیداضافه بنمایید
-  removeSelectedRowTT: سطرانتحاب شده خارج کنید
-  modifySelectedRowTT: سطرانتحاب شده اصلاح کنی
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: تنهابرای خطمشی زمان بندی اشتراک زمانی
-  ER000: Error000 - فایل پیکربندی نه یامعیوب بوده شده یافت. پیکربندی پیش فرض مقداراولیه بدهید
   ER001: Error001 - فایل بازشده معیوب بوده شده
   ER002: Error002 - فایل نه ذخیره نمود
   ER003: Error003 - مدت شبیه سازی بزرگتراز ۱۵۰۰۰ نشانه است
@@ -113,10 +94,8 @@ words:
   maximumLayout: طرح بیشترین حد
   ER010: Error010 - دستیابی ناسازگار. جدول راببینید
   error: خطا
-  exportMD: (md) صادراتی
   exportYAML: (yaml) صادراتی
   themes: موضوع
-  lafTT: شمابایدباردیگرشروع بکنیدکه درخواست کنیداین نگاه بکندواحساس بکند
   zoom: 'بزرگنمایی:'
   attributedHeld: تخصیص‌یافته (در اختیار)
   requestBlocked: درخواستی (مسدود)
@@ -153,19 +132,15 @@ words:
   variantLabel: حالت
   coreLanes: بر اساس هسته
   processLanes: بر اساس فرآیند
-  deadlinesOverlay: مهلت و انتظار
   systemTheme: سیستم
   lightTheme: روشن
   darkTheme: تیره
   colorblindPalette: پالت سازگار با کوررنگی
-  exportCsv: خروجی آمار (csv)
   exportGanttPng: "ذخیره تصویر فضای کاری (png)"
   yamlEditor: YAML
   applyYaml: اعمال YAML
-  dragDropHint: فایل .yaml را برای بارگذاری رها کنید
   chooseLanguage: انتخاب زبان...
   stepLabel: 'گام:'
-  randomLabel: تصادفی
   statusInitial: اولیه
   statusRunning: در حال اجرا
   statusCompleted: تکمیل شد
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "اولویت فعال در طول زمان"
   browseExamples: "مرور نمونه‌ها..."
   openRecent: "باز کردن موارد اخیر"
-  exportMenu: "خروجی گرفتن"
   exportYamlOutput: "خروجی داده‌ها (YAML)..."
   keyboardShortcuts: "میانبرهای صفحه‌کلید"
-  yamlSource: "کد YAML"
   copyYaml: "کپی YAML"
   applySelected: "اعمال انتخاب‌شده"
   visualGanttDiff: "مقایسه گانت (A و B)"

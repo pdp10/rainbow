@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Average waiting time
   blockedProcesses: Queue
   configurationFile: Configuration file (*.yaml, *.yml)
-  cpuUsage: CPU Usage
   cpuUsagePercentage: CPU Usage (%)
   deadlock: Deadlock
   deadlockSimulationTerminated: Deadlock. Simulation terminated
-  delay: Delay (tenth of seconds)
   graphOfResourcesAssignment: Resource assignment
   graphOfRunningProcesses: Execution timeline
-  hideStatistics: Hide statistics
-  noQueue: No queue
   process: Process
   processes: Processes
   readyQueue: Ready queue
   resource: Resource
   resources: Resources
   responseTime: Response time
-  showStatistics: Show statistics
   simulationAtInitialState: Simulation at the initial state
   simulationCompleted: Simulation completed
   state: State
   statistics: Statistics
-  statisticsOfProcesses: Process statistics
-  statisticsOfTheSimulation: Simulation statistics
   terminated: Terminated
   throughput: Throughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Terminated
   toActivateState: About to be active
   about: 'About '
-  configurationSummary: Configuration summary
   defaultLayout: Default layout
   exit: Exit
   file: File
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Move to end
   moveToInitialStateTT: Move to start
   openConfigurationTT: Configure new simulation
-  openHelpWindowTT: Open help dialogue
   playAutomaticAdvancementTT: Start automatic simulation
   saveConfigurationTT: Save configuration
   setDelaySimulationTT: Set simulation progress step
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Assignment policy
   basePriority: Base priority
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Choose the scheduling policy
   executionTime: Execution time
   multiplicity: Multiplicity
   name: Name
-  processName: Process name
-  preemption: Preemption
   requestTime: Request time
   schedulingPolicy: Scheduling policy
-  timeSlice: Time slice
   dataInput: Data input
   accessesToResources: Resource usage
   policies: Policies
-  defaultName: Default name
   add: Add
   modify: Modify
   remove: Remove
@@ -90,16 +76,11 @@ words:
   processParameters: Process parameters
   resourceParameters: Resource parameters
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Resource usage parameters
   quantum: Quantum
   requestDuration: Request duration
-  addNewRowTT: Add new row
-  removeSelectedRowTT: Remove the selected row
-  modifySelectedRowTT: Modify the selected row
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Time sharing scheduling policies only
-  ER000: Error000 - Rainbow configuration file not found or corrupted.\nInitialise default configuration
   ER001: Error001 - Opened file is corrupted
   ER002: Error002 - File not saved
   ER003: Error003 - The duration of the simulation is greater than 15000 ticks
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Incompatible access. See the table
   error: Error
-  exportMD: Export (md)
   exportYAML: Export (yaml)
   themes: Themes
-  lafTT: You must reboot to apply this look and feel
   zoom: 'Zoom:'
   attributedHeld: Attributed (Held)
   requestBlocked: Request (Blocked)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variant
   coreLanes: By Core
   processLanes: By Process
-  deadlinesOverlay: Deadlines & Wait
   systemTheme: System
   lightTheme: Light
   darkTheme: Dark
   colorblindPalette: Colorblind-Safe Palette
-  exportCsv: Export Statistics (csv)
   exportGanttPng: "Save Workspace Screenshot (png)"
   yamlEditor: YAML
   applyYaml: Apply YAML
-  dragDropHint: Drop .yaml configuration file to load
   chooseLanguage: Select Language...
   stepLabel: 'Step:'
-  randomLabel: Random
   statusInitial: Initial
   statusRunning: Running
   statusCompleted: Completed
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Active Priority Over Time"
   browseExamples: "Browse Examples..."
   openRecent: "Open Recent"
-  exportMenu: "Export"
   exportYamlOutput: "Export Simulation Data (YAML)..."
   keyboardShortcuts: "Keyboard Shortcuts"
-  yamlSource: "YAML Source"
   copyYaml: "Copy YAML"
   applySelected: "Apply Selected"
   visualGanttDiff: "Visual Gantt Diff (A vs. B)"

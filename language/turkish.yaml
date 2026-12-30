@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Ortalama bekleme süresi
   blockedProcesses: Kuyruk
   configurationFile: Yapılandırma dosyası (*.yaml, *.yml)
-  cpuUsage: CPU Kullanımı
   cpuUsagePercentage: CPU Kullanımı (%)
   deadlock: Kilitlenme (Deadlock)
   deadlockSimulationTerminated: Kilitlenme. Simülasyon sonlandırıldı
-  delay: Gecikme (saniyenin onda biri)
   graphOfResourcesAssignment: Kaynak ataması
   graphOfRunningProcesses: Yürütme zaman çizelgesi
-  hideStatistics: İstatistikleri gizle
-  noQueue: Kuyruk yok
   process: Süreç
   processes: Süreçler
   readyQueue: Hazır kuyruğu
   resource: Kaynak
   resources: Kaynaklar
   responseTime: Yanıt süresi
-  showStatistics: İstatistikleri göster
   simulationAtInitialState: Simülasyon başlangıç durumunda
   simulationCompleted: Simülasyon tamamlandı
   state: Durum
   statistics: İstatistikler
-  statisticsOfProcesses: Süreç istatistikleri
-  statisticsOfTheSimulation: Simülasyon istatistikleri
   terminated: Sonlandırıldı
   throughput: İş hacmi
   turnAround: Dönüş süresi
@@ -38,7 +31,6 @@ words:
   terminatedState: Sonlandırıldı
   toActivateState: Etkinleşmek üzere
   about: 'Hakkında '
-  configurationSummary: Yapılandırma özeti
   defaultLayout: Varsayılan düzen
   exit: Çıkış
   file: Dosya
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Sona git
   moveToInitialStateTT: Başa dön
   openConfigurationTT: Yeni simülasyon yapılandır
-  openHelpWindowTT: Yardım penceresini aç
   playAutomaticAdvancementTT: Otomatik simülasyonu başlat
   saveConfigurationTT: Yapılandırmayı kaydet
   setDelaySimulationTT: Simülasyon adım boyutunu ayarla
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Atama politikası
   basePriority: Temel öncelik
   ceilingPriority: Tavan önceliği
-  chooseTheSchedulingPolicy: Zamanlama politikasını seçin
   executionTime: Yürütme süresi
   multiplicity: Çokluk
   name: Ad
-  processName: Süreç adı
-  preemption: Kesme (Preemption)
   requestTime: İstek zamanı
   schedulingPolicy: Zamanlama politikası
-  timeSlice: Zaman dilimi
   dataInput: Veri girişi
   accessesToResources: Kaynak kullanımı
   policies: Politikalar
-  defaultName: Varsayılan ad
   add: Ekle
   modify: Düzenle
   remove: Kaldır
@@ -90,16 +76,11 @@ words:
   processParameters: Süreç parametreleri
   resourceParameters: Kaynak parametreleri
   preemptive: Kesilebilir
-  ICPP: ICPP
   accessParameters: Kaynak kullanım parametreleri
   quantum: Kuantum
   requestDuration: İstek süresi
-  addNewRowTT: Yeni satır ekle
-  removeSelectedRowTT: Seçili satırı kaldır
-  modifySelectedRowTT: Seçili satırı düzenle
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Yalnızca zaman paylaşımlı politikalar için
-  ER000: Error000 - Rainbow yapılandırma dosyası bulunamadı veya bozuk.\nVarsayılan başlatılıyor
   ER001: Error001 - Açılan dosya bozuk
   ER002: Error002 - Dosya kaydedilemedi
   ER003: Error003 - Simülasyon süresi 15000 tikten uzun
@@ -113,10 +94,8 @@ words:
   maximumLayout: Tam ekran düzeni
   ER010: Error010 - Uyumsuz erişim. Tabloya bakın
   error: Hata
-  exportMD: Dışa aktar (md)
   exportYAML: Dışa aktar (yaml)
   themes: Temalar
-  lafTT: Görünümü uygulamak için yeniden başlatmalısınız
   zoom: 'Yakınlaştır:'
   attributedHeld: Atanan (Tutulan)
   requestBlocked: İstek (Engellendi)
@@ -153,19 +132,15 @@ words:
   variantLabel: Varyant
   coreLanes: Çekirdeğe Göre
   processLanes: Sürece Göre
-  deadlinesOverlay: Son Teslim ve Bekleme
   systemTheme: Sistem
   lightTheme: Açık
   darkTheme: Koyu
   colorblindPalette: Renk Körlüğüne Uygun Palet
-  exportCsv: İstatistikleri Dışa Aktar (csv)
   exportGanttPng: "Çalışma Alanı Ekran Görüntüsünü Kaydet (png)"
   yamlEditor: YAML
   applyYaml: YAML Uygula
-  dragDropHint: Yüklemek için .yaml dosyasını buraya sürükleyin
   chooseLanguage: Dil Seç...
   stepLabel: 'Adım:'
-  randomLabel: Rastgele
   statusInitial: Başlangıç
   statusRunning: Çalışıyor
   statusCompleted: Tamamlandı
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Zamana Göre Etkin Öncelik"
   browseExamples: "Örneklere Göz At..."
   openRecent: "Son Dosyalar"
-  exportMenu: "Dışa Aktar"
   exportYamlOutput: "Simülasyon Verisini Dışa Aktar (YAML)..."
   keyboardShortcuts: "Klavye Kısayolları"
-  yamlSource: "YAML Kaynağı"
   copyYaml: "YAML Kopyala"
   applySelected: "Seçileni Uygula"
   visualGanttDiff: "Görsel Gantt Karşılaştırması (A - B)"

@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Tiempo de espera medio
   blockedProcesses: Procesos bloqueados
   configurationFile: Archivo de la configuración(*.yaml)
-  cpuUsage: Uso de la CPU
   cpuUsagePercentage: Uso de la CPU(%)
   deadlock: Bloqueo mutuo
   deadlockSimulationTerminated: Bloqueo mutuo. La simulación terminó
-  delay: Retrasa (décimo de segundos)
   graphOfResourcesAssignment: Gráfico de la asignación de recursos
   graphOfRunningProcesses: Gráfico de procesos corrientes
-  hideStatistics: Estadística de la piel
-  noQueue: Ninguna coleta
   process: Proceso
   processes: Procesos
   readyQueue: Fila de procesos preparados
   resource: Recurso
   resources: Recursos
   responseTime: Tiempo de reacción
-  showStatistics: Demuestre la estadística
   simulationAtInitialState: Simulación en el estado inicial
   simulationCompleted: La simulación terminó
   state: Estado
   statistics: Estadística
-  statisticsOfProcesses: Estadística de procesos
-  statisticsOfTheSimulation: Estadística de la simulación
   terminated: Terminado
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Terminado
   toActivateState: Para activar
   about: 'Acerca de '
-  configurationSummary: Resumen de la configuración
   defaultLayout: Disposición predefinida
   exit: Salida
   file: Archivo
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Movimiento al estado final
   moveToInitialStateTT: Muévase al estado inicial
   openConfigurationTT: Abra el panel de configuración para comenzar una nueva simulación
-  openHelpWindowTT: Abra la ventana de ayuda
   playAutomaticAdvancementTT: Ejecute el adelantamiento automático
   saveConfigurationTT: Salve la configuración
   setDelaySimulationTT: Fije retrasa para el adelanto automático de la simulación
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Política de la asignación
   basePriority: Prioridad inicial
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Elija la política programar
   executionTime: Tiempo de ejecución
   multiplicity: Multiplicidad
   name: Nombre
-  processName: Nombre del proceso
-  preemption: Preemption
   requestTime: Tiempo de la petición
   schedulingPolicy: La política para planificar
-  timeSlice: Time slice
   dataInput: Entrada de datos
   accessesToResources: Accesos a los recursos
   policies: Políticas
-  defaultName: Nombre predefinido
   add: Agregue
   modify: Modifique
   remove: Quite
@@ -90,16 +76,11 @@ words:
   processParameters: Parámetros de procesos
   resourceParameters: Parámetros de recursos
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Parámetros de accesos
   quantum: Quantum
   requestDuration: Duración del pedido
-  addNewRowTT: Agregue la nueva fila
-  removeSelectedRowTT: Quite la fila seleccionada
-  modifySelectedRowTT: Modifique la fila seleccionada
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Sólo para políticas de planificar de compartir de tiempo
-  ER000: Error000 - Archivo de configuración Rainbow no encontrado o corrompido. Inicialice configuración predefinida
   ER001: Error001 - El archivo abierto corrupto
   ER002: Error002 - Archivo no ahorrado
   ER003: Error003 - La duración de la simulación es más grande que 15000 auditorías
@@ -113,10 +94,8 @@ words:
   maximumLayout: Disposición máxima
   ER010: Error010 - Acceso incompatible. Vea la tabla
   error: Error
-  exportMD: Exportación (md)
   exportYAML: Exportación (yaml)
   themes: Tema
-  lafTT: Usted must reiniciar aplicar esto aspecto y palpar
   zoom: 'Zoom:'
   attributedHeld: Asignado (Retenido)
   requestBlocked: Solicitado (Bloqueado)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variante
   coreLanes: Por núcleo
   processLanes: Por proceso
-  deadlinesOverlay: Plazos y Espera
   systemTheme: Sistema
   lightTheme: Claro
   darkTheme: Oscuro
   colorblindPalette: Paleta para daltonismo
-  exportCsv: Exportar estadísticas (csv)
   exportGanttPng: "Guardar captura del área de trabajo (png)"
   yamlEditor: YAML
   applyYaml: Aplicar YAML
-  dragDropHint: Suelta un archivo .yaml para cargar
   chooseLanguage: Seleccionar idioma...
   stepLabel: 'Paso:'
-  randomLabel: Aleatorio
   statusInitial: Inicial
   statusRunning: Ejecutando
   statusCompleted: Completado
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Prioridad Activa en el Tiempo"
   browseExamples: "Explorar Ejemplos..."
   openRecent: "Abrir Recientes"
-  exportMenu: "Exportar"
   exportYamlOutput: "Exportar Datos (YAML)..."
   keyboardShortcuts: "Atajos de Teclado"
-  yamlSource: "Código YAML"
   copyYaml: "Copiar YAML"
   applySelected: "Aplicar Selección"
   visualGanttDiff: "Comparación Visual Gantt (A vs. B)"

@@ -6,28 +6,21 @@ words:
   averageWaitingTime: 平均等待時間
   blockedProcesses: 封鎖的過程
   configurationFile: 配置文件(*.yaml)
-  cpuUsage: CPU 用法
   cpuUsagePercentage: CPU 用法 (%)
   deadlock: 僵局
   deadlockSimulationTerminated: 僵局。模仿被終止
-  delay: 延遲(第十秒鐘)
   graphOfResourcesAssignment: 資源任務圖表
   graphOfRunningProcesses: 連續過程圖表
-  hideStatistics: 皮統計
-  noQueue: 沒有隊列
   process: 過程
   processes: 過程
   readyQueue: 準備好隊列
   resource: 資源
   resources: 資源
   responseTime: 反應時間
-  showStatistics: 顯示統計
   simulationAtInitialState: 模仿在初始狀態
   simulationCompleted: 模仿完成了
   state: 狀態
   statistics: 統計
-  statisticsOfProcesses: 過程統計
-  statisticsOfTheSimulation: 模仿的統計
   terminated: 終止
   throughput: 低谷被投入
   turnAround: 轉過來
@@ -38,7 +31,6 @@ words:
   terminatedState: 終止
   toActivateState: 激活
   about: '關於 '
-  configurationSummary: 配置的總結
   defaultLayout: 缺省佈局
   exit: 出口
   file: 文件
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: 行動向最終狀態
   moveToInitialStateTT: 行動向初始狀態
   openConfigurationTT: 打開配置盤區開始新模仿
-  openHelpWindowTT: 打開幫助窗口
   playAutomaticAdvancementTT: 演奏自動推進
   saveConfigurationTT: 之外配置
   setDelaySimulationTT: 設置延遲為模仿的自動推進
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: 任務政策
   basePriority: 基本的優先權
   ceilingPriority: 天花板優先權
-  chooseTheSchedulingPolicy: 選擇預定的政策
   executionTime: 執行時間
   multiplicity: 多樣性
   name: 名字
-  processName: 過程的名字
-  preemption: 先買
   requestTime: 請求時間
   schedulingPolicy: 預定的政策
-  timeSlice: 時間切片
   dataInput: 資料輸入
   accessesToResources: 對資源的通入
   policies: 政策
-  defaultName: 缺省名
   add: 增加
   modify: 修改
   remove: 去除
@@ -90,16 +76,11 @@ words:
   processParameters: 處理參量
   resourceParameters: 資源參量
   preemptive: 先發制人
-  ICPP: ICPP
   accessParameters: 訪問參量
   quantum: 量子
   requestDuration: 請求期間
-  addNewRowTT: 增加新列
-  removeSelectedRowTT: 去除選擇的列
-  modifySelectedRowTT: 修改選擇的列
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: 只為分時預定的政策
-  ER000: Error000 - 彩虹配置文件沒被發現或沒腐敗。初始化默認配置
   ER001: Error001 - 被打開的文件腐敗
   ER002: Error002 - 文件沒被保存
   ER003: Error003 - 模仿期間大於15000 壁虱
@@ -113,10 +94,8 @@ words:
   maximumLayout: 最大佈局
   ER010: Error010 - 不相容的通入。 看見桌
   error: 錯誤
-  exportMD: 出口(md)
   exportYAML: 出口(yaml)
   themes: 題材
-  lafTT: 您必須重新起動申請這品質
   zoom: '縮放:'
   attributedHeld: 已指派 (持有)
   requestBlocked: 請求中 (封鎖)
@@ -153,19 +132,15 @@ words:
   variantLabel: 變體
   coreLanes: 依核心
   processLanes: 依行程
-  deadlinesOverlay: 截止時間與等待
   systemTheme: 跟隨系統
   lightTheme: 淺色
   darkTheme: 深色
   colorblindPalette: 色盲友善調色盤
-  exportCsv: 匯出統計 (csv)
   exportGanttPng: "儲存工作區截圖 (png)"
   yamlEditor: YAML
   applyYaml: 套用 YAML
-  dragDropHint: 拖放 .yaml 設定檔以載入
   chooseLanguage: 選擇語言...
   stepLabel: '步長:'
-  randomLabel: 隨機
   statusInitial: 初始
   statusRunning: 執行中
   statusCompleted: 已完成
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "活動優先權隨時間變化"
   browseExamples: "瀏覽範例..."
   openRecent: "最近開啟"
-  exportMenu: "匯出"
   exportYamlOutput: "匯出資料 (YAML)..."
   keyboardShortcuts: "鍵盤快捷鍵"
-  yamlSource: "YAML 原始碼"
   copyYaml: "複製 YAML"
   applySelected: "套用所選"
   visualGanttDiff: "甘特圖比較 (A 與 B)"

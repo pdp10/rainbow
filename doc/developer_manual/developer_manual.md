@@ -1,4 +1,4 @@
-# Rainbow 4.19.2 — Developer Manual & Architecture Guide
+# Rainbow 4.19.3 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.19.2**.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI / Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending **Rainbow 4.19.3**.
 
 ---
 
@@ -17,7 +17,7 @@ This manual documents Rainbow's build toolchain, strict 13-package acyclic archi
 - **Git** 2.x
 - **JDK 25+** (verified on OpenJDK 25)
 - **Bundled Maven Wrapper** (`./mvnw` / `mvnw.cmd` — resolves Apache Maven 3.9.16, JavaFX 27.0.1.1, SnakeYAML 2.7, JaCoCo 0.8.16, and JUnit 6.1.3 automatically)
-- **Python 3.9+** (optional, for running the zero-dependency `python/tests` suite and custom Python scheduling policies)
+- **Python 3.13+** (optional, for running the zero-dependency `python/tests` suite and custom Python scheduling policies)
 
 ---
 

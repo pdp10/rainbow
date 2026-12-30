@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Temps d'attente moyen
   blockedProcesses: Processus bloqués
   configurationFile: Fichier de configuration (*.yaml)
-  cpuUsage: Utilisation du CPU
   cpuUsagePercentage: Utilisation du CPU (%)
   deadlock: Impasse
   deadlockSimulationTerminated: Impasse. Simulation terminée
-  delay: Retardez (dixième des secondes)
   graphOfResourcesAssignment: Graphique de tâche de ressources
   graphOfRunningProcesses: Graphique des processus courants
-  hideStatistics: Cacher des statistiques
-  noQueue: Aucune file d'attente
   process: Processus
   processes: Processus
   readyQueue: File d'attente prête
   resource: Ressource
   resources: Ressources
   responseTime: Temps de réponse
-  showStatistics: Montrez les statistiques
   simulationAtInitialState: Simulation à l'état initial
   simulationCompleted: La simulation a accompli
   state: État
   statistics: Statistiques
-  statisticsOfProcesses: Statistiques des processus
-  statisticsOfTheSimulation: Statistiques de la simulation
   terminated: Terminé
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Terminé
   toActivateState: Pour activer
   about: 'Au sujet de '
-  configurationSummary: Sommaire de la configuration
   defaultLayout: Disposition de défaut
   exit: Sortie
   file: Fichier
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Déplacez-vous à l'état final
   moveToInitialStateTT: Déplacez-vous à l'état initial
   openConfigurationTT: Ouvrez le panneau de configuration pour commencer une nouvelle simulation
-  openHelpWindowTT: Ouvrez la fenêtre d'aide
   playAutomaticAdvancementTT: Commencez l'avancement automatique
   saveConfigurationTT: Sauver la configuration
   setDelaySimulationTT: Placez le retarder pour l'avancement automatique de la simulation
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Politique de tâche
   basePriority: Priorité de base
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Choisissez la politique d'établissement du programme
   executionTime: Temps d'exécution
   multiplicity: Multiplicité
   name: Nom
-  processName: Nom du processus
-  preemption: Préemption
   requestTime: Temps de demande
   schedulingPolicy: Politique d'établissement
-  timeSlice: Time slice
   dataInput: Data input
   accessesToResources: Accès aux ressources
   policies: Politiques
-  defaultName: Nom de défaut
   add: Ajoutez
   modify: Modifier
   remove: Enlevez
@@ -90,16 +76,11 @@ words:
   processParameters: Paramètres de processus
   resourceParameters: Paramètres de ressource
   preemptive: Preemptive
-  ICPP: ICCP
   accessParameters: Accédez aux paramètres
   quantum: Quantum
   requestDuration: Durée de demande
-  addNewRowTT: Ajoutez la nouvelle rangée
-  removeSelectedRowTT: Enlevez la rangée choisie
-  modifySelectedRowTT: Modifiez la rangée choisie
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Seulement pour des politiques d'établissement du programme de répartition du temps
-  ER000: Error000 - Dossier de configuration de Rainbow non trouvé ou non corrompu.\nInizialize Configuration de défaut
   ER001: Error001 - Le dossier ouvert a corrompu
   ER002: Error002 - Dossier non sauvé
   ER003: Error003 - Durée de simulation plus grands que 15000 coutils
@@ -113,10 +94,8 @@ words:
   maximumLayout: Disposition maximum
   ER010: Error010 - Accès incompatible. Voyez la table
   error: Erreur
-  exportMD: Exportation (md)
   exportYAML: Exportation (yaml)
   themes: Thème
-  lafTT: Vous devoir né à nouveau à valoir ça sembler et toucher
   zoom: 'Zoom :'
   attributedHeld: Attribué (Détenu)
   requestBlocked: Demandé (Bloqué)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variante
   coreLanes: Par cœur
   processLanes: Par processus
-  deadlinesOverlay: Échéances & Attente
   systemTheme: Système
   lightTheme: Clair
   darkTheme: Sombre
   colorblindPalette: Palette daltoniens
-  exportCsv: Exporter statistiques (csv)
   exportGanttPng: "Enregistrer la capture de l'espace de travail (png)"
   yamlEditor: YAML
   applyYaml: Appliquer YAML
-  dragDropHint: Déposer un fichier .yaml pour charger
   chooseLanguage: Choisir la langue...
   stepLabel: 'Pas :'
-  randomLabel: Aléatoire
   statusInitial: Initial
   statusRunning: En cours
   statusCompleted: Terminé
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Priorité Active dans le Temps"
   browseExamples: "Parcourir les Exemples..."
   openRecent: "Ouvrir Récents"
-  exportMenu: "Exporter"
   exportYamlOutput: "Exporter les Données (YAML)..."
   keyboardShortcuts: "Raccourcis Clavier"
-  yamlSource: "Source YAML"
   copyYaml: "Copier YAML"
   applySelected: "Appliquer la Sélection"
   visualGanttDiff: "Diff Gantt Visuel (A vs. B)"

@@ -6,28 +6,21 @@ words:
   averageWaitingTime: '[ويت تيم] معدّلة'
   blockedProcesses: يسدّ عمليات
   configurationFile: ملف التشكيل (*.yaml)
-  cpuUsage: '[كبو] إستعمال'
   cpuUsagePercentage: '[كبو] إستعمال(%)'
   deadlock: أزمة
   deadlockSimulationTerminated: أزمة. محاكاة ينهى
-  delay: يؤخّر (عاشرة من ثانية)
   graphOfResourcesAssignment: رسم التنازل الموردات
   graphOfRunningProcesses: رسم من عمليات جارية
-  hideStatistics: جلد إحصائيّة
-  noQueue: ما من رتل
   process: عملية
   processes: عمليات
   readyQueue: '[ردي قويو]'
   resource: موردة
   resources: موردات
   responseTime: '[رسبونس تيم]'
-  showStatistics: أبديت إحصائيّة
   simulationAtInitialState: محاكاة في ال [إينيتيل ستت]
   simulationCompleted: محاكاة يتمّ
   state: دولة
   statistics: إحصائيّة
-  statisticsOfProcesses: إحصائيّة العمليات
-  statisticsOfTheSimulation: إحصائيّة من المحاكاة
   terminated: ينهي
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: ينهي
   toActivateState: أن ينشّط
   about: حول
-  configurationSummary: خلاصة من التشكيل
   defaultLayout: تقصير تصميم
   exit: مخرجة
   file: مبرد
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: تحرّكت إلى الدولة نهائيّة
   moveToInitialStateTT: تحرّكت إلى ال [إينيتيل ستت]
   openConfigurationTT: فتحت التشكيل لوح أن يبدأ محاكاة جديدة
-  openHelpWindowTT: فتحت ال [هلب ويندوو]
   playAutomaticAdvancementTT: لعبت التقدم آليّة
   saveConfigurationTT: باستثناء التشكيل
   setDelaySimulationTT: ثبتت ال يؤخّر للتقدم آليّة من المحاكاة
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: تنازل سياسة
   basePriority: أولوية حقيرة
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: اخترت ال يبرمج سياسة
   executionTime: '[إإكسكأيشن تيم]'
   multiplicity: تعدد
   name: اسم
-  processName: اسم من العملية
-  preemption: حقّ شفعة
   requestTime: طلب وقت
   schedulingPolicy: '[سكهدولينغ] سياسة'
-  timeSlice: Time slice
   dataInput: '[دتا ينبوت]'
   accessesToResources: منفذات إلى موردات
   policies: سياسات
-  defaultName: تقصير اسم
   add: أضفت
   modify: عدّلت
   remove: أزلت
@@ -90,16 +76,11 @@ words:
   processParameters: معلمات العمليات
   resourceParameters: معلمات الموردات
   preemptive: وقائيّة
-  ICPP: ICPP
   accessParameters: معلمات المنفذات
   quantum: '[قونتثم]'
   requestDuration: مدة الطلب
-  addNewRowTT: أضفت صف جديدة
-  removeSelectedRowTT: أزلت ال ينتقى صف
-  modifySelectedRowTT: عدّلت ال ينتقى صف
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: فقط لالتزامن يبرمج سياسات
-  ER000: Error000 - قوس قزح تشكيل مبرد لا يؤسّس أو يفسد. وقعت تقصير تشكيل
   ER001: Error001 - يفتح مبرد يفسد
   ER002: Error002 - مبرد لا ينقذ
   ER003: Error003 - المدة من المحاكاة [غرت ثن] 15000 تكتكة
@@ -113,10 +94,8 @@ words:
   maximumLayout: تصميم قصوى
   ER010: Error010 - منفذة متعارضة. رأيت الطاولة
   error: خطأ
-  exportMD: (md) تصدير
   exportYAML: (yaml) تصدير
   themes: مواضيع
-  lafTT: أنت ينبغي [ربووت] أن يطبّق هذا نظرة وشعرت
   zoom: 'التكبير:'
   attributedHeld: مخصص (محتجز)
   requestBlocked: مطلوب (محجوب)
@@ -153,19 +132,15 @@ words:
   variantLabel: المتغير
   coreLanes: حسب النواة
   processLanes: حسب العملية
-  deadlinesOverlay: المواعيد والانتظار
   systemTheme: النظام
   lightTheme: فاتح
   darkTheme: داكن
   colorblindPalette: لوحة ألوان ميسرة
-  exportCsv: تصدير الإحصاءات (csv)
   exportGanttPng: "حفظ لقطة مساحة العمل (png)"
   yamlEditor: YAML
   applyYaml: تطبيق YAML
-  dragDropHint: أسقط ملف .yaml للتحميل
   chooseLanguage: اختر اللغة...
   stepLabel: 'الخطوة:'
-  randomLabel: عشوائي
   statusInitial: البداية
   statusRunning: قيد التشغيل
   statusCompleted: مكتمل
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "الأولوية النشطة عبر الزمن"
   browseExamples: "تصفح الأمثلة..."
   openRecent: "فتح الملفات الأخيرة"
-  exportMenu: "تصدير"
   exportYamlOutput: "تصدير البيانات (YAML)..."
   keyboardShortcuts: "اختصارات لوحة المفاتيح"
-  yamlSource: "مصدر YAML"
   copyYaml: "نسخ YAML"
   applySelected: "تطبيق المحدد"
   visualGanttDiff: "مقارنة مخطط جانت (A و B)"

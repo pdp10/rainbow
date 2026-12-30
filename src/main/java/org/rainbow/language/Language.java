@@ -243,28 +243,21 @@ public final class Language {
 		words.put("averageWaitingTime", "Average waiting time");
 		words.put("blockedProcesses", "Queue");
 		words.put("configurationFile", "Configuration file (*.yaml, *.yml)");
-		words.put("cpuUsage", "CPU Usage");
 		words.put("cpuUsagePercentage", "CPU Usage (%)");
 		words.put("deadlock", "Deadlock");
 		words.put("deadlockSimulationTerminated", "Deadlock. Simulation terminated");
-		words.put("delay", "Delay (tenth of seconds)");
 		words.put("graphOfResourcesAssignment", "Resource assignment");
 		words.put("graphOfRunningProcesses", "Execution timeline");
-		words.put("hideStatistics", "Hide statistics");
-		words.put("noQueue", "No queue");
 		words.put("process", "Process");
 		words.put("processes", "Processes");
 		words.put("readyQueue", "Ready queue");
 		words.put("resource", "Resource");
 		words.put("resources", "Resources");
 		words.put("responseTime", "Response time");
-		words.put("showStatistics", "Show statistics");
 		words.put("simulationAtInitialState", "Simulation at the initial state");
 		words.put("simulationCompleted", "Simulation completed");
 		words.put("state", "State");
 		words.put("statistics", "Statistics");
-		words.put("statisticsOfProcesses", "Process statistics");
-		words.put("statisticsOfTheSimulation", "Simulation statistics");
 		words.put("terminated", "Terminated");
 		words.put("throughput", "Throughput");
 		words.put("turnAround", "Turn around");
@@ -277,7 +270,6 @@ public final class Language {
 		words.put("toActivateState", "About to be active");
 
 		words.put("about", "About ");
-		words.put("configurationSummary", "Configuration summary");
 		words.put("defaultLayout", "Default layout");
 		words.put("maximumLayout", "Maximum layout");
 		words.put("exit", "Exit");
@@ -289,7 +281,6 @@ public final class Language {
 		words.put("save", "Save");
 		words.put("simulation", "Simulation");
 		words.put("views", "Views");
-		words.put("exportMD", "Export (md)");
 		words.put("exportYAML", "Export (yaml)");
 		words.put("themes", "Themes");
 
@@ -300,12 +291,10 @@ public final class Language {
 		words.put("moveToFinalStateTT", "Move to the final state");
 		words.put("moveToInitialStateTT", "Move to the initial state");
 		words.put("openConfigurationTT", "Open the configuration panel to start a new simulation");
-		words.put("openHelpWindowTT", "Open the help window");
 		words.put("playAutomaticAdvancementTT", "Play automatic simulation");
 		words.put("saveConfigurationTT", "Save the configuration");
 		words.put("setDelaySimulationTT", "Set the step size for simulation advancement");
 		words.put("stopAutomaticAdvancementTT", "Pause automatic simulation");
-		words.put("lafTT", "Theme applied immediately");
 
 		words.put("abort", "Abort");
 		words.put("no", "No");
@@ -317,19 +306,14 @@ public final class Language {
 		words.put("assignmentPolicy", "Assignment policy");
 		words.put("basePriority", "Base priority");
 		words.put("ceilingPriority", "Ceiling priority");
-		words.put("chooseTheSchedulingPolicy", "Choose the scheduling policy");
 		words.put("executionTime", "Execution time");
 		words.put("multiplicity", "Multiplicity");
 		words.put("name", "Name");
-		words.put("processName", "Process name");
-		words.put("preemption", "Preemption");
 		words.put("requestTime", "Request time");
 		words.put("schedulingPolicy", "Scheduling policy");
-		words.put("timeSlice", "Time slice");
 		words.put("dataInput", "Data input");
 		words.put("accessesToResources", "Resource usage");
 		words.put("policies", "Policies");
-		words.put("defaultName", "Default name");
 		words.put("add", "Add");
 		words.put("modify", "Modify");
 		words.put("remove", "Remove");
@@ -337,18 +321,13 @@ public final class Language {
 		words.put("processParameters", "Process parameters");
 		words.put("resourceParameters", "Resource parameters");
 		words.put("preemptive", "Preemptive");
-		words.put("ICPP", "ICPP");
 		words.put("accessParameters", "Resource usage parameters");
 		words.put("quantum", "Quantum");
 		words.put("requestDuration", "Request duration");
 
-		words.put("addNewRowTT", "Add new row");
-		words.put("removeSelectedRowTT", "Remove the selected row");
-		words.put("modifySelectedRowTT", "Modify the selected row");
 		words.put("ICPPTT", "Immediate Ceiling Priority Protocol");
 		words.put("onlyForTimeSharingPoliciesTT", "Only for time sharing scheduling policies");
 
-		words.put("ER000", "Error000 - Rainbow configuration file not found or corrupted.\nInitialize default configuration");
 		words.put("ER001", "Error001 - Opened file corrupted");
 		words.put("ER002", "Error002 - File not saved");
 		words.put("ER003", "Error003 - Simulation duration greater than 15000 ticks");
@@ -399,19 +378,15 @@ public final class Language {
 		words.put("variantLabel", "Variant");
 		words.put("coreLanes", "By Core");
 		words.put("processLanes", "By Process");
-		words.put("deadlinesOverlay", "Deadlines & Wait");
 		words.put("systemTheme", "System");
 		words.put("lightTheme", "Light");
 		words.put("darkTheme", "Dark");
 		words.put("colorblindPalette", "Colorblind-Safe Palette");
-		words.put("exportCsv", "Export Statistics (csv)");
 		words.put("exportGanttPng", "Save Workspace Screenshot (png)");
 		words.put("yamlEditor", "YAML");
 		words.put("applyYaml", "Apply YAML");
-		words.put("dragDropHint", "Drop .yaml configuration file to load");
 		words.put("chooseLanguage", "Select Language...");
 		words.put("stepLabel", "Step:");
-		words.put("randomLabel", "Random");
 		words.put("statusInitial", "Initial");
 		words.put("statusRunning", "Running");
 		words.put("statusCompleted", "Completed");
@@ -436,10 +411,8 @@ public final class Language {
 		words.put("priorityChartTitle", "Active Priority Over Time");
 		words.put("browseExamples", "Browse Examples...");
 		words.put("openRecent", "Open Recent");
-		words.put("exportMenu", "Export");
 		words.put("exportYamlOutput", "Export Simulation Data (YAML)...");
 		words.put("keyboardShortcuts", "Keyboard Shortcuts");
-		words.put("yamlSource", "YAML Source");
 		words.put("copyYaml", "Copy YAML");
 		words.put("applySelected", "Apply Selected");
 		words.put("visualGanttDiff", "Visual Gantt Diff (A vs. B)");
@@ -474,9 +447,6 @@ public final class Language {
 	/** Returns localized {@code configurationFile} label.
 	 * @return localized text */
 	public static String getConfigurationFile() { return word("configurationFile"); }
-	/** Returns localized {@code cpuUsage} label.
-	 * @return localized text */
-	public static String getCpuUsage() { return word("cpuUsage"); }
 	/** Returns localized {@code cpuUsagePercentage} label.
 	 * @return localized text */
 	public static String getCpuUsagePercentage() { return word("cpuUsagePercentage"); }
@@ -486,21 +456,12 @@ public final class Language {
 	/** Returns localized {@code deadlockSimulationTerminated} message.
 	 * @return localized text */
 	public static String getDeadlockSimulationTerminated() { return word("deadlockSimulationTerminated"); }
-	/** Returns localized {@code delay} label.
-	 * @return localized text */
-	public static String getDelay() { return word("delay"); }
 	/** Returns localized {@code graphOfResourcesAssignment} title.
 	 * @return localized text */
 	public static String getGraphOfResourcesAssignment() { return word("graphOfResourcesAssignment"); }
 	/** Returns localized {@code graphOfRunningProcesses} title.
 	 * @return localized text */
 	public static String getGraphOfRunningProcesses() { return word("graphOfRunningProcesses"); }
-	/** Returns localized {@code hideStatistics} label.
-	 * @return localized text */
-	public static String getHideStatistics() { return word("hideStatistics"); }
-	/** Returns localized {@code noQueue} label.
-	 * @return localized text */
-	public static String getNoQueue() { return word("noQueue"); }
 	/** Returns localized {@code process} label.
 	 * @return localized text */
 	public static String getProcess() { return word("process"); }
@@ -519,9 +480,6 @@ public final class Language {
 	/** Returns localized {@code responseTime} label.
 	 * @return localized text */
 	public static String getResponseTime() { return word("responseTime"); }
-	/** Returns localized {@code showStatistics} label.
-	 * @return localized text */
-	public static String getShowStatistics() { return word("showStatistics"); }
 	/** Returns localized {@code simulationAtInitialState} message.
 	 * @return localized text */
 	public static String getSimulationAtInitialState() { return word("simulationAtInitialState"); }
@@ -534,12 +492,6 @@ public final class Language {
 	/** Returns localized {@code statistics} label.
 	 * @return localized text */
 	public static String getStatistics() { return word("statistics"); }
-	/** Returns localized {@code statisticsOfProcesses} label.
-	 * @return localized text */
-	public static String getStatisticsOfProcesses() { return word("statisticsOfProcesses"); }
-	/** Returns localized {@code statisticsOfTheSimulation} label.
-	 * @return localized text */
-	public static String getStatisticsOfTheSimulation() { return word("statisticsOfTheSimulation"); }
 	/** Returns localized {@code terminated} label.
 	 * @return localized text */
 	public static String getTerminated() { return word("terminated"); }
@@ -570,9 +522,6 @@ public final class Language {
 	/** Returns localized About prefix label.
 	 * @return localized text */
 	public static String getAbout() { return word("about"); }
-	/** Returns localized {@code configurationSummary} label.
-	 * @return localized text */
-	public static String getConfigurationSummary() { return word("configurationSummary"); }
 	/** Returns localized {@code defaultLayout} label.
 	 * @return localized text */
 	public static String getDefaultLayout() { return word("defaultLayout"); }
@@ -588,9 +537,6 @@ public final class Language {
 	/** Returns localized {@code file} label.
 	 * @return localized text */
 	public static String getFile() { return word("file"); }
-	/** Returns localized {@code exportMD} label.
-	 * @return localized text */
-	public static String getExportMarkdown() { return word("exportMD"); }
 	/** Returns localized {@code exportYAML} label.
 	 * @return localized text */
 	public static String getExportYAML() { return word("exportYAML"); }
@@ -636,9 +582,6 @@ public final class Language {
 	/** Returns localized tooltip for opening a configuration file.
 	 * @return localized text */
 	public static String getOpenConfigurationTT() { return word("openConfigurationTT"); }
-	/** Returns localized tooltip for opening help.
-	 * @return localized text */
-	public static String getOpenHelpWindowTT() { return word("openHelpWindowTT"); }
 	/** Returns localized tooltip for starting playback.
 	 * @return localized text */
 	public static String getPlayAutomaticAdvancementTT() { return word("playAutomaticAdvancementTT"); }
@@ -678,9 +621,6 @@ public final class Language {
 	/** Returns localized {@code ceilingPriority} label.
 	 * @return localized text */
 	public static String getCeilingPriority() { return word("ceilingPriority"); }
-	/** Returns localized {@code chooseTheSchedulingPolicy} label.
-	 * @return localized text */
-	public static String getChooseTheSchedulingPolicy() { return word("chooseTheSchedulingPolicy"); }
 	/** Returns localized {@code executionTime} label.
 	 * @return localized text */
 	public static String getExecutionTime() { return word("executionTime"); }
@@ -690,21 +630,12 @@ public final class Language {
 	/** Returns localized {@code name} label.
 	 * @return localized text */
 	public static String getName() { return word("name"); }
-	/** Returns localized {@code processName} label.
-	 * @return localized text */
-	public static String getProcessName() { return word("processName"); }
-	/** Returns localized {@code preemption} label.
-	 * @return localized text */
-	public static String getPreemption() { return word("preemption"); }
 	/** Returns localized {@code requestTime} label.
 	 * @return localized text */
 	public static String getRequestTime() { return word("requestTime"); }
 	/** Returns localized {@code schedulingPolicy} label.
 	 * @return localized text */
 	public static String getSchedulingPolicy() { return word("schedulingPolicy"); }
-	/** Returns localized {@code timeSlice} label.
-	 * @return localized text */
-	public static String getTimeSlice() { return word("timeSlice"); }
 	/** Returns localized {@code dataInput} label.
 	 * @return localized text */
 	public static String getDataInput() { return word("dataInput"); }
@@ -714,9 +645,6 @@ public final class Language {
 	/** Returns localized {@code policies} label.
 	 * @return localized text */
 	public static String getPolicies() { return word("policies"); }
-	/** Returns localized {@code defaultName} label.
-	 * @return localized text */
-	public static String getDefaultName() { return word("defaultName"); }
 	/** Returns localized {@code add} label.
 	 * @return localized text */
 	public static String getAdd() { return word("add"); }
@@ -738,18 +666,12 @@ public final class Language {
 	/** Returns localized {@code preemptive} label.
 	 * @return localized text */
 	public static String getPreemptive() { return word("preemptive"); }
-	/** Returns localized {@code ICPP} label.
-	 * @return localized text */
-	public static String getICPP() { return word("ICPP"); }
 	/** Returns localized {@code accessParameters} label.
 	 * @return localized text */
 	public static String getAccessParameters() { return word("accessParameters"); }
 	/** Returns localized {@code quantum} label.
 	 * @return localized text */
 	public static String getQuantum() { return word("quantum"); }
-	/** Returns localized error {@code ER000}.
-	 * @return localized text */
-	public static String getER000() { return word("ER000"); }
 	/** Returns localized error {@code ER001}.
 	 * @return localized text */
 	public static String getER001() { return word("ER001"); }
@@ -786,27 +708,15 @@ public final class Language {
 	/** Returns localized {@code language} label.
 	 * @return localized text */
 	public static String getLanguage() { return word("language"); }
-	/** Returns localized tooltip for adding a table row.
-	 * @return localized text */
-	public static String getAddNewRowTT() { return word("addNewRowTT"); }
 	/** Returns localized ICPP tooltip.
 	 * @return localized text */
 	public static String getICPPTT() { return word("ICPPTT"); }
-	/** Returns localized tooltip for modifying selected row.
-	 * @return localized text */
-	public static String getModifySelectedRowTT() { return word("modifySelectedRowTT"); }
 	/** Returns localized tooltip noting quantum applies only to time-sharing policies.
 	 * @return localized text */
 	public static String getOnlyForTimeSharingPoliciesTT() { return word("onlyForTimeSharingPoliciesTT"); }
-	/** Returns localized tooltip for removing selected row.
-	 * @return localized text */
-	public static String getRemoveSelectedRowTT() { return word("removeSelectedRowTT"); }
 	/** Returns localized {@code requestDuration} label.
 	 * @return localized text */
 	public static String getRequestDuration() { return word("requestDuration"); }
-	/** Returns localized theme/look-and-feel tooltip.
-	 * @return localized text */
-	public static String getLookAndFeelTT() { return word("lafTT"); }
 	/** Returns localized zoom control label.
 	 * @return localized text */
 	public static String getZoom() { return word("zoom"); }
@@ -921,9 +831,6 @@ public final class Language {
 	/** Returns localized Gantt per-process view mode label.
 	 * @return localized text */
 	public static String getProcessLanes() { return word("processLanes"); }
-	/** Returns localized Gantt deadline &amp; wait overlay toggle label.
-	 * @return localized text */
-	public static String getDeadlinesOverlay() { return word("deadlinesOverlay"); }
 	/** Returns localized OS-following system theme label.
 	 * @return localized text */
 	public static String getSystemTheme() { return word("systemTheme"); }
@@ -936,9 +843,6 @@ public final class Language {
 	/** Returns localized colorblind-safe palette toggle label.
 	 * @return localized text */
 	public static String getColorblindPalette() { return word("colorblindPalette"); }
-	/** Returns localized statistics CSV export menu label.
-	 * @return localized text */
-	public static String getExportCsv() { return word("exportCsv"); }
 	/** Returns localized Gantt PNG snapshot menu label.
 	 * @return localized text */
 	public static String getExportGanttPng() { return word("exportGanttPng"); }
@@ -948,18 +852,12 @@ public final class Language {
 	/** Returns localized Apply YAML button label.
 	 * @return localized text */
 	public static String getApplyYaml() { return word("applyYaml"); }
-	/** Returns localized YAML drag-and-drop prompt label.
-	 * @return localized text */
-	public static String getDragDropHint() { return word("dragDropHint"); }
 	/** Returns localized language picker menu item and dialog label.
 	 * @return localized text */
 	public static String getChooseLanguage() { return word("chooseLanguage"); }
 	/** Returns localized step-count label.
 	 * @return localized text */
 	public static String getStepLabel() { return word("stepLabel"); }
-	/** Returns localized random configuration menu item label.
-	 * @return localized text */
-	public static String getRandomLabel() { return word("randomLabel"); }
 	/** Returns localized initial status badge text.
 	 * @return localized text */
 	public static String getStatusInitial() { return word("statusInitial"); }
@@ -1032,18 +930,12 @@ public final class Language {
 	/** Returns localized Open Recent submenu label.
 	 * @return localized text */
 	public static String getOpenRecent() { return word("openRecent"); }
-	/** Returns localized Export submenu label.
-	 * @return localized text */
-	public static String getExportMenu() { return word("exportMenu"); }
 	/** Returns localized full YAML simulation output export label.
 	 * @return localized text */
 	public static String getExportYamlOutput() { return word("exportYamlOutput"); }
 	/** Returns localized Keyboard Shortcuts menu and dialog title.
 	 * @return localized text */
 	public static String getKeyboardShortcuts() { return word("keyboardShortcuts"); }
-	/** Returns localized YAML Source tab label.
-	 * @return localized text */
-	public static String getYamlSource() { return word("yamlSource"); }
 	/** Returns localized Copy YAML button label.
 	 * @return localized text */
 	public static String getCopyYaml() { return word("copyYaml"); }

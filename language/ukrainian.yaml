@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Середній час очікування
   blockedProcesses: Заблоковані процеси
   configurationFile: Файл конфігурації(*.yaml)
-  cpuUsage: Використання центрального процесора
   cpuUsagePercentage: Використання центрального процесора (%)
   deadlock: Взаємне блокування (deadlock)
   deadlockSimulationTerminated: Взаємне блокування. Моделювання завершено
-  delay: Час затримки (десяті секунди)
   graphOfResourcesAssignment: Графік розподілу ресурсів
   graphOfRunningProcesses: Графік поточних процесів
-  hideStatistics: Сховати статистичні дані
-  noQueue: Черга відсутня
   process: Процес
   processes: Процеси
   readyQueue: Черга готових процесів
   resource: Ресурс
   resources: Ресурси
   responseTime: Час відгуку
-  showStatistics: Показати статистику
   simulationAtInitialState: Моделювання в початковому стані
   simulationCompleted: Моделювання завершено
   state: Стан
   statistics: Статистика
-  statisticsOfProcesses: Статистика процесів
-  statisticsOfTheSimulation: Статистика моделювання
   terminated: Завершені
   throughput: Пропускна здатність
   turnAround: Час циклу обробки
@@ -38,7 +31,6 @@ words:
   terminatedState: Завершений
   toActivateState: До запуску
   about: 'Про програму '
-  configurationSummary: Опис конфігурації
   defaultLayout: Вигляд за умовчанням
   exit: Вихід
   file: Файл
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Перейти до кінцевого стану
   moveToInitialStateTT: Перейти до початкового стану
   openConfigurationTT: Відкрити панель конфігурації для запуску нового сеансу моделювання
-  openHelpWindowTT: Відкрити вікно довідки
   playAutomaticAdvancementTT: Запустити автоматичне відтворення
   saveConfigurationTT: Зберегти конфігурацію
   setDelaySimulationTT: Встановити затримку для автоматичного відтворення сеансу моделювання
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Політика розподілу
   basePriority: Базовий пріоритет
   ceilingPriority: Граничний пріоритет
-  chooseTheSchedulingPolicy: Вибрати політику планування
   executionTime: Час виконання
   multiplicity: Численність
   name: Ім’я
-  processName: Ім’я процесу
-  preemption: Пріоритетне переривання
   requestTime: Час запиту
   schedulingPolicy: Політика планування
-  timeSlice: Квант часу
   dataInput: Введення даних
   accessesToResources: Доступ до ресурсів
   policies: Політика
-  defaultName: Ім’я за умовчанням
   add: Додати
   modify: Змінити
   remove: Вилучити
@@ -90,16 +76,11 @@ words:
   processParameters: Параметри процесів
   resourceParameters: Параметри ресурсів
   preemptive: Пріоритетний
-  ICPP: ICCP
   accessParameters: Параметри доступу
   quantum: Квант
   requestDuration: Тривалість запиту
-  addNewRowTT: Додати новий рядок
-  removeSelectedRowTT: Вилучити вибраний рядок
-  modifySelectedRowTT: Змінити вибраний рядок
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Тільки для політик планування з розподілом часу
-  ER000: Error000 - Файл конфігурації Rainbow відсутній або зіпсований.\nВстановлена конфігурація за умовчанням
   ER001: Error001 - Відкрито зіпсований файл
   ER002: Error002 - Файл не збережений
   ER003: Error003 - Тривалість моделювання перевищує 15000 тактів
@@ -113,10 +94,8 @@ words:
   maximumLayout: Максимальний план
   ER010: Error010 - Несовместимый доступ. См. таблицу
   error: блуд
-  exportMD: Экспорт (md)
   exportYAML: Экспорт (yaml)
   themes: Тема
-  lafTT: Ви повинні reboot щоб застосувати цей погляд та відчуваєте
   zoom: 'Масштаб:'
   attributedHeld: Призначено (Утримується)
   requestBlocked: Запитано (Заблоковано)
@@ -153,19 +132,15 @@ words:
   variantLabel: Варіант
   coreLanes: За ядрами
   processLanes: За процесами
-  deadlinesOverlay: Дедлайни й очікування
   systemTheme: Система
   lightTheme: Світла
   darkTheme: Темна
   colorblindPalette: Палітра для дальтоніків
-  exportCsv: Експорт статистики (csv)
   exportGanttPng: "Зберегти знімок робочої області (png)"
   yamlEditor: YAML
   applyYaml: Застосувати YAML
-  dragDropHint: Перетягніть файл .yaml для завантаження
   chooseLanguage: Вибрати мову...
   stepLabel: 'Крок:'
-  randomLabel: Випадково
   statusInitial: Початок
   statusRunning: Виконується
   statusCompleted: Завершено
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Активний Пріоритет у Часі"
   browseExamples: "Огляд Прикладів..."
   openRecent: "Нещодавні Файли"
-  exportMenu: "Експорт"
   exportYamlOutput: "Експорт Даних (YAML)..."
   keyboardShortcuts: "Гарячі Клавіші"
-  yamlSource: "Вихідний YAML"
   copyYaml: "Копіювати YAML"
   applySelected: "Застосувати Вибране"
   visualGanttDiff: "Порівняння Ганта (A та B)"

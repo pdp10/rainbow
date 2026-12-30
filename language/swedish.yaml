@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Medel väntar tid
   blockedProcesses: Blocked processer
   configurationFile: Inställning fil (*.yaml)
-  cpuUsage: 'CPU Användande '
   cpuUsagePercentage: CPU Användande (%)
   deadlock: Baklås
   deadlockSimulationTerminated: Baklås. Simulation avslutat
-  delay: Försena (tionde av sekunder)
   graphOfResourcesAssignment: Graf av uppdrag av resurser
   graphOfRunningProcesses: Graf av går processer
-  hideStatistics: Gömma statistik
-  noQueue: Inga köa
   process: Processe
   processes: Processer
   readyQueue: Klar köa
   resource: Resurs
   resources: Resurser
   responseTime: Gensvar tid
-  showStatistics: Visa statistik
   simulationAtInitialState: Simulation vid den inledande stat
   simulationCompleted: Simulation färdig
   state: Stat
   statistics: Statistik
-  statisticsOfProcesses: Statistik av processer
-  statisticsOfTheSimulation: Statistik av den simulation
   terminated: Avslutat
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Avslutat
   toActivateState: Till aktivera
   about: Om
-  configurationSummary: Summering av den inställning
   defaultLayout: Default layout
   exit: Gå ur
   file: Fil
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Flytta till den slutlig stat
   moveToInitialStateTT: Flytta till den inledande stat
   openConfigurationTT: Öppna den inställning ruta till starta en ny simulation
-  openHelpWindowTT: Öppna den hjälp fönster
   playAutomaticAdvancementTT: Spela den automatisk befordran
   saveConfigurationTT: Spara den inställning
   setDelaySimulationTT: Sätta den försena för den automatisk befordran av den simulation
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Uppdrag politik
   basePriority: Bas prioritet
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Välj den scheduling politik
   executionTime: Verkställande tid
   multiplicity: Mångfald
   name: Namn
-  processName: Namn av den behandla
-  preemption: Preemption
   requestTime: Begäran tid
   schedulingPolicy: Scheduling politik
-  timeSlice: Time slice
   dataInput: 'Information inmatning '
   accessesToResources: Accesses till resurser
   policies: Politik
-  defaultName: Huvudsaklig namn
   add: Lägga till
   modify: Modifiera
   remove: Ta bort
@@ -90,16 +76,11 @@ words:
   processParameters: Parametrar av processer
   resourceParameters: Parametrar av resurser
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Parametrar av accesses
   quantum: Mängd
   requestDuration: Varaktighet av begäran
-  addNewRowTT: Lägga till ny rad
-  removeSelectedRowTT: Ta bort den vald rad
-  modifySelectedRowTT: Modifiera den vald rad
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Bara för tid delande scheduling taktik
-  ER000: Error000 - Regnbåge inställning fil inte funnen eller skadade. Initialisera huvudsaklig inställning
   ER001: Error001 - Öppnad fil skadade
   ER002: Error002 - Fil inte sparad
   ER003: Error003 - Den varaktighet av den simulation är bättre än 15000 ticks
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Inkompatibel tillträde. Se borden
   error: Felaktighet
-  exportMD: Exportera (md)
   exportYAML: Exportera (yaml)
   themes: Dem
-  lafTT: Du måste pånyttfödd till applicera den här utseende och känna
   zoom: 'Zoom:'
   attributedHeld: Tilldelad (Hållen)
   requestBlocked: Begärd (Blockerad)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variant
   coreLanes: Per kärna
   processLanes: Per process
-  deadlinesOverlay: Deadlines & Väntan
   systemTheme: System
   lightTheme: Ljus
   darkTheme: Mörk
   colorblindPalette: Färgblindanpassad palett
-  exportCsv: Exportera statistik (csv)
   exportGanttPng: "Spara arbetsyte-skärmdump (png)"
   yamlEditor: YAML
   applyYaml: Använd YAML
-  dragDropHint: Släpp .yaml-fil för att ladda
   chooseLanguage: Välj språk...
   stepLabel: 'Steg:'
-  randomLabel: Slumpmässig
   statusInitial: Start
   statusRunning: Kör
   statusCompleted: Slutförd
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Aktiv Prioritet över Tid"
   browseExamples: "Bläddra bland Exempel..."
   openRecent: "Öppna Senaste"
-  exportMenu: "Exportera"
   exportYamlOutput: "Exportera Data (YAML)..."
   keyboardShortcuts: "Kortkommandon"
-  yamlSource: "YAML-källa"
   copyYaml: "Kopiera YAML"
   applySelected: "Tillämpa Vald"
   visualGanttDiff: "Visuell Gantt-jämförelse (A vs. B)"

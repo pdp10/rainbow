@@ -221,7 +221,7 @@ class ConfigurationAndValidationTest {
 	}
 
 	@Test
-	void languageLoadsAll24TranslationsAndFallsBackGracefully() {
+	void languageLoadsAll27TranslationsAndFallsBackGracefully() {
 		Language.LanguageItem[] languages = Language.getLanguages();
 		assertEquals(27, languages.length);
 
@@ -246,8 +246,10 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getOpenExample().isEmpty());
 			assertNotNull(Language.getConfigurationFile());
 			assertFalse(Language.getConfigurationFile().isEmpty());
-			assertNotNull(Language.getExportMarkdown());
-			assertFalse(Language.getExportMarkdown().isEmpty());
+			assertNotNull(Language.getExportYamlOutput());
+			assertFalse(Language.getExportYamlOutput().isEmpty());
+			assertNotNull(Language.getExportMarkdownShort());
+			assertFalse(Language.getExportMarkdownShort().isEmpty());
 			assertNotNull(Language.getUserManual());
 			assertFalse(Language.getUserManual().isEmpty());
 			assertNotNull(Language.getTicksUnit());
@@ -258,8 +260,8 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getSystemTheme().isEmpty());
 			assertNotNull(Language.getColorblindPalette());
 			assertFalse(Language.getColorblindPalette().isEmpty());
-			assertNotNull(Language.getExportCsv());
-			assertFalse(Language.getExportCsv().isEmpty());
+			assertNotNull(Language.getExportCsvShort());
+			assertFalse(Language.getExportCsvShort().isEmpty());
 			assertNotNull(Language.getExportGanttPng());
 			assertFalse(Language.getExportGanttPng().isEmpty());
 			assertNotNull(Language.getYamlEditor());

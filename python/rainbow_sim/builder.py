@@ -1,12 +1,13 @@
 """Fluent scenario builder & workload generators producing schema-valid Rainbow v2.0 YAML."""
 
-from __future__ import annotations
-
 import json
 import os
 import random
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Self
+
+type PathInput = str | os.PathLike[str]
 
 
 def _dump_yaml(doc: dict[str, Any]) -> str:
@@ -67,7 +68,7 @@ class ScenarioBuilder:
         period: int | None = None,
         runtime: int | None = None,
         cpu_affinity: Sequence[int] | None = None,
-    ) -> "ScenarioBuilder":
+    ) -> Self:
         """Append a process to the scenario."""
         proc: dict[str, Any] = {
             "name": name,
@@ -95,7 +96,7 @@ class ScenarioBuilder:
         preemptive: bool = False,
         multiplicity: int = 1,
         ceiling_priority: int = 10,
-    ) -> "ScenarioBuilder":
+    ) -> Self:
         """Append a preemptive or non-preemptive shared resource."""
         res: dict[str, Any] = {
             "name": name,
@@ -115,7 +116,7 @@ class ScenarioBuilder:
         request_duration: int,
         *,
         mode: str = "WRITE",
-    ) -> "ScenarioBuilder":
+    ) -> Self:
         """Append a resource access request for an existing process and resource."""
         acc: dict[str, Any] = {
             "processName": process_name,
@@ -157,7 +158,7 @@ class ScenarioBuilder:
         doc["accesses"] = list(self._accesses)
         return doc
 
-    def save_yaml(self, path: str | os.PathLike[str]) -> Path:
+    def save_yaml(self, path: PathInput) -> Path:
         """Write this scenario as a Rainbow v2.0 YAML file directly openable in the Rainbow GUI."""
         out = Path(path).expanduser().resolve()
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -174,7 +175,7 @@ class ScenarioBuilder:
         seed: int = 42,
         scheduling_policy: str = "Rate-Monotonic (RMS)",
         title: str = "Generated Periodic Real-Time Workload",
-    ) -> "ScenarioBuilder":
+    ) -> Self:
         """Generate a periodic real-time workload with UUniFast utilization splitting."""
         if not periods:
             raise ValueError("periods must contain at least one positive integer period (>= 2)")
@@ -195,7 +196,7 @@ class ScenarioBuilder:
         )
         weights = [rng.uniform(0.2, 1.0) for _ in periods]
         w_sum = sum(weights)
-        for idx, (period, w) in enumerate(zip(periods, weights)):
+        for idx, (period, w) in enumerate(zip(periods, weights, strict=True)):
             exec_time = max(1, min(period - 1, round(period * target_utilization * (w / w_sum))))
             builder.add_process(
                 name=f"Task{idx + 1}",

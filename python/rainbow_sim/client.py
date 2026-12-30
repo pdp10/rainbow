@@ -1,19 +1,22 @@
 """Subprocess and persistent JSONL-streaming client for Rainbow's headless CLI."""
 
-from __future__ import annotations
-
 import json
 import os
 import subprocess
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from types import TracebackType
+from typing import Any, Self
+
+type PathInput = str | os.PathLike[str]
+type ScenarioInput = PathInput | Mapping[str, Any]
 
 
 class RainbowCliError(RuntimeError):
     """Raised when the underlying Rainbow headless JVM reports an error."""
 
 
-def find_rainbow_jar(jar_path: str | os.PathLike[str] | None = None) -> Path:
+def find_rainbow_jar(jar_path: PathInput | None = None) -> Path:
     """Locate the shaded Rainbow JAR (explicit path, RAINBOW_JAR env var, or repo target/)."""
     if jar_path is not None:
         p = Path(jar_path).expanduser().resolve()
@@ -42,7 +45,7 @@ def find_rainbow_jar(jar_path: str | os.PathLike[str] | None = None) -> Path:
     )
 
 
-def _scenario_to_payload(scenario: str | os.PathLike[str] | Mapping[str, Any]) -> dict[str, Any]:
+def _scenario_to_payload(scenario: ScenarioInput) -> dict[str, Any]:
     """Normalize a scenario YAML path or Python dict into a --batch-stdin JSON request fragment."""
     if isinstance(scenario, (str, os.PathLike)):
         return {"file": str(Path(scenario).expanduser().resolve())}
@@ -52,7 +55,7 @@ def _scenario_to_payload(scenario: str | os.PathLike[str] | Mapping[str, Any]) -
     raise TypeError(f"Expected path or scenario dict, got {type(scenario).__name__}")
 
 
-def to_dataframe(results: Sequence[Mapping[str, Any]] | Mapping[str, Any]):
+def to_dataframe(results: Sequence[Mapping[str, Any]] | Mapping[str, Any]) -> Any:
     """Convert comparison results or process stats to a pandas DataFrame (requires optional pandas)."""
     try:
         import pandas as pd  # type: ignore[import-not-found]
@@ -77,9 +80,9 @@ class RainbowClient:
 
     def __init__(
         self,
-        jar_path: str | os.PathLike[str] | None = None,
+        jar_path: PathInput | None = None,
         java_bin: str = "java",
-        workdir: str | os.PathLike[str] | None = None,
+        workdir: PathInput | None = None,
     ) -> None:
         self.jar_path = find_rainbow_jar(jar_path)
         self.java_bin = java_bin
@@ -89,7 +92,7 @@ class RainbowClient:
     def _base_cmd(self) -> list[str]:
         return [self.java_bin, "-jar", str(self.jar_path)]
 
-    def start(self) -> "RainbowClient":
+    def start(self) -> Self:
         """Start the persistent ``--batch-stdin`` worker JVM if not already running."""
         if self._proc is None or self._proc.poll() is not None:
             self._proc = subprocess.Popen(
@@ -120,10 +123,15 @@ class RainbowClient:
                         stream.close()
                 self._proc = None
 
-    def __enter__(self) -> "RainbowClient":
+    def __enter__(self) -> Self:
         return self.start()
 
-    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         self.close()
 
     def _send_batch_request(self, payload: Mapping[str, Any]) -> dict[str, Any]:
@@ -135,14 +143,14 @@ class RainbowClient:
         if not line:
             err_text = self._proc.stderr.read() if self._proc.stderr else ""
             raise RainbowCliError(f"Rainbow batch JVM terminated unexpectedly: {err_text.strip()}")
-        response = json.loads(line)
+        response: dict[str, Any] = json.loads(line)
         if not response.get("ok", False):
             raise RainbowCliError(response.get("error", "Unknown Rainbow simulation error"))
         return response
 
     def run(
         self,
-        scenario: str | os.PathLike[str] | Mapping[str, Any],
+        scenario: ScenarioInput,
         *,
         scheduling: str | None = None,
         assignment: str | None = None,
@@ -154,7 +162,7 @@ class RainbowClient:
         periodic_horizon: int | str | None = None,
         timeline: bool = False,
         diagnostics: bool = False,
-        python_policy: str | os.PathLike[str] | None = None,
+        python_policy: PathInput | None = None,
         python_policy_source: str | None = None,
     ) -> dict[str, Any]:
         """Run a single simulation scenario (YAML path or Python dict) and return JSON metrics."""
@@ -187,7 +195,7 @@ class RainbowClient:
 
     def compare(
         self,
-        scenario: str | os.PathLike[str] | Mapping[str, Any],
+        scenario: ScenarioInput,
         *,
         mode: str = "cpu",
         scheduling: str | None = None,
@@ -195,7 +203,7 @@ class RainbowClient:
         protocol: str | None = None,
         cores: int | None = None,
         timeslice: int | None = None,
-        python_policy: str | os.PathLike[str] | None = None,
+        python_policy: PathInput | None = None,
         python_policy_source: str | None = None,
     ) -> dict[str, Any]:
         """Benchmark variants across ``cpu``, ``assignment``, ``protocols``, or ``smp``."""
@@ -247,18 +255,19 @@ class RainbowClient:
         )
         if proc.returncode != 0:
             raise RainbowCliError(proc.stderr.strip() or f"Exit code {proc.returncode}")
-        return json.loads(proc.stdout)
+        result: dict[str, Any] = json.loads(proc.stdout)
+        return result
 
 
-def list_policies(jar_path: str | os.PathLike[str] | None = None) -> dict[str, Any]:
+def list_policies(jar_path: PathInput | None = None) -> dict[str, Any]:
     """One-shot helper returning all supported Rainbow policies, protocols, and classes."""
     return RainbowClient(jar_path=jar_path).list_policies()
 
 
 def run_scenario(
-    scenario: str | os.PathLike[str] | Mapping[str, Any],
+    scenario: ScenarioInput,
     *,
-    jar_path: str | os.PathLike[str] | None = None,
+    jar_path: PathInput | None = None,
     scheduling: str | None = None,
     assignment: str | None = None,
     protocol: str | None = None,
@@ -269,7 +278,7 @@ def run_scenario(
     periodic_horizon: int | str | None = None,
     timeline: bool = False,
     diagnostics: bool = False,
-    python_policy: str | os.PathLike[str] | None = None,
+    python_policy: PathInput | None = None,
     python_policy_source: str | None = None,
 ) -> dict[str, Any]:
     """One-shot helper running a single scenario YAML path or dict."""
@@ -292,16 +301,16 @@ def run_scenario(
 
 
 def compare_policies(
-    scenario: str | os.PathLike[str] | Mapping[str, Any],
+    scenario: ScenarioInput,
     *,
     mode: str = "cpu",
-    jar_path: str | os.PathLike[str] | None = None,
+    jar_path: PathInput | None = None,
     scheduling: str | None = None,
     assignment: str | None = None,
     protocol: str | None = None,
     cores: int | None = None,
     timeslice: int | None = None,
-    python_policy: str | os.PathLike[str] | None = None,
+    python_policy: PathInput | None = None,
     python_policy_source: str | None = None,
 ) -> dict[str, Any]:
     """One-shot helper benchmarking policy variants for a scenario."""
@@ -322,7 +331,7 @@ def compare_policies(
 def batch_run(
     requests: Iterable[Mapping[str, Any]],
     *,
-    jar_path: str | os.PathLike[str] | None = None,
+    jar_path: PathInput | None = None,
 ) -> list[dict[str, Any]]:
     """One-shot helper running a batch of scenarios inside a single JVM process."""
     with RainbowClient(jar_path=jar_path) as client:

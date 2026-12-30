@@ -4,6 +4,15 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.3] - 2026-12-30
+
+### Changed
+- **Python 3.13+ SDK Modernization (`python/rainbow_sim`)**: Ported the Python SDK, custom scheduling policies, examples, and tests to Python 3.13+ (`requires-python = ">=3.13"`, PEP 639 SPDX `license`, `py.typed`, `collections.abc` types, `typing.Self`, PEP 695 `type` aliases, `zip(..., strict=True)`, updated optional `[data]` floors, and Python 3.13 CI test execution).
+- **Cleaned Up Obsolete i18n Keys Across All 27 Languages**: Removed 27 unused legacy keys from all 27 `language/*.yaml` bundles, `Language.java`, and `schemas/rainbow-language.schema.json` (183 active keys with 100% schema/code parity; added `freebsdExamples` and `minixExamples` to schema `required`).
+- **Refreshed `README.md` & Package Architecture Diagram**: Updated feature tables, 27-language / 8-view / export descriptions, Python 3.13+ and Headless CLI quick starts, and regenerated `doc/uml_class_diagrams/UML_Package_Architecture.png` for 4.19.3.
+
+---
+
 ## [4.19.2] - 2026-12-30
 
 ### Changed

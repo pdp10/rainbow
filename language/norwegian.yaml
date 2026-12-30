@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Beregner gjennomsnittet av ventingstid
   blockedProcesses: Stengt bearbeider
   configurationFile: Konfigurasjonsarkiv (*.yaml)
-  cpuUsage: CPUPraksis
   cpuUsagePercentage: CPUPraksis (%)
   deadlock: Stans
   deadlockSimulationTerminated: Stans. Simulering avsluttet
-  delay: Utsetter (tiende av sekunder)
   graphOfResourcesAssignment: Grafisk fremstilling av ressurstildeling
   graphOfRunningProcesses: Grafisk fremstilling av å kjøre prosesser
-  hideStatistics: Gjemmer statistikk
-  noQueue: Ingen kø
   process: Prosess
   processes: Prosesser
   readyQueue: Beredt kø
   resource: Ressurs
   resources: Ressurser
   responseTime: Responstid
-  showStatistics: Viser seg statistikk
   simulationAtInitialState: Simulering på den første stat
   simulationCompleted: Simulering fullført
   state: Stat
   statistics: Statistikk
-  statisticsOfProcesses: Statistikk av prosesser
-  statisticsOfTheSimulation: Statistikk av simuleringen
   terminated: Avsluttet
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Avsluttet
   toActivateState: Aktivisere
   about: 'Omtrent '
-  configurationSummary: Sammendrag av konfigurasjonen
   defaultLayout: Standardlayout
   exit: Utgang
   file: Arkiv
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Flytter til den endelig stat
   moveToInitialStateTT: Flytter til den første stat
   openConfigurationTT: åPner konfigurasjonspanelet starte en ny simulering
-  openHelpWindowTT: åPner hjelpevinduet
   playAutomaticAdvancementTT: Leker den automatisk avansement
   saveConfigurationTT: Untatt konfigurasjonen
   setDelaySimulationTT: Setter utsettelsen for den automatisk avansement av simuleringen
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Tildelingspolitikk
   basePriority: Baserer prioritet
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Velger berammelsespolitikken
   executionTime: Utførelsestid
   multiplicity: Flerfoldighet
   name: Navn
-  processName: Navn av prosessen
-  preemption: Preemption
   requestTime: Tid av anmodning
   schedulingPolicy: Berammelsespolitikk
-  timeSlice: Time slice
   dataInput: Data tilfører
   accessesToResources: Adgangtil ressurser
   policies: Politikker
-  defaultName: Standardnavn
   add: Add
   modify: Modifiserer
   remove: Fjerner
@@ -90,16 +76,11 @@ words:
   processParameters: Parametre av prosesser
   resourceParameters: Parametre av ressurser
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Parametre av tilganger
   quantum: Quantum
   requestDuration: Varighet av anmodningen
-  addNewRowTT: Tilføyer ny rekke
-  removeSelectedRowTT: Fjerner den valgt ut rekke
-  modifySelectedRowTT: Modifiserer den valgt ut rekke
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Bare for tid deler berammelsespolitikker
-  ER000: Error000 - Regnbuekonfigurasjonsarkiv ikke funnet eller korrumpert. Begynner standardkonfigurasjon
   ER001: Error001 - åPnet arkiv korrumpert
   ER002: Error002 - Arkiverer ikke spart
   ER003: Error003 - Varighet av simuleringen er større enn 15000 ticks
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maksimum layout
   ER010: Error010 - Inkompitabel adgang. Se bordet
   error: Feil
-  exportMD: Eksport (md)
   exportYAML: Eksport (yaml)
   themes: Seg
-  lafTT: Du må gjenstarte å søke denne blikk og stemning
   zoom: 'Zoom:'
   attributedHeld: Tildelt (Holdt)
   requestBlocked: Forespurt (Blokkert)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variant
   coreLanes: Per kjerne
   processLanes: Per prosess
-  deadlinesOverlay: Frister og venting
   systemTheme: System
   lightTheme: Lys
   darkTheme: Mørk
   colorblindPalette: Fargeblindvennlig palett
-  exportCsv: Eksporter statistikk (csv)
   exportGanttPng: "Lagre skjermbilde av arbeidsområde (png)"
   yamlEditor: YAML
   applyYaml: Bruk YAML
-  dragDropHint: Slipp .yaml-fil for å laste inn
   chooseLanguage: Velg språk...
   stepLabel: 'Steg:'
-  randomLabel: Tilfeldig
   statusInitial: Start
   statusRunning: Kjører
   statusCompleted: Fullført
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Aktiv Prioritet over Tid"
   browseExamples: "Bla gjennom Eksempler..."
   openRecent: "Åpne Nylige"
-  exportMenu: "Eksporter"
   exportYamlOutput: "Eksporter Data (YAML)..."
   keyboardShortcuts: "Tastatursnarveier"
-  yamlSource: "YAML-kilde"
   copyYaml: "Kopier YAML"
   applySelected: "Bruk Valgt"
   visualGanttDiff: "Visuell Gantt-sammenligning (A vs. B)"

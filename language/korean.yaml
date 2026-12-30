@@ -6,28 +6,21 @@ words:
   averageWaitingTime: 평균 대기 시간
   blockedProcesses: 막은 과정
   configurationFile: 구성 파일 (*.yaml)
-  cpuUsage: 중앙 처리 장치 사용법
   cpuUsagePercentage: 중앙 처리 장치 사용법 (%)
   deadlock: 교착상태
   deadlockSimulationTerminated: 교착상태. 종결되는 가장
-  delay: 지연 (초의 10 분의 1)
   graphOfResourcesAssignment: 자원 지정의 도표
   graphOfRunningProcesses: 운영하는 과정의 도표
-  hideStatistics: 은신처 통계
-  noQueue: 큐
   process: 과정
   processes: 과정
   readyQueue: 준비되어 있는 큐
   resource: 자원
   resources: 자원
   responseTime: 응답 시간
-  showStatistics: 쇼 통계
   simulationAtInitialState: 초기 상태에 가장
   simulationCompleted: 가장은 완료했다
   state: 국가
   statistics: 통계
-  statisticsOfProcesses: 과정의 통계
-  statisticsOfTheSimulation: 가장의 통계
   terminated: 종결하는
   throughput: 두는 여물통
   turnAround: 주변에 돌십시요
@@ -38,7 +31,6 @@ words:
   terminatedState: 종결하는
   toActivateState: 활성화한 위하여
   about: '에 관하여 '
-  configurationSummary: 윤곽의 개요
   defaultLayout: 과태 배치
   exit: 출구
   file: 파일
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: 최종 상태에 움직임
   moveToInitialStateTT: 초기 상태에 움직임
   openConfigurationTT: 새로운 가장을 시작하기 위하여 윤곽 위원회를 열십시요
-  openHelpWindowTT: 도움말 윈도우를 열십시요
   playAutomaticAdvancementTT: 자동 전진을 하십시요
   saveConfigurationTT: 윤곽를 제외하고
   setDelaySimulationTT: 가장의 자동 전진을 위해 지연을 놓으십시요
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: 지정 방침
   basePriority: 우선권
   ceilingPriority: 천장 우선권
-  chooseTheSchedulingPolicy: 계획 방침을 선택하십시요
   executionTime: 실행 시간
   multiplicity: 다양성
   name: 이름
-  processName: 과정의 이름
-  preemption: 선매
   requestTime: 요구 시간
   schedulingPolicy: 계획 방침
-  timeSlice: 시간 조각
   dataInput: 자료 입력
   accessesToResources: 자원에 접근
   policies: 방침
-  defaultName: 디폴트 이름
   add: 추가하십시요
   modify: 변경하십시요
   remove: 제거하십시요
@@ -90,16 +76,11 @@ words:
   processParameters: 가공 매개변수
   resourceParameters: 자원 매개변수
   preemptive: 선매
-  ICPP: ICPP
   accessParameters: 접근 매개변수
   quantum: 양
   requestDuration: 요구 내구
-  addNewRowTT: 새로운 줄을 추가하십시요
-  removeSelectedRowTT: 선정한 줄을 제거하십시요
-  modifySelectedRowTT: 선정한 줄을 변경하십시요
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: 단 시분할 계획 방침을 위해
-  ER000: Error000 - 발견하지 않으나 타락시키지 않는 무지개 구성 파일. 과태 윤곽을 초기화하십시요
   ER001: Error001 - 타락시키는 열n 파일
   ER002: Error002 - 저장하지 않는 파일
   ER003: Error003 - 가장 내구 보다 큰15000의 진드기
@@ -113,10 +94,8 @@ words:
   maximumLayout: 최대 배치
   ER010: Error010 - 상반되는 접근. 테이블을 보십시요
   error: 과실
-  exportMD: 수출 (md)
   exportYAML: 수출 (yaml)
   themes: 주제
-  lafTT: 당신은 이 품질을 적용하기 위하여 재시동해야 한다
   zoom: '확대/축소:'
   attributedHeld: 할당됨 (보유)
   requestBlocked: 요청됨 (대기)
@@ -153,19 +132,15 @@ words:
   variantLabel: 변형
   coreLanes: 코어별
   processLanes: 프로세스별
-  deadlinesOverlay: 데드라인 및 대기
   systemTheme: 시스템
   lightTheme: 라이트
   darkTheme: 다크
   colorblindPalette: 색약 친화 색상
-  exportCsv: 통계 내보내기 (csv)
   exportGanttPng: "작업 영역 스크린샷 저장 (png)"
   yamlEditor: YAML
   applyYaml: YAML 적용
-  dragDropHint: .yaml 설정 파일을 끌어다 놓으세요
   chooseLanguage: 언어 선택...
   stepLabel: '단계:'
-  randomLabel: 무작위
   statusInitial: 초기
   statusRunning: 실행 중
   statusCompleted: 완료
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "시간별 활성 우선순위"
   browseExamples: "예제 찾아보기..."
   openRecent: "최근 파일 열기"
-  exportMenu: "내보내기"
   exportYamlOutput: "데이터 내보내기 (YAML)..."
   keyboardShortcuts: "키보드 단축키"
-  yamlSource: "YAML 소스"
   copyYaml: "YAML 복사"
   applySelected: "선택 항목 적용"
   visualGanttDiff: "간트 차트 비교 (A vs. B)"

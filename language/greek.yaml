@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Μέσος αναμονής χρόνος
   blockedProcesses: Παρεμποδισμένες διαδικασίες
   configurationFile: Αρχείο διαμόρφωσης (*.yaml)
-  cpuUsage: Χρήση ΚΜΕ
   cpuUsagePercentage: Χρήση ΚΜΕ (%)
   deadlock: Αδιέξοδο
   deadlockSimulationTerminated: Αδιέξοδο. Προσομοίωση που ολοκληρώνεται
-  delay: Καθυστέρηση (δέκατο των δευτερολέπτων)
   graphOfResourcesAssignment: Γραφική παράσταση της ανάθεσης των πόρων
   graphOfRunningProcesses: Γραφική παράσταση του τρεξίματος των διαδικασιών
-  hideStatistics: Στατιστικές δορών
-  noQueue: Καμία σειρά αναμονής
   process: Διαδικασία
   processes: Διαδικασίες
   readyQueue: Αναμείνετε τη σειρά αναμονής
   resource: Πόρος
   resources: Πόροι
   responseTime: Χρόνος απόκρισης
-  showStatistics: Παρουσιάστε στατιστικές
   simulationAtInitialState: Προσομοίωση στο αρχικό κράτος
   simulationCompleted: Προσομοίωση που ολοκληρώνεται
   state: Κράτος
   statistics: Στατιστικές
-  statisticsOfProcesses: Στατιστικές των διαδικασιών
-  statisticsOfTheSimulation: Στατιστικές της προσομοίωσης
   terminated: Ολοκληρωμένος
   throughput: Throughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Ολοκληρωμένος
   toActivateState: Για να ενεργοποιήσει
   about: 'Περίπου '
-  configurationSummary: Περίληψη της διαμόρφωσης
   defaultLayout: Σχεδιάγραμμα προεπιλογής
   exit: Έξοδος
   file: Αρχείο
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Κίνηση προς το τελικό κράτος
   moveToInitialStateTT: Κίνηση προς το αρχικό κράτος
   openConfigurationTT: Ανοίξτε την επιτροπή διαμόρφωσης για να αρχίσετε μια νέα προσομοίωση
-  openHelpWindowTT: Ανοίξτε το παράθυρο βοήθειας
   playAutomaticAdvancementTT: Παίξτε την αυτόματη πρόοδο
   saveConfigurationTT: Εκτός από τη διαμόρφωση
   setDelaySimulationTT: Θέστε την καθυστέρηση για την αυτόματη πρόοδο της προσομοίωσης
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Πολιτική ανάθεσης
   basePriority: Προτεραιότητα βάσεων
   ceilingPriority: Ανώτατη προτεραιότητα
-  chooseTheSchedulingPolicy: Επιλέξτε την πολιτική σχεδιασμού
   executionTime: Χρόνος εκτέλεσης
   multiplicity: Πολλαπλότητα
   name: Όνομα
-  processName: Όνομα της διαδικασίας
-  preemption: Δικαίωμα προτίμησης
   requestTime: Χρόνος αιτήματος
   schedulingPolicy: Σχέδιο της πολιτικής
-  timeSlice: Χρονική φέτα
   dataInput: Εισαγωγή στοιχείων
   accessesToResources: Προσβάσεις στους πόρους
   policies: Πολιτικές
-  defaultName: Όνομα προεπιλογής
   add: Προσθέστε
   modify: Τροποποιήστε
   remove: Αφαιρέστε
@@ -90,16 +76,11 @@ words:
   processParameters: Παράμετροι διαδικασίας
   resourceParameters: Παράμετροι των πόρων
   preemptive: Προαγοραστικός
-  ICPP: ICPP
   accessParameters: Παράμετροι πρόσβασης
   quantum: Κβάντο
   requestDuration: Διάρκεια αιτήματος
-  addNewRowTT: Προσθέστε τη νέα σειρά
-  removeSelectedRowTT: Αφαιρέστε την επιλεγμένη σειρά
-  modifySelectedRowTT: Τροποποιήστε την επιλεγμένη σειρά
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Μόνο για τον καταμερισμό χρόνου που σχεδιάζει τις πολιτικές
-  ER000: Error000 - Αρχείο διαμόρφωσης που δεν βρίσκεται ή που αλλοιώνεται. Μονογράψτε τη διαμόρφωση προεπιλογής
   ER001: Error001 - Ανοιγμένο αρχείο που αλλοιώνεται
   ER002: Error002 - Αρχείο σωζόμενο
   ER003: Error003 - Διάρκεια προσομοίωσης μεγαλύτερη από 15000 κρότωνες
@@ -113,10 +94,8 @@ words:
   maximumLayout: Μέγιστο σχεδιάγραμμα
   ER010: Error010 - Ασυμβίβαστη πρόσβαση. Δείτε τον πίνακα
   error: Λάθος
-  exportMD: Εξαγωγή (md)
   exportYAML: Εξαγωγή (yaml)
   themes: θέματα
-  lafTT: Πρέπει να ξαναφύγετε για να εφαρμόσετε αυτό το βλέμμα και να αισθανθείτε
   zoom: 'Εστίαση:'
   attributedHeld: Εκχωρήθηκε (Κατέχεται)
   requestBlocked: Αίτημα (Αποκλεισμένο)
@@ -153,19 +132,15 @@ words:
   variantLabel: Παραλλαγή
   coreLanes: Ανά πυρήνα
   processLanes: Ανά διεργασία
-  deadlinesOverlay: Προθεσμίες & Αναμονή
   systemTheme: Σύστημα
   lightTheme: Φωτεινό
   darkTheme: Σκοτεινό
   colorblindPalette: Παλέτα προσβασιμότητας
-  exportCsv: Εξαγωγή στατιστικών (csv)
   exportGanttPng: "Αποθήκευση στιγμιότυπου χώρου εργασίας (png)"
   yamlEditor: YAML
   applyYaml: Εφαρμογή YAML
-  dragDropHint: Αποθέστε αρχείο .yaml για φόρτωση
   chooseLanguage: Επιλογή γλώσσας...
   stepLabel: 'Βήμα:'
-  randomLabel: Τυχαίο
   statusInitial: Αρχική
   statusRunning: Εκτελείται
   statusCompleted: Ολοκληρώθηκε
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Ενεργή Προτεραιότητα στον Χρόνο"
   browseExamples: "Περιήγηση Παραδειγμάτων..."
   openRecent: "Πρόσφατα Αρχεία"
-  exportMenu: "Εξαγωγή"
   exportYamlOutput: "Εξαγωγή Δεδομένων (YAML)..."
   keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
-  yamlSource: "Πηγαίος Κώδικας YAML"
   copyYaml: "Αντιγραφή YAML"
   applySelected: "Εφαρμογή Επιλεγμένου"
   visualGanttDiff: "Οπτική Σύγκριση Gantt (A vs. B)"

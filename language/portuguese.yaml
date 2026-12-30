@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Média tempo de espera
   blockedProcesses: Bloqueado processos
   configurationFile: Ficheiro de configuração (*.yaml)
-  cpuUsage: CPU Emprego
   cpuUsagePercentage: CPU Emprego (%)
   deadlock: Impasse
   deadlockSimulationTerminated: Impasse. Simulação acabar
-  delay: Atraso (décimo de segundos)
   graphOfResourcesAssignment: Gráfico de atribuição de recursos
   graphOfRunningProcesses: Gráfico de correr processos
-  hideStatistics: Esconder estatísticas
-  noQueue: Não fila
   process: Processo
   processes: Processos
   readyQueue: Pronto fila
   resource: Recurso
   resources: Recursos
   responseTime: Tempo de resposta
-  showStatistics: Mostrar estatísticas
   simulationAtInitialState: Simulação à rubricar estado
   simulationCompleted: Simulação completado
   state: Estado
   statistics: Estatísticas
-  statisticsOfProcesses: Estatísticas de processos
-  statisticsOfTheSimulation: Estatísticas do simulação
   terminated: Terminar
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Terminar
   toActivateState: Atirar
   about: 'Acerca de '
-  configurationSummary: Sumário do configuração
   defaultLayout: Default layout
   exit: Sair
   file: Ficheiro
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Movimento em fim
   moveToInitialStateTT: Movimento em iniciar
   openConfigurationTT: Abrir as painel de configuração para iniciar um novo simulação
-  openHelpWindowTT: Abrir a ajuda janela
   playAutomaticAdvancementTT: Iniciar o automático avanço
   saveConfigurationTT: Salvar as configuração
   setDelaySimulationTT: Conjunto o atraso para o automático avanço do simulação
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Atribuição política
   basePriority: Rubricar prioridade
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Escolher o plano política
   executionTime: Tempo de execução
   multiplicity: Multiplicidade
   name: Nome
-  processName: Nome do processador
-  preemption: Preemption
   requestTime: Requisição tempo
   schedulingPolicy: Plano política
-  timeSlice: Time slice
   dataInput: Dados entrada
   accessesToResources: Acessos para recursos
   policies: Políticas
-  defaultName: Assumido nome
   add: Adicionar
   modify: Modificar
   remove: Remover
@@ -90,16 +76,11 @@ words:
   processParameters: Parâmetros de processos
   resourceParameters: Parâmetros de recursos
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Parâmetros de acessos
   quantum: Quanto
   requestDuration: Duração de solicitar
-  addNewRowTT: Adicionar novo linha
-  removeSelectedRowTT: Remover o selecionado linha
-  modifySelectedRowTT: Alterar o selecionado linha
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Apenas para tempo repartido plano atitudes
-  ER000: Error000 - Ficheiro de configuração não achado ou corrupto. Inicializar assumido configuração
   ER001: Error001 - Aberto ficheiro corrupto
   ER002: Error002 - Ficheiro não salvar
   ER003: Error003 - A duração do simulação é maior que 15000 marca
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maximum layout
   ER010: Error010 - Incompatível acesso. Ver a mesa
   error: Erro
-  exportMD: Exportar (md)
   exportYAML: Exportar (yaml)
   themes: Temas
-  lafTT: Deve reinicialização aplicar este aspecto e sentir
   zoom: 'Zoom:'
   attributedHeld: Atribuído (Em uso)
   requestBlocked: Solicitado (Bloqueado)
@@ -153,19 +132,15 @@ words:
   variantLabel: Variante
   coreLanes: Por núcleo
   processLanes: Por processo
-  deadlinesOverlay: Prazos e Espera
   systemTheme: Sistema
   lightTheme: Claro
   darkTheme: Escuro
   colorblindPalette: Paleta acessível
-  exportCsv: Exportar estatísticas (csv)
   exportGanttPng: "Salvar captura da área de trabalho (png)"
   yamlEditor: YAML
   applyYaml: Aplicar YAML
-  dragDropHint: Largue um ficheiro .yaml para carregar
   chooseLanguage: Selecionar idioma...
   stepLabel: 'Passo:'
-  randomLabel: Aleatório
   statusInitial: Inicial
   statusRunning: Em execução
   statusCompleted: Concluído
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Prioridade Ativa ao Longo do Tempo"
   browseExamples: "Explorar Exemplos..."
   openRecent: "Abrir Recentes"
-  exportMenu: "Exportar"
   exportYamlOutput: "Exportar Dados (YAML)..."
   keyboardShortcuts: "Atalhos de Teclado"
-  yamlSource: "Código YAML"
   copyYaml: "Copiar YAML"
   applySelected: "Aplicar Selecionada"
   visualGanttDiff: "Comparação Visual Gantt (A vs. B)"

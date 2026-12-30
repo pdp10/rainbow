@@ -6,28 +6,21 @@ words:
   averageWaitingTime: औसत प्रतीक्षा समय
   blockedProcesses: कतार
   configurationFile: कॉन्फ़िगरेशन फ़ाइल (*.yaml, *.yml)
-  cpuUsage: CPU उपयोग
   cpuUsagePercentage: CPU उपयोग (%)
   deadlock: डेडलॉक
   deadlockSimulationTerminated: डेडलॉक। सिमुलेशन समाप्त
-  delay: विलंब (सेकंड का दसवाँ भाग)
   graphOfResourcesAssignment: संसाधन आवंटन
   graphOfRunningProcesses: निष्पादन समयरेखा
-  hideStatistics: सांख्यिकी छिपाएँ
-  noQueue: कोई कतार नहीं
   process: प्रक्रिया
   processes: प्रक्रियाएँ
   readyQueue: तैयार कतार
   resource: संसाधन
   resources: संसाधन
   responseTime: प्रतिक्रिया समय
-  showStatistics: सांख्यिकी दिखाएँ
   simulationAtInitialState: सिमुलेशन प्रारंभिक अवस्था में है
   simulationCompleted: सिमुलेशन पूर्ण हुआ
   state: अवस्था
   statistics: सांख्यिकी
-  statisticsOfProcesses: प्रक्रिया सांख्यिकी
-  statisticsOfTheSimulation: सिमुलेशन सांख्यिकी
   terminated: समाप्त
   throughput: थ्रूपुट
   turnAround: पूर्णता समय
@@ -38,7 +31,6 @@ words:
   terminatedState: समाप्त
   toActivateState: सक्रिय होने वाला
   about: 'परिचय '
-  configurationSummary: कॉन्फ़िगरेशन सारांश
   defaultLayout: डिफ़ॉल्ट लेआउट
   exit: बाहर निकलें
   file: फ़ाइल
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: अंत पर जाएँ
   moveToInitialStateTT: प्रारंभ पर जाएँ
   openConfigurationTT: नया सिमुलेशन कॉन्फ़िगर करें
-  openHelpWindowTT: सहायता संवाद खोलें
   playAutomaticAdvancementTT: स्वचालित सिमुलेशन प्रारंभ करें
   saveConfigurationTT: कॉन्फ़िगरेशन सहेजें
   setDelaySimulationTT: सिमुलेशन चरण आकार सेट करें
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: आवंटन नीति
   basePriority: मूल प्राथमिकता
   ceilingPriority: अधिकतम प्राथमिकता (सीलिंग)
-  chooseTheSchedulingPolicy: शेड्यूलिंग नीति चुनें
   executionTime: निष्पादन समय
   multiplicity: बहुलता
   name: नाम
-  processName: प्रक्रिया का नाम
-  preemption: प्रीएम्प्शन
   requestTime: अनुरोध समय
   schedulingPolicy: शेड्यूलिंग नीति
-  timeSlice: समय स्लाइस
   dataInput: डेटा इनपुट
   accessesToResources: संसाधन उपयोग
   policies: नीतियाँ
-  defaultName: डिफ़ॉल्ट नाम
   add: जोड़ें
   modify: संशोधित करें
   remove: हटाएँ
@@ -90,16 +76,11 @@ words:
   processParameters: प्रक्रिया पैरामीटर
   resourceParameters: संसाधन पैरामीटर
   preemptive: प्रीएम्प्टिव
-  ICPP: ICPP
   accessParameters: संसाधन उपयोग पैरामीटर
   quantum: क्वांटम
   requestDuration: अनुरोध अवधि
-  addNewRowTT: नई पंक्ति जोड़ें
-  removeSelectedRowTT: चयनित पंक्ति हटाएँ
-  modifySelectedRowTT: चयनित पंक्ति संशोधित करें
   ICPPTT: इमीडिएट सीलिंग प्रायोरिटी प्रोटोकॉल
   onlyForTimeSharingPoliciesTT: केवल टाइम-शेयरिंग नीतियों के लिए
-  ER000: Error000 - Rainbow कॉन्फ़िगरेशन फ़ाइल नहीं मिली या क्षतिग्रस्त है।\nडिफ़ॉल्ट प्रारंभ किया जा रहा है
   ER001: Error001 - खोली गई फ़ाइल क्षतिग्रस्त है
   ER002: Error002 - फ़ाइल सहेजी नहीं गई
   ER003: Error003 - सिमुलेशन अवधि 15000 टिक्स से अधिक है
@@ -113,10 +94,8 @@ words:
   maximumLayout: अधिकतम लेआउट
   ER010: Error010 - असंगत एक्सेस। तालिका देखें
   error: त्रुटि
-  exportMD: निर्यात (md)
   exportYAML: निर्यात (yaml)
   themes: थीम
-  lafTT: इस लुक-एंड-फील को लागू करने के लिए पुनः प्रारंभ करें
   zoom: 'ज़ूम:'
   attributedHeld: आवंटित (धारित)
   requestBlocked: अनुरोध (अवरुद्ध)
@@ -153,19 +132,15 @@ words:
   variantLabel: विकल्प
   coreLanes: कोर अनुसार
   processLanes: प्रक्रिया अनुसार
-  deadlinesOverlay: समय-सीमा और प्रतीक्षा
   systemTheme: सिस्टम
   lightTheme: हल्का
   darkTheme: गहरा
   colorblindPalette: कलरब्लाइंड-सुरक्षित पैलेट
-  exportCsv: सांख्यिकी निर्यात (csv)
   exportGanttPng: "कार्यक्षेत्र स्क्रीनशॉट सहेजें (png)"
   yamlEditor: YAML
   applyYaml: YAML लागू करें
-  dragDropHint: लोड करने के लिए .yaml फ़ाइल यहाँ छोड़ें
   chooseLanguage: भाषा चुनें...
   stepLabel: 'चरण:'
-  randomLabel: यादृच्छिक
   statusInitial: प्रारंभिक
   statusRunning: चल रहा है
   statusCompleted: पूर्ण
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "समय के साथ सक्रिय प्राथमिकता"
   browseExamples: "उदाहरण ब्राउज़ करें..."
   openRecent: "हाल ही की फ़ाइलें"
-  exportMenu: "निर्यात"
   exportYamlOutput: "सिमुलेशन डेटा निर्यात करें (YAML)..."
   keyboardShortcuts: "कीबोर्ड शॉर्टकट"
-  yamlSource: "YAML स्रोत"
   copyYaml: "YAML कॉपी करें"
   applySelected: "चयनित लागू करें"
   visualGanttDiff: "दृश्य गैंट तुलना (A बनाम B)"

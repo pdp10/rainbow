@@ -6,28 +6,21 @@ words:
   averageWaitingTime: Osiągać przeciętnie czekający czas
   blockedProcesses: Zablokowane procesy
   configurationFile: Konfiguracja fajłu (*.yaml)
-  cpuUsage: CPU Używanie
   cpuUsagePercentage: CPU Używanie (%)
   deadlock: Impas
   deadlockSimulationTerminated: Impas. Udawanie zakończył
-  delay: Wstrzymują (dziesiąty sekundy)
   graphOfResourcesAssignment: Powielacz wyznaczenia bogactw
   graphOfRunningProcesses: Powielacz procesów biegania
-  hideStatistics: Ukrywają statystykę
-  noQueue: Żadna kolejka
   process: Proces
   processes: Procesy
   readyQueue: Gotowa kolejka
   resource: Bogactwo
   resources: Bogactwa
   responseTime: Czas odpowiedzi
-  showStatistics: Pokazują statystykę
   simulationAtInitialState: Udawanie przy początkowy państwo
   simulationCompleted: Udawanie skończył
   state: Państwo
   statistics: Statystyka
-  statisticsOfProcesses: Statystyka procesów
-  statisticsOfTheSimulation: Statystyka udawania
   terminated: Zakończony
   throughput: Troughput
   turnAround: Turn around
@@ -38,7 +31,6 @@ words:
   terminatedState: Zakończony
   toActivateState: Żeby uaktywniać
   about: 'O '
-  configurationSummary: Skrót konfiguracji
   defaultLayout: Default layout
   exit: Wyjscie
   file: Rejestrować
@@ -56,7 +48,6 @@ words:
   moveToFinalStateTT: Posuwają do końcowego państwo
   moveToInitialStateTT: Posuwają do początkowy państwo
   openConfigurationTT: Otwarty konfiguracja tablicy rozdzielczej rozpoczynać nowe udawanie
-  openHelpWindowTT: Otwarty pomoc okna
   playAutomaticAdvancementTT: Grają automatyczne wspieranie
   saveConfigurationTT: Ratują konfigurację
   setDelaySimulationTT: Komplet zwłoka dla automatycznego wspierania udawania
@@ -70,19 +61,14 @@ words:
   assignmentPolicy: Wyznaczenie polityka
   basePriority: Osadzają pierwszeństwo
   ceilingPriority: Ceiling priority
-  chooseTheSchedulingPolicy: Wybierają planowanie polityka
   executionTime: Czas wykonania
   multiplicity: Multiplicity
   name: Imię
-  processName: Imię procesu
-  preemption: Preemption
   requestTime: Proszą o czas
   schedulingPolicy: Planowanie polityka
-  timeSlice: Time slice
   dataInput: Dane wprowadzenie
   accessesToResources: Dostępy do bogactw
   policies: Polisy
-  defaultName: Nie dotrzymują zobowiązań imię
   add: Dodają
   modify: Odmieniają
   remove: Przesuwają
@@ -90,16 +76,11 @@ words:
   processParameters: Parametry procesów
   resourceParameters: Parametry bogactw
   preemptive: Preemptive
-  ICPP: ICPP
   accessParameters: Parametry dostępów
   quantum: Kwota
   requestDuration: Czas trwania prośby
-  addNewRowTT: Dodają nowy rząd
-  removeSelectedRowTT: Przesuwają dobierany rząd
-  modifySelectedRowTT: Odmieniają dobierany rząd
   ICPPTT: Immediate Ceiling Priority Protocol
   onlyForTimeSharingPoliciesTT: Tylko dla czasu rozdzielający planujący polisy
-  ER000: Error000 - Konfiguracja Tęczy fajłu nie znajdowany albo zepsuł. Rozpoczynać nie dotrzymują zobowiązań konfigurację
   ER001: Error001 - Otwierany fajł zepsuł
   ER002: Error002 - Rejestrują nie oszczędził
   ER003: Error003 - Czas trwania udawania jest większe niż 15000 tykania
@@ -113,10 +94,8 @@ words:
   maximumLayout: Maksimum layout
   ER010: Error010 - Niezgodny dostęp. Widzą tablicę
   error: Błąd
-  exportMD: Wywóz (md)
   exportYAML: Wywóz (yaml)
   themes: Motyw
-  lafTT: Wy musicie naładowywać powtórnie stosować to spojrzenie i czują
   zoom: 'Powiększenie:'
   attributedHeld: Przydzielono (Zajęty)
   requestBlocked: Żądanie (Zablokowany)
@@ -153,19 +132,15 @@ words:
   variantLabel: Wariant
   coreLanes: Według rdzeni
   processLanes: Według procesów
-  deadlinesOverlay: Terminy i czekanie
   systemTheme: System
   lightTheme: Jasny
   darkTheme: Ciemny
   colorblindPalette: Paleta dla daltonistów
-  exportCsv: Eksportuj statystyki (csv)
   exportGanttPng: "Zapisz zrzut obszaru roboczego (png)"
   yamlEditor: YAML
   applyYaml: Zastosuj YAML
-  dragDropHint: Upuść plik .yaml, aby wczytać
   chooseLanguage: Wybierz język...
   stepLabel: 'Krok:'
-  randomLabel: Losowy
   statusInitial: Początek
   statusRunning: Działa
   statusCompleted: Zakończono
@@ -190,10 +165,8 @@ words:
   priorityChartTitle: "Aktywny Priorytet w Czasie"
   browseExamples: "Przeglądaj Przykłady..."
   openRecent: "Ostatnio Otwarte"
-  exportMenu: "Eksportuj"
   exportYamlOutput: "Eksportuj Dane (YAML)..."
   keyboardShortcuts: "Skróty Klawiszowe"
-  yamlSource: "Źródło YAML"
   copyYaml: "Kopiuj YAML"
   applySelected: "Zastosuj Wybrane"
   visualGanttDiff: "Porównanie Gantt (A vs. B)"
