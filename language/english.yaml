@@ -11,7 +11,7 @@ words:
   deadlock: Deadlock
   deadlockSimulationTerminated: Deadlock. Simulation terminated
   delay: Delay (tenth of seconds)
-  graphOfResourcesAssignment: Resource assignment graph
+  graphOfResourcesAssignment: Resource assignment
   graphOfRunningProcesses: Running processes graph
   hideStatistics: Hide statistics
   noQueue: No queue
@@ -191,7 +191,7 @@ words:
   browseExamples: "Browse Examples..."
   openRecent: "Open Recent"
   exportMenu: "Export"
-  exportYamlOutput: "Export Data (YAML)..."
+  exportYamlOutput: "Export Simulation Data (YAML)..."
   keyboardShortcuts: "Keyboard Shortcuts"
   yamlSource: "YAML Source"
   copyYaml: "Copy YAML"

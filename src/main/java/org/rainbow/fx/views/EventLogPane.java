@@ -152,6 +152,12 @@ public class EventLogPane extends BorderPane {
 					setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold;");
 				} else if (item.contains("BOOST")) {
 					setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold;");
+				} else if (item.equals("Dispatch")) {
+					setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold;");
+				} else if (item.equals("Running")) {
+					setStyle("-fx-text-fill: #16a34a;");
+				} else if (item.equals("Idle")) {
+					setStyle("-fx-text-fill: #64748b;");
 				} else {
 					setStyle("");
 				}
@@ -239,6 +245,15 @@ public class EventLogPane extends BorderPane {
 				}
 				if (s.isPriorityInversion()) {
 					appendFlag(flags, "BOOST");
+				}
+				if (flags.isEmpty()) {
+					if ("(idle)".equals(running)) {
+						flags.append("Idle");
+					} else if (sw) {
+						flags.append("Dispatch");
+					} else {
+						flags.append("Running");
+					}
 				}
 				String reason = s.getDecisionReason().isBlank()
 						? (sw ? "Dispatched " + running : "Continuing " + running)

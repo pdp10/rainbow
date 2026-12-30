@@ -4,6 +4,19 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.10.0] - 2026-12-30
+
+### Changed
+- **Focused 3-View Default Workspace (`layout.version=3`)**: Streamlined the default workspace to show only **`Running processes graph`**, **`Resource assignment`** (renamed from *Resource assignment graph* so it stays consistent across `Cards` and `Graph` modes), and **`Statistics`**. Moved **`Processes`**, **`Event Log`**, and **`Resources`** alongside `Ready Queue` and `Terminated` as optional 1-click toggleable views on the Left Activity Rail and `Views` menu.
+- **`Hide Idle Items` Enabled by Default**: Enabled `Hide Idle Items` by default in both `Cards` and `Graph` modes of `Resource assignment` (with automatic `settings.json` `1.2` migration), collapsing free/idle resources behind a 1-click `"Show all"` pill.
+- **Renamed Export Menu**: Renamed `File → Export Data (YAML)...` to **`File → Export Simulation Data (YAML)...`**.
+- **Live Process Progress in `Processes` View & Gantt Tooltips**:
+  - Added a live **`Progress`** (`done / total (N rem)`) column to the `Processes` table in `SimulationTables` that updates as the simulation advances.
+  - Added activation time, live execution progress (`done/total`, remaining ticks), and deadline info directly to `RunningGraphPane` bar hover tooltips (matching left-axis label tooltips).
+- **Populated `State` Column in `Event Log`**: Populated the Event Log's `State` column on every tick (`Dispatch`, `Running`, `Idle`, plus color-coded `BOOST`, `MISS`, `ICPP`, and `DEADLOCK` alerts) instead of leaving normal ticks blank.
+
+---
+
 ## [4.9.2] - 2026-12-30
 
 ### Changed

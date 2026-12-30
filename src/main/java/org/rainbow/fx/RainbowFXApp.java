@@ -266,21 +266,24 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		resourcesGraphPane.setDarkMode(dark);
 
 		dockWorkspace = new DockWorkspace();
-		// Option A: Hero Gantt timeline (66%) + optional RAG side panel (34%),
-		// plus full-width tabbed bottom drawer (Processes, Statistics, Event Log, Resources).
-		// Ready Queue and Terminated remain available as optional views under Views.
+		// Clean 3-view default workspace:
+		//   Top-Left (66%): Running processes graph (expands to 100% on pure CPU scenarios)
+		//   Top-Right (34%): Resource assignment (Cards default; auto-hidden on pure CPU scenarios)
+		//   Bottom (100%): Statistics
+		// Optional views (Processes, Event Log, Resources, Ready Queue, Terminated) are 1-click
+		// toggleable from the Left Activity Rail or Views menu.
 		dockWorkspace.registerView(VIEW_RUNNING, Language::getGraphOfRunningProcesses,
 				() -> FxIcons.vector("gantt", 15), runningGraphPane, ZoneSlot.TOP_LEFT, true);
 		dockWorkspace.registerView(VIEW_RAG, Language::getGraphOfResourcesAssignment,
 				() -> FxIcons.vector("graph", 15), resourcesGraphPane, ZoneSlot.TOP_RIGHT, true);
-		dockWorkspace.registerView(VIEW_PROCESSES, Language::getProcesses,
-				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT, true);
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
 				() -> FxIcons.vector("stats", 15), statisticsPane, ZoneSlot.BOTTOM_LEFT, true);
+		dockWorkspace.registerView(VIEW_PROCESSES, Language::getProcesses,
+				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_EVENT_LOG, Language::getEventLog,
-				() -> FxIcons.vector("log", 15), eventLogPane, ZoneSlot.BOTTOM_LEFT, true);
+				() -> FxIcons.vector("log", 15), eventLogPane, ZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_RESOURCES, Language::getResources,
-				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT, true);
+				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_READY, Language::getReadyQueue,
 				() -> FxIcons.vector("table", 15), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
@@ -944,12 +947,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.configurationSaved = saved;
 		clearHighlightedProcess();
 		initViewsForConfiguration(sim.getEffectiveConfiguration());
-		// Auto-hide RAG and Resources views on pure CPU scenarios so Gantt gets full width;
-		// automatically reopen them when a scenario configures shared resources.
+		// Auto-hide Resource assignment view on pure CPU scenarios so Gantt gets full width;
+		// automatically reopen it when a scenario configures shared resources.
 		if (dockWorkspace != null) {
 			boolean hasResources = !sim.getEffectiveConfiguration().getResources().isEmpty();
 			dockWorkspace.setViewOpen(VIEW_RAG, hasResources);
-			dockWorkspace.setViewOpen(VIEW_RESOURCES, hasResources);
 		}
 		populateEventLog(sim);
 		runningGraphPane.setTotalDuration(sim.getDuration());
@@ -1232,12 +1234,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	@Override
 	public void onRunningTimelineUpdated(List<SimulatedProcess> executed) {
 		runningGraphPane.updateTimeline(executed);
+		simulationTables.updateExecutedProgress(executed);
 		updateTickLabel();
 	}
 
 	@Override
 	public void onMultiCoreTimelineUpdated(List<List<SimulatedProcess>> perTickRunning) {
 		runningGraphPane.updateMultiCoreTimeline(perTickRunning);
+		simulationTables.updateMultiCoreProgress(perTickRunning);
 		updateTickLabel();
 	}
 
@@ -1620,13 +1624,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		Button bGantt = activityViewButton(VIEW_RUNNING, "gantt", Language::getGraphOfRunningProcesses);
 		Button bRag = activityViewButton(VIEW_RAG, "graph", Language::getGraphOfResourcesAssignment);
-		Button bProcs = activityViewButton(VIEW_PROCESSES, "table", Language::getProcesses);
 		Button bStats = activityViewButton(VIEW_STATISTICS, "stats", Language::getStatistics);
-		Button bLog = activityViewButton(VIEW_EVENT_LOG, "log", Language::getEventLog);
 
 		Separator sepMid = new Separator();
 		sepMid.setMaxWidth(28);
 
+		Button bProcs = activityViewButton(VIEW_PROCESSES, "table", Language::getProcesses);
+		Button bLog = activityViewButton(VIEW_EVENT_LOG, "log", Language::getEventLog);
 		Button bRes = activityViewButton(VIEW_RESOURCES, "resources", Language::getResources);
 		Button bReady = activityViewButton(VIEW_READY, "ready", Language::getReadyQueue);
 		Button bTerm = activityViewButton(VIEW_TERMINATED, "done", Language::getTerminated);
@@ -1647,9 +1651,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		Button bKeys = activityToolButton("keyboard", Language::getKeyboardShortcuts, e -> showKeyboardShortcuts());
 
 		rail.getChildren().addAll(
-				bGantt, bRag, bProcs, bStats, bLog,
+				bGantt, bRag, bStats,
 				sepMid,
-				bRes, bReady, bTerm,
+				bProcs, bLog, bRes, bReady, bTerm,
 				spacer,
 				sepBot,
 				btnActivityPolicyBar, bBrowse, btnActivityCompare, bPython, bKeys);

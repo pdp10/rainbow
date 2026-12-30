@@ -245,7 +245,7 @@ public final class Language {
 		words.put("deadlock", "Deadlock");
 		words.put("deadlockSimulationTerminated", "Deadlock. Simulation terminated");
 		words.put("delay", "Delay (tenth of seconds)");
-		words.put("graphOfResourcesAssignment", "Resource assignment graph");
+		words.put("graphOfResourcesAssignment", "Resource assignment");
 		words.put("graphOfRunningProcesses", "Running processes graph");
 		words.put("hideStatistics", "Hide statistics");
 		words.put("noQueue", "No queue");
@@ -432,7 +432,7 @@ public final class Language {
 		words.put("browseExamples", "Browse Examples...");
 		words.put("openRecent", "Open Recent");
 		words.put("exportMenu", "Export");
-		words.put("exportYamlOutput", "Export Data (YAML)...");
+		words.put("exportYamlOutput", "Export Simulation Data (YAML)...");
 		words.put("keyboardShortcuts", "Keyboard Shortcuts");
 		words.put("yamlSource", "YAML Source");
 		words.put("copyYaml", "Copy YAML");

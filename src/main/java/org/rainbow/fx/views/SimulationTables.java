@@ -34,15 +34,17 @@ public class SimulationTables {
 		final String name;
 		final String activationTime;
 		final String executionTime;
+		final String progress;
 		final String priority;
 		final String schedClass;
 		final String state;
 
 		ProcessRow(String name, String activationTime, String executionTime,
-				String priority, String schedClass, String state) {
+				String progress, String priority, String schedClass, String state) {
 			this.name = name;
 			this.activationTime = activationTime;
 			this.executionTime = executionTime;
+			this.progress = progress;
 			this.priority = priority;
 			this.schedClass = schedClass;
 			this.state = state;
@@ -78,6 +80,8 @@ public class SimulationTables {
 
 	private List<SimulatedProcess> configuredProcesses = new ArrayList<SimulatedProcess>();
 	private List<Resource> configuredResources = new ArrayList<Resource>();
+	private Map<Integer, Integer> executedTicksByProcessId = new HashMap<Integer, Integer>();
+	private State lastState = null;
 	private Consumer<String> onProcessSelected;
 	private boolean syncingSelection = false;
 
@@ -188,7 +192,47 @@ public class SimulationTables {
 		this.configuredResources = (resources == null)
 				? new ArrayList<Resource>()
 				: new ArrayList<Resource>(resources);
+		this.executedTicksByProcessId.clear();
+		this.lastState = null;
 		updateState(null);
+	}
+
+	/**
+	 * Updates live per-process executed CPU ticks from a single-core timeline and refreshes tables.
+	 *
+	 * @param executed tick-ordered executed process list
+	 */
+	public void updateExecutedProgress(List<SimulatedProcess> executed) {
+		executedTicksByProcessId.clear();
+		if (executed != null) {
+			for (SimulatedProcess p : executed) {
+				if (p != null) {
+					executedTicksByProcessId.merge(p.getId(), 1, Integer::sum);
+				}
+			}
+		}
+		updateState(lastState);
+	}
+
+	/**
+	 * Updates live per-process executed CPU ticks from an SMP multi-core timeline and refreshes tables.
+	 *
+	 * @param perTickRunning tick-ordered active processes per core
+	 */
+	public void updateMultiCoreProgress(List<List<SimulatedProcess>> perTickRunning) {
+		executedTicksByProcessId.clear();
+		if (perTickRunning != null) {
+			for (List<SimulatedProcess> slot : perTickRunning) {
+				if (slot != null) {
+					for (SimulatedProcess p : slot) {
+						if (p != null) {
+							executedTicksByProcessId.merge(p.getId(), 1, Integer::sum);
+						}
+					}
+				}
+			}
+		}
+		updateState(lastState);
 	}
 
 	/**
@@ -197,6 +241,10 @@ public class SimulationTables {
 	 * @param state current simulation state snapshot, or {@code null} for initial state
 	 */
 	public void updateState(State state) {
+		this.lastState = state;
+		if (state == null) {
+			executedTicksByProcessId.clear();
+		}
 		Map<Integer, String> stateMap = new HashMap<Integer, String>();
 		List<ProcessRow> readyRows = new ArrayList<ProcessRow>();
 		List<ProcessRow> termRows = new ArrayList<ProcessRow>();
@@ -274,7 +322,7 @@ public class SimulationTables {
 		resourcesTable.setItems(FXCollections.observableArrayList(resRows));
 	}
 
-	private static ProcessRow toProcessRow(SimulatedProcess p, String stateLabel, State simState) {
+	private ProcessRow toProcessRow(SimulatedProcess p, String stateLabel, State simState) {
 		String cls = (p.getSchedulingClass() != SchedulingClass.AUTO)
 				? p.getSchedulingClass().getDisplayName()
 				: "--";
@@ -283,10 +331,15 @@ public class SimulationTables {
 		String prioText = (active != null && active.intValue() != basePrio)
 				? basePrio + " \u2192 " + active + " \u2191"
 				: String.valueOf(basePrio);
+		int done = executedTicksByProcessId.getOrDefault(p.getId(), 0);
+		int total = Math.max(0, p.getExecutionTime());
+		int rem = Math.max(0, total - done);
+		String progText = done + " / " + total + " (" + rem + " rem)";
 		return new ProcessRow(
 				p.getName(),
 				String.valueOf(p.getActivationTime()),
-				String.valueOf(p.getExecutionTime()),
+				String.valueOf(total),
+				progText,
 				prioText,
 				cls,
 				stateLabel);
@@ -306,6 +359,9 @@ public class SimulationTables {
 		I18n.bind(cExec.textProperty(), Language::getExecutionTime);
 		cExec.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().executionTime));
 
+		TableColumn<ProcessRow, String> cProg = new TableColumn<ProcessRow, String>("Progress");
+		cProg.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().progress));
+
 		TableColumn<ProcessRow, String> cPrio = new TableColumn<ProcessRow, String>();
 		I18n.bind(cPrio.textProperty(), Language::getBasePriority);
 		cPrio.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().priority));
@@ -314,7 +370,7 @@ public class SimulationTables {
 		I18n.bind(cClass.textProperty(), Language::getSchedulingClass);
 		cClass.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().schedClass));
 
-		table.getColumns().addAll(cName, cAct, cExec, cPrio, cClass);
+		table.getColumns().addAll(cName, cAct, cExec, cProg, cPrio, cClass);
 
 		if (includeState) {
 			TableColumn<ProcessRow, String> cState = new TableColumn<ProcessRow, String>();

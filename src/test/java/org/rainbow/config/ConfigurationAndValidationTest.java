@@ -623,12 +623,13 @@ class ConfigurationAndValidationTest {
 			assertEquals(UiSettings.RowDensity.NORMAL, fallback.getGanttRowDensity());
 
 			java.nio.file.Files.writeString(tmpSettings,
-					"{\"version\": \"1.0\", \"ragViewMode\": \"GRAPH\"}");
+					"{\"version\": \"1.0\", \"ragViewMode\": \"GRAPH\", \"ragHideUninvolvedProcesses\": false}");
 			UiSettings migrated = UiSettings.load(tmpSettings);
 			assertEquals(UiSettings.RagViewMode.CARDS, migrated.getRagViewMode());
+			assertTrue(migrated.isRagHideUninvolvedProcesses());
 
 			java.nio.file.Files.writeString(tmpSettings,
-					"{\"version\": \"1.1\", \"ganttZoom\": 99.0, \"ganttRowDensity\": \"UNKNOWN\", \"ragViewMode\": \"NOPE\", \"statsColumnPreset\": \"BOGUS\", \"windowWidth\": 100}");
+					"{\"version\": \"1.2\", \"ganttZoom\": 99.0, \"ganttRowDensity\": \"UNKNOWN\", \"ragViewMode\": \"NOPE\", \"statsColumnPreset\": \"BOGUS\", \"windowWidth\": 100}");
 			UiSettings clamped = UiSettings.load(tmpSettings);
 			assertEquals(2.5, clamped.getGanttZoom(), 0.001);
 			assertEquals(960.0, clamped.getWindowWidth(), 0.001);

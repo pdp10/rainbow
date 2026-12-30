@@ -1133,18 +1133,52 @@ public class RunningGraphPane extends BorderPane {
 		return Language.getToActivateState();
 	}
 
+	private int executedTicksForProcess(SimulatedProcess proc, int upToTickExclusive) {
+		Integer row = idToRow.get(proc.getId());
+		if (row == null) {
+			return 0;
+		}
+		int r = row.intValue();
+		int count = 0;
+		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
+			int limit = Math.min(upToTickExclusive, multiCoreRows.size());
+			for (int t = 0; t < limit; t++) {
+				if (coreForRowAtTick(r, t) >= 0) {
+					count++;
+				}
+			}
+		} else {
+			int limit = Math.min(upToTickExclusive, timeline.length);
+			for (int t = 0; t < limit; t++) {
+				if (timeline[t] == r) {
+					count++;
+				}
+			}
+		}
+		return count;
+	}
+
 	private String buildTickProcessTooltip(SimulatedProcess proc, int tick, String stateDesc, State st) {
 		StringBuilder sb = new StringBuilder();
-		sb.append(proc.getName()).append("  •  ").append(Language.getTickWord()).append(' ').append(tick)
-				.append("  •  ").append(stateDesc);
+		sb.append(proc.getName()).append("  \u2022  ").append(Language.getTickWord()).append(' ').append(tick)
+				.append("  \u2022  ").append(stateDesc);
+		int done = executedTicksForProcess(proc, tick + 1);
+		int total = Math.max(0, proc.getExecutionTime());
+		int rem = Math.max(0, total - done);
+		sb.append("\n").append(Language.getActivationTime()).append(": ").append(proc.getActivationTime())
+				.append("  |  ").append(Language.getExecutionTime()).append(": ").append(done).append('/').append(total)
+				.append(" (").append(rem).append(" rem)");
 		int basePrio = proc.getInitialPriority();
 		Integer activePrio = (st != null) ? st.getActivePriorities().get(proc.getId()) : null;
 		sb.append("\nClass: ").append(proc.getSchedulingClass().getDisplayName())
 				.append("  |  Priority: ");
 		if (activePrio != null && activePrio.intValue() != basePrio) {
-			sb.append(basePrio).append(" -> ").append(activePrio).append(" ↑");
+			sb.append(basePrio).append(" \u2192 ").append(activePrio).append(" \u2191");
 		} else {
 			sb.append(basePrio);
+		}
+		if (proc.hasExplicitDeadline()) {
+			sb.append("  |  Deadline: t=").append(proc.getEffectiveAbsoluteDeadline());
 		}
 		if (st != null && !st.getDecisionReason().isBlank()) {
 			sb.append("\n").append(st.getDecisionReason());
@@ -1156,9 +1190,17 @@ public class RunningGraphPane extends BorderPane {
 	private String buildProcessSummaryTooltip(SimulatedProcess proc) {
 		StringBuilder sb = new StringBuilder();
 		sb.append(proc.getName()).append("  (").append(proc.getSchedulingClass().getDisplayName()).append(')');
-		sb.append("\nActivation: ").append(proc.getActivationTime())
-				.append("  |  Exec: ").append(proc.getExecutionTime())
-				.append("  |  Base Priority: ").append(proc.getInitialPriority());
+		int traceLen = (configuredCores > 1 && !multiCoreRows.isEmpty()) ? multiCoreRows.size() : timeline.length;
+		int done = executedTicksForProcess(proc, traceLen);
+		int total = Math.max(0, proc.getExecutionTime());
+		int rem = Math.max(0, total - done);
+		sb.append("\n").append(Language.getActivationTime()).append(": ").append(proc.getActivationTime())
+				.append("  |  ").append(Language.getExecutionTime()).append(": ").append(done).append('/').append(total)
+				.append(" (").append(rem).append(" rem)")
+				.append("  |  ").append(Language.getBasePriority()).append(": ").append(proc.getInitialPriority());
+		if (proc.hasExplicitDeadline()) {
+			sb.append("  |  Deadline: t=").append(proc.getEffectiveAbsoluteDeadline());
+		}
 		appendStatsLines(sb, proc);
 		return sb.toString();
 	}

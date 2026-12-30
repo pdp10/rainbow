@@ -240,7 +240,12 @@ public final class UiSettings {
 			} else {
 				s.setRagViewMode(RagViewMode.fromName(rawRagMode));
 			}
-			s.setRagHideUninvolvedProcesses(boolVal(root, "ragHideUninvolvedProcesses", s.ragHideUninvolvedProcesses));
+			// Migrate pre-1.2 settings files so Hide Idle Items defaults to true
+			if ("1.0".equals(ver) || "1.1".equals(ver)) {
+				s.setRagHideUninvolvedProcesses(true);
+			} else {
+				s.setRagHideUninvolvedProcesses(boolVal(root, "ragHideUninvolvedProcesses", s.ragHideUninvolvedProcesses));
+			}
 			s.setRagShowPriorityBadges(boolVal(root, "ragShowPriorityBadges", s.ragShowPriorityBadges));
 			s.setRagShowAccessModes(boolVal(root, "ragShowAccessModes", s.ragShowAccessModes));
 			s.setRagShowResourceMeta(boolVal(root, "ragShowResourceMeta", s.ragShowResourceMeta));
@@ -295,7 +300,7 @@ public final class UiSettings {
 	public String toJson() {
 		StringBuilder sb = new StringBuilder(512);
 		sb.append("{\n");
-		sb.append("  \"version\": \"1.1\",\n");
+		sb.append("  \"version\": \"1.2\",\n");
 		sb.append("  \"policyBarVisible\": ").append(policyBarVisible).append(",\n");
 		sb.append(String.format(Locale.ROOT, "  \"windowWidth\": %.1f,%n", windowWidth));
 		sb.append(String.format(Locale.ROOT, "  \"windowHeight\": %.1f,%n", windowHeight));

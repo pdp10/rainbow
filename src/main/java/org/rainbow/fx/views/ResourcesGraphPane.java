@@ -344,21 +344,23 @@ public class ResourcesGraphPane extends BorderPane {
 					resourcePriorityRank(a, heldByRes, waitByRes, cycles),
 					resourcePriorityRank(b, heldByRes, waitByRes, cycles)));
 
-			boolean collapseFree = optHideUninvolved.isSelected() && sorted.size() > 12;
+			boolean hideIdle = optHideUninvolved.isSelected();
 			int hiddenFree = 0;
-			int shownCount = 0;
+			int activeShown = 0;
 			for (Resource r : sorted) {
 				int rank = resourcePriorityRank(r, heldByRes, waitByRes, cycles);
-				if (collapseFree && rank == 3 && shownCount >= 8) {
+				if (hideIdle && rank == 3) {
 					hiddenFree++;
 					continue;
 				}
 				cardsBox.getChildren().add(buildLockCard(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()), cycles));
-				shownCount++;
+				activeShown++;
 			}
 			if (hiddenFree > 0) {
-				Label morePill = new Label("+" + hiddenFree + " free resource" + (hiddenFree == 1 ? "" : "s")
-						+ " hidden \u00B7 Click to show all");
+				String pillText = (activeShown == 0)
+						? "All " + hiddenFree + " resource" + (hiddenFree == 1 ? "" : "s") + " free \u00B7 Click to show all"
+						: "+" + hiddenFree + " free resource" + (hiddenFree == 1 ? "" : "s") + " hidden \u00B7 Click to show all";
+				Label morePill = new Label(pillText);
 				morePill.getStyleClass().add("rag-idle-pill");
 				morePill.setOnMouseClicked(e -> {
 					optHideUninvolved.setSelected(false);
