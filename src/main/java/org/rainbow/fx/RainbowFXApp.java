@@ -55,7 +55,6 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
@@ -63,11 +62,9 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -117,9 +114,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private BorderPane rootPane;
 
 	private DockWorkspace dockWorkspace;
-	private StackPane centerStack;
-	private VBox welcomeOverlay;
-	private VBox welcomeRecentBox;
 	private RunningGraphPane runningGraphPane;
 	private ResourcesGraphPane resourcesGraphPane;
 	private SimulationTables simulationTables;
@@ -284,19 +278,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
 
-		welcomeOverlay = buildWelcomeOverlay();
-		centerStack = new StackPane(dockWorkspace, welcomeOverlay);
 		rootPane.setTop(topChrome);
-		rootPane.setCenter(centerStack);
+		rootPane.setCenter(dockWorkspace);
 		rootPane.setBottom(buildStatusBar());
 
 		if (configuration != null) {
-			welcomeOverlay.setVisible(false);
-			welcomeOverlay.setManaged(false);
 			initViewsForConfiguration(configuration);
 			updateControlsState();
 		} else {
-			refreshWelcomeRecentList();
 			updateControlsState();
 			setStatus(Language.getSimulationAtInitialState(), "status-pill-neutral", Language.getReadyState());
 		}
@@ -916,10 +905,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.simulation = sim;
 		this.configurationSaved = saved;
 		clearHighlightedProcess();
-		if (welcomeOverlay != null) {
-			welcomeOverlay.setVisible(false);
-			welcomeOverlay.setManaged(false);
-		}
 		initViewsForConfiguration(sim.getEffectiveConfiguration());
 		populateEventLog(cfg);
 		runningGraphPane.setTotalDuration(sim.getDuration());
@@ -1575,7 +1560,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		RainbowConfig.addRecentFile(file.toPath());
 		rebuildRecentMenu();
-		refreshWelcomeRecentList();
 	}
 
 	private void rebuildRecentMenu() {
@@ -1595,120 +1579,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			item.setOnAction(e -> loadExampleFile(p.toFile()));
 			recentMenu.getItems().add(item);
 		}
-	}
-
-	private VBox buildWelcomeOverlay() {
-		VBox card = new VBox(14);
-		card.setAlignment(Pos.CENTER);
-		card.setMaxWidth(640);
-		card.setPadding(new Insets(28));
-		card.getStyleClass().add("card-pane");
-		card.setStyle("-fx-background-radius: 12; -fx-border-radius: 12;");
-
-		Image logoImg = FxIcons.loadImage("general", "logo2");
-		if (logoImg != null) {
-			ImageView iv = new ImageView(logoImg);
-			iv.setFitWidth(64);
-			iv.setFitHeight(64);
-			iv.setPreserveRatio(true);
-			card.getChildren().add(iv);
-		}
-
-		Label title = new Label(RainbowConfig.getApplicationName());
-		title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
-
-		Label subtitle = new Label("OS Process Scheduling, Shared Resource Allocation & Real-Time Kernel Simulator");
-		subtitle.setStyle("-fx-font-size: 13px; -fx-opacity: 0.78;");
-		subtitle.setWrapText(true);
-
-		Button btnBrowse = new Button();
-		I18n.bind(btnBrowse.textProperty(), Language::getBrowseExamples);
-		btnBrowse.setGraphic(FxIcons.vector("search", 15));
-		btnBrowse.setDefaultButton(true);
-		btnBrowse.setOnAction(e -> openExampleBrowser());
-
-		Button btnNewCfg = new Button();
-		I18n.bind(btnNewCfg.textProperty(), Language::getNewConfiguration);
-		btnNewCfg.setGraphic(FxIcons.vector("new", 15));
-		btnNewCfg.setOnAction(e -> createConfiguration());
-
-		Button btnOpenCfg = new Button();
-		I18n.bind(btnOpenCfg.textProperty(), Language::getOpenConfiguration);
-		btnOpenCfg.setGraphic(FxIcons.vector("open", 15));
-		btnOpenCfg.setOnAction(e -> openConfigurationFile());
-
-		Button btnRand = new Button();
-		I18n.bind(btnRand.textProperty(), Language::getRandomLabel);
-		btnRand.setGraphic(FxIcons.vector("random", 15));
-		btnRand.setOnAction(e -> createRandomConfiguration());
-
-		Button btnPy = new Button();
-		I18n.bind(btnPy.textProperty(), Language::getPythonPolicy);
-		btnPy.setGraphic(FxIcons.vector("code", 15));
-		btnPy.setOnAction(e -> showPythonPolicyDialog());
-
-		FlowPane actions = new FlowPane(10, 10, btnBrowse, btnNewCfg, btnOpenCfg, btnRand, btnPy);
-		actions.setAlignment(Pos.CENTER);
-
-		Label featuredTitle = new Label("Featured Scenarios");
-		featuredTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-opacity: 0.8;");
-		FlowPane featured = new FlowPane(8, 8);
-		featured.setAlignment(Pos.CENTER);
-		String[][] picks = {
-				{ "NASA Mars Pathfinder (RMS + PI)", "examples/realtime-nasa_mars_pathfinder_rms_pi.yaml" },
-				{ "Windows 11 EcoQoS", "examples/windows-11_foreground_ecoqos.yaml" },
-				{ "macOS QoS Clutch", "examples/macos-qos_unified_clutch_tiers.yaml" },
-				{ "Linux EEVDF (6.6+)", "examples/linux-eevdf_interactive_vs_batch.yaml" }
-		};
-		for (String[] pick : picks) {
-			File f = new File(pick[1]);
-			if (f.isFile()) {
-				Button b = new Button(pick[0]);
-				b.setStyle("-fx-font-size: 11px;");
-				b.setOnAction(e -> loadExampleFile(f));
-				featured.getChildren().add(b);
-			}
-		}
-
-		welcomeRecentBox = new VBox(4);
-		welcomeRecentBox.setAlignment(Pos.CENTER);
-
-		Label tip = new Label("Tip: Drag & drop any .yaml scenario onto this window, or press F1 for keyboard shortcuts.");
-		tip.setStyle("-fx-font-size: 11px; -fx-opacity: 0.65;");
-
-		card.getChildren().addAll(title, subtitle, actions, featuredTitle, featured, welcomeRecentBox, tip);
-
-		VBox wrapper = new VBox(card);
-		wrapper.setAlignment(Pos.CENTER);
-		wrapper.setPadding(new Insets(24));
-		return wrapper;
-	}
-
-	private void refreshWelcomeRecentList() {
-		if (welcomeRecentBox == null) {
-			return;
-		}
-		welcomeRecentBox.getChildren().clear();
-		List<Path> recent = RainbowConfig.getRecentFiles();
-		if (recent.isEmpty()) {
-			return;
-		}
-		Label hdr = new Label();
-		I18n.bind(hdr.textProperty(), Language::getOpenRecent);
-		hdr.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-opacity: 0.8;");
-		FlowPane flow = new FlowPane(8, 6);
-		flow.setAlignment(Pos.CENTER);
-		int count = 0;
-		for (Path p : recent) {
-			Button b = new Button(p.getFileName().toString());
-			b.setStyle("-fx-font-size: 11px;");
-			b.setOnAction(e -> loadExampleFile(p.toFile()));
-			flow.getChildren().add(b);
-			if (++count >= 4) {
-				break;
-			}
-		}
-		welcomeRecentBox.getChildren().addAll(hdr, flow);
 	}
 
 	private CheckMenuItem createViewCheckItem(String viewId, Supplier<String> titleSupplier) {

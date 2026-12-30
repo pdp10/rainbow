@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-system-config.schema.json",
-  "title": "Rainbow 4.5.1 System Configuration",
+  "title": "Rainbow 4.5.2 System Configuration",
   "description": "Schema for Rainbow application bounds and UI preferences (config/config.yaml).",
   "type": "object",
   "required": [

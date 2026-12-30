@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.5.2] - 2026-12-30
+
+### Changed
+- **Direct Workspace Startup**: Removed the startup Welcome intro overlay so Rainbow launches directly into the dockable 4-quadrant workspace (while keeping `File → Browse Examples...` and `File → Open Recent`).
+
+---
+
 ## [4.5.1] - 2026-12-30
 
 ### Changed
