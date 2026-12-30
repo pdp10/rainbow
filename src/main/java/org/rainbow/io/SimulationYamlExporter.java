@@ -156,12 +156,29 @@ public final class SimulationYamlExporter {
 		summary.put("ticks", ticks);
 		summary.put("deadlock", deadlock);
 		summary.put("throughputPercent", round4(stats.getThroughput()));
-		summary.put("cpuUsagePercent", round4(cpuUsagePercent));
+		summary.put("cpuUsagePercent", round4(stats.getCpuUtilizationPercent()));
+		List<Double> perCore = new ArrayList<Double>();
+		for (Double u : stats.getPerCoreUtilizationPercent()) {
+			perCore.add(round4(u));
+		}
+		summary.put("perCoreUtilizationPercent", perCore);
+		summary.put("jainsFairnessIndex", round4(stats.getJainsFairnessIndex()));
+		summary.put("contextSwitches", stats.getContextSwitches());
+		summary.put("totalPreemptions", stats.getTotalPreemptions());
+		summary.put("totalMigrations", stats.getTotalMigrations());
 		summary.put("averageWaitingTime", round4(stats.getAverageWaitingTime()));
+		summary.put("maxWaitingTime", stats.getMaxWaitingTime());
+		summary.put("totalReadyWaitTime", stats.getTotalReadyWaitTime());
+		summary.put("totalBlockedWaitTime", stats.getTotalBlockedWaitTime());
 		summary.put("averageResponseTime", round4(stats.getAverageResponseTime()));
+		summary.put("maxResponseTime", stats.getMaxResponseTime());
 		summary.put("averageTurnaroundTime", round4(stats.getAverageTurnAround()));
-		summary.put("deadlinesMet", deadlinesMet);
-		summary.put("deadlinesTotal", deadlinesTotal);
+		summary.put("averageSlowdown", round4(stats.getAverageSlowdown()));
+		summary.put("maxSlowdown", round4(stats.getMaxSlowdown()));
+		summary.put("deadlinesMet", stats.getDeadlinesMet());
+		summary.put("deadlinesTotal", stats.getDeadlinesTotal());
+		summary.put("deadlineHitRatePercent", round4(stats.getDeadlineHitRatePercent()));
+		summary.put("maxDeadlineTardiness", stats.getMaxDeadlineTardiness());
 		summary.put("priorityBoostTicks", priorityBoostTicks);
 		summary.put("icppViolationTicks", icppViolationTicks);
 		summary.put("deadlineMissTicks", deadlineMissTicks);
@@ -176,15 +193,21 @@ public final class SimulationYamlExporter {
 			pm.put("basePriority", sp.getInitialPriority());
 			pm.put("schedulingClass", sp.getSchedulingClass().getDisplayName());
 			pm.put("waitingTime", ps.getWaitingTime());
+			pm.put("readyWaitTime", ps.getReadyWaitTime());
+			pm.put("blockedWaitTime", ps.getBlockedWaitTime());
 			pm.put("responseTime", ps.getResponseTime());
 			pm.put("turnaroundTime", ps.getTurnAround());
+			pm.put("normalizedTurnaround", round4(ps.getNormalizedTurnAround()));
 			pm.put("cpuUsageTicks", ps.getCPUUsage());
 			pm.put("cpuUsagePercent", round4(ps.getCPUUsagePercent()));
+			pm.put("preemptions", ps.getPreemptions());
+			pm.put("migrations", ps.getMigrations());
 			pm.put("deadlineConfigured", ps.isDeadlineConfigured());
 			if (ps.isDeadlineConfigured()) {
 				pm.put("absoluteDeadline", ps.getAbsoluteDeadline());
 				pm.put("completionTick", ps.getCompletionTick());
 				pm.put("deadlineMet", ps.isDeadlineMet());
+				pm.put("deadlineLateness", ps.getDeadlineLateness());
 			}
 			processMetrics.add(pm);
 		}

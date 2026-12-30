@@ -39,6 +39,13 @@ class RainbowSimTest(unittest.TestCase):
         self.assertIn("timeline", res)
         self.assertGreater(len(res["timeline"]), 0)
         self.assertEqual(res["deadlinesMet"], res["deadlinesTotal"])
+        self.assertGreaterEqual(res["jainsFairnessIndex"], 0.0)
+        self.assertLessEqual(res["jainsFairnessIndex"], 1.0)
+        self.assertIn("contextSwitches", res)
+        self.assertIn("averageSlowdown", res)
+        self.assertIn("readyWaitTime", res["processes"][0])
+        self.assertIn("blockedWaitTime", res["processes"][0])
+        self.assertIn("deadlineLateness", res["processes"][0])
 
     def test_compare_policies_across_all_28_cpu_policies(self) -> None:
         scenario = REPO_ROOT / "examples" / "realtime-satellite_edf_srp_attitude.yaml"

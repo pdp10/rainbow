@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.5.0] - 2026-12-30
+
+### Added
+- **Modern OS, SMP & Real-Time Analytics Suite (`Statistics`, `ProcessStatistics`, `StatisticsPane`)**:
+  - **Efficiency & Overhead**: Aggregate **CPU Utilization (%)**, per-core SMP utilization breakdown, **Context Switches**, **Involuntary Preemptions**, and **SMP Core Migrations**.
+  - **Fairness & Tail Latency**: **Jain's Fairness Index (`0.0–1.0`)**, per-process & aggregate **Normalized Turnaround (Slowdown / Stretch = `Turnaround / ExecutionTime`)**, and **Max Waiting / Response Time**.
+  - **Lock Contention & Real-Time Compliance**: Split waiting time into **Ready Wait** vs. **Blocked Wait**, plus signed **Deadline Lateness / Margin** (`completionTick - absoluteDeadline`), **Deadline Hit Rate (%)**, **Max Tardiness**, and **Priority-Boost Ticks**.
+  - Exposed across the upgraded 8-card KPI grid and 9-column table in `StatisticsPane`, CSV export, headless CLI JSON (`RainbowCli`), full YAML output export (`SimulationYamlExporter` + `schemas/rainbow-simulation-output.schema.json`), and all 24 localized bundles.
+
+---
+
 ## [4.4.0] - 2026-12-30
 
 ### Added

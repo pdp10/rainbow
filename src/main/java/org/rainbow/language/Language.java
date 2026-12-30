@@ -438,6 +438,13 @@ public final class Language {
 		words.put("copyYaml", "Copy YAML");
 		words.put("applySelected", "Apply Selected");
 		words.put("visualGanttDiff", "Visual Gantt Diff (A vs. B)");
+		words.put("cpuUtilization", "CPU Utilization");
+		words.put("jainsFairness", "Jain's Fairness");
+		words.put("contextSwitches", "Context Switches");
+		words.put("readyWait", "Ready Wait");
+		words.put("blockedWait", "Blocked Wait");
+		words.put("slowdown", "Slowdown");
+		words.put("preemptions", "Preemptions");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -1031,4 +1038,25 @@ public final class Language {
 	/** Returns localized Visual Gantt Diff tab label.
 	 * @return localized text */
 	public static String getVisualGanttDiff() { return word("visualGanttDiff"); }
+	/** Returns localized CPU Utilization KPI card label.
+	 * @return localized text */
+	public static String getCpuUtilization() { return word("cpuUtilization"); }
+	/** Returns localized Jain's Fairness Index KPI card label.
+	 * @return localized text */
+	public static String getJainsFairness() { return word("jainsFairness"); }
+	/** Returns localized Context Switches KPI card label.
+	 * @return localized text */
+	public static String getContextSwitches() { return word("contextSwitches"); }
+	/** Returns localized Ready-Queue Wait column label.
+	 * @return localized text */
+	public static String getReadyWait() { return word("readyWait"); }
+	/** Returns localized Resource-Blocked Wait column label.
+	 * @return localized text */
+	public static String getBlockedWait() { return word("blockedWait"); }
+	/** Returns localized Normalized Turnaround (Slowdown) column label.
+	 * @return localized text */
+	public static String getSlowdown() { return word("slowdown"); }
+	/** Returns localized Preemptions column label.
+	 * @return localized text */
+	public static String getPreemptions() { return word("preemptions"); }
 }

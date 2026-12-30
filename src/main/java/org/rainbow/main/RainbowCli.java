@@ -364,12 +364,25 @@ public final class RainbowCli {
 		sb.append(",\"ticks\":").append(ticks);
 		sb.append(",\"deadlock\":").append(deadlock);
 		sb.append(",\"throughputPercent\":").append(formatNum(stats.getThroughput()));
-		sb.append(",\"cpuUsagePercent\":").append(formatNum(aggregateCpuUsagePercent));
+		sb.append(",\"cpuUsagePercent\":").append(formatNum(stats.getCpuUtilizationPercent()));
+		sb.append(",\"jainsFairnessIndex\":").append(formatNum(stats.getJainsFairnessIndex()));
+		sb.append(",\"contextSwitches\":").append(stats.getContextSwitches());
+		sb.append(",\"totalPreemptions\":").append(stats.getTotalPreemptions());
+		sb.append(",\"totalMigrations\":").append(stats.getTotalMigrations());
 		sb.append(",\"averageWaitingTime\":").append(formatNum(stats.getAverageWaitingTime()));
+		sb.append(",\"maxWaitingTime\":").append(stats.getMaxWaitingTime());
+		sb.append(",\"totalReadyWaitTime\":").append(stats.getTotalReadyWaitTime());
+		sb.append(",\"totalBlockedWaitTime\":").append(stats.getTotalBlockedWaitTime());
 		sb.append(",\"averageResponseTime\":").append(formatNum(stats.getAverageResponseTime()));
+		sb.append(",\"maxResponseTime\":").append(stats.getMaxResponseTime());
 		sb.append(",\"averageTurnaroundTime\":").append(formatNum(stats.getAverageTurnAround()));
-		sb.append(",\"deadlinesMet\":").append(deadlinesMet);
-		sb.append(",\"deadlinesTotal\":").append(deadlinesTotal);
+		sb.append(",\"averageSlowdown\":").append(formatNum(stats.getAverageSlowdown()));
+		sb.append(",\"maxSlowdown\":").append(formatNum(stats.getMaxSlowdown()));
+		sb.append(",\"deadlinesMet\":").append(stats.getDeadlinesMet());
+		sb.append(",\"deadlinesTotal\":").append(stats.getDeadlinesTotal());
+		sb.append(",\"deadlineHitRatePercent\":").append(formatNum(stats.getDeadlineHitRatePercent()));
+		sb.append(",\"maxDeadlineTardiness\":").append(stats.getMaxDeadlineTardiness());
+		sb.append(",\"priorityBoostTicks\":").append(stats.getPriorityBoostTicks());
 
 		sb.append(",\"processes\":[");
 		List<ProcessStatistics> pStats = stats.getProcessesStatistics();
@@ -385,11 +398,17 @@ public final class RainbowCli {
 			sb.append(",\"basePriority\":").append(ps.getProcess().getInitialPriority());
 			sb.append(",\"schedulingClass\":").append(jsonString(ps.getProcess().getSchedulingClass().getDisplayName()));
 			sb.append(",\"waitingTime\":").append(ps.getWaitingTime());
+			sb.append(",\"readyWaitTime\":").append(ps.getReadyWaitTime());
+			sb.append(",\"blockedWaitTime\":").append(ps.getBlockedWaitTime());
 			sb.append(",\"responseTime\":").append(ps.getResponseTime());
 			sb.append(",\"turnaroundTime\":").append(ps.getTurnAround());
+			sb.append(",\"normalizedTurnaround\":").append(formatNum(ps.getNormalizedTurnAround()));
 			sb.append(",\"cpuUsagePercent\":").append(formatNum(ps.getCPUUsagePercent()));
+			sb.append(",\"preemptions\":").append(ps.getPreemptions());
+			sb.append(",\"migrations\":").append(ps.getMigrations());
 			sb.append(",\"deadlineConfigured\":").append(ps.isDeadlineConfigured());
 			sb.append(",\"deadlineMet\":").append(ps.isDeadlineMet());
+			sb.append(",\"deadlineLateness\":").append(ps.getDeadlineLateness());
 			sb.append('}');
 		}
 		sb.append(']');

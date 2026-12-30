@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| `4.4.x` | Yes |
-| `< 4.4.0` | No (upgrade to `4.4.0`) |
+| `4.5.x` | Yes |
+| `< 4.5.0` | No (upgrade to `4.5.0`) |
 
 ## Reporting a Vulnerability
 

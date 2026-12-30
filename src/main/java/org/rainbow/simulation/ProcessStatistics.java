@@ -15,18 +15,6 @@
  * You should have received a copy of the GNU General Public License along
  * with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: ProcessStatistics.java
- * Package: org.rainbow.simulation
- * Author: Stefano Bertolin, Piero Dalle Pezze
- * Date: 28/01/2006
- * Version: 1.2
- * 
- * Modifies:
- *  v1.2 (01/02/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  v1.1 (30/01/2006): Codify.
- *  v1.0 (28/01/2006): Documentation.
  */
 package org.rainbow.simulation;
 
@@ -34,64 +22,52 @@ import java.util.*;
 import org.rainbow.data.*;
 
 /**
- * This class contains all statistics of a process.
- * 
+ * Per-process execution, waiting, contention, preemption, migration, slowdown,
+ * and real-time deadline statistics computed in a single linear pass over a simulation timeline.
+ *
  * @author Stefano Bertolin
  * @author Dalle Pezze Piero
- * @version 1.2
  */
 public class ProcessStatistics {
 
-	/**
-	 * The process reference.
-	 */
-	private SimulatedProcess process;
-
-	/**
-	 * The waiting time.
-	 */
+	private final SimulatedProcess process;
 	private int waitingTime;
-
-	/**
-	 * The cpu usage time.
-	 */
+	private int readyWaitTime;
+	private int blockedWaitTime;
 	private int cpuUsage = 0;
-
-	/**
-	 * The cpu usage (%).
-	 */
 	private double cpuUsagePercent;
-
-	/**
-	 * The response time.
-	 */
 	private int responseTime = -1;
-
-	/**
-	 * Turn around time.
-	 */
 	private int turnAround = -1;
-
-	/** Tick index at which execution completed, or {@code -1} if still running/incomplete. */
+	private double normalizedTurnAround = -1.0;
 	private int completionTick = -1;
-
-	/** Effective absolute deadline tick for deadline-constrained processes. */
+	private int preemptions = 0;
+	private int migrations = 0;
 	private final int absoluteDeadline;
-
-	/** Whether the process specifies an explicit deadline constraint. */
 	private final boolean deadlineConfigured;
-
-	/** Whether a completed process finished on or before its deadline. */
 	private boolean deadlineMet = false;
+	private int deadlineLateness = 0;
 
 	/**
 	 * Computes execution, waiting, response, and turnaround metrics for a single process
-	 * in a single {@code O(n)} linear pass over the timeline.
+	 * in a single {@code O(n)} linear pass over a single-core timeline.
 	 *
 	 * @param process  the simulated process to analyze
 	 * @param executed tick-ordered list of processes scheduled on the CPU
 	 */
 	public ProcessStatistics(SimulatedProcess process, List<SimulatedProcess> executed) {
+		this(process, executed, null);
+	}
+
+	/**
+	 * Computes full per-process metrics over a single-core timeline with optional per-tick
+	 * {@link State} snapshots for ready-vs-blocked wait attribution and involuntary preemption counts.
+	 *
+	 * @param process       the simulated process to analyze
+	 * @param executed      tick-ordered list of processes scheduled on the CPU
+	 * @param stateTimeline optional per-tick state snapshots aligned with {@code executed}
+	 */
+	public ProcessStatistics(SimulatedProcess process, List<SimulatedProcess> executed,
+			List<State> stateTimeline) {
 		this.process = process;
 		this.deadlineConfigured = this.process.hasExplicitDeadline();
 		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
@@ -100,18 +76,26 @@ public class ProcessStatistics {
 				: Collections.emptyList();
 		int firstTick = -1;
 		int lastTick = -1;
-		int tick = 0;
-		for (SimulatedProcess scheduled : timeline) {
-			if (scheduled != null && scheduled.equals(this.process)) {
+		boolean ranPrev = false;
+		int executedSoFar = 0;
+		for (int tick = 0; tick < timeline.size(); tick++) {
+			SimulatedProcess scheduled = timeline.get(tick);
+			boolean ranNow = (scheduled != null && scheduled.equals(this.process));
+			if (ranNow) {
 				cpuUsage++;
+				executedSoFar++;
 				if (firstTick < 0) {
 					firstTick = tick;
 				}
 				lastTick = tick;
+			} else if (ranPrev && executedSoFar < this.process.getExecutionTime()) {
+				if (!isBlockedAt(stateTimeline, tick, this.process.getId())) {
+					preemptions++;
+				}
 			}
-			tick++;
+			ranPrev = ranNow;
 		}
-		finalizeMetrics(timeline.size(), firstTick, lastTick);
+		finalizeMetrics(timeline.size(), firstTick, lastTick, stateTimeline);
 	}
 
 	/**
@@ -124,6 +108,20 @@ public class ProcessStatistics {
 	 */
 	public ProcessStatistics(SimulatedProcess process, List<List<SimulatedProcess>> perTickRun,
 			boolean smpMarker) {
+		this(process, perTickRun, null, smpMarker);
+	}
+
+	/**
+	 * Creates full SMP per-process metrics including cross-core migrations, involuntary
+	 * preemptions, and ready-vs-blocked wait breakdown.
+	 *
+	 * @param process       simulated process to analyze
+	 * @param perTickRun    per-tick lists of running processes across cores
+	 * @param stateTimeline optional per-tick state snapshots aligned with {@code perTickRun}
+	 * @param smpMarker     marker flag distinguishing the multi-core overload
+	 */
+	public ProcessStatistics(SimulatedProcess process, List<List<SimulatedProcess>> perTickRun,
+			List<State> stateTimeline, boolean smpMarker) {
 		this.process = process;
 		this.deadlineConfigured = this.process.hasExplicitDeadline();
 		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
@@ -132,83 +130,187 @@ public class ProcessStatistics {
 				: Collections.emptyList();
 		int firstTick = -1;
 		int lastTick = -1;
-		int tick = 0;
-		for (List<SimulatedProcess> runningOnCores : ticks) {
+		int lastCore = -1;
+		boolean ranPrev = false;
+		int executedSoFar = 0;
+		for (int tick = 0; tick < ticks.size(); tick++) {
+			List<SimulatedProcess> runningOnCores = ticks.get(tick);
+			int runningCore = -1;
 			if (runningOnCores != null) {
-				for (SimulatedProcess scheduled : runningOnCores) {
+				for (int c = 0; c < runningOnCores.size(); c++) {
+					SimulatedProcess scheduled = runningOnCores.get(c);
 					if (scheduled != null && scheduled.equals(this.process)) {
-						cpuUsage++;
-						if (firstTick < 0) {
-							firstTick = tick;
-						}
-						lastTick = tick;
+						runningCore = c;
+						break;
 					}
 				}
 			}
-			tick++;
+			if (runningCore >= 0) {
+				if (lastCore >= 0 && lastCore != runningCore) {
+					migrations++;
+				}
+				lastCore = runningCore;
+				cpuUsage++;
+				executedSoFar++;
+				if (firstTick < 0) {
+					firstTick = tick;
+				}
+				lastTick = tick;
+			} else if (ranPrev && executedSoFar < this.process.getExecutionTime()) {
+				if (!isBlockedAt(stateTimeline, tick, this.process.getId())) {
+					preemptions++;
+				}
+			}
+			ranPrev = (runningCore >= 0);
 		}
-		finalizeMetrics(ticks.size(), firstTick, lastTick);
+		finalizeMetrics(ticks.size(), firstTick, lastTick, stateTimeline);
 	}
 
-	private void finalizeMetrics(int totalTicks, int firstTick, int lastTick) {
+	private void finalizeMetrics(int totalTicks, int firstTick, int lastTick, List<State> stateTimeline) {
 		cpuUsagePercent = totalTicks == 0
 				? 0.0
 				: (double) 100 * cpuUsage / totalTicks;
+		int activeLimit = totalTicks;
 		if (cpuUsage == this.process.getExecutionTime() && lastTick >= 0) {
 			int endExecution = lastTick + 1;
 			completionTick = endExecution;
+			activeLimit = endExecution;
 			waitingTime = Math.max(0, endExecution - this.process.getActivationTime() - cpuUsage);
 			turnAround = endExecution - this.process.getActivationTime();
+			normalizedTurnAround = (this.process.getExecutionTime() > 0)
+					? (double) turnAround / this.process.getExecutionTime()
+					: 1.0;
 			deadlineMet = endExecution <= this.absoluteDeadline;
+			if (deadlineConfigured) {
+				deadlineLateness = endExecution - this.absoluteDeadline;
+			}
 		} else {
-			waitingTime = totalTicks - this.process.getActivationTime() - cpuUsage;
+			waitingTime = Math.max(0, totalTicks - this.process.getActivationTime() - cpuUsage);
 		}
 		if (cpuUsage != 0 && firstTick >= 0) {
 			responseTime = firstTick - this.process.getActivationTime();
 		}
+
+		if (stateTimeline != null && !stateTimeline.isEmpty()) {
+			int pid = this.process.getId();
+			int blockedTicks = 0;
+			int readyTicks = 0;
+			int limit = Math.min(activeLimit, stateTimeline.size());
+			for (int t = Math.max(0, this.process.getActivationTime()); t < limit; t++) {
+				State st = stateTimeline.get(t);
+				if (st == null) {
+					continue;
+				}
+				if (isBlockedInState(st, pid)) {
+					blockedTicks++;
+				} else if (isReadyInState(st, pid)) {
+					readyTicks++;
+				}
+			}
+			this.blockedWaitTime = Math.min(waitingTime, blockedTicks);
+			this.readyWaitTime = Math.max(0, waitingTime - this.blockedWaitTime);
+			if (this.blockedWaitTime == 0 && readyTicks > 0) {
+				this.readyWaitTime = Math.min(waitingTime, readyTicks);
+			}
+		} else {
+			this.blockedWaitTime = 0;
+			this.readyWaitTime = Math.max(0, waitingTime);
+		}
+	}
+
+	private static boolean isBlockedAt(List<State> states, int tick, int pid) {
+		if (states == null || tick < 0 || tick >= states.size()) {
+			return false;
+		}
+		return isBlockedInState(states.get(tick), pid);
+	}
+
+	private static boolean isBlockedInState(State st, int pid) {
+		if (st == null || st.getBlockedQueues() == null) {
+			return false;
+		}
+		for (ResourceAttribution ra : st.getBlockedQueues()) {
+			if (ra != null && ra.getProcessList() != null) {
+				for (SimulatedProcess p : ra.getProcessList()) {
+					if (p != null && p.getId() == pid) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	private static boolean isReadyInState(State st, int pid) {
+		if (st == null || st.getReady() == null) {
+			return false;
+		}
+		for (SimulatedProcess p : st.getReady()) {
+			if (p != null && p.getId() == pid) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
-	 * It returns the process reference.
-	 * 
-	 * @return the process reference.
+	 * Returns the process reference.
+	 *
+	 * @return the process reference
 	 */
 	public SimulatedProcess getProcess() {
 		return process;
 	}
 
 	/**
-	 * It returns the waiting time.
-	 * 
-	 * @return the waiting time.
+	 * Returns the total waiting time (ready wait + blocked wait) in ticks.
+	 *
+	 * @return waiting time in ticks
 	 */
 	public int getWaitingTime() {
 		return waitingTime;
 	}
 
 	/**
-	 * It returns the cpu usage time.
-	 * 
-	 * @return the cpu usage time.
+	 * Returns ticks spent waiting in the CPU ready queue (excluding shared-resource lock stalls).
+	 *
+	 * @return ready-queue wait ticks
+	 */
+	public int getReadyWaitTime() {
+		return readyWaitTime;
+	}
+
+	/**
+	 * Returns ticks spent blocked waiting on a contended shared resource lock.
+	 *
+	 * @return blocked wait ticks
+	 */
+	public int getBlockedWaitTime() {
+		return blockedWaitTime;
+	}
+
+	/**
+	 * Returns the CPU usage time in ticks.
+	 *
+	 * @return CPU usage ticks
 	 */
 	public int getCPUUsage() {
 		return cpuUsage;
 	}
 
 	/**
-	 * It returns the cpu usage percentage.
-	 * 
-	 * @return the cpu usage percentage.
+	 * Returns the CPU usage percentage relative to total elapsed ticks.
+	 *
+	 * @return CPU usage percentage
 	 */
 	public double getCPUUsagePercent() {
 		return cpuUsagePercent;
 	}
 
 	/**
-	 * It returns the response time. If the process is not start yet, it returns
-	 * -1.
-	 * 
-	 * @return the response time.
+	 * Returns the response time, or {@code -1} if the process has not started yet.
+	 *
+	 * @return response time in ticks, or {@code -1}
 	 */
 	public int getResponseTime() {
 		return responseTime;
@@ -251,13 +353,60 @@ public class ProcessStatistics {
 	}
 
 	/**
-	 * It returns the turn around time. If the process is not terminated yet, it
-	 * returns -1.
-	 * 
-	 * @return the turn around time.
+	 * Returns signed deadline lateness ({@code completionTick - absoluteDeadline}) for completed
+	 * deadline-constrained processes. Negative values indicate safety margin (early completion);
+	 * positive values indicate tardiness (deadline overrun). Returns {@code 0} when no explicit
+	 * deadline is set or the process has not completed.
+	 *
+	 * @return signed lateness in ticks
+	 */
+	public int getDeadlineLateness() {
+		return deadlineLateness;
+	}
+
+	/**
+	 * Returns non-negative deadline tardiness ({@code max(0, deadlineLateness)}) in ticks.
+	 *
+	 * @return tardiness in ticks ({@code 0} when met or unconfigured)
+	 */
+	public int getDeadlineTardiness() {
+		return (deadlineConfigured && completionTick >= 0) ? Math.max(0, deadlineLateness) : 0;
+	}
+
+	/**
+	 * Returns the turnaround time, or {@code -1} if the process has not terminated yet.
+	 *
+	 * @return turnaround time in ticks, or {@code -1}
 	 */
 	public int getTurnAround() {
 		return turnAround;
 	}
 
+	/**
+	 * Returns normalized turnaround (slowdown / stretch = {@code turnAround / executionTime})
+	 * for completed processes ({@code >= 1.0}), or {@code -1.0} if not yet terminated.
+	 *
+	 * @return normalized turnaround ratio, or {@code -1.0}
+	 */
+	public double getNormalizedTurnAround() {
+		return normalizedTurnAround;
+	}
+
+	/**
+	 * Returns the number of involuntary CPU preemptions experienced by this process.
+	 *
+	 * @return preemption count
+	 */
+	public int getPreemptions() {
+		return preemptions;
+	}
+
+	/**
+	 * Returns the number of cross-core CPU migrations experienced on SMP configurations.
+	 *
+	 * @return cross-core migration count ({@code 0} on single-core runs)
+	 */
+	public int getMigrations() {
+		return migrations;
+	}
 }

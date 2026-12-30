@@ -408,4 +408,98 @@ class SimulationAndStatisticsTest {
 		assertNull(PolicyComparator.buildVariantConfiguration(
 				null, PolicyComparator.ComparisonMode.CPU_POLICIES, "Round Robin"));
 	}
+
+	@Test
+	void advancedStatisticsComputeFairnessSwitchesPreemptionsBlockedWaitSlowdownAndLateness() {
+		// Scenario with lock blocking, preemption, early deadline margin, and deadline overrun
+		NoPreemptiveResource mutex = new NoPreemptiveResource("Lock", 1, 20);
+		SimulatedProcess holder = new SimulatedProcess("Holder", 0, 4, 2);
+		holder.setRelativeDeadline(10); // finishes around t=6 -> negative lateness (margin)
+		assertTrue(holder.addNewAccessRequest(mutex, 0, 3));
+
+		SimulatedProcess waiter = new SimulatedProcess("Waiter", 1, 2, 10);
+		waiter.setRelativeDeadline(3); // abs deadline 4, blocked until t=3, finishes t=5 -> +1 tardiness
+		assertTrue(waiter.addNewAccessRequest(mutex, 0, 2));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(holder);
+		procs.add(waiter);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(mutex);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, resources, 1);
+		Simulation sim = new Simulation(cfg, null);
+		sim.end();
+		Statistics stats = sim.computeStatistics();
+
+		assertTrue(stats.getCpuUtilizationPercent() > 80.0 && stats.getCpuUtilizationPercent() <= 100.0);
+		assertEquals(1, stats.getPerCoreUtilizationPercent().size());
+		assertTrue(stats.getContextSwitches() >= 2, "Expected context switches between Holder and Waiter");
+		assertTrue(stats.getJainsFairnessIndex() > 0.0 && stats.getJainsFairnessIndex() <= 1.0);
+		assertTrue(stats.getAverageSlowdown() >= 1.0);
+		assertTrue(stats.getMaxSlowdown() >= stats.getAverageSlowdown());
+		assertEquals(2, stats.getDeadlinesTotal());
+		assertEquals(1, stats.getDeadlinesMet());
+		assertEquals(50.0, stats.getDeadlineHitRatePercent(), 0.01);
+		assertTrue(stats.getMaxDeadlineTardiness() >= 1);
+		assertTrue(stats.getTotalBlockedWaitTime() > 0, "Waiter must accumulate blocked wait while Lock is held");
+
+		ProcessStatistics waiterStats = null;
+		ProcessStatistics holderStats = null;
+		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
+			if ("Waiter".equals(ps.getProcess().getName())) {
+				waiterStats = ps;
+			} else if ("Holder".equals(ps.getProcess().getName())) {
+				holderStats = ps;
+			}
+		}
+		assertNotNull(waiterStats);
+		assertNotNull(holderStats);
+		assertTrue(waiterStats.getBlockedWaitTime() > 0);
+		assertEquals(waiterStats.getWaitingTime(), waiterStats.getReadyWaitTime() + waiterStats.getBlockedWaitTime());
+		assertTrue(waiterStats.getDeadlineLateness() > 0);
+		assertTrue(holderStats.getDeadlineLateness() < 0, "Holder should finish early with negative margin");
+		assertTrue(holderStats.getPreemptions() >= 1);
+
+		// Verify CSV includes new columns and metrics, and rejects null file
+		String csv = stats.toCsv();
+		assertTrue(csv.contains("ReadyWait,BlockedWait"));
+		assertTrue(csv.contains("JainsFairnessIndex"));
+		assertTrue(csv.contains("CpuUtilizationPercent"));
+		assertThrows(IllegalArgumentException.class, () -> stats.exportCsv(null));
+
+		// Empty / null statistics handle defaults cleanly without NaN or division by zero
+		Statistics emptyStats = new Statistics(null, null, null);
+		assertEquals(0.0, emptyStats.getCpuUtilizationPercent(), 0.001);
+		assertEquals(1.0, emptyStats.getJainsFairnessIndex(), 0.001);
+		assertEquals(0, emptyStats.getContextSwitches());
+		assertEquals(0, emptyStats.getTotalPreemptions());
+		assertEquals(0, emptyStats.getTotalMigrations());
+		assertEquals(-1, emptyStats.getMaxResponseTime());
+		assertEquals(0, emptyStats.getMaxDeadlineTardiness());
+	}
+
+	@Test
+	void smpStatisticsTrackPerCoreUtilizationAndMigrations() {
+		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 2, 1);
+		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 2, 1);
+		List<List<SimulatedProcess>> smpTimeline = List.of(
+				List.of(p1, p2), // t=0: P1 on C0, P2 on C1
+				List.of(p2, p1)  // t=1: P2 migrated to C0, P1 migrated to C1
+		);
+		State finalState = new State(1);
+		ArrayList<SimulatedProcess> term = new ArrayList<>();
+		term.add(p1);
+		term.add(p2);
+		finalState.setTerminated(term);
+
+		Statistics smpStats = Statistics.fromMultiCoreTimeline(finalState, smpTimeline, null);
+		assertEquals(100.0, smpStats.getCpuUtilizationPercent(), 0.001);
+		assertEquals(List.of(100.0, 100.0), smpStats.getPerCoreUtilizationPercent());
+		assertEquals(2, smpStats.getContextSwitches());
+		assertEquals(2, smpStats.getTotalMigrations());
+		assertEquals(1.0, smpStats.getJainsFairnessIndex(), 0.001);
+		assertEquals(1.0, smpStats.getAverageSlowdown(), 0.001);
+	}
 }

@@ -18,18 +18,17 @@
  */
 package org.rainbow.simulation;
 
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 import org.rainbow.data.*;
 
 /**
- * Computes aggregate simulation statistics and per-process metrics.
+ * Computes aggregate simulation statistics (efficiency, fairness, tail latency, contention,
+ * SMP balance, and real-time compliance) and per-process metrics.
  *
  * @author Stefano Bertolin
  * @author Piero Dalle Pezze
@@ -37,37 +36,111 @@ import org.rainbow.data.*;
 public class Statistics {
 
 	private double throughput = 0;
+	private double cpuUtilizationPercent = 0;
 	private double averageTurnAround = 0;
 	private double averageWaitingTime = 0;
 	private double averageResponseTime = 0;
+	private int maxWaitingTime = 0;
+	private int maxResponseTime = -1;
+	private double averageSlowdown = 0;
+	private double maxSlowdown = 0;
+	private double jainsFairnessIndex = 1.0;
+	private int contextSwitches = 0;
+	private int totalPreemptions = 0;
+	private int totalMigrations = 0;
+	private int totalReadyWaitTime = 0;
+	private int totalBlockedWaitTime = 0;
+	private int deadlinesMet = 0;
+	private int deadlinesTotal = 0;
+	private double deadlineHitRatePercent = 0;
+	private int maxDeadlineTardiness = 0;
+	private int priorityBoostTicks = 0;
+	private final List<Double> perCoreUtilizationPercent = new ArrayList<Double>();
 	private final ArrayList<ProcessStatistics> processStatistics;
 
 	/**
-	 * Computes aggregate and per-process metrics from the given state and execution timeline.
+	 * Computes aggregate and per-process metrics from a single-core execution timeline.
 	 *
 	 * @param currentState current simulation state snapshot, or {@code null}
 	 * @param executed     tick-by-tick list of processes scheduled on the CPU
 	 */
 	public Statistics(State currentState, List<SimulatedProcess> executed) {
+		this(currentState, executed, null);
+	}
+
+	/**
+	 * Computes full single-core statistics including ready/blocked wait split, preemptions,
+	 * context switches, fairness, slowdown, and real-time tardiness.
+	 *
+	 * @param currentState  current simulation state snapshot, or {@code null}
+	 * @param executed      tick-by-tick list of processes scheduled on the CPU
+	 * @param stateTimeline optional per-tick state snapshots aligned with {@code executed}
+	 */
+	public Statistics(State currentState, List<SimulatedProcess> executed, List<State> stateTimeline) {
 		processStatistics = new ArrayList<ProcessStatistics>();
 		List<SimulatedProcess> timeline = (executed != null)
 				? executed
 				: Collections.emptyList();
 		for (SimulatedProcess proc : collectActiveAndCompletedProcesses(currentState)) {
-			processStatistics.add(new ProcessStatistics(proc, timeline));
+			processStatistics.add(new ProcessStatistics(proc, timeline, stateTimeline));
 		}
-		computeAggregates(timeline.size());
+		int busy = 0;
+		SimulatedProcess lastOwner = null;
+		for (SimulatedProcess p : timeline) {
+			if (p != null) {
+				busy++;
+				if (lastOwner != null && !lastOwner.equals(p)) {
+					contextSwitches++;
+				}
+				lastOwner = p;
+			}
+		}
+		double coreUtil = timeline.isEmpty() ? 0.0 : (100.0 * busy / timeline.size());
+		perCoreUtilizationPercent.add(coreUtil);
+		cpuUtilizationPercent = coreUtil;
+		computeAggregates(timeline.size(), stateTimeline);
 	}
 
-	private Statistics(State currentState, List<List<SimulatedProcess>> perTickRunning, boolean smp) {
+	private Statistics(State currentState, List<List<SimulatedProcess>> perTickRunning,
+			List<State> stateTimeline, boolean smp) {
 		processStatistics = new ArrayList<ProcessStatistics>();
 		List<List<SimulatedProcess>> timeline = (perTickRunning != null)
 				? perTickRunning
 				: Collections.emptyList();
 		for (SimulatedProcess proc : collectActiveAndCompletedProcesses(currentState)) {
-			processStatistics.add(new ProcessStatistics(proc, timeline, true));
+			processStatistics.add(new ProcessStatistics(proc, timeline, stateTimeline, true));
 		}
-		computeAggregates(timeline.size());
+		int coreCount = 1;
+		for (List<SimulatedProcess> tickCores : timeline) {
+			if (tickCores != null && tickCores.size() > coreCount) {
+				coreCount = tickCores.size();
+			}
+		}
+		int[] busyPerCore = new int[coreCount];
+		SimulatedProcess[] lastOwners = new SimulatedProcess[coreCount];
+		int totalBusy = 0;
+		for (List<SimulatedProcess> tickCores : timeline) {
+			if (tickCores == null) {
+				continue;
+			}
+			for (int c = 0; c < Math.min(coreCount, tickCores.size()); c++) {
+				SimulatedProcess p = tickCores.get(c);
+				if (p != null) {
+					busyPerCore[c]++;
+					totalBusy++;
+					if (lastOwners[c] != null && !lastOwners[c].equals(p)) {
+						contextSwitches++;
+					}
+					lastOwners[c] = p;
+				}
+			}
+		}
+		int totalTicks = timeline.size();
+		for (int c = 0; c < coreCount; c++) {
+			perCoreUtilizationPercent.add(totalTicks == 0 ? 0.0 : (100.0 * busyPerCore[c] / totalTicks));
+		}
+		cpuUtilizationPercent = (totalTicks == 0) ? 0.0 : (100.0 * totalBusy) / (totalTicks * coreCount);
+		computeAggregates(totalTicks, stateTimeline);
 	}
 
 	/**
@@ -79,7 +152,21 @@ public class Statistics {
 	 */
 	public static Statistics fromMultiCoreTimeline(State currentState,
 			List<List<SimulatedProcess>> perTickRunning) {
-		return new Statistics(currentState, perTickRunning, true);
+		return new Statistics(currentState, perTickRunning, null, true);
+	}
+
+	/**
+	 * Computes full SMP statistics including per-core utilization, migrations, context switches,
+	 * ready/blocked wait attribution, fairness, and real-time compliance.
+	 *
+	 * @param currentState   current simulation state snapshot, or {@code null}
+	 * @param perTickRunning tick-by-tick list of per-core running processes
+	 * @param stateTimeline  optional per-tick state snapshots aligned with {@code perTickRunning}
+	 * @return computed {@link Statistics}
+	 */
+	public static Statistics fromMultiCoreTimeline(State currentState,
+			List<List<SimulatedProcess>> perTickRunning, List<State> stateTimeline) {
+		return new Statistics(currentState, perTickRunning, stateTimeline, true);
 	}
 
 	private static List<SimulatedProcess> collectActiveAndCompletedProcesses(State currentState) {
@@ -125,28 +212,66 @@ public class Statistics {
 		return ordered;
 	}
 
-	private void computeAggregates(int totalTicks) {
+	private void computeAggregates(int totalTicks, List<State> stateTimeline) {
 		int completed = 0;
 		int started = 0;
 		int totalWaiting = 0;
 		int totalResponse = 0;
 		int totalTurnAround = 0;
+		double totalSlowdown = 0.0;
+		double sumX = 0.0;
+		double sumX2 = 0.0;
+		int fairnessN = 0;
+
 		for (ProcessStatistics stat : processStatistics) {
 			totalWaiting += stat.getWaitingTime();
+			maxWaitingTime = Math.max(maxWaitingTime, stat.getWaitingTime());
+			totalReadyWaitTime += stat.getReadyWaitTime();
+			totalBlockedWaitTime += stat.getBlockedWaitTime();
+			totalPreemptions += stat.getPreemptions();
+			totalMigrations += stat.getMigrations();
+
 			if (stat.getResponseTime() != -1) {
 				totalResponse += stat.getResponseTime();
+				maxResponseTime = Math.max(maxResponseTime, stat.getResponseTime());
 				started++;
 			}
 			if (stat.getTurnAround() != -1) {
 				totalTurnAround += stat.getTurnAround();
+				double sd = stat.getNormalizedTurnAround();
+				if (sd > 0) {
+					totalSlowdown += sd;
+					maxSlowdown = Math.max(maxSlowdown, sd);
+				}
 				completed++;
 			}
+			if (stat.isDeadlineConfigured()) {
+				deadlinesTotal++;
+				if (stat.isDeadlineMet()) {
+					deadlinesMet++;
+				}
+				maxDeadlineTardiness = Math.max(maxDeadlineTardiness, stat.getDeadlineTardiness());
+			}
+
+			// Jain's Fairness Index over effective CPU progress rate (1 / slowdown for completed jobs,
+			// or cpuUsage / residency for in-flight jobs) in [0, 1].
+			int residency = (stat.getTurnAround() > 0)
+					? stat.getTurnAround()
+					: Math.max(0, totalTicks - stat.getProcess().getActivationTime());
+			if (residency > 0) {
+				double x = (double) stat.getCPUUsage() / residency;
+				sumX += x;
+				sumX2 += x * x;
+				fairnessN++;
+			}
 		}
+
 		if (!processStatistics.isEmpty()) {
 			averageWaitingTime = (double) totalWaiting / processStatistics.size();
 		}
 		if (completed != 0) {
 			averageTurnAround = (double) totalTurnAround / completed;
+			averageSlowdown = totalSlowdown / completed;
 		}
 		if (started != 0) {
 			averageResponseTime = (double) totalResponse / started;
@@ -154,49 +279,152 @@ public class Statistics {
 		throughput = totalTicks == 0
 				? 0.0
 				: (double) 100 * completed / totalTicks;
+		if (deadlinesTotal > 0) {
+			deadlineHitRatePercent = (100.0 * deadlinesMet) / deadlinesTotal;
+		}
+		if (fairnessN > 0 && sumX2 > 0.0) {
+			jainsFairnessIndex = Math.max(0.0, Math.min(1.0, (sumX * sumX) / (fairnessN * sumX2)));
+		} else {
+			jainsFairnessIndex = (fairnessN == 0) ? 1.0 : 0.0;
+		}
+
+		if (stateTimeline != null) {
+			for (State st : stateTimeline) {
+				if (st != null && st.isPriorityInversion()) {
+					priorityBoostTicks++;
+				}
+			}
+		}
 	}
 
-	/**
-	 * Returns the mean waiting time across all active/completed processes.
-	 *
-	 * @return average waiting time in ticks
-	 */
+	/** Returns mean waiting time across active/completed processes.
+	 * @return average waiting time in ticks */
 	public double getAverageWaitingTime() {
 		return averageWaitingTime;
 	}
 
-	/**
-	 * Returns the mean response time across processes that have begun execution.
-	 *
-	 * @return average response time in ticks
-	 */
+	/** Returns worst-case (maximum) waiting time across all processes.
+	 * @return maximum waiting time in ticks */
+	public int getMaxWaitingTime() {
+		return maxWaitingTime;
+	}
+
+	/** Returns mean response time across started processes.
+	 * @return average response time in ticks */
 	public double getAverageResponseTime() {
 		return averageResponseTime;
 	}
 
-	/**
-	 * Returns the mean turnaround time across completed processes.
-	 *
-	 * @return average turnaround time in ticks
-	 */
+	/** Returns worst-case (maximum) response time across started processes, or {@code -1} if none started.
+	 * @return maximum response time in ticks, or {@code -1} */
+	public int getMaxResponseTime() {
+		return maxResponseTime;
+	}
+
+	/** Returns mean turnaround time across completed processes.
+	 * @return average turnaround time in ticks */
 	public double getAverageTurnAround() {
 		return averageTurnAround;
 	}
 
-	/**
-	 * Returns system throughput as completed processes per 100 CPU ticks.
-	 *
-	 * @return throughput percentage
-	 */
+	/** Returns mean normalized turnaround (slowdown = {@code turnAround / executionTime}) across completed processes.
+	 * @return average slowdown ratio ({@code 0.0} when none completed) */
+	public double getAverageSlowdown() {
+		return averageSlowdown;
+	}
+
+	/** Returns worst-case normalized turnaround (maximum slowdown) across completed processes.
+	 * @return maximum slowdown ratio ({@code 0.0} when none completed) */
+	public double getMaxSlowdown() {
+		return maxSlowdown;
+	}
+
+	/** Returns system throughput as completed processes per 100 ticks.
+	 * @return throughput percentage */
 	public double getThroughput() {
 		return throughput;
 	}
 
-	/**
-	 * Returns individual statistics records for every process in the state.
-	 *
-	 * @return list of {@link ProcessStatistics} entries
-	 */
+	/** Returns aggregate CPU utilization percentage across all configured cores.
+	 * @return CPU utilization percentage ({@code 0..100}) */
+	public double getCpuUtilizationPercent() {
+		return cpuUtilizationPercent;
+	}
+
+	/** Returns per-core CPU utilization percentages ({@code 0..100}).
+	 * @return unmodifiable list of per-core utilizations */
+	public List<Double> getPerCoreUtilizationPercent() {
+		return Collections.unmodifiableList(perCoreUtilizationPercent);
+	}
+
+	/** Returns Jain's Fairness Index ({@code 0.0..1.0}, where {@code 1.0} indicates perfectly fair CPU share).
+	 * @return Jain's Fairness Index */
+	public double getJainsFairnessIndex() {
+		return jainsFairnessIndex;
+	}
+
+	/** Returns total CPU context switches observed across all cores.
+	 * @return context switch count */
+	public int getContextSwitches() {
+		return contextSwitches;
+	}
+
+	/** Returns total involuntary CPU preemptions across all processes.
+	 * @return total preemption count */
+	public int getTotalPreemptions() {
+		return totalPreemptions;
+	}
+
+	/** Returns total cross-core process migrations across SMP runs.
+	 * @return total migration count */
+	public int getTotalMigrations() {
+		return totalMigrations;
+	}
+
+	/** Returns aggregate ticks spent waiting in the CPU ready queue across all processes.
+	 * @return total ready-queue wait ticks */
+	public int getTotalReadyWaitTime() {
+		return totalReadyWaitTime;
+	}
+
+	/** Returns aggregate ticks spent blocked on shared resource locks across all processes.
+	 * @return total blocked wait ticks */
+	public int getTotalBlockedWaitTime() {
+		return totalBlockedWaitTime;
+	}
+
+	/** Returns count of deadline-constrained processes that met their deadlines.
+	 * @return deadlines met count */
+	public int getDeadlinesMet() {
+		return deadlinesMet;
+	}
+
+	/** Returns total count of deadline-constrained processes.
+	 * @return deadlines configured count */
+	public int getDeadlinesTotal() {
+		return deadlinesTotal;
+	}
+
+	/** Returns percentage of deadline-constrained processes meeting their deadlines ({@code 0..100}).
+	 * @return deadline hit rate percentage */
+	public double getDeadlineHitRatePercent() {
+		return deadlineHitRatePercent;
+	}
+
+	/** Returns worst-case deadline tardiness (overrun beyond deadline) in ticks ({@code 0} when all met).
+	 * @return maximum deadline tardiness in ticks */
+	public int getMaxDeadlineTardiness() {
+		return maxDeadlineTardiness;
+	}
+
+	/** Returns total ticks during which priority boost / inversion mitigation was active.
+	 * @return priority boost tick count */
+	public int getPriorityBoostTicks() {
+		return priorityBoostTicks;
+	}
+
+	/** Returns individual statistics records for every process in the state.
+	 * @return list of {@link ProcessStatistics} entries */
 	public ArrayList<ProcessStatistics> getProcessesStatistics() {
 		return processStatistics;
 	}
@@ -208,25 +436,59 @@ public class Statistics {
 	 */
 	public String toCsv() {
 		StringBuilder sb = new StringBuilder();
-		sb.append("Process,ResponseTime,WaitingTime,TurnAround,CpuTicks,CpuPercent,DeadlineMet,AbsoluteDeadline,CompletionTick\n");
+		sb.append("Process,ResponseTime,WaitingTime,ReadyWait,BlockedWait,TurnAround,Slowdown,CpuTicks,CpuPercent,Preemptions,Migrations,DeadlineMet,AbsoluteDeadline,CompletionTick,DeadlineLateness\n");
 		for (ProcessStatistics ps : processStatistics) {
 			String name = ps.getProcess().getName().replace("\"", "\"\"");
 			String dlMet = ps.isDeadlineConfigured() ? String.valueOf(ps.isDeadlineMet()) : "N/A";
 			String absDl = ps.isDeadlineConfigured() ? String.valueOf(ps.getAbsoluteDeadline()) : "";
 			String comp = ps.getCompletionTick() >= 0 ? String.valueOf(ps.getCompletionTick()) : "";
+			String late = (ps.isDeadlineConfigured() && ps.getCompletionTick() >= 0)
+					? String.valueOf(ps.getDeadlineLateness()) : "";
+			String sd = ps.getNormalizedTurnAround() >= 0
+					? String.format(Locale.ROOT, "%.2f", ps.getNormalizedTurnAround()) : "";
 			sb.append('"').append(name).append('"').append(',')
 					.append(ps.getResponseTime()).append(',')
 					.append(ps.getWaitingTime()).append(',')
+					.append(ps.getReadyWaitTime()).append(',')
+					.append(ps.getBlockedWaitTime()).append(',')
 					.append(ps.getTurnAround()).append(',')
+					.append(sd).append(',')
 					.append(ps.getCPUUsage()).append(',')
 					.append(String.format(Locale.ROOT, "%.2f", ps.getCPUUsagePercent())).append(',')
+					.append(ps.getPreemptions()).append(',')
+					.append(ps.getMigrations()).append(',')
 					.append(dlMet).append(',')
 					.append(absDl).append(',')
-					.append(comp).append('\n');
+					.append(comp).append(',')
+					.append(late).append('\n');
 		}
 		sb.append(String.format(Locale.ROOT,
-				"%nMetric,Value%nThroughputPercent,%.2f%nAvgWaitingTime,%.2f%nAvgResponseTime,%.2f%nAvgTurnAround,%.2f%n",
-				throughput, averageWaitingTime, averageResponseTime, averageTurnAround));
+				"%nMetric,Value%n"
+						+ "CpuUtilizationPercent,%.2f%n"
+						+ "ThroughputPercent,%.2f%n"
+						+ "JainsFairnessIndex,%.4f%n"
+						+ "ContextSwitches,%d%n"
+						+ "TotalPreemptions,%d%n"
+						+ "TotalMigrations,%d%n"
+						+ "AvgWaitingTime,%.2f%n"
+						+ "MaxWaitingTime,%d%n"
+						+ "TotalReadyWaitTime,%d%n"
+						+ "TotalBlockedWaitTime,%d%n"
+						+ "AvgResponseTime,%.2f%n"
+						+ "MaxResponseTime,%d%n"
+						+ "AvgTurnAround,%.2f%n"
+						+ "AvgSlowdown,%.2f%n"
+						+ "MaxSlowdown,%.2f%n"
+						+ "DeadlinesMet,%d%n"
+						+ "DeadlinesTotal,%d%n"
+						+ "DeadlineHitRatePercent,%.2f%n"
+						+ "MaxDeadlineTardiness,%d%n",
+				cpuUtilizationPercent, throughput, jainsFairnessIndex,
+				contextSwitches, totalPreemptions, totalMigrations,
+				averageWaitingTime, maxWaitingTime, totalReadyWaitTime, totalBlockedWaitTime,
+				averageResponseTime, maxResponseTime,
+				averageTurnAround, averageSlowdown, maxSlowdown,
+				deadlinesMet, deadlinesTotal, deadlineHitRatePercent, maxDeadlineTardiness));
 		return sb.toString();
 	}
 
@@ -241,8 +503,7 @@ public class Statistics {
 		if (file == null) {
 			throw new IllegalArgumentException("file must not be null");
 		}
-		try (Writer out = new BufferedWriter(new OutputStreamWriter(
-				new FileOutputStream(file), StandardCharsets.UTF_8))) {
+		try (Writer out = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
 			out.write(toCsv());
 		}
 	}
