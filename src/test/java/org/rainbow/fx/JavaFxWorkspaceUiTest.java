@@ -28,9 +28,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.Pane;
 import javafx.util.Duration;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -272,5 +275,98 @@ class JavaFxWorkspaceUiTest {
 			gantt.updateStateTimeline(smpStates);
 			gantt.updateStatistics(smpSim.computeStatistics());
 		});
+	}
+
+	@Test
+	void coreViewToggleSwitchesLanesAndLocaleWithoutBoundPropertyErrors() throws Exception {
+		ConfigurationFileService svc = new ConfigurationFileService();
+		Configuration singleCfg = svc.loadYaml(new File("examples/realtime-nasa_mars_pathfinder_rms_pi.yaml"));
+		Configuration smpCfg = svc.loadYaml(new File("examples/freebsd-ule_smp_load_balance.yaml"));
+
+		runOnFxThread(() -> {
+			try {
+				Language.setLanguage("English");
+				I18n.refresh();
+
+				// Verify null-safe I18n.bind with dependencies
+				I18n.bind(null, Language::getCoreLanes);
+				I18n.bind(null, Language::getCoreLanes, new ToggleButton().selectedProperty());
+
+				RunningGraphPane gantt = new RunningGraphPane();
+				ToggleButton coreToggle = findFirstToggleButton(gantt);
+				assertNotNull(coreToggle, "RunningGraphPane must expose By Core toggle button");
+
+				// Empty state: toggling By Core <-> By Process must never throw
+				assertFalse(coreToggle.isSelected());
+				assertEquals(Language.getCoreLanes(), coreToggle.getText());
+				assertDoesNotThrow(coreToggle::fire);
+				assertTrue(coreToggle.isSelected());
+				assertEquals(Language.getProcessLanes(), coreToggle.getText());
+				assertDoesNotThrow(coreToggle::fire);
+				assertFalse(coreToggle.isSelected());
+				assertEquals(Language.getCoreLanes(), coreToggle.getText());
+
+				// Single-core simulation: toggle to By Core and back
+				Simulation singleSim = new Simulation(singleCfg, null);
+				singleSim.end();
+				List<State> singleStates = singleSim.getFullStateTrace();
+				List<SimulatedProcess> singleRunning = new ArrayList<>(singleStates.size());
+				for (State st : singleStates) {
+					singleRunning.add(st.getRunning());
+				}
+				gantt.initialize(singleCfg.getProcesses());
+				gantt.setTotalDuration(singleSim.getDuration());
+				gantt.updateTimeline(singleRunning);
+				gantt.updateStateTimeline(singleStates);
+				assertDoesNotThrow(coreToggle::fire);
+				assertTrue(coreToggle.isSelected());
+				assertEquals(Language.getProcessLanes(), coreToggle.getText());
+				assertDoesNotThrow(coreToggle::fire);
+				assertFalse(coreToggle.isSelected());
+
+				// SMP multi-core simulation: toggle to By Core, switch language live, toggle back
+				Simulation smpSim = new Simulation(smpCfg, null);
+				smpSim.end();
+				List<State> smpStates = smpSim.getFullStateTrace();
+				List<List<SimulatedProcess>> perTick = new ArrayList<>(smpStates.size());
+				for (State st : smpStates) {
+					perTick.add(st.getRunningProcesses());
+				}
+				gantt.initialize(smpCfg.getProcesses());
+				gantt.setTotalDuration(smpSim.getDuration());
+				gantt.updateMultiCoreTimeline(perTick);
+				gantt.updateStateTimeline(smpStates);
+				assertDoesNotThrow(coreToggle::fire);
+				assertTrue(coreToggle.isSelected());
+				String enProcessLanes = Language.getProcessLanes();
+				assertEquals(enProcessLanes, coreToggle.getText());
+
+				Language.setLanguage("Italian");
+				I18n.refresh();
+				assertEquals(Language.getProcessLanes(), coreToggle.getText());
+
+				assertDoesNotThrow(coreToggle::fire);
+				assertFalse(coreToggle.isSelected());
+				assertEquals(Language.getCoreLanes(), coreToggle.getText());
+			} finally {
+				Language.setLanguage("English");
+				I18n.refresh();
+			}
+		});
+	}
+
+	private static ToggleButton findFirstToggleButton(Node root) {
+		if (root instanceof ToggleButton tb) {
+			return tb;
+		}
+		if (root instanceof Pane pane) {
+			for (Node child : pane.getChildren()) {
+				ToggleButton found = findFirstToggleButton(child);
+				if (found != null) {
+					return found;
+				}
+			}
+		}
+		return null;
 	}
 }

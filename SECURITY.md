@@ -5,7 +5,7 @@
 | Version | Supported |
 | --- | --- |
 | `4.19.x` | Yes |
-| `< 4.19.14` | No (upgrade to `4.19.14`) |
+| `< 4.19.15` | No (upgrade to `4.19.15`) |
 
 ## Reporting a Vulnerability
 

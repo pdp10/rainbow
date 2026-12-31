@@ -10,6 +10,7 @@
 package org.rainbow.fx.util;
 
 import java.util.function.Supplier;
+import javafx.beans.Observable;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.StringBinding;
 import javafx.beans.property.IntegerProperty;
@@ -40,6 +41,24 @@ public final class I18n {
 	}
 
 	/**
+	 * Creates a reactive {@link StringBinding} recomputed whenever {@link #refresh()} is called
+	 * or any supplied observable dependency changes.
+	 *
+	 * @param supplier     translation lookup supplier
+	 * @param dependencies additional JavaFX observables that invalidate this binding
+	 * @return live string binding
+	 */
+	public static StringBinding createBinding(Supplier<String> supplier, Observable... dependencies) {
+		if (dependencies == null || dependencies.length == 0) {
+			return createBinding(supplier);
+		}
+		Observable[] all = new Observable[dependencies.length + 1];
+		all[0] = LOCALE_EPOCH;
+		System.arraycopy(dependencies, 0, all, 1, dependencies.length);
+		return Bindings.createStringBinding(supplier::get, all);
+	}
+
+	/**
 	 * Binds any JavaFX {@link Property}{@code <String>} (such as label, menu, column,
 	 * or axis title properties) to a dynamic {@code Language} lookup.
 	 *
@@ -49,6 +68,20 @@ public final class I18n {
 	public static void bind(Property<String> property, Supplier<String> supplier) {
 		if (property != null && supplier != null) {
 			property.bind(createBinding(supplier));
+		}
+	}
+
+	/**
+	 * Binds any JavaFX {@link Property}{@code <String>} to a dynamic {@code Language} lookup
+	 * that automatically re-evaluates on locale refresh or when any supplied observable changes.
+	 *
+	 * @param property     target string property
+	 * @param supplier     translation lookup supplier
+	 * @param dependencies additional JavaFX observables that invalidate this binding
+	 */
+	public static void bind(Property<String> property, Supplier<String> supplier, Observable... dependencies) {
+		if (property != null && supplier != null) {
+			property.bind(createBinding(supplier, dependencies));
 		}
 	}
 

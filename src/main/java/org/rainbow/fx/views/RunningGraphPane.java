@@ -136,11 +136,9 @@ public class RunningGraphPane extends BorderPane {
 
 		coreViewToggle.setFocusTraversable(false);
 		I18n.bind(coreViewToggle.textProperty(),
-				() -> coreViewToggle.isSelected() ? Language.getProcessLanes() : Language.getCoreLanes());
-		coreViewToggle.selectedProperty().addListener((obs, o, n) -> {
-			coreViewToggle.setText(n ? Language.getProcessLanes() : Language.getCoreLanes());
-			redraw();
-		});
+				() -> coreViewToggle.isSelected() ? Language.getProcessLanes() : Language.getCoreLanes(),
+				coreViewToggle.selectedProperty());
+		coreViewToggle.selectedProperty().addListener((obs, o, n) -> redraw());
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -688,7 +686,7 @@ public class RunningGraphPane extends BorderPane {
 		int coreCount = Math.max(1, configuredCores);
 		List<String> yLabels = new ArrayList<>();
 		if (coreMode) {
-			for (int c = 0; c < coreCount; c++) {
+			for (int c = coreCount - 1; c >= 0; c--) {
 				yLabels.add("Core " + c);
 			}
 		} else {

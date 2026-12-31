@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.15] - 2026-12-31
+
+### Fixed
+
+- **Execution timeline `"By Core"` toggle & SMP core lane axis alignment**:
+  - Fixed a `RuntimeException` (`A bound value cannot be set`) thrown when clicking the `"By Core"` toggle button in `RunningGraphPane`: replaced the conflicting imperative `coreViewToggle.setText(...)` call with a reactive multi-dependency `I18n.bind(..., Observable...)` binding on `coreViewToggle.selectedProperty()` and locale refresh.
+  - Fixed inverted Y-axis core labels (`Core 0..N-1`) in `"By Core"` mode so the left-axis labels align top-to-bottom with the rendered execution blocks and hover tooltips (`Core 0` at the top, `Core N-1` at the bottom).
+  - Added JavaFX scene-graph regression tests in `JavaFxWorkspaceUiTest` exercising `"By Core"` <-> `"By Process"` toggling across empty, single-core, and multi-core SMP timelines as well as live locale switching.
+
+---
+
 ## [4.19.14] - 2026-12-31
 
 ### Added
