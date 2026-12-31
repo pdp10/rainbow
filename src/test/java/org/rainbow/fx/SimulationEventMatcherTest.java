@@ -169,13 +169,13 @@ class SimulationEventMatcherTest {
 
 		// Window title formatting with home-directory abbreviation and unsaved fallback
 		File homeCfg = new File("/home/alice/local_software/rainbow/examples/scheduler-fifo.yaml");
-		assertEquals("Rainbow 4.19.29 \u00B7 ~/local_software/rainbow/examples/scheduler-fifo.yaml",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", homeCfg, "FIFO", "/home/alice"));
+		assertEquals("Rainbow 5.0.0 [~/local_software/rainbow/examples/scheduler-fifo.yaml]",
+				SimulationEventMatcher.formatWindowTitle("Rainbow 5.0.0", homeCfg, "FIFO", "/home/alice"));
 		File optCfg = new File("/opt/scenarios/custom.yaml");
-		assertEquals("Rainbow 4.19.29 \u00B7 /opt/scenarios/custom.yaml",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", optCfg, "Custom", "/home/alice"));
-		assertEquals("Rainbow 4.19.29 \u00B7 Generated Scenario",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, "Generated Scenario", "/home/alice"));
+		assertEquals("Rainbow 5.0.0 [/opt/scenarios/custom.yaml]",
+				SimulationEventMatcher.formatWindowTitle("Rainbow 5.0.0", optCfg, "Custom", "/home/alice"));
+		assertEquals("Rainbow 5.0.0 [Generated Scenario]",
+				SimulationEventMatcher.formatWindowTitle("Rainbow 5.0.0", null, "Generated Scenario", "/home/alice"));
 		assertEquals("Rainbow 4.19.29",
 				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, null, "/home/alice"));
 

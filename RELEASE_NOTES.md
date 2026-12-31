@@ -4,6 +4,26 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.0] - 2026-12-31
+
+Rainbow 5.0.0 marks a major architectural and UX milestone uniting Rainbow's immutable MVC simulation trace engine, 1,000,000-tick / 50,000-process scalability, statistical workload generation, next-generation visual profiling (Heatmap & Lock Contention Profiler), unified user configuration, and strict single-class-per-file codebase hygiene.
+
+### Fixed in 5.0.0
+
+- **Preserve Execution Timeline View Mode Across Tick-0 Resets (`RunningGraphPane`, `RainbowFXApp`)**:
+  - Added `RunningGraphPane.resetPlayback()` and `setConfiguredCores(int)` so scrubbing the status-bar tick slider back to tick `0`, clicking **Start**, or stepping backward to tick `0` resets playback progress without wiping the cached full trace or reverting a user's manually selected **Heatmap** / **By Core** mode back to **By Process**.
+  - Set `totalDuration` and `configuredCores` before populating the full trace on load so auto-enabled Heatmap views render all SMP cores immediately at tick `0`.
+- **Clean Bracketed Main Window Title Format (`SimulationEventMatcher`)**:
+  - Updated the main window title format from middle-dot (`·`) to clean desktop brackets: `Rainbow 5.0.0 [~/path/to/config.yaml]`.
+
+### Major 5.0.0 Platform Highlights (Cumulative since 4.x)
+
+- **Immutable MVC Trace Architecture & Real-Scale Performance**: Run-length-compressed `SimulationTrace` read model scaling to **1,000,000 ticks** and up to **50,000 processes / 50,000 resources / 100,000 accesses**, $O(\log P)$ balanced Red-Black tree queues (CFS, dual-tree EEVDF, EDF, SJF/SRTF), atomic 2-phase SMP tick advancement, direct Simulation Data YAML export (auto-compressed > 5,000 ticks) & zero-regeneration replay, and RFC-4180 `pandas`-ready CSV timeline export.
+- **Next-Generation Visualization & Lock Profiling**: Always-visible 3-button Execution Timeline (`By Process | By Core | Heatmap` with zoom slider, panning, plain numeric X-axis ticks, and window-highlighting bucket drill-down), 3-button Resource Assignment (`Cards | Graph | Profiler` with `lockstat`-style Top-K Contention Profiler, whole-trace `Trace Status`, and live current-tick deadlock/hotspot subgraphs), smart alert-driven Statistics Insights, synchronized Visual Gantt Diff scrolling, 60:40 default workspace split (`layout.version=4`), clean hover tooltips for all 48 CPU policies, 17 assignment policies, and 6 lock protocols, plus the `(?)` Configuration Description dialog.
+- **Statistical Workloads & Unified User Preferences**: 2-tab Synthetic Workload Generator (Curated Presets + Statistical Distributions with Poisson/Uniform/Periodic+Jitter/Bursty arrivals, Exponential/Log-Normal/Pareto/Bimodal bursts, and Zipfian lock hotspots), unified user-scoped `~/.local/rainbow/config.yaml` with 3-tab **Preferences** UI (including configurable auto-Heatmap and auto-Profiler thresholds, automatic window-title version tracking, and legacy `settings.json` migration), and Home/last-directory file dialogs keeping custom scenarios separate from built-in examples.
+
+---
+
 ## [4.19.35] - 2026-12-31
 
 ### Added

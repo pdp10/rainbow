@@ -466,6 +466,17 @@ class JavaFxWorkspaceUiTest {
 			assertDoesNotThrow(() -> gantt.drillDownToWindow(-50, -10));
 			gantt.setViewMode(TimelineViewMode.PROCESS_LANES);
 			assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
+			// Manually selecting Heatmap or Core Lanes must persist across tick-0 playback resets
+			gantt.setConfiguredCores(rwSim.getEffectiveConfiguration().getCpuCores());
+			gantt.setFullStateTrace(rwSim.getFullStateTrace());
+			gantt.setViewMode(TimelineViewMode.HEATMAP);
+			gantt.resetPlayback();
+			assertEquals(TimelineViewMode.HEATMAP, gantt.getViewMode(),
+					"Resetting playback to tick 0 must preserve manual Heatmap selection");
+			gantt.setViewMode(TimelineViewMode.CORE_LANES);
+			gantt.resetPlayback();
+			assertEquals(TimelineViewMode.CORE_LANES, gantt.getViewMode(),
+					"Resetting playback to tick 0 must preserve manual Core Lanes selection");
 
 			ResourcesGraphPane rag = new ResourcesGraphPane();
 			rag.initialize(rwSim.getEffectiveConfiguration().getResources(),

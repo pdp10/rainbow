@@ -832,6 +832,43 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	/**
+	 * Configures the number of CPU cores for SMP core-lane and Heatmap rendering before
+	 * playback begins (for example at tick 0).
+	 *
+	 * @param cores configured CPU core count ({@code >= 1})
+	 */
+	public void setConfiguredCores(int cores) {
+		int clamped = Math.max(1, cores);
+		if (this.configuredCores != clamped) {
+			this.configuredCores = clamped;
+			cachedHeatmapBuckets = List.of();
+			cachedHeatmapBucketCount = -1;
+			redraw();
+		}
+	}
+
+	/**
+	 * Resets only playback progress back to tick 0 (for example when scrubbing the tick slider
+	 * to 0 or pressing Start) while preserving the active view mode ({@code By Process},
+	 * {@code By Core}, or {@code Heatmap}), manual mode overrides, configured core count, and
+	 * the cached full simulation trace used by Heatmap mode.
+	 */
+	public void resetPlayback() {
+		timeline = new int[0];
+		multiCoreRows = new ArrayList<>();
+		stateTimeline = new ArrayList<>();
+		currentTick = 0;
+		selectionStartTick = -1;
+		selectionEndTick = -1;
+		hoveredHeatmapBucket = -1;
+		updatingScrollBars = true;
+		hScroll.setValue(0);
+		vScroll.setValue(0);
+		updatingScrollBars = false;
+		redraw();
+	}
+
+	/**
 	 * Redraws the Gantt chart from the tick-by-tick list of executed processes.
 	 *
 	 * @param executed ordered execution timeline (entries may be {@code null} for idle CPU ticks)
@@ -871,7 +908,6 @@ public class RunningGraphPane extends BorderPane {
 	public void updateMultiCoreTimeline(List<List<SimulatedProcess>> perTickRunning) {
 		if (perTickRunning == null || perTickRunning.isEmpty()) {
 			multiCoreRows = new ArrayList<>();
-			configuredCores = 1;
 			return;
 		}
 		int maxCores = 1;

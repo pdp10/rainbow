@@ -957,8 +957,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			boolean hasResources = !sim.getEffectiveConfiguration().getResources().isEmpty();
 			dockWorkspace.setViewOpen(VIEW_RAG, hasResources);
 		}
-		populateEventLog(sim);
 		runningGraphPane.setTotalDuration(sim.getDuration());
+		runningGraphPane.setConfiguredCores(sim.getEffectiveConfiguration().getCpuCores());
+		populateEventLog(sim);
 		onSimulationReset();
 		updateControlsState();
 		updatePolicyTooltip();
@@ -1151,7 +1152,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	public void onSimulationReset() {
 		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
 		if (viewCfg != null) {
-			runningGraphPane.initialize(viewCfg.getProcesses());
+			runningGraphPane.resetPlayback();
 			resourcesGraphPane.updateState(null);
 			simulationTables.updateState(null);
 		}

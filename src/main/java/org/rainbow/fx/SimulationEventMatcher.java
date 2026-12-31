@@ -251,10 +251,10 @@ public final class SimulationEventMatcher {
 		if (loadedFile != null) {
 			String abs = loadedFile.toPath().toAbsolutePath().normalize().toString();
 			String display = abbreviateHome(abs, userHome);
-			return base + " \u00B7 " + display;
+			return base + " [" + display + "]";
 		}
 		if (fallbackTitle != null && !fallbackTitle.isBlank()) {
-			return base + " \u00B7 " + fallbackTitle.trim();
+			return base + " [" + fallbackTitle.trim() + "]";
 		}
 		return base;
 	}
