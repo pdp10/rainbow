@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.21] - 2026-12-31
+
+### Added
+
+- **Statistical Distribution Workload Generator (`DistributionWorkloadGenerator`)**:
+  - Added deterministic, seed-based statistical workload generation under `org.rainbow.simulation` (`ArrivalDistribution`, `ServiceDistribution`, `DistributionWorkloadSpec`, and `DistributionWorkloadGenerator`), synthesizing schema-valid v2.0 configurations directly from queueing-theory models without manual process-by-process authoring.
+  - Supports 4 arrival processes (`POISSON`, `UNIFORM`, `PERIODIC_JITTER`, `BURSTY_ON_OFF`), 4 service-time distributions (`EXPONENTIAL`, `LOG_NORMAL`, `PARETO_HEAVY_TAIL`, `BIMODAL`), Zipfian lock hotspot contention ($O(R)$ CDF + $O(\log R)$ binary sampling with tunable exponent $\alpha$), configurable lock probability, read/write (`SHARED`/`EXCLUSIVE`) ratios, and optional deadlock-free ascending lock ordering.
+  - Upgraded `WorkloadGeneratorDialog` (`Ctrl+G`) into a 2-tab wizard (**Curated Presets** + **Statistical Distributions**) featuring live statistical summaries (offered load $\rho$, empirical min/p50/mean/p95/max burst lengths, read/write split, and hottest lock share) and capped 100-row previews.
+
+### Fixed
+
+- **SMP Tick-Boundary Termination/Wakeup Race (`RainbowSmpScheduler`)**: Detached completed cores at the start of Phase 2 of `advanceOneTickAcrossCores()` (and excluded `remainingTime <= 0` PCBs from `selectVictimCoreFor`) so lock wakeups triggered during a finishing task's resource release cannot preempt and re-enqueue an already-terminated process into the ready queue.
+
+---
+
 ## [4.19.20] - 2026-12-31
 
 ### Added & Improved

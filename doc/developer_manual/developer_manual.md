@@ -1,4 +1,4 @@
-# Rainbow 4.19.20 — Developer Manual & Architecture Guide
+# Rainbow 4.19.21 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.20.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.21.
 
 ---
 
@@ -71,7 +71,7 @@ org.rainbow.main  (Entry point & Headless CLI)
 | `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, immutable `State` with top-level `StateBuilder`, immutable run-length-compressed `SimulationTrace` backed by `ExpandedTickList`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
 | `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`) returning immutable `SimulationTrace` instances (capped at 1,000,000 ticks), `SchedulingPolicyType`, `PolicyFactory`, and 48 CPU/accelerator scheduling policies (including stochastic policies and `PythonScriptScheduling`). |
 | `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 17 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, `WaitDieAssign`, `LotteryAssign`, and `PowerOfTwoChoicesAssign`). |
-| `org.rainbow.simulation` | UI-independent execution facade (`SimulationEngine`), trace playback controller (`Evolution`, `Simulation`, `SimulationListener`), single-pass analytics (`Statistics`, `ProcessStatistics`, `ProcessStatsAccumulator`), run-length-aware automated diagnostics (`DiagnosticsAnalyzer`), and side-by-side policy benchmarking (`PolicyComparator`). |
+| `org.rainbow.simulation` | UI-independent execution facade (`SimulationEngine`), trace playback controller (`Evolution`, `Simulation`, `SimulationListener`), single-pass analytics (`Statistics`, `ProcessStatistics`, `ProcessStatsAccumulator`), run-length-aware automated diagnostics (`DiagnosticsAnalyzer`), side-by-side policy benchmarking (`PolicyComparator`), curated `WorkloadGenerator`, and statistical `DistributionWorkloadGenerator` (`ArrivalDistribution`, `ServiceDistribution`, `DistributionWorkloadSpec`). |
 | `org.rainbow.io` | Schema-validated YAML v2.0 scenario load/save (`ConfigurationFileService`), full simulation output exporter (`SimulationYamlExporter`, with automatic run-length interval compression above 5,000 ticks), RFC-4180 `pandas`-ready CSV timeline and process-metrics exporter (`SimulationCsvExporter`), and optional trace replay adapter (`SimulationYamlImporter`) loading exported YAML (tick-by-tick or interval-compressed) directly into `SimulationTrace` without re-running any scheduler. |
 | `org.rainbow.language` | Multi-language YAML bundle loader (`Language`) covering 27 locales with classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application (`RainbowFXApp`), `QuickPolicyBar`, `ActivityRailBuilder`, `WorkspaceMenuHelper`, JavaFX-free `SimulationEventMatcher`, and OS-native Light/Dark CSS themes. |

@@ -115,7 +115,7 @@ public class RainbowSmpScheduler extends Scheduler {
 		}
 		for (int c = 0; c < coreCount; c++) {
 			PCB running = cores[c];
-			if (running == null) {
+			if (running == null || running.getRemainingTime() <= 0) {
 				continue;
 			}
 			if (candidate != null && !candidate.getSimulatedProcess().isCoreAllowed(c, coreCount)) {
@@ -439,7 +439,16 @@ public class RainbowSmpScheduler extends Scheduler {
 			ranThisTick[c] = pcb;
 		}
 
-		// Phase 2: process resource releases, completions, and time-slice yields at tick boundary
+		// Phase 2: detach all completed cores first so lock wakeups cannot preempt a finished task,
+		// then process resource releases, completions, and time-slice yields at the tick boundary.
+		for (int c = 0; c < coreCount; c++) {
+			PCB pcb = ranThisTick[c];
+			if (pcb != null && pcb.getRemainingTime() <= 0 && cores[c] == pcb) {
+				cores[c] = null;
+				coreSliceTicks[c] = 0;
+			}
+		}
+
 		List<PCB> sliceYielded = new ArrayList<>();
 		for (int c = 0; c < coreCount; c++) {
 			PCB pcb = ranThisTick[c];
@@ -449,10 +458,6 @@ public class RainbowSmpScheduler extends Scheduler {
 			releaseExpiredResources(pcb);
 
 			if (pcb.getRemainingTime() <= 0) {
-				if (cores[c] == pcb) {
-					cores[c] = null;
-					coreSliceTicks[c] = 0;
-				}
 				releaseAllResources(pcb);
 				pcbTable.remove(pcb.getSimulatedProcess().getId());
 				recordTerminatedProcess(pcb.getSimulatedProcess());

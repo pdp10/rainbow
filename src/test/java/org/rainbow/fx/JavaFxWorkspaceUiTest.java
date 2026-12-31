@@ -42,6 +42,7 @@ import org.rainbow.config.UiSettings;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
+import org.rainbow.fx.dialogs.WorkloadGeneratorDialog;
 import org.rainbow.fx.dock.DockWorkspace;
 import org.rainbow.fx.dock.DockZoneSlot;
 import org.rainbow.fx.util.FxIcons;
@@ -391,6 +392,16 @@ class JavaFxWorkspaceUiTest {
 			rag.initialize(rwSim.getEffectiveConfiguration().getResources(),
 					rwSim.getEffectiveConfiguration().getProcesses());
 			rag.updateState(rwSim.getFullStateTrace().get(Math.min(20, rwSim.getDuration() - 1)));
+
+			// 3. Two-tab WorkloadGeneratorDialog generates both curated presets and statistical distributions
+			WorkloadGeneratorDialog genDlg = new WorkloadGeneratorDialog(null);
+			assertNotNull(genDlg.getPreviewConfiguration());
+			assertTrue(genDlg.getPreviewConfiguration().getProcesses().size() >= 3);
+			genDlg.selectStatisticalDistributionsTab();
+			Configuration distCfg = genDlg.getPreviewConfiguration();
+			assertNotNull(distCfg);
+			assertEquals(24, distCfg.getProcesses().size());
+			assertTrue(distCfg.getTitle().contains("Statistical Workload"));
 		});
 	}
 
