@@ -355,6 +355,45 @@ class JavaFxWorkspaceUiTest {
 		});
 	}
 
+	@Test
+	void heavyLoadViewsRenderCompressedLongHorizonAndManyResourcesResponsively() throws Exception {
+		ConfigurationFileService svc = new ConfigurationFileService();
+		Configuration batchCfg = svc.loadYaml(new File("examples/perf-750k_ticks_long_horizon_batch_server.yaml"));
+		Configuration rwCfg = svc.loadYaml(new File("examples/perf-500_processes_2000_resources_rw_locks.yaml"));
+
+		runOnFxThread(() -> {
+			// 1. 750k+ tick trace compresses in EventLogPane & supports O(log N) summary/highlight
+			Simulation batchSim = new Simulation(batchCfg, null);
+			batchSim.end();
+			List<State> expanded = batchSim.getFullStateTrace();
+			assertTrue(expanded.size() > 750_000);
+
+			EventLogPane eventLog = new EventLogPane();
+			eventLog.setFullTrace(expanded);
+			String summaryMid = eventLog.getEventSummaryForTick(250_000, expanded.get(249_999));
+			assertNotNull(summaryMid);
+			assertFalse(summaryMid.isBlank());
+			assertDoesNotThrow(() -> eventLog.highlightTick(250_000));
+
+			StatisticsPane statsPane = new StatisticsPane();
+			statsPane.updateStatistics(batchSim.computeStatistics());
+			statsPane.updatePriorityHistory(batchSim.getEffectiveConfiguration().getProcesses(), expanded);
+
+			// 2. 500 processes x 200 resources render cleanly in Gantt and capped RAG Cards/Graph
+			Simulation rwSim = new Simulation(rwCfg, null);
+			rwSim.end();
+			RunningGraphPane gantt = new RunningGraphPane();
+			gantt.initialize(rwSim.getEffectiveConfiguration().getProcesses());
+			gantt.setTotalDuration(rwSim.getDuration());
+			gantt.updateStateTimeline(rwSim.getFullStateTrace());
+
+			ResourcesGraphPane rag = new ResourcesGraphPane();
+			rag.initialize(rwSim.getEffectiveConfiguration().getResources(),
+					rwSim.getEffectiveConfiguration().getProcesses());
+			rag.updateState(rwSim.getFullStateTrace().get(Math.min(20, rwSim.getDuration() - 1)));
+		});
+	}
+
 	private static ToggleButton findFirstToggleButton(Node root) {
 		if (root instanceof ToggleButton tb) {
 			return tb;

@@ -30,6 +30,7 @@
 package org.rainbow.scheduler;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 import org.rainbow.data.*;
 
@@ -91,6 +92,39 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @return the size of the structure.
 	 */
 	public int size();
+
+	/**
+	 * Extracts the highest-priority ready {@link PCB} satisfying {@code predicate} without
+	 * losing non-matching entries, or returns {@code null} if no ready process matches.
+	 * Policies backed by direct collections may override this method for {@code O(P)} selection
+	 * instead of draining and reinserting the full ready queue.
+	 *
+	 * @param predicate eligibility filter (must not be {@code null})
+	 * @return first eligible ready PCB, or {@code null} if none matches
+	 */
+	public default PCB extractMatching(Predicate<PCB> predicate) {
+		int count = size();
+		if (count <= 0) {
+			return null;
+		}
+		List<PCB> drained = new ArrayList<>(count);
+		PCB picked = null;
+		for (int i = 0; i < count; i++) {
+			PCB item = extract();
+			if (item == null) {
+				break;
+			}
+			if (picked == null && predicate.test(item)) {
+				picked = item;
+			} else {
+				drained.add(item);
+			}
+		}
+		for (PCB rem : drained) {
+			insert(rem);
+		}
+		return picked;
+	}
 
 	/**
 	 * Peeks the next ready {@link PCB} that {@link #extract()} would dispatch without removing it,

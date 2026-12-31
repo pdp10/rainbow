@@ -51,6 +51,21 @@ public record SystemBounds(
 	/** Maximum admissible process execution time bound ({@code DEFAULT_MAX_LENGTH_SIMULATION - 2}). */
 	public static final int MAX_EXECUTION_TIME_LIMIT = DEFAULT_MAX_LENGTH_SIMULATION - 2;
 
+	/** Maximum admissible configured processes cap. */
+	public static final int MAX_PROCESSES_LIMIT = 50_000;
+
+	/** Maximum admissible configured resources cap. */
+	public static final int MAX_RESOURCES_LIMIT = 50_000;
+
+	/** Maximum admissible configured resource accesses cap. */
+	public static final int MAX_ACCESSES_LIMIT = 100_000;
+
+	/** Maximum admissible resource multiplicity cap. */
+	public static final int MAX_MULTIPLICITY_LIMIT = 1_000;
+
+	/** Maximum admissible scheduler time-slice quantum cap. */
+	public static final int MAX_QUANTUM_LIMIT = 1_000;
+
 	/**
 	 * Returns default system bounds matching Rainbow's factory configuration.
 	 *
@@ -58,9 +73,9 @@ public record SystemBounds(
 	 */
 	public static SystemBounds defaults() {
 		return new SystemBounds(
-				100, 100, 500, 100, 100,
+				10_000, 10_000, 50_000, MAX_ACTIVATION_TIME_LIMIT, MAX_EXECUTION_TIME_LIMIT,
 				-50, 50, 0, 99,
-				99, 99, 10,
+				256, 500, 10,
 				DEFAULT_MAX_LENGTH_SIMULATION);
 	}
 
@@ -70,13 +85,13 @@ public record SystemBounds(
 	 * @return the configuration key name of the first out-of-range field, or {@code null} if all values are valid
 	 */
 	public String findFirstInvalidField() {
-		if (maxProcessesNumber <= 0 || maxProcessesNumber > 10000) {
+		if (maxProcessesNumber <= 0 || maxProcessesNumber > MAX_PROCESSES_LIMIT) {
 			return "max_number_processes";
 		}
-		if (maxResourcesNumber <= 0 || maxResourcesNumber > 10000) {
+		if (maxResourcesNumber <= 0 || maxResourcesNumber > MAX_RESOURCES_LIMIT) {
 			return "max_number_resources";
 		}
-		if (maxAccessesNumber <= 0 || maxAccessesNumber > 20000) {
+		if (maxAccessesNumber <= 0 || maxAccessesNumber > MAX_ACCESSES_LIMIT) {
 			return "max_number_accesses";
 		}
 		if (maxActivationTime <= 0 || maxActivationTime > MAX_ACTIVATION_TIME_LIMIT) {
@@ -97,10 +112,10 @@ public record SystemBounds(
 		if (maxCeilingPriority <= 0 || maxCeilingPriority > 200) {
 			return "max_ceiling_priority";
 		}
-		if (maxMultiplicity <= 0 || maxMultiplicity > 99) {
+		if (maxMultiplicity <= 0 || maxMultiplicity > MAX_MULTIPLICITY_LIMIT) {
 			return "max_multiplicity";
 		}
-		if (maxQuantum <= 0 || maxQuantum > 200) {
+		if (maxQuantum <= 0 || maxQuantum > MAX_QUANTUM_LIMIT) {
 			return "max_quantum";
 		}
 		if (maxLevelInMFpolicies <= 0 || maxLevelInMFpolicies > 100) {

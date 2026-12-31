@@ -12,6 +12,7 @@ package org.rainbow.simulation;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Random;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.AccessMode;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
@@ -22,21 +23,25 @@ import org.rainbow.data.SimulatedProcess;
 
 /**
  * Deterministic, seed-based synthetic workload generator for benchmarking, classroom labs,
- * and stress-testing CPU scheduling policies, lock protocols, and SMP core scaling.
+ * and stress-testing CPU scheduling policies, lock protocols, and SMP core scaling up to
+ * {@link RainbowConfig#getMaxProcessesNumber()} processes and
+ * {@link RainbowConfig#getMaxResourcesNumber()} resources.
  */
 public final class WorkloadGenerator {
 
 	private static final DecimalFormat FMT = new DecimalFormat("0.00");
+	private static final int MAX_DEADLOCK_CYCLE_LEN = 500;
 
 	private WorkloadGenerator() {
 	}
 
 	/**
-	 * Generates a reproducible {@link Configuration} for the requested preset and parameters.
+	 * Generates a reproducible {@link Configuration} for the requested preset and parameters,
+	 * automatically scaling resource counts when applicable.
 	 *
 	 * @param preset            workload archetype (must not be {@code null})
 	 * @param seed              random seed for deterministic generation
-	 * @param processCount      desired number of processes (clamped to {@code [3, 24]})
+	 * @param processCount      desired number of processes (clamped to {@code [3, max_number_processes]})
 	 * @param cpuCores          number of SMP cores (clamped to {@code [1, 16]})
 	 * @param targetUtilization target real-time utilization {@code U} (used by {@link WorkloadPreset#REALTIME_HARMONIC}, clamped to {@code [0.35, 1.35]})
 	 * @return generated ready-to-simulate {@link Configuration}
@@ -44,10 +49,36 @@ public final class WorkloadGenerator {
 	 */
 	public static Configuration generate(
 			WorkloadPreset preset, long seed, int processCount, int cpuCores, double targetUtilization) {
+		return generate(preset, seed, processCount, 0, cpuCores, targetUtilization);
+	}
+
+	/**
+	 * Generates a reproducible {@link Configuration} for the requested preset and parameters,
+	 * with an optional explicit resource count ({@code <= 0} auto-scales from {@code processCount}).
+	 *
+	 * @param preset            workload archetype (must not be {@code null})
+	 * @param seed              random seed for deterministic generation
+	 * @param processCount      desired number of processes (clamped to {@code [3, max_number_processes]})
+	 * @param resourceCount     desired number of resources ({@code <= 0} auto-scales; clamped to {@code [1, max_number_resources]})
+	 * @param cpuCores          number of SMP cores (clamped to {@code [1, 16]})
+	 * @param targetUtilization target real-time utilization {@code U} (used by {@link WorkloadPreset#REALTIME_HARMONIC}, clamped to {@code [0.35, 1.35]})
+	 * @return generated ready-to-simulate {@link Configuration}
+	 * @throws IllegalArgumentException if {@code preset} is {@code null}
+	 */
+	public static Configuration generate(
+			WorkloadPreset preset,
+			long seed,
+			int processCount,
+			int resourceCount,
+			int cpuCores,
+			double targetUtilization) {
 		if (preset == null) {
 			throw new IllegalArgumentException("preset must not be null");
 		}
-		int n = Math.max(3, Math.min(24, processCount));
+		int maxProcs = Math.max(3, RainbowConfig.getMaxProcessesNumber());
+		int maxRes = Math.max(1, RainbowConfig.getMaxResourcesNumber());
+		int n = Math.max(3, Math.min(maxProcs, processCount));
+		int requestedRes = (resourceCount > 0) ? Math.min(maxRes, resourceCount) : 0;
 		int cores = Math.max(1, Math.min(16, cpuCores));
 		double util = Math.max(0.35, Math.min(1.35, targetUtilization));
 		Random rng = new Random(seed);
@@ -56,22 +87,26 @@ public final class WorkloadGenerator {
 		case MIXED_INTERACTIVE_BATCH -> buildMixedInteractiveBatch(rng, seed, n, cores);
 		case REALTIME_HARMONIC -> buildRealTimeSuite(rng, seed, n, cores, util);
 		case PRIORITY_INVERSION -> buildPriorityInversion(rng, seed, n, cores);
-		case DEADLOCK_CYCLE -> buildDeadlockCycle(seed, Math.min(n, 8), cores);
-		case LOCK_CONTENTION -> buildLockContention(rng, seed, n, cores);
+		case DEADLOCK_CYCLE -> buildDeadlockCycle(seed, n, maxRes, cores);
+		case LOCK_CONTENTION -> buildLockContention(rng, seed, n, requestedRes, maxRes, cores);
 		case AI_PREFILL_DECODE -> buildAiPrefillDecode(rng, seed, n, cores);
-		case GENERAL_RANDOM -> buildGeneralRandom(rng, seed, n, cores);
+		case GENERAL_RANDOM -> buildGeneralRandom(rng, seed, n, requestedRes, maxRes, cores);
 		};
 	}
 
-	private static Configuration buildGeneralRandom(Random rng, long seed, int n, int cores) {
-		int resCount = Math.max(1, Math.min(3, n / 3));
+	private static Configuration buildGeneralRandom(
+			Random rng, long seed, int n, int requestedRes, int maxRes, int cores) {
+		int resCount = (requestedRes > 0)
+				? requestedRes
+				: Math.max(1, Math.min(maxRes, Math.max(1, n / 3)));
 		ArrayList<Resource> resources = new ArrayList<>(resCount);
 		for (int i = 0; i < resCount; i++) {
 			resources.add(new NoPreemptiveResource("Res" + (i + 1), 1 + (i % 2), 15));
 		}
+		int maxAct = Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n));
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
-			int act = rng.nextInt(Math.max(4, n));
+			int act = rng.nextInt(maxAct);
 			int exec = 3 + rng.nextInt(9);
 			int prio = 1 + rng.nextInt(15);
 			SimulatedProcess p = new SimulatedProcess("Proc" + (i + 1), act, exec, prio);
@@ -95,16 +130,18 @@ public final class WorkloadGenerator {
 	private static Configuration buildMixedInteractiveBatch(Random rng, long seed, int n, int cores) {
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		int batchCount = Math.max(1, n / 3);
+		int maxAct = Math.max(4, RainbowConfig.getMaxActivationTime());
 		for (int i = 0; i < batchCount; i++) {
 			int exec = 10 + rng.nextInt(9);
-			SimulatedProcess p = new SimulatedProcess("Batch" + (i + 1), i, exec, 2 + rng.nextInt(3));
+			SimulatedProcess p = new SimulatedProcess("Batch" + (i + 1), Math.min(i, maxAct), exec, 2 + rng.nextInt(3));
 			p.setSchedulingClass(SchedulingClass.BATCH);
 			procs.add(p);
 		}
+		int uiActBound = Math.max(4, Math.min(maxAct, batchCount * 4));
 		for (int i = batchCount; i < n; i++) {
-			int act = 1 + rng.nextInt(Math.max(4, batchCount * 4));
+			int act = 1 + rng.nextInt(uiActBound);
 			int exec = 1 + rng.nextInt(3);
-			SimulatedProcess p = new SimulatedProcess("UI_" + (i - batchCount + 1), act, exec, 6 + rng.nextInt(4));
+			SimulatedProcess p = new SimulatedProcess("UI_" + (i - batchCount + 1), Math.min(act, maxAct), exec, 6 + rng.nextInt(4));
 			p.setSchedulingClass(SchedulingClass.OTHER);
 			procs.add(p);
 		}
@@ -179,13 +216,13 @@ public final class WorkloadGenerator {
 		return cfg;
 	}
 
-	private static Configuration buildDeadlockCycle(long seed, int n, int cores) {
-		int cycleLen = Math.max(2, Math.min(8, n));
+	private static Configuration buildDeadlockCycle(long seed, int n, int maxRes, int cores) {
+		int cycleLen = Math.max(2, Math.min(n, Math.min(maxRes, MAX_DEADLOCK_CYCLE_LEN)));
 		ArrayList<Resource> resources = new ArrayList<>(cycleLen);
 		for (int i = 0; i < cycleLen; i++) {
 			resources.add(new NoPreemptiveResource("Lock" + (i + 1), 1, 10));
 		}
-		ArrayList<SimulatedProcess> procs = new ArrayList<>(cycleLen);
+		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < cycleLen; i++) {
 			Resource first = resources.get(i);
 			Resource second = resources.get((i + 1) % cycleLen);
@@ -193,6 +230,12 @@ public final class WorkloadGenerator {
 			p.addNewAccessRequest(first, 0, 5);
 			p.addNewAccessRequest(second, 1, 3);
 			procs.add(p);
+		}
+		for (int i = cycleLen; i < n; i++) {
+			Resource target = resources.get(i % cycleLen);
+			SimulatedProcess waiter = new SimulatedProcess("Waiter" + (i - cycleLen + 1), 2, 4, 4);
+			waiter.addNewAccessRequest(target, 0, 3);
+			procs.add(waiter);
 		}
 		Configuration cfg = new Configuration(
 				"First In First Out", "Round Robin", procs, resources, 1);
@@ -204,15 +247,18 @@ public final class WorkloadGenerator {
 		return cfg;
 	}
 
-	private static Configuration buildLockContention(Random rng, long seed, int n, int cores) {
-		int resCount = Math.max(1, Math.min(3, n / 3));
+	private static Configuration buildLockContention(
+			Random rng, long seed, int n, int requestedRes, int maxRes, int cores) {
+		int resCount = (requestedRes > 0)
+				? requestedRes
+				: Math.max(1, Math.min(maxRes, Math.max(1, n / 4)));
 		ArrayList<Resource> resources = new ArrayList<>(resCount);
 		for (int i = 0; i < resCount; i++) {
 			resources.add(new NoPreemptiveResource("DB_Shard" + (i + 1), 1, 12));
 		}
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
-			int act = rng.nextInt(4);
+			int act = rng.nextInt(Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n / 2 + 4)));
 			int exec = 5 + rng.nextInt(5);
 			boolean isReader = (i % 3 != 0);
 			String prefix = isReader ? "Reader" : "Writer";
@@ -235,17 +281,19 @@ public final class WorkloadGenerator {
 	private static Configuration buildAiPrefillDecode(Random rng, long seed, int n, int cores) {
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		int prefillCount = Math.max(1, n / 3);
+		int maxAct = Math.max(5, RainbowConfig.getMaxActivationTime());
 		for (int i = 0; i < prefillCount; i++) {
 			int exec = 9 + rng.nextInt(6);
-			SimulatedProcess p = new SimulatedProcess("Prefill_" + (i + 1), i, exec, 4);
+			SimulatedProcess p = new SimulatedProcess("Prefill_" + (i + 1), Math.min(i, maxAct), exec, 4);
 			p.setSchedulingClass(SchedulingClass.AI_PREFILL);
 			p.setRelativeDeadline(exec + 18);
 			procs.add(p);
 		}
+		int decodeActBound = Math.max(5, Math.min(maxAct, prefillCount * 3));
 		for (int i = prefillCount; i < n; i++) {
-			int act = 1 + rng.nextInt(Math.max(5, prefillCount * 3));
+			int act = 1 + rng.nextInt(decodeActBound);
 			int exec = 1 + rng.nextInt(2);
-			SimulatedProcess p = new SimulatedProcess("Decode_" + (i - prefillCount + 1), act, exec, 10);
+			SimulatedProcess p = new SimulatedProcess("Decode_" + (i - prefillCount + 1), Math.min(act, maxAct), exec, 10);
 			p.setSchedulingClass(SchedulingClass.AI_DECODE);
 			p.setRelativeDeadline(act + exec + 5);
 			procs.add(p);

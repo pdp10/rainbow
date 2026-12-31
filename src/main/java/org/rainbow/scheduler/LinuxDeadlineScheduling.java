@@ -11,7 +11,9 @@ package org.rainbow.scheduler;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedList;
+import java.util.Iterator;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 import org.rainbow.data.PCB;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -19,10 +21,10 @@ import org.rainbow.data.State;
 /**
  * Linux {@code SCHED_DEADLINE} (Earliest Deadline First) preemptive scheduler.
  * <p>
- * Orders runnable processes by earliest effective absolute deadline
- * ({@link SimulatedProcess#getEffectiveAbsoluteDeadline()}), breaking ties by active priority
- * descending and process identifier. Arriving or woken tasks with strictly earlier deadlines
- * immediately preempt the currently executing task.
+ * Orders runnable processes in an {@code O(log P)} Red-Black tree by earliest effective
+ * absolute deadline ({@link SimulatedProcess#getEffectiveAbsoluteDeadline()}), breaking ties
+ * by active priority descending and process identifier. Arriving or woken tasks with strictly
+ * earlier deadlines immediately preempt the currently executing task.
  */
 public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 
@@ -40,8 +42,8 @@ public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 		return Integer.compare(a.getSimulatedProcess().getId(), b.getSimulatedProcess().getId());
 	};
 
-	/** Ordered EDF ready queue. */
-	private final LinkedList<PCB> readyQueue = new LinkedList<>();
+	/** Ordered {@code O(log P)} EDF ready tree. */
+	private final TreeSet<PCB> readyQueue = new TreeSet<>(EDF_ORDER);
 	/** Dispatcher callback interface. */
 	private ProcessDispatcherInterface dispatcher;
 
@@ -73,23 +75,41 @@ public class LinuxDeadlineScheduling implements Interactive, Preemptive {
 			readyQueue.add(running);
 		}
 		readyQueue.add(ready);
-		readyQueue.sort(EDF_ORDER);
 	}
 
 	@Override
 	public PCB extract() {
-		return readyQueue.isEmpty() ? null : readyQueue.removeFirst();
+		return readyQueue.isEmpty() ? null : readyQueue.pollFirst();
+	}
+
+	@Override
+	public PCB extractMatching(Predicate<PCB> predicate) {
+		for (Iterator<PCB> it = readyQueue.iterator(); it.hasNext();) {
+			PCB candidate = it.next();
+			if (predicate.test(candidate)) {
+				it.remove();
+				return candidate;
+			}
+		}
+		return null;
 	}
 
 	@Override
 	public PCB peekReady() {
-		return readyQueue.isEmpty() ? null : readyQueue.getFirst();
+		return readyQueue.isEmpty() ? null : readyQueue.first();
 	}
 
 	@Override
 	public void refreshPriority(PCB pcb, int oldPriority) {
-		if (pcb != null && readyQueue.contains(pcb)) {
-			readyQueue.sort(EDF_ORDER);
+		if (pcb == null || oldPriority == pcb.getActivePriority()) {
+			return;
+		}
+		int newPriority = pcb.getActivePriority();
+		pcb.setActivePriority(oldPriority);
+		boolean present = readyQueue.remove(pcb);
+		pcb.setActivePriority(newPriority);
+		if (present) {
+			readyQueue.add(pcb);
 		}
 	}
 

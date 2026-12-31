@@ -4,6 +4,26 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.18] - 2026-12-31
+
+### Added & Improved
+
+- **Heavy-Load Scalability (10K–50K Processes & Resources, 1M-Tick Scale)**:
+  - Raised schema ceilings in `schemas/rainbow-system-config.schema.json` and `SystemBounds` to `50,000` processes, `50,000` resources, `100,000` accesses, `1,000` multiplicity, and `1,000` quantum, with out-of-the-box factory defaults in `config/config.yaml` and `SystemBounds.defaults()` raised to `10,000` processes, `10,000` resources, `50,000` accesses, `256` multiplicity, `500` quantum, and `999,997`/`999,998` activation/execution limits.
+  - Made `State` resource snapshots (`attributedResources` / `blockedQueues`) sparse via lazily pruned `activeHeldResources` / `activeBlockedResources` tracking in `Scheduler` and `RainbowSRPScheduler`.
+  - Upgraded hot CPU scheduling queues to `O(log P)` Red-Black trees (`TreeSet<PCB>`) in `LinuxCFSScheduling`, dual-tree `LinuxEEVDFScheduling` (with `O(1)` incremental weighted fair clock), `LinuxDeadlineScheduling` (EDF), and `SJF` / `SRTF`, plus added `SchedulingPolicy.extractMatching(Predicate<PCB>)` and `HashMap`/`HashSet` `O(P+R+A)` YAML parsing in `ConfigurationFileService`.
+  - Replaced `O(P * T * (P + R))` analytics scans with single-pass `ProcessStatsAccumulator` + compressed-interval `Statistics.fromTrace(...)` and run-length skipping across `ProcessStatistics`, `DiagnosticsAnalyzer`, and `SchedulerInvariants`.
+  - Scaled JavaFX views for large traces and workloads: viewport row/tick clipping and cached gutter metrics in `RunningGraphPane` and `GanttOverlayRenderer`, transition-mode compression + `O(log N)` binary search in `EventLogPane`, single-pass priority chart in `StatisticsPane`, and urgency-capped lock cards/graph in `ResourcesGraphPane`.
+- **Two-Phase SMP Tick Atomicity Fix**:
+  - Fixed an SMP tick-boundary preemption race in `RainbowSmpScheduler.advanceOneTickAcrossCores()` by advancing all running cores atomically in Phase 1 before executing resource releases and wakeups in Phase 2, ensuring exact execution-tick accounting for every process.
+- **Execution Timeline Overlay Hover Tooltips**:
+  - Added contextual hover tooltip descriptions in `GanttTooltipFormatter` and `RunningGraphPane` explaining amber preemption triangles (`▼`), curved teal lock-handoff arrows (`↳` with resource and partner process), and dashed deadline markers (`D`), along with clearer gear-menu labels.
+- **High-Scale Synthetic Workload Generator & Upgraded Stress Suite**:
+  - Removed the legacy 24-process / 8-deadlock cap in `WorkloadGenerator` and `WorkloadGeneratorDialog`, wiring process and optional resource spinners directly to `SystemBounds` (`RainbowConfig.getMaxProcessesNumber()` / `getMaxResourcesNumber()`) with a capped 100-row live preview for instantaneous UI responsiveness.
+  - Added 5 production-scale performance stress configurations (`examples/perf-*.yaml`, 91 total examples) up to 2,500 processes × 16 SMP cores, 500 processes × 2,000 resources, >825,000 ticks, 2,108 periodic avionics jobs, and a 100-hop deadlock cascade, backed by `HeavyLoadScalabilityTest`.
+
+---
+
 ## [4.19.17] - 2026-12-31
 
 ### Refactored

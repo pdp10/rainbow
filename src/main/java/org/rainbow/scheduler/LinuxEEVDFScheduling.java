@@ -9,6 +9,11 @@
  */
 package org.rainbow.scheduler;
 
+import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 import org.rainbow.data.PCB;
 import org.rainbow.data.State;
 
@@ -16,11 +21,31 @@ import org.rainbow.data.State;
  * Linux EEVDF ({@code Earliest Eligible Virtual Deadline First}, Linux 6.6+) scheduler.
  * <p>
  * Tracks each process's weighted virtual runtime alongside the weighted average fair
- * clock {@code V_bar}. Only eligible tasks ({@code vruntime <= V_bar}, i.e., non-negative
- * lag) compete on earliest virtual deadline {@code vd = vruntime + slice / weight}.
+ * clock {@code V_bar} in {@code O(1)} incremental time, backed by dual Red-Black trees
+ * ordered by virtual deadline ({@link #eevdfQueue}) and virtual runtime ({@link #readyQueue}).
+ * Only eligible tasks ({@code vruntime <= V_bar}, i.e., non-negative lag) compete on
+ * earliest virtual deadline {@code vd = vruntime + slice / weight}.
  * Processes may specify a custom request slice via {@code runtimeBudget}.
  */
 public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
+
+	private static final Comparator<PCB> EEVDF_ORDER = (a, b) -> {
+		int cmp = Long.compare(a.getVirtualDeadline(), b.getVirtualDeadline());
+		if (cmp != 0) {
+			return cmp;
+		}
+		cmp = Long.compare(a.getVirtualRuntime(), b.getVirtualRuntime());
+		if (cmp != 0) {
+			return cmp;
+		}
+		return Integer.compare(a.getSimulatedProcess().getId(), b.getSimulatedProcess().getId());
+	};
+
+	private final TreeSet<PCB> eevdfQueue = new TreeSet<>(EEVDF_ORDER);
+	private final Map<PCB, Double> queuedWeight = new IdentityHashMap<>();
+	private final Map<PCB, Long> queuedVruntime = new IdentityHashMap<>();
+	private double readyWeightedSum = 0.0;
+	private double readyTotalWeight = 0.0;
 
 	/**
 	 * Creates a Linux EEVDF scheduler with {@code timeSlice} as the default request slice.
@@ -43,23 +68,50 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 		return Math.max(1, defaultSlice);
 	}
 
+	private long computeVirtualDeadline(PCB pcb) {
+		return pcb.getVirtualRuntime() + scaledDelta(sliceFor(pcb), pcb.getActivePriority());
+	}
+
 	private void refreshVirtualDeadline(PCB pcb) {
-		long vd = pcb.getVirtualRuntime() + scaledDelta(sliceFor(pcb), pcb.getActivePriority());
-		pcb.setVirtualDeadline(vd);
+		pcb.setVirtualDeadline(computeVirtualDeadline(pcb));
+	}
+
+	private void addToQueues(PCB pcb) {
+		refreshVirtualDeadline(pcb);
+		if (readyQueue.add(pcb)) {
+			eevdfQueue.add(pcb);
+			double w = weightForPriority(pcb.getActivePriority());
+			long vr = pcb.getVirtualRuntime();
+			queuedWeight.put(pcb, Double.valueOf(w));
+			queuedVruntime.put(pcb, Long.valueOf(vr));
+			readyWeightedSum += w * vr;
+			readyTotalWeight += w;
+		}
+	}
+
+	private void removeFromQueues(PCB pcb) {
+		if (readyQueue.remove(pcb)) {
+			eevdfQueue.remove(pcb);
+			Double w = queuedWeight.remove(pcb);
+			Long vr = queuedVruntime.remove(pcb);
+			if (w != null && vr != null) {
+				readyWeightedSum -= w.doubleValue() * vr.longValue();
+				readyTotalWeight -= w.doubleValue();
+				if (readyQueue.isEmpty()) {
+					readyWeightedSum = 0.0;
+					readyTotalWeight = 0.0;
+				}
+			}
+		}
 	}
 
 	private long computeWeightedFairClock(PCB extraCandidate) {
-		double weightedSum = 0.0;
-		double totalWeight = 0.0;
+		double weightedSum = readyWeightedSum;
+		double totalWeight = readyTotalWeight;
 		PCB running = (dispatcher != null) ? dispatcher.getCurrentPcb() : null;
 		if (running != null && running.getRemainingTime() > 0) {
 			double w = weightForPriority(running.getActivePriority());
 			weightedSum += w * running.getVirtualRuntime();
-			totalWeight += w;
-		}
-		for (PCB p : readyQueue) {
-			double w = weightForPriority(p.getActivePriority());
-			weightedSum += w * p.getVirtualRuntime();
 			totalWeight += w;
 		}
 		if (extraCandidate != null) {
@@ -79,13 +131,13 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 
 	@Override
 	public boolean shouldPreempt(PCB candidate, PCB running) {
-		refreshVirtualDeadline(candidate);
-		refreshVirtualDeadline(running);
-		long fairClock = computeWeightedFairClock(candidate);
+		long candVd = computeVirtualDeadline(candidate);
+		long runVd = computeVirtualDeadline(running);
+		long fairClock = computeWeightedFairClock(queuedWeight.containsKey(candidate) ? null : candidate);
 		if (!isEligible(candidate, fairClock)) {
 			return false;
 		}
-		return candidate.getVirtualDeadline() < running.getVirtualDeadline();
+		return candVd < runVd;
 	}
 
 	@Override
@@ -99,31 +151,40 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemptedDuringExecute = true;
 			dispatcher.preemptCurrentPcb();
-			refreshVirtualDeadline(running);
-			readyQueue.add(running);
+			addToQueues(running);
 		}
-		readyQueue.add(ready);
+		addToQueues(ready);
 	}
 
-	private PCB selectBestCandidate() {
+	@Override
+	public void refreshPriority(PCB pcb, int oldPriority) {
+		if (pcb == null || !queuedWeight.containsKey(pcb)) {
+			return;
+		}
+		removeFromQueues(pcb);
+		addToQueues(pcb);
+	}
+
+	private PCB selectBestCandidate(Predicate<PCB> filter) {
 		long fairClock = computeWeightedFairClock(null);
-		PCB bestEligible = null;
-		PCB lowestVruntime = null;
-		for (PCB p : readyQueue) {
-			refreshVirtualDeadline(p);
-			if (lowestVruntime == null || p.getVirtualRuntime() < lowestVruntime.getVirtualRuntime()) {
-				lowestVruntime = p;
+		for (PCB p : eevdfQueue) {
+			if (filter != null && !filter.test(p)) {
+				continue;
 			}
 			if (isEligible(p, fairClock)) {
-				if (bestEligible == null
-						|| p.getVirtualDeadline() < bestEligible.getVirtualDeadline()
-						|| (p.getVirtualDeadline() == bestEligible.getVirtualDeadline()
-								&& p.getVirtualRuntime() < bestEligible.getVirtualRuntime())) {
-					bestEligible = p;
-				}
+				return p;
 			}
 		}
-		return (bestEligible != null) ? bestEligible : lowestVruntime;
+		// Fallback to lowest vruntime among matching tasks (only reachable when filter excludes all eligible)
+		if (filter == null) {
+			return readyQueue.isEmpty() ? null : readyQueue.first();
+		}
+		for (PCB p : readyQueue) {
+			if (filter.test(p)) {
+				return p;
+			}
+		}
+		return null;
 	}
 
 	@Override
@@ -131,15 +192,32 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 		if (readyQueue.isEmpty()) {
 			return null;
 		}
-		PCB chosen = selectBestCandidate();
-		readyQueue.remove(chosen);
+		PCB chosen = selectBestCandidate(null);
+		if (chosen == null) {
+			return null;
+		}
+		removeFromQueues(chosen);
+		updateMinVruntime(chosen);
+		return chosen;
+	}
+
+	@Override
+	public PCB extractMatching(Predicate<PCB> predicate) {
+		if (readyQueue.isEmpty()) {
+			return null;
+		}
+		PCB chosen = selectBestCandidate(predicate);
+		if (chosen == null) {
+			return null;
+		}
+		removeFromQueues(chosen);
 		updateMinVruntime(chosen);
 		return chosen;
 	}
 
 	@Override
 	public PCB peekReady() {
-		return readyQueue.isEmpty() ? null : selectBestCandidate();
+		return readyQueue.isEmpty() ? null : selectBestCandidate(null);
 	}
 
 	@Override
@@ -165,8 +243,7 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 		if (getTick() >= sliceFor(running) && running.getRemainingTime() != 0) {
 			dispatcher.removeCurrentPcb();
 			if (!preemptedDuringExecute) {
-				refreshVirtualDeadline(running);
-				readyQueue.add(running);
+				addToQueues(running);
 			}
 			reset();
 		} else {

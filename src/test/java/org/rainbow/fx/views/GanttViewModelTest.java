@@ -198,4 +198,61 @@ class GanttViewModelTest {
 		assertEquals("abc..", GanttTooltipFormatter.truncate("abcdefg", 5));
 		assertEquals("..", GanttTooltipFormatter.truncate("abcdefg", 1));
 	}
+
+	@Test
+	void overlayTooltipDescriptionsExplainPreemptionMarkersLockHandoffsAndDeadlines() {
+		SimulatedProcess holder = new SimulatedProcess("Writer", 0, 4, 5);
+		holder.setRelativeDeadline(2);
+		SimulatedProcess waiter = new SimulatedProcess("Reader", 0, 4, 10);
+		NoPreemptiveResource rwsem = new NoPreemptiveResource("rwsem", 1, 12);
+
+		// Tick 0: Writer runs & holds rwsem; Reader is blocked on rwsem
+		State t0 = State.builder(1)
+				.running(holder)
+				.attributedResources(List.of(new ResourceAttribution(rwsem, List.of(holder))))
+				.blocked(List.of(new ResourceAttribution(rwsem, List.of(waiter))))
+				.build();
+		// Tick 1: Writer releases rwsem -> handed off to Reader, and Writer is preempted -> Ready
+		State t1 = State.builder(1)
+				.running(waiter)
+				.ready(List.of(holder))
+				.attributedResources(List.of(new ResourceAttribution(rwsem, List.of(waiter))))
+				.build();
+
+		int[] timeline = { 0, 1 };
+		List<State> states = List.of(t0, t1);
+		List<String> names = List.of("Writer", "Reader");
+		Map<Integer, Integer> idToRow = Map.of(holder.getId(), 0, waiter.getId(), 1);
+
+		// Hovering on Writer at tick 0 (right edge of its bar before preemption & lock release)
+		List<String> writerT0Notes = GanttTooltipFormatter.describeOverlayEvents(
+				holder, 0, 0, 1, timeline, Collections.emptyList(), states, names, idToRow, true, true, true);
+		assertTrue(writerT0Notes.stream().anyMatch(s -> s.contains("Preemption marker") && s.contains("Ready queue")));
+		assertTrue(writerT0Notes.stream().anyMatch(s -> s.contains("Lock handoff") && s.contains("rwsem") && s.contains("Reader")));
+
+		// Hovering on Writer at tick 1 (first preempted tick & deadline boundary)
+		List<String> writerT1Notes = GanttTooltipFormatter.describeOverlayEvents(
+				holder, 0, 1, 1, timeline, Collections.emptyList(), states, names, idToRow, true, true, true);
+		assertTrue(writerT1Notes.stream().anyMatch(s -> s.contains("Preemption marker") && s.contains("t=1")));
+		assertTrue(writerT1Notes.stream().anyMatch(s -> s.contains("Lock handoff") && s.contains("released rwsem")));
+		assertTrue(writerT1Notes.stream().anyMatch(s -> s.contains("Deadline marker") && s.contains("t=2")));
+
+		// Hovering on Reader at tick 1 (acquiring lock via teal handoff arrow)
+		List<String> readerT1Notes = GanttTooltipFormatter.describeOverlayEvents(
+				waiter, 1, 1, 1, timeline, Collections.emptyList(), states, names, idToRow, true, true, true);
+		assertTrue(readerT1Notes.stream().anyMatch(s -> s.contains("Lock handoff") && s.contains("acquired rwsem") && s.contains("Writer")));
+
+		// Tooltip embeds overlay notes cleanly
+		String fullTooltip = GanttTooltipFormatter.buildTickProcessTooltip(
+				waiter, 1, 1, Language.getExecutingState(), t1, null, readerT1Notes);
+		assertTrue(fullTooltip.contains("Lock handoff (teal arrow)"));
+
+		// Disabled overlays and invalid inputs return empty notes safely
+		assertTrue(GanttTooltipFormatter.describeOverlayEvents(
+				holder, 0, 0, 1, timeline, Collections.emptyList(), states, names, idToRow, false, false, false).isEmpty());
+		assertTrue(GanttTooltipFormatter.describeOverlayEvents(
+				null, 0, 0, 1, timeline, Collections.emptyList(), states, names, idToRow, true, true, true).isEmpty());
+		assertTrue(GanttTooltipFormatter.describeOverlayEvents(
+				holder, -1, 0, 1, timeline, Collections.emptyList(), states, names, idToRow, true, true, true).isEmpty());
+	}
 }

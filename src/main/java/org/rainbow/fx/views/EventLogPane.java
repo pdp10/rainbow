@@ -41,6 +41,9 @@ import org.rainbow.language.Language;
  */
 public class EventLogPane extends BorderPane {
 
+	private static final int MAX_EXPANDED_TRACE_TICKS = 10_000;
+	private static final int MAX_LOG_ROWS = 50_000;
+
 	private final ComboBox<EventLogFilter> filterCombo = new ComboBox<>();
 	private final TextField searchField = new TextField();
 	private final Label countLabel = new Label("0");
@@ -193,18 +196,31 @@ public class EventLogPane extends BorderPane {
 
 	/**
 	 * Rebuilds the event trace from the precomputed full list of per-tick states.
+	 * For large traces exceeding {@value #MAX_EXPANDED_TRACE_TICKS} ticks, consecutive
+	 * identical state references are run-length collapsed into transition rows so the
+	 * event table scales smoothly up to 1,000,000 ticks.
 	 *
 	 * @param states per-tick state snapshots ({@code index 0} = tick 1)
 	 */
 	public void setFullTrace(List<State> states) {
 		allRows.clear();
-		if (states != null) {
+		if (states != null && !states.isEmpty()) {
+			boolean compressRuns = states.size() > MAX_EXPANDED_TRACE_TICKS;
 			String prevRunning = "";
-			for (int i = 0; i < states.size(); i++) {
+			int i = 0;
+			while (i < states.size() && allRows.size() < MAX_LOG_ROWS) {
 				State s = states.get(i);
+				int runEnd = i + 1;
+				if (compressRuns) {
+					while (runEnd < states.size() && states.get(runEnd) == s) {
+						runEnd++;
+					}
+				}
 				if (s == null) {
+					i = runEnd;
 					continue;
 				}
+				int span = runEnd - i;
 				String running = formatRunning(s);
 				boolean sw = (i == 0) || !running.equals(prevRunning);
 				prevRunning = running;
@@ -234,6 +250,9 @@ public class EventLogPane extends BorderPane {
 				String reason = s.getDecisionReason().isBlank()
 						? (sw ? "Dispatched " + running : "Continuing " + running)
 						: s.getDecisionReason();
+				if (compressRuns && span > 1) {
+					reason = reason + " [" + span + "t]";
+				}
 				allRows.add(new EventLogRow(
 						i + 1,
 						running,
@@ -244,6 +263,7 @@ public class EventLogPane extends BorderPane {
 						s.isCeilingPriorityViolation(),
 						s.isDeadlineMissed(),
 						s.isDeadlock()));
+				i = runEnd;
 			}
 		}
 		applyFilter();
@@ -258,8 +278,10 @@ public class EventLogPane extends BorderPane {
 	 * @return single-line event summary string (never {@code null})
 	 */
 	public String getEventSummaryForTick(int tick, State state) {
-		for (EventLogRow row : allRows) {
-			if (row.tick() == tick) {
+		int idx = findRowIndexForTick(allRows, tick);
+		if (idx >= 0) {
+			EventLogRow row = allRows.get(idx);
+			if (row.tick() == tick || state == null) {
 				return formatEventLine(row.running(), row.flags(), row.reason());
 			}
 		}
@@ -313,17 +335,40 @@ public class EventLogPane extends BorderPane {
 		syncingSelection = true;
 		try {
 			List<EventLogRow> visible = table.getItems();
-			for (int i = 0; i < visible.size(); i++) {
-				if (visible.get(i).tick() == tick) {
-					table.getSelectionModel().select(i);
-					table.scrollTo(Math.max(0, i - 2));
-					return;
-				}
+			int idx = findRowIndexForTick(visible, tick);
+			if (idx >= 0 && (visible.get(idx).tick() == tick || allRows.size() < tick)) {
+				table.getSelectionModel().select(idx);
+				table.scrollTo(Math.max(0, idx - 2));
+				return;
 			}
 			table.getSelectionModel().clearSelection();
 		} finally {
 			syncingSelection = false;
 		}
+	}
+
+	/**
+	 * Binary searches {@code rows} (ordered by ascending {@code tick}) for the largest index
+	 * with {@code row.tick() <= tick}, or {@code -1} if all rows start after {@code tick}.
+	 */
+	private static int findRowIndexForTick(List<EventLogRow> rows, int tick) {
+		int lo = 0;
+		int hi = rows.size() - 1;
+		int best = -1;
+		while (lo <= hi) {
+			int mid = (lo + hi) >>> 1;
+			int midTick = rows.get(mid).tick();
+			if (midTick == tick) {
+				return mid;
+			}
+			if (midTick < tick) {
+				best = mid;
+				lo = mid + 1;
+			} else {
+				hi = mid - 1;
+			}
+		}
+		return best;
 	}
 
 	private void applyFilter() {

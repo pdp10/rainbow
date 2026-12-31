@@ -285,6 +285,7 @@ public class RainbowScheduler extends Scheduler {
 	 */
 	protected void blockCurrentPcb(Resource resource) {
 		assignment.get(resource).insert(new Request(currentPcb));
+		trackBlockedResource(resource);
 		currentPcb = null;
 		resetProcessEvents();
 	}

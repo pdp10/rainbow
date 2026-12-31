@@ -29,6 +29,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.util.I18n;
@@ -42,10 +43,17 @@ import org.rainbow.simulation.WorkloadPreset;
  */
 public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
+	private static final int MAX_PREVIEW_PROCESSES = 100;
+
 	private final ComboBox<WorkloadPreset> presetCombo = new ComboBox<>();
 	private final Label presetDescLabel = new Label();
 	private final Spinner<Integer> seedSpinner = new Spinner<>(1, 999999, 42, 1);
-	private final Spinner<Integer> procsSpinner = new Spinner<>(3, 24, 6, 1);
+	private final Spinner<Integer> procsSpinner = new Spinner<>(
+			3, Math.max(3, RainbowConfig.getMaxProcessesNumber()), 6, 1);
+	private final Spinner<Integer> resourcesSpinner = new Spinner<>(
+			0, Math.max(1, RainbowConfig.getMaxResourcesNumber()), 0, 1);
+	private final Label resourcesRowLabel = formLabel("Resources (0=Auto):");
+	private final HBox resourcesBox;
 	private final Spinner<Integer> coresSpinner = new Spinner<>(1, 16, 1, 1);
 	private final Slider utilSlider = new Slider(0.40, 1.25, 0.85);
 	private final Label utilValueLabel = new Label("0.85");
@@ -78,7 +86,7 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		setTitle("Synthetic Workload Generator");
 		setHeaderText("Choose a workload archetype, tune parameters, and preview before loading");
 		setResizable(true);
-		getDialogPane().setPrefSize(740, 560);
+		getDialogPane().setPrefSize(740, 580);
 
 		ButtonType generateBtn = new ButtonType("Generate & Load", ButtonBar.ButtonData.OK_DONE);
 		getDialogPane().getButtonTypes().setAll(generateBtn, ButtonType.CANCEL);
@@ -101,14 +109,24 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		HBox seedBox = new HBox(10, seedSpinner, randSeedBtn, seedHint);
 		seedBox.setAlignment(Pos.CENTER_LEFT);
 
+		int maxProcs = Math.max(3, RainbowConfig.getMaxProcessesNumber());
+		int maxRes = Math.max(1, RainbowConfig.getMaxResourcesNumber());
+
 		procsSpinner.setEditable(true);
-		procsSpinner.setPrefWidth(95);
-		HBox procsBox = new HBox(10, procsSpinner, hintLabel("Number of tasks to create (3–24; Deadlock caps at 8)"));
+		procsSpinner.setPrefWidth(115);
+		HBox procsBox = new HBox(10, procsSpinner,
+				hintLabel("Number of tasks to create (3\u2013" + maxProcs + "; Deadlock cycle caps at 500 locks)"));
 		procsBox.setAlignment(Pos.CENTER_LEFT);
 
+		resourcesSpinner.setEditable(true);
+		resourcesSpinner.setPrefWidth(115);
+		resourcesBox = new HBox(10, resourcesSpinner,
+				hintLabel("Shared resources (0 = auto-scale; 1\u2013" + maxRes + ")"));
+		resourcesBox.setAlignment(Pos.CENTER_LEFT);
+
 		coresSpinner.setEditable(true);
-		coresSpinner.setPrefWidth(95);
-		HBox coresBox = new HBox(10, coresSpinner, hintLabel("Symmetric SMP CPU cores (1–16)"));
+		coresSpinner.setPrefWidth(115);
+		HBox coresBox = new HBox(10, coresSpinner, hintLabel("Symmetric SMP CPU cores (1\u201316)"));
 		coresBox.setAlignment(Pos.CENTER_LEFT);
 
 		utilSlider.setShowTickMarks(true);
@@ -142,10 +160,12 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		form.add(seedBox, 1, 2);
 		form.add(formLabel("Processes:"), 0, 3);
 		form.add(procsBox, 1, 3);
-		form.add(formLabel("CPU Cores:"), 0, 4);
-		form.add(coresBox, 1, 4);
-		form.add(utilRowLabel, 0, 5);
-		form.add(utilBox, 1, 5);
+		form.add(resourcesRowLabel, 0, 4);
+		form.add(resourcesBox, 1, 4);
+		form.add(formLabel("CPU Cores:"), 0, 5);
+		form.add(coresBox, 1, 5);
+		form.add(utilRowLabel, 0, 6);
+		form.add(utilBox, 1, 6);
 
 		previewArea.setEditable(false);
 		previewArea.setWrapText(false);
@@ -169,6 +189,7 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		});
 		seedSpinner.valueProperty().addListener((obs, o, n) -> refresh.run());
 		procsSpinner.valueProperty().addListener((obs, o, n) -> refresh.run());
+		resourcesSpinner.valueProperty().addListener((obs, o, n) -> refresh.run());
 		coresSpinner.valueProperty().addListener((obs, o, n) -> refresh.run());
 		utilSlider.valueProperty().addListener((obs, o, n) -> {
 			utilValueLabel.setText(String.format("%.2f", n.doubleValue()));
@@ -205,10 +226,17 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		utilBox.setVisible(showUtil);
 		utilBox.setManaged(showUtil);
 
+		boolean showRes = (preset == WorkloadPreset.GENERAL_RANDOM || preset == WorkloadPreset.LOCK_CONTENTION);
+		resourcesRowLabel.setVisible(showRes);
+		resourcesRowLabel.setManaged(showRes);
+		resourcesBox.setVisible(showRes);
+		resourcesBox.setManaged(showRes);
+
 		int seed = seedSpinner.getValue() != null ? seedSpinner.getValue() : 42;
 		int procs = procsSpinner.getValue() != null ? procsSpinner.getValue() : 6;
+		int res = resourcesSpinner.getValue() != null ? resourcesSpinner.getValue() : 0;
 		int cores = coresSpinner.getValue() != null ? coresSpinner.getValue() : 1;
-		previewConfig = WorkloadGenerator.generate(preset, seed, procs, cores, utilSlider.getValue());
+		previewConfig = WorkloadGenerator.generate(preset, seed, procs, res, cores, utilSlider.getValue());
 
 		StringBuilder sb = new StringBuilder();
 		sb.append("Title:      ").append(previewConfig.getTitle()).append('\n');
@@ -217,8 +245,10 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 				.append("  |  Cores: ").append(previewConfig.getCpuCores()).append('\n');
 		sb.append("Resources:  ").append(previewConfig.getResources().size())
 				.append("  |  Processes: ").append(previewConfig.getProcesses().size()).append("\n\n");
-		for (SimulatedProcess p : previewConfig.getProcesses()) {
-			sb.append(String.format("  %-12s act=%-3d exec=%-3d prio=%-3d class=%-14s",
+		int shown = Math.min(previewConfig.getProcesses().size(), MAX_PREVIEW_PROCESSES);
+		for (int i = 0; i < shown; i++) {
+			SimulatedProcess p = previewConfig.getProcesses().get(i);
+			sb.append(String.format("  %-12s act=%-4d exec=%-3d prio=%-3d class=%-14s",
 					p.getName(), p.getActivationTime(), p.getExecutionTime(),
 					p.getInitialPriority(), p.getSchedulingClass().getDisplayName()));
 			if (p.hasExplicitDeadline()) {
@@ -228,6 +258,11 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 				sb.append(" locks=").append(p.getAccessesList().size());
 			}
 			sb.append('\n');
+		}
+		int omitted = previewConfig.getProcesses().size() - shown;
+		if (omitted > 0) {
+			sb.append("  ... and ").append(omitted)
+					.append(" more processes (total: ").append(previewConfig.getProcesses().size()).append(")\n");
 		}
 		previewArea.setText(sb.toString());
 	}

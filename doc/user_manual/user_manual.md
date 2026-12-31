@@ -1,4 +1,4 @@
-# Rainbow 4.19.17 — User Manual
+# Rainbow 4.19.18 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| Document Version | 4.19.17 |
-| Software Release | Rainbow 4.19.17 (JavaFX 27 Edition) |
+| Document Version | 4.19.18 |
+| Software Release | Rainbow 4.19.18 (JavaFX 27 Edition) |
 | Release Date | December 30, 2026 |
 | Primary Author | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | Repository | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,12 +18,12 @@
 
 ## 1. Overview & Quick Start
 
-Rainbow 4.19.17 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+Rainbow 4.19.18 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
 1. **Launch Rainbow:** Run `./rainbow.sh` on Linux/macOS or `rainbow.bat` on Windows.
-2. **Load a configuration scenario:** Press `Ctrl+Shift+O` (or click the Search icon on the Left Activity Rail) to open Browse Configurations (YAML)... containing 86 dynamically discovered scenarios across Linux, Windows, macOS, FreeBSD, MINIX 3, Real-Time & Safety-Critical, AI & GPU Clusters, Stochastic / Randomized, Classic, Resource Allocation & Deadlock, ICPP, Diagnostics & Edge Cases, and Performance & Stress Testing.
+2. **Load a configuration scenario:** Press `Ctrl+Shift+O` (or click the Search icon on the Left Activity Rail) to open Browse Configurations (YAML)... containing 91 dynamically discovered scenarios across Linux, Windows, macOS, FreeBSD, MINIX 3, Real-Time & Safety-Critical, AI & GPU Clusters, Stochastic / Randomized, Classic, Resource Allocation & Deadlock, ICPP, Diagnostics & Edge Cases, and Performance & Stress Testing.
 3. **Run and inspect:** Press `Space` to play/pause, `←` / `→` to step tick-by-tick, or `End` to jump to completion. Click directly on any tick in the Execution timeline to seek to that instant.
 4. **Hover for telemetry:** Move your cursor over any process bar or left-axis label in the Execution timeline to inspect live state, active vs. base priority, execution progress, wait split, slowdown, preemptions, and deadline margin. Tooltips stay visible until your cursor moves away.
 5. **Experiment live:** Change the Scheduling Policy, Assignment Policy, Lock Protocol, CPU Cores, Quantum, or Context-Switch Cost directly in the Quick Policy Bar (hover the Scheduling Policy dropdown for policy and scenario descriptions), or press `Ctrl+E` to benchmark multiple policies side by side in Compare Policies.
@@ -54,7 +54,7 @@ Rainbow runs natively on Linux, macOS, and Windows.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.17-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.18-jar-with-dependencies.jar
 ```
 
 ---
@@ -171,20 +171,20 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.17-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.18-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.17-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.18-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.17-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.18-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.17-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.18-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -235,15 +235,20 @@ Rainbow bundles 11 dedicated edge-case YAML scenarios (also searchable under Dia
 
 ### Performance & Stress Testing Suite (File → Open Configuration (YAML) → Performance & Stress Testing)
 
-Rainbow also includes 5 high-load benchmark scenarios (`examples/perf-*.yaml`) designed to stress the scheduler, Gantt virtualization, Event Log, RAG rendering, and RLE charts:
+Rainbow ships 10 high-load benchmark scenarios (`examples/perf-*.yaml`) covering baseline stress tests through real-world production-scale workloads (up to 2,500 concurrent processes, 2,000 shared resources, >825,000 simulation ticks under the 1,000,000-tick cap, and 16 SMP cores):
 
 | Example File | Scale & Workload | Subsystem Stressed |
 | --- | --- | --- |
-| `perf-80_processes_rr_quantum1.yaml` | 80 processes, `Round Robin (q=1)`, ~3,800 ticks | Gantt canvas virtualization, Event Log indexing, RLE priority chart |
-| `perf-16_core_smp_100_tasks_eevdf.yaml` | 100 processes × 16 SMP cores, `Linux EEVDF`, CS=1, Mig=1 | Maximum process & core scaling, SMP load-balance analytics, Core Lanes |
+| `perf-80_processes_rr_quantum1.yaml` | 80 processes, `Round Robin (q=1)`, ~3,800 ticks | Fine-grained context-switch rate, Gantt canvas virtualization, Event Log indexing |
+| `perf-16_core_smp_100_tasks_eevdf.yaml` | 100 processes × 16 SMP cores, `Linux EEVDF`, CS=1, Mig=1 | Baseline 16-core SMP scheduling, load-balance analytics, Core Lanes |
+| `perf-2500_processes_16_core_smp_eevdf.yaml` | **2,500 processes × 16 SMP cores**, `Linux EEVDF`, CS=1, Mig=1 | $O(\log P)$ dual-RB-tree EEVDF dispatch, single-pass statistics, viewport-clipped Gantt lanes |
 | `perf-high_contention_60_tasks_20_locks.yaml` | 60 processes × 20 locks (120 mixed R/W accesses), 8 cores, PI | Wait queues, transitive priority inheritance, Lock-Handoff arrows, RAG Cards/Graph |
-| `perf-periodic_realtime_hyperperiod_240.yaml` | 10 periodic RT tasks expanded over 240-tick LCM (~96 jobs), EDF + SRP | `PeriodicWorkloadExpander`, deadline compliance, SRP system ceilings |
-| `perf-large_deadlock_cascade_50_tasks.yaml` | 50 processes × 25 mutexes, 4 cores, deep 25-hop circular deadlock | DFS cycle extraction, RAG deadlock banner, Diagnostics root-cause analysis |
+| `perf-500_processes_2000_resources_rw_locks.yaml` | **500 processes × 2,000 resources** (1,500 mixed R/W accesses), 16 cores, SRW + PI | Sparse `State` resource snapshots, two-phase SMP tick execution, contention-prioritized RAG Cards/Graph |
+| `perf-750k_ticks_long_horizon_batch_server.yaml` | **150 batch jobs × 20 checkpoint locks, ~826,000 ticks** (`Round Robin q=500`) | 1,000,000-tick ceiling, run-length `SimulationTrace` compression, `Statistics.fromTrace`, transition-mode Event Log |
+| `perf-periodic_realtime_hyperperiod_240.yaml` | 10 periodic RT tasks expanded over 240-tick LCM (100 jobs), 2 cores, EDF + SRP | `PeriodicWorkloadExpander`, deadline compliance, SRP system ceilings |
+| `perf-periodic_avionics_hyperperiod_48000.yaml` | **16 periodic avionics tasks over 48,000-tick hyperperiod (2,108 jobs)**, 4 cores, EDF + SRP | Large periodic job expansion, $O(\log P)$ EDF Red-Black tree, bus mutex SRP ceilings |
+| `perf-large_deadlock_cascade_50_tasks.yaml` | 50 processes × 25 mutexes, 4 cores, 25-hop circular deadlock | DFS cycle extraction, RAG deadlock banner, Diagnostics root-cause analysis |
+| `perf-200_processes_100_locks_deadlock_cascade.yaml` | **200 processes × 100 mutexes, 8 cores, 100-hop circular deadlock** | Deep 100-hop circular wait DFS extraction, massive wait-queue diagnostics, capped RAG rendering |
 
 ---
 
@@ -271,7 +276,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.17`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.18`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

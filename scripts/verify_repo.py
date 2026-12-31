@@ -263,8 +263,8 @@ def check_schemas() -> list[str]:
         _validate(rel, lang_schema)
 
     example_files = sorted(glob.glob(str(REPO_ROOT / "examples" / "*.yaml")))
-    if len(example_files) < 86:
-        errors.append(f"Expected at least 86 example scenarios, found {len(example_files)}")
+    if len(example_files) < 91:
+        errors.append(f"Expected at least 91 example scenarios, found {len(example_files)}")
     for ef in example_files:
         rel = str(Path(ef).relative_to(REPO_ROOT))
         _validate(rel, cfg_schema)

@@ -92,9 +92,14 @@ public final class DiagnosticsAnalyzer {
 	}
 
 	private static void detectDeadlock(List<State> states, List<DiagnosticFinding> out) {
+		State prev = null;
 		for (int t = 0; t < states.size(); t++) {
 			State st = states.get(t);
-			if (st != null && st.isDeadlock()) {
+			if (st == null || st == prev) {
+				continue;
+			}
+			prev = st;
+			if (st.isDeadlock()) {
 				List<String> trail = extractDeadlockCycle(st);
 				String chain = trail.isEmpty()
 						? "Circular resource wait detected among blocked processes."
@@ -198,26 +203,37 @@ public final class DiagnosticsAnalyzer {
 		int unboundedTicks = 0;
 		String sampleActors = null;
 
-		for (int t = 0; t < states.size(); t++) {
+		int t = 0;
+		while (t < states.size()) {
 			State st = states.get(t);
-			if (st == null || st.getBlockedQueues() == null || st.getAttributedResources() == null) {
+			int runEnd = t + 1;
+			while (runEnd < states.size() && states.get(runEnd) == st) {
+				runEnd++;
+			}
+			int runLen = runEnd - t;
+			if (st == null || st.getBlockedQueues() == null || st.getBlockedQueues().isEmpty()
+					|| st.getAttributedResources() == null || st.getAttributedResources().isEmpty()) {
+				t = runEnd;
 				continue;
 			}
 			List<SimulatedProcess> running = st.getRunningProcesses();
 			if (running.isEmpty()) {
+				t = runEnd;
 				continue;
 			}
 			// Index resource holders
 			Map<String, List<SimulatedProcess>> holdersByRes = new HashMap<String, List<SimulatedProcess>>();
 			for (ResourceAttribution ra : st.getAttributedResources()) {
-				if (ra != null && ra.getResource() != null && ra.getProcessList() != null) {
+				if (ra != null && ra.getResource() != null && ra.getProcessList() != null
+						&& !ra.getProcessList().isEmpty()) {
 					holdersByRes.put(ra.getResource().getName(), ra.getProcessList());
 				}
 			}
 
 			boolean invertedThisTick = false;
 			for (ResourceAttribution blocked : st.getBlockedQueues()) {
-				if (blocked == null || blocked.getResource() == null || blocked.getProcessList() == null) {
+				if (blocked == null || blocked.getResource() == null
+						|| blocked.getProcessList() == null || blocked.getProcessList().isEmpty()) {
 					continue;
 				}
 				List<SimulatedProcess> holders = holdersByRes.get(blocked.getResource().getName());
@@ -267,9 +283,10 @@ public final class DiagnosticsAnalyzer {
 				if (firstUnboundedTick < 0) {
 					firstUnboundedTick = t;
 				}
-				lastUnboundedTick = t;
-				unboundedTicks++;
+				lastUnboundedTick = runEnd - 1;
+				unboundedTicks += runLen;
 			}
+			t = runEnd;
 		}
 
 		if (unboundedTicks > 0) {
@@ -288,9 +305,15 @@ public final class DiagnosticsAnalyzer {
 					? config.getConcurrencyProtocol().getDisplayName()
 					: "Priority elevation";
 			int firstBoostTick = -1;
-			for (int t = 0; t < states.size(); t++) {
-				if (states.get(t) != null && states.get(t).isPriorityInversion()) {
-					firstBoostTick = t;
+			State prevBoostSt = null;
+			for (int idx = 0; idx < states.size(); idx++) {
+				State st = states.get(idx);
+				if (st == null || st == prevBoostSt) {
+					continue;
+				}
+				prevBoostSt = st;
+				if (st.isPriorityInversion()) {
+					firstBoostTick = idx;
 					break;
 				}
 			}
@@ -309,9 +332,15 @@ public final class DiagnosticsAnalyzer {
 		if (stats != null && stats.getDeadlinesTotal() > 0 && stats.getDeadlinesMet() < stats.getDeadlinesTotal()) {
 			int missed = stats.getDeadlinesTotal() - stats.getDeadlinesMet();
 			int firstMissTick = -1;
-			for (int t = 0; t < states.size(); t++) {
-				if (states.get(t) != null && states.get(t).isDeadlineMissed()) {
-					firstMissTick = t;
+			State prevMissSt = null;
+			for (int idx = 0; idx < states.size(); idx++) {
+				State st = states.get(idx);
+				if (st == null || st == prevMissSt) {
+					continue;
+				}
+				prevMissSt = st;
+				if (st.isDeadlineMissed()) {
+					firstMissTick = idx;
 					break;
 				}
 			}
@@ -441,9 +470,16 @@ public final class DiagnosticsAnalyzer {
 		Map<String, Integer> peakTickByResource = new HashMap<>();
 		Map<String, Integer> peakCountByResource = new HashMap<>();
 
-		for (int t = 0; t < states.size(); t++) {
+		int t = 0;
+		while (t < states.size()) {
 			State st = states.get(t);
-			if (st == null || st.getBlockedQueues() == null) {
+			int runEnd = t + 1;
+			while (runEnd < states.size() && states.get(runEnd) == st) {
+				runEnd++;
+			}
+			int runLen = runEnd - t;
+			if (st == null || st.getBlockedQueues() == null || st.getBlockedQueues().isEmpty()) {
+				t = runEnd;
 				continue;
 			}
 			for (ResourceAttribution ra : st.getBlockedQueues()) {
@@ -452,12 +488,13 @@ public final class DiagnosticsAnalyzer {
 				}
 				String name = ra.getResource().getName();
 				int count = ra.getProcessList().size();
-				waitTicksByResource.merge(name, count, Integer::sum);
+				waitTicksByResource.merge(name, count * runLen, Integer::sum);
 				if (count > peakCountByResource.getOrDefault(name, 0)) {
 					peakCountByResource.put(name, count);
 					peakTickByResource.put(name, t);
 				}
 			}
+			t = runEnd;
 		}
 
 		String hotspot = null;

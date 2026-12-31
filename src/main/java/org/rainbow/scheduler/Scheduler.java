@@ -70,6 +70,19 @@ public abstract class Scheduler {
 	protected HashMap<Resource, LinkedList<PCB>> currentAttribution = null;
 
 	/**
+	 * Sparse set of resources that may currently have one or more active holders.
+	 * Lazily pruned during snapshot creation so {@link #createStateBuilder(int)} scales
+	 * with actively held locks rather than total configured resources.
+	 */
+	protected final Set<Resource> activeHeldResources = new LinkedHashSet<>();
+
+	/**
+	 * Sparse set of non-preemptive resources that may currently have one or more blocked waiters.
+	 * Lazily pruned during snapshot creation.
+	 */
+	protected final Set<Resource> activeBlockedResources = new LinkedHashSet<>();
+
+	/**
 	 * The process that is executing at the current time.
 	 */
 	protected PCB currentPcb = null;
@@ -117,6 +130,9 @@ public abstract class Scheduler {
 	/** Display name of the configured CPU scheduling policy. */
 	protected final String schedulingPolicyName;
 
+	/** Whether at least one configured process specifies an explicit deadline. */
+	protected final boolean hasAnyExplicitDeadline;
+
 	/**
 	 * This interface must be implemented in a scheduler extending this
 	 * scheduler.
@@ -153,28 +169,18 @@ public abstract class Scheduler {
 			processes = new ArrayList<>();
 		}
 
-		/* sorting by activation time increasing */
-		SimulatedProcess p;
-		boolean added = false;
-		createdProcesses = new LinkedList<>();
-		Iterator<SimulatedProcess> itProcesses = processes.iterator();
-		while (itProcesses.hasNext()) {
-			p = itProcesses.next();
-			added = false;
-			ListIterator<SimulatedProcess> itCreatedProcesses = createdProcesses
-					.listIterator();
-			while (itCreatedProcesses.hasNext() && !added) {
-				if (p.getActivationTime() < itCreatedProcesses.next()
-						.getActivationTime()) {
-					createdProcesses.add(itCreatedProcesses.previousIndex(), p);
-					added = true;
-				}
+		/* sorting by activation time increasing (stable O(P log P)) */
+		ArrayList<SimulatedProcess> sorted = new ArrayList<>(processes);
+		sorted.sort(Comparator.comparingInt(SimulatedProcess::getActivationTime));
+		createdProcesses = new LinkedList<>(sorted);
+		boolean anyDeadline = false;
+		for (SimulatedProcess proc : sorted) {
+			if (proc != null && proc.hasExplicitDeadline()) {
+				anyDeadline = true;
+				break;
 			}
-			if (!added) {
-				createdProcesses.addLast(p);
-			}
-
 		}
+		this.hasAnyExplicitDeadline = anyDeadline;
 		pcbTable = new HashMap<>(createdProcesses.size());
 		terminatedProcesses = new ArrayList<>(
 				createdProcesses.size());
@@ -239,6 +245,19 @@ public abstract class Scheduler {
 	 * @return immutable {@link State} snapshot
 	 */
 	protected State computeState(int duration) {
+		return createStateBuilder(duration).build();
+	}
+
+	/**
+	 * Populates a {@link StateBuilder} capturing the current scheduler queues, resource
+	 * attributions, active priorities, and deadline status without finalizing the snapshot.
+	 * Subclasses such as {@link RainbowSmpScheduler} can customize SMP fields before calling
+	 * {@link StateBuilder#build()} once.
+	 *
+	 * @param duration the duration of the state
+	 * @return populated {@link StateBuilder}
+	 */
+	protected StateBuilder createStateBuilder(int duration) {
 		SimulatedProcess runningProcess = (currentPcb != null)
 				? currentPcb.getSimulatedProcess()
 				: null;
@@ -255,9 +274,14 @@ public abstract class Scheduler {
 		}
 		ArrayList<ResourceAttribution> attribution = new ArrayList<>();
 		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<>();
-		if (availableResources != null) {
-			for (Resource resource : availableResources) {
+		if (!activeHeldResources.isEmpty()) {
+			for (Iterator<Resource> it = activeHeldResources.iterator(); it.hasNext();) {
+				Resource resource = it.next();
 				LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
+				if (attributedPcbs == null || attributedPcbs.isEmpty()) {
+					it.remove();
+					continue;
+				}
 				ArrayList<SimulatedProcess> processQueue = new ArrayList<>(attributedPcbs.size());
 				ArrayList<AccessMode> heldModes = new ArrayList<>(attributedPcbs.size());
 				for (PCB attributed : attributedPcbs) {
@@ -272,18 +296,29 @@ public abstract class Scheduler {
 					heldModes.add(mode);
 				}
 				attribution.add(new ResourceAttribution(resource, processQueue, heldModes));
-				if (resource instanceof NoPreemptiveResource) {
-					AssignmentPolicy policy = assignment.get(resource);
-					ArrayList<Request> requests = policy.getRequestsQueue();
-					ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<>(requests.size());
-					ArrayList<AccessMode> blockedModes = new ArrayList<>(requests.size());
-					for (Request req : requests) {
-						PCB waiting = pcbTable.get(req.getId());
-						if (waiting != null) {
-							waitingProcesses.add(waiting.getSimulatedProcess());
-							blockedModes.add(req.getMode());
-						}
+			}
+		}
+		if (!activeBlockedResources.isEmpty()) {
+			for (Iterator<Resource> it = activeBlockedResources.iterator(); it.hasNext();) {
+				Resource resource = it.next();
+				AssignmentPolicy policy = assignment.get(resource);
+				if (policy == null || policy.size() <= 0) {
+					it.remove();
+					continue;
+				}
+				ArrayList<Request> requests = policy.getRequestsQueue();
+				ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<>(requests.size());
+				ArrayList<AccessMode> blockedModes = new ArrayList<>(requests.size());
+				for (Request req : requests) {
+					PCB waiting = pcbTable.get(req.getId());
+					if (waiting != null) {
+						waitingProcesses.add(waiting.getSimulatedProcess());
+						blockedModes.add(req.getMode());
 					}
+				}
+				if (waitingProcesses.isEmpty()) {
+					it.remove();
+				} else {
 					blockedQueues.add(new ResourceAttribution(resource, waitingProcesses, blockedModes));
 				}
 			}
@@ -293,15 +328,14 @@ public abstract class Scheduler {
 				.attributedResources(attribution)
 				.blocked(blockedQueues)
 				.deadlineMissed(hasMissedExplicitDeadline(checkEndTick))
-				.decisionReason(buildDefaultDecisionReason(runningProcess))
-				.build();
+				.decisionReason(buildDefaultDecisionReason(runningProcess));
 	}
 
 	/** Checks whether any active PCB has passed an explicit configured deadline at {@code endTick}.
 	 * @param endTick simulation tick at the end of the state interval
 	 * @return {@code true} if an explicit deadline was exceeded */
 	protected boolean hasMissedExplicitDeadline(int endTick) {
-		if (pcbTable == null || pcbTable.isEmpty()) {
+		if (!hasAnyExplicitDeadline || pcbTable == null || pcbTable.isEmpty()) {
 			return false;
 		}
 		for (PCB p : pcbTable.values()) {
@@ -372,6 +406,7 @@ public abstract class Scheduler {
 			}
 		}
 		if (allocated) {
+			activeHeldResources.add(resource);
 			currentPcb.markResourceAttributed();
 			LinkedList<Resource> preemptiveResources = currentPcb.getPreemptiveResources();
 			if (preemptiveResources != null) {
@@ -457,6 +492,17 @@ public abstract class Scheduler {
 	}
 
 	/**
+	 * Registers {@code resource} in {@link #activeBlockedResources} when a process blocks on it.
+	 *
+	 * @param resource contended non-preemptive resource
+	 */
+	protected void trackBlockedResource(Resource resource) {
+		if (resource != null) {
+			activeBlockedResources.add(resource);
+		}
+	}
+
+	/**
 	 * Attributes an available or preemptible {@link Resource} to {@link #currentPcb}.
 	 *
 	 * @param resource preemptive resource to attribute
@@ -464,6 +510,7 @@ public abstract class Scheduler {
 	protected void attributePreemptiveResource(Resource resource) {
 		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
 		if (attributedPcbs.contains(currentPcb)) {
+			activeHeldResources.add(resource);
 			return;
 		}
 		if (resource.getMultiplicity() > attributedPcbs.size()) {
@@ -472,6 +519,7 @@ public abstract class Scheduler {
 			attributedPcbs.removeFirst();
 			attributedPcbs.addFirst(currentPcb);
 		}
+		activeHeldResources.add(resource);
 	}
 
 	/**

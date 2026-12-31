@@ -305,11 +305,7 @@ public class Simulation {
 		if (activeEnd == 0) {
 			return new Statistics(currentState, Collections.emptyList());
 		}
-		List<State> activeStates = stateTimeline.subList(0, Math.min(activeEnd, stateTimeline.size()));
-		if (evolution.getEffectiveConfiguration().getCpuCores() > 1) {
-			return Statistics.fromMultiCoreTimeline(currentState, multiCoreTimeline.subList(0, activeEnd), activeStates);
-		}
-		return new Statistics(currentState, executingProcesses.subList(0, activeEnd), activeStates);
+		return Statistics.fromTrace(evolution.getTrace(), activeEnd, currentState);
 	}
 
 	/**

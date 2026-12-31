@@ -31,12 +31,14 @@
 package org.rainbow.scheduler;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 import org.rainbow.data.*;
 
 /**
- * This class implemets the Shortest Job First scheduling policy. It choose the
- * process with the minimum execution time. This variant is not preemptive.
+ * This class implements the Shortest Job First scheduling policy. It chooses the
+ * process with the minimum remaining execution time (breaking ties in FIFO arrival order)
+ * using an {@code O(log P)} balanced tree. This variant is not preemptive.
  *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
@@ -44,10 +46,13 @@ import org.rainbow.data.*;
  */
 public class SJF implements Batch {
 
+	private final Map<PCB, Long> insertionSeq = new IdentityHashMap<>();
+	private long nextSeq = 0L;
+
 	/**
-	 * The ready queue. The behaviour is FIFO (FCFS).
+	 * Balanced tree ordered by remaining execution time ascending with FIFO tie-breaking.
 	 */
-	protected LinkedList<PCB> readyQueue;
+	protected TreeSet<PCB> readyQueue;
 
 	/**
 	 * The refered dispatcher.
@@ -58,7 +63,19 @@ public class SJF implements Batch {
 	 * It creates the SJF policy.
 	 */
 	public SJF() {
-		readyQueue = new LinkedList<>();
+		readyQueue = new TreeSet<>((a, b) -> {
+			int cmp = Integer.compare(a.getRemainingTime(), b.getRemainingTime());
+			if (cmp != 0) {
+				return cmp;
+			}
+			long sa = insertionSeq.getOrDefault(a, Long.valueOf(0L)).longValue();
+			long sb = insertionSeq.getOrDefault(b, Long.valueOf(0L)).longValue();
+			cmp = Long.compare(sa, sb);
+			if (cmp != 0) {
+				return cmp;
+			}
+			return Integer.compare(a.getSimulatedProcess().getId(), b.getSimulatedProcess().getId());
+		});
 	}
 
 	/**
@@ -79,26 +96,18 @@ public class SJF implements Batch {
 	}
 
 	/**
-	 * It inserts the yield the queue sorted by execution time increasing.
+	 * Inserts {@code ready} into the balanced tree ordered by remaining time ascending in {@code O(log P)}.
 	 *
 	 * @param ready
 	 *            The process just activated.
 	 */
 	@Override
 	public void insert(PCB ready) {
-		boolean added = false;
-		PCB tmp = null;
-		ListIterator<PCB> itReadyQueue = readyQueue.listIterator();
-		while (itReadyQueue.hasNext() && !added) {
-			tmp = itReadyQueue.next();
-			if ((tmp.getRemainingTime()) > ready.getRemainingTime()) {
-				readyQueue.add(itReadyQueue.previousIndex(), ready);
-				added = true;
-			}
+		if (ready == null) {
+			return;
 		}
-		if (!added) {
-			readyQueue.add(ready);
-		}
+		insertionSeq.put(ready, Long.valueOf(nextSeq++));
+		readyQueue.add(ready);
 	}
 
 	/**
@@ -108,10 +117,29 @@ public class SJF implements Batch {
 	 */
 	@Override
 	public PCB extract() {
-		if (readyQueue.size() > 0) {
-			return readyQueue.removeFirst();
+		PCB next = readyQueue.pollFirst();
+		if (next != null) {
+			insertionSeq.remove(next);
+		}
+		return next;
+	}
+
+	@Override
+	public PCB extractMatching(Predicate<PCB> predicate) {
+		for (Iterator<PCB> it = readyQueue.iterator(); it.hasNext();) {
+			PCB candidate = it.next();
+			if (predicate.test(candidate)) {
+				it.remove();
+				insertionSeq.remove(candidate);
+				return candidate;
+			}
 		}
 		return null;
+	}
+
+	@Override
+	public PCB peekReady() {
+		return readyQueue.isEmpty() ? null : readyQueue.first();
 	}
 
 	/**

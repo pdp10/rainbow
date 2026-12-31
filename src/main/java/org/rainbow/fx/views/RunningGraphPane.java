@@ -77,8 +77,8 @@ public class RunningGraphPane extends BorderPane {
 	private final CheckMenuItem optTickCursor = new CheckMenuItem("Active Tick Cursor");
 	private final CheckMenuItem optGridLines = new CheckMenuItem("Grid Lines");
 	private final CheckMenuItem optBlockLabels = new CheckMenuItem("Block Labels");
-	private final CheckMenuItem optHandoffs = new CheckMenuItem("Lock-Handoff Arrows");
-	private final CheckMenuItem optPreemptions = new CheckMenuItem("Preemption Markers");
+	private final CheckMenuItem optHandoffs = new CheckMenuItem("Lock-Handoff Arrows (curved teal)");
+	private final CheckMenuItem optPreemptions = new CheckMenuItem("Preemption Markers (amber \u25BC)");
 	private final RadioMenuItem optCompactRows = new RadioMenuItem("Compact Rows");
 	private final RadioMenuItem optNormalRows = new RadioMenuItem("Normal Rows");
 	private final RadioMenuItem optSpaciousRows = new RadioMenuItem("Spacious Rows");
@@ -91,6 +91,7 @@ public class RunningGraphPane extends BorderPane {
 
 	private List<SimulatedProcess> processModels = new ArrayList<>();
 	private List<String> processNames = new ArrayList<>();
+	private double cachedProcessLeftMargin = 64.0;
 	private Map<Integer, Integer> idToRow = new HashMap<>();
 	private Map<Integer, ProcessStatistics> statsByProcessId = new HashMap<>();
 	private int[] timeline = new int[0];
@@ -581,6 +582,7 @@ public class RunningGraphPane extends BorderPane {
 				idToRow.put(p.getId(), i);
 			}
 		}
+		cachedProcessLeftMargin = computeMaxLabelWidth(processNames);
 		timeline = new int[0];
 		multiCoreRows = new ArrayList<>();
 		stateTimeline = new ArrayList<>();
@@ -693,14 +695,8 @@ public class RunningGraphPane extends BorderPane {
 			yLabels.addAll(processNames);
 		}
 
-		double maxLabelWidth = 64;
 		Font labelFont = Font.font("SansSerif", FontWeight.SEMI_BOLD, 12);
-		for (String name : yLabels) {
-			Text probe = new Text(GanttTooltipFormatter.truncate(name, 18));
-			probe.setFont(labelFont);
-			maxLabelWidth = Math.max(maxLabelWidth, probe.getLayoutBounds().getWidth() + 24);
-		}
-		leftMargin = maxLabelWidth;
+		leftMargin = coreMode ? computeMaxLabelWidth(yLabels) : cachedProcessLeftMargin;
 
 		double viewW = canvasHolder.getWidth() > 1 ? canvasHolder.getWidth() : 600;
 		double viewH = canvasHolder.getHeight() > 1 ? canvasHolder.getHeight() : 260;
@@ -881,18 +877,53 @@ public class RunningGraphPane extends BorderPane {
 		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
 	}
 
+	private static double computeMaxLabelWidth(List<String> labels) {
+		double maxLabelWidth = 64.0;
+		if (labels == null || labels.isEmpty()) {
+			return maxLabelWidth;
+		}
+		Font labelFont = Font.font("SansSerif", FontWeight.SEMI_BOLD, 12);
+		int longestLen = 0;
+		String longest = null;
+		for (String name : labels) {
+			String trunc = GanttTooltipFormatter.truncate(name, 18);
+			if (trunc.length() > longestLen) {
+				longestLen = trunc.length();
+				longest = trunc;
+			}
+		}
+		if (longest != null) {
+			Text probe = new Text(longest);
+			probe.setFont(labelFont);
+			maxLabelWidth = Math.max(maxLabelWidth, probe.getLayoutBounds().getWidth() + 28.0);
+		}
+		return maxLabelWidth;
+	}
+
 	private void drawProcessLanes(GraphicsContext gc, GanttViewport vp) {
+		int minVisVisual = Math.max(0,
+				(int) Math.floor((vp.topMargin() + vp.scrollY() - vp.contentTop()) / vp.rowHeight()) - 1);
+		int maxVisVisual = Math.min(vp.rows() - 1,
+				(int) Math.ceil((vp.plotBottom() + vp.scrollY() - vp.contentTop()) / vp.rowHeight()) + 1);
+		int minRow = Math.max(0, vp.rows() - 1 - maxVisVisual);
+		int maxRow = Math.min(processNames.size() - 1, vp.rows() - 1 - minVisVisual);
+		if (minRow > maxRow) {
+			return;
+		}
+
 		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
-			for (int r = 0; r < processNames.size(); r++) {
-				int i = 0;
-				while (i < multiCoreRows.size()) {
+			int startTick = Math.max(0, vp.firstTick());
+			int endLimit = Math.min(multiCoreRows.size(), vp.lastTick() + 1);
+			for (int r = minRow; r <= maxRow; r++) {
+				int i = startTick;
+				while (i < endLimit) {
 					int core = coreForRowAtTick(r, i);
 					if (core < 0) {
 						i++;
 						continue;
 					}
 					int start = i;
-					while (i < multiCoreRows.size() && coreForRowAtTick(r, i) == core) {
+					while (i < endLimit && coreForRowAtTick(r, i) == core) {
 						i++;
 					}
 					int end = i;
@@ -904,15 +935,17 @@ public class RunningGraphPane extends BorderPane {
 				}
 			}
 		} else {
-			int i = 0;
-			while (i < timeline.length) {
+			int startTick = Math.max(0, vp.firstTick());
+			int endLimit = Math.min(timeline.length, vp.lastTick() + 1);
+			int i = startTick;
+			while (i < endLimit) {
 				int row = timeline[i];
-				if (row < 0 || row >= processNames.size()) {
+				if (row < minRow || row > maxRow) {
 					i++;
 					continue;
 				}
 				int start = i;
-				while (i < timeline.length && timeline[i] == row) {
+				while (i < endLimit && timeline[i] == row) {
 					i++;
 				}
 				int end = i;
@@ -927,17 +960,19 @@ public class RunningGraphPane extends BorderPane {
 
 	private void drawCoreLanes(GraphicsContext gc, GanttViewport vp, int coreCount) {
 		int traceLen = maxExecutedTicks();
+		int startTick = Math.max(0, vp.firstTick());
+		int endLimit = Math.min(traceLen, vp.lastTick() + 1);
 		for (int c = 0; c < coreCount; c++) {
 			int rowIdx = coreCount - 1 - c;
-			int i = 0;
-			while (i < traceLen) {
+			int i = startTick;
+			while (i < endLimit) {
 				int proc = procForCoreAtTick(c, i);
 				if (proc < 0 || proc >= processNames.size()) {
 					i++;
 					continue;
 				}
 				int start = i;
-				while (i < traceLen && procForCoreAtTick(c, i) == proc) {
+				while (i < endLimit && procForCoreAtTick(c, i) == proc) {
 					i++;
 				}
 				int end = i;
@@ -1092,9 +1127,13 @@ public class RunningGraphPane extends BorderPane {
 					? Language.getExecutingState()
 					: GanttTooltipFormatter.describeNonRunningState(proc, st);
 		}
+		List<String> overlayNotes = GanttTooltipFormatter.describeOverlayEvents(
+				proc, procRow, tick, configuredCores, timeline, multiCoreRows,
+				stateTimeline, processNames, idToRow,
+				optPreemptions.isSelected(), optHandoffs.isSelected(), optDeadlines.isSelected());
 		showOrMoveHoverTooltip(GanttTooltipFormatter.buildTickProcessTooltip(
 				proc, tick, executedTicksForProcess(proc, tick + 1),
-				stateText, st, statsByProcessId.get(proc.getId())),
+				stateText, st, statsByProcessId.get(proc.getId()), overlayNotes),
 				screenX, screenY);
 	}
 

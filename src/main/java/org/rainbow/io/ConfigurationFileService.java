@@ -19,6 +19,8 @@ import java.nio.file.Files;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -265,7 +267,8 @@ public class ConfigurationFileService {
 	}
 
 	private static ArrayList<SimulatedProcess> parseProcesses(List<Object> rawProcesses) throws IOException {
-		ArrayList<SimulatedProcess> processes = new ArrayList<>();
+		ArrayList<SimulatedProcess> processes = new ArrayList<>(rawProcesses.size());
+		Set<String> seenNames = new HashSet<>(rawProcesses.size());
 		int nextProcessId = 1;
 		for (int i = 0; i < rawProcesses.size(); i++) {
 			String ctx = "processes[" + i + "]";
@@ -277,10 +280,8 @@ public class ConfigurationFileService {
 			int et = requireInt(entry, "executionTime", ctx);
 			int prio = requireInt(entry, "basePriority", ctx);
 
-			for (SimulatedProcess existing : processes) {
-				if (existing.getName().equals(name)) {
-					throw new IOException("Duplicate process name: " + name);
-				}
+			if (!seenNames.add(name)) {
+				throw new IOException("Duplicate process name: " + name);
 			}
 			if (InputControl.isProcessWrong(String.valueOf(at), String.valueOf(et), String.valueOf(prio))) {
 				throw new IOException("Invalid process parameters for: " + name);
@@ -336,7 +337,8 @@ public class ConfigurationFileService {
 	}
 
 	private static ArrayList<Resource> parseResources(List<Object> rawResources) throws IOException {
-		ArrayList<Resource> resources = new ArrayList<>();
+		ArrayList<Resource> resources = new ArrayList<>(rawResources.size());
+		Set<String> seenNames = new HashSet<>(rawResources.size());
 		for (int i = 0; i < rawResources.size(); i++) {
 			String ctx = "resources[" + i + "]";
 			Map<String, Object> entry = requireMap(rawResources.get(i), ctx);
@@ -346,10 +348,8 @@ public class ConfigurationFileService {
 			boolean preemptive = requireBoolean(entry, "preemptive", ctx);
 			int mult = requireInt(entry, "multiplicity", ctx);
 
-			for (Resource existing : resources) {
-				if (existing.getName().equals(name)) {
-					throw new IOException("Duplicate resource name: " + name);
-				}
+			if (!seenNames.add(name)) {
+				throw new IOException("Duplicate resource name: " + name);
 			}
 			if (preemptive) {
 				if (InputControl.isPreemptiveResourceWrong(String.valueOf(mult))) {
@@ -371,6 +371,17 @@ public class ConfigurationFileService {
 			List<Object> rawAccesses,
 			List<SimulatedProcess> processes,
 			List<Resource> resources) throws IOException {
+		if (rawAccesses.isEmpty()) {
+			return;
+		}
+		Map<String, SimulatedProcess> processByName = new HashMap<>(processes.size());
+		for (SimulatedProcess p : processes) {
+			processByName.put(p.getName(), p);
+		}
+		Map<String, Resource> resourceByName = new HashMap<>(resources.size());
+		for (Resource r : resources) {
+			resourceByName.put(r.getName(), r);
+		}
 		for (int i = 0; i < rawAccesses.size(); i++) {
 			String ctx = "accesses[" + i + "]";
 			Map<String, Object> entry = requireMap(rawAccesses.get(i), ctx);
@@ -389,20 +400,8 @@ public class ConfigurationFileService {
 				mode = AccessMode.fromName(rawMode);
 			}
 
-			SimulatedProcess targetProc = null;
-			for (SimulatedProcess p : processes) {
-				if (p.getName().equals(pName)) {
-					targetProc = p;
-					break;
-				}
-			}
-			Resource targetRes = null;
-			for (Resource r : resources) {
-				if (r.getName().equals(rName)) {
-					targetRes = r;
-					break;
-				}
-			}
+			SimulatedProcess targetProc = processByName.get(pName);
+			Resource targetRes = resourceByName.get(rName);
 			if (targetProc == null || targetRes == null) {
 				throw new IOException("Access references unknown process or resource: " + pName + " -> " + rName);
 			}
@@ -563,7 +562,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.19.17 Configuration\n");
+			output.write("# Rainbow 4.19.18 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}

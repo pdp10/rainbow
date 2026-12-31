@@ -1,19 +1,19 @@
 # yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json
 # Updated on: 2026-12-31T01:25:29.986600351Z
 version: '2.0'
-application_name: Rainbow 4.19.17
+application_name: Rainbow 4.19.18
 bounds:
-  max_number_processes: 100
-  max_number_resources: 100
-  max_number_accesses: 500
-  max_activation_time: 100
-  max_execution_time: 100
+  max_number_processes: 10000
+  max_number_resources: 10000
+  max_number_accesses: 50000
+  max_activation_time: 999997
+  max_execution_time: 999998
   min_priority: -50
   max_priority: 50
   min_ceiling_priority: 0
   max_ceiling_priority: 99
-  max_multiplicity: 99
-  max_quantum: 99
+  max_multiplicity: 256
+  max_quantum: 500
   number_levels_MF_policies: 10
 ui:
   language: English

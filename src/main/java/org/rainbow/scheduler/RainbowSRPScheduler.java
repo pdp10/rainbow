@@ -95,10 +95,10 @@ public class RainbowSRPScheduler extends RainbowScheduler {
 	 */
 	protected int currentSystemCeiling() {
 		int systemCeiling = Integer.MIN_VALUE;
-		if (availableResources == null) {
+		if (activeHeldResources.isEmpty()) {
 			return systemCeiling;
 		}
-		for (Resource res : availableResources) {
+		for (Resource res : activeHeldResources) {
 			if (!(res instanceof NoPreemptiveResource)) {
 				continue;
 			}

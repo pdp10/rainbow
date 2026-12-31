@@ -623,43 +623,68 @@ public class StatisticsPane extends BorderPane {
 			return;
 		}
 		final int maxSeries = 24;
-		List<SimulatedProcess> dynamicProcs = new ArrayList<>();
-		List<SimulatedProcess> staticProcs = new ArrayList<>();
-		Map<Integer, List<int[]>> compressedByPid = new HashMap<Integer, List<int[]>>();
+		final int maxTracked = Math.min(lastPriorityProcesses.size(), 128);
+		List<SimulatedProcess> candidates = lastPriorityProcesses.subList(0, maxTracked);
+		Map<Integer, List<int[]>> compressedByPid = new HashMap<>(maxTracked);
+		Map<Integer, Integer> lastValByPid = new HashMap<>(maxTracked);
+		Map<Integer, Integer> lastTickByPid = new HashMap<>(maxTracked);
+		Map<Integer, Boolean> changedByPid = new HashMap<>(maxTracked);
+		for (SimulatedProcess p : candidates) {
+			compressedByPid.put(p.getId(), new ArrayList<>());
+			changedByPid.put(p.getId(), Boolean.FALSE);
+		}
 
-		for (SimulatedProcess p : lastPriorityProcesses) {
-			List<int[]> pts = new ArrayList<>();
-			int lastVal = Integer.MIN_VALUE;
-			int lastTick = -1;
-			boolean changed = false;
-			for (int t = 0; t < lastPriorityStates.size(); t++) {
-				State st = lastPriorityStates.get(t);
-				if (st == null) {
-					continue;
-				}
-				Integer active = st.getActivePriorities().get(p.getId());
-				if (active != null) {
+		// Single pass over distinct state intervals (skipping repeated State references in O(1))
+		int totalStates = lastPriorityStates.size();
+		int t = 0;
+		while (t < totalStates) {
+			State st = lastPriorityStates.get(t);
+			int runEnd = t + 1;
+			while (runEnd < totalStates && lastPriorityStates.get(runEnd) == st) {
+				runEnd++;
+			}
+			int endTick = runEnd - 1;
+			if (st != null && !st.getActivePriorities().isEmpty()) {
+				Map<Integer, Integer> prios = st.getActivePriorities();
+				for (SimulatedProcess p : candidates) {
+					Integer pid = p.getId();
+					Integer active = prios.get(pid);
+					if (active == null) {
+						continue;
+					}
 					int val = active.intValue();
-					if (lastVal == Integer.MIN_VALUE) {
+					List<int[]> pts = compressedByPid.get(pid);
+					Integer prevValObj = lastValByPid.get(pid);
+					if (prevValObj == null) {
 						pts.add(new int[] { t, val });
-					} else if (val != lastVal) {
-						changed = true;
-						if (lastTick >= 0 && lastTick != t - 1) {
-							pts.add(new int[] { lastTick, lastVal });
+					} else if (val != prevValObj.intValue()) {
+						changedByPid.put(pid, Boolean.TRUE);
+						int prevTick = lastTickByPid.getOrDefault(pid, -1).intValue();
+						if (prevTick >= 0 && prevTick != t - 1) {
+							pts.add(new int[] { prevTick, prevValObj.intValue() });
 						}
-						pts.add(new int[] { t, lastVal });
+						pts.add(new int[] { t, prevValObj.intValue() });
 						pts.add(new int[] { t, val });
 					}
-					lastVal = val;
-					lastTick = t;
+					lastValByPid.put(pid, active);
+					lastTickByPid.put(pid, Integer.valueOf(endTick));
 				}
 			}
-			if (lastVal != Integer.MIN_VALUE && lastTick >= 0) {
-				if (pts.isEmpty() || pts.get(pts.size() - 1)[0] != lastTick) {
-					pts.add(new int[] { lastTick, lastVal });
+			t = runEnd;
+		}
+
+		List<SimulatedProcess> dynamicProcs = new ArrayList<>();
+		List<SimulatedProcess> staticProcs = new ArrayList<>();
+		for (SimulatedProcess p : candidates) {
+			Integer pid = p.getId();
+			Integer lastVal = lastValByPid.get(pid);
+			Integer lastTick = lastTickByPid.get(pid);
+			if (lastVal != null && lastTick != null) {
+				List<int[]> pts = compressedByPid.get(pid);
+				if (pts.isEmpty() || pts.get(pts.size() - 1)[0] != lastTick.intValue()) {
+					pts.add(new int[] { lastTick.intValue(), lastVal.intValue() });
 				}
-				compressedByPid.put(p.getId(), pts);
-				if (changed) {
+				if (Boolean.TRUE.equals(changedByPid.get(pid))) {
 					dynamicProcs.add(p);
 				} else {
 					staticProcs.add(p);

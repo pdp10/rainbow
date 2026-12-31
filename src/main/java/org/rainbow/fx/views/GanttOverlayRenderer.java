@@ -86,17 +86,34 @@ final class GanttOverlayRenderer {
 		Color readyBand = vp.darkMode() ? Color.rgb(175, 175, 180, 0.20) : Color.rgb(148, 163, 184, 0.28);
 		Color blockedBand = vp.darkMode() ? Color.rgb(245, 158, 11, 0.32) : Color.rgb(245, 158, 11, 0.30);
 
+		int minVisVisual = Math.max(0,
+				(int) Math.floor((vp.topMargin() + vp.scrollY() - vp.contentTop()) / vp.rowHeight()) - 1);
+		int maxVisVisual = Math.min(vp.rows() - 1,
+				(int) Math.ceil((vp.plotBottom() + vp.scrollY() - vp.contentTop()) / vp.rowHeight()) + 1);
+		int minRow = Math.max(0, vp.rows() - 1 - maxVisVisual);
+		int maxRow = Math.min(processModels.size() - 1, vp.rows() - 1 - minVisVisual);
+		if (minRow > maxRow) {
+			return;
+		}
+
+		State prevSt = null;
+		Set<Integer> readyIds = Set.of();
+		Set<Integer> blockedIds = Set.of();
+
 		for (int t = Math.max(0, vp.firstTick()); t < maxStateTick; t++) {
 			State st = stateTimeline.get(t);
 			if (st == null) {
 				continue;
 			}
+			if (st != prevSt) {
+				readyIds = GanttTimelineModel.collectIds(st.getReady());
+				blockedIds = GanttTimelineModel.collectBlockedIds(st);
+				prevSt = st;
+			}
 			double x = vp.leftMargin() + t * vp.tickWidth() - vp.scrollX() + 1;
 			double w = Math.max(2, vp.tickWidth() - 2);
-			Set<Integer> readyIds = GanttTimelineModel.collectIds(st.getReady());
-			Set<Integer> blockedIds = GanttTimelineModel.collectBlockedIds(st);
 
-			for (int r = 0; r < processModels.size(); r++) {
+			for (int r = minRow; r <= maxRow; r++) {
 				int pid = processModels.get(r).getId();
 				boolean isBlocked = showBlocked && blockedIds.contains(pid);
 				boolean isReady = showReady && !blockedIds.contains(pid) && readyIds.contains(pid);
@@ -130,9 +147,19 @@ final class GanttOverlayRenderer {
 		int minT = Math.max(1, vp.firstTick());
 		Color markerColor = vp.darkMode() ? Color.web("#fbbf24") : Color.web("#d97706");
 
+		int minVisVisual = Math.max(0,
+				(int) Math.floor((vp.topMargin() + vp.scrollY() - vp.contentTop()) / vp.rowHeight()) - 1);
+		int maxVisVisual = Math.min(vp.rows() - 1,
+				(int) Math.ceil((vp.plotBottom() + vp.scrollY() - vp.contentTop()) / vp.rowHeight()) + 1);
+		int minRow = Math.max(0, vp.rows() - 1 - maxVisVisual);
+		int maxRow = Math.min(processModels.size() - 1, vp.rows() - 1 - minVisVisual);
+		if (minRow > maxRow) {
+			return;
+		}
+
 		for (int t = minT; t <= maxT; t++) {
 			State curr = stateTimeline.get(t);
-			if (curr == null) {
+			if (curr == null || curr == stateTimeline.get(t - 1)) {
 				continue;
 			}
 			Set<Integer> readyNow = GanttTimelineModel.collectIds(curr.getReady());
@@ -140,7 +167,7 @@ final class GanttOverlayRenderer {
 				continue;
 			}
 			double x = vp.leftMargin() + t * vp.tickWidth() - vp.scrollX();
-			for (int r = 0; r < processModels.size(); r++) {
+			for (int r = minRow; r <= maxRow; r++) {
 				boolean wasRunning = GanttTimelineModel.wasRowRunningAtTick(r, t - 1, configuredCores, timeline, multiCoreRows);
 				boolean nowRunning = GanttTimelineModel.wasRowRunningAtTick(r, t, configuredCores, timeline, multiCoreRows);
 				if (!wasRunning || nowRunning) {

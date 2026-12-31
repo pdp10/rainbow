@@ -540,7 +540,7 @@ class SimulationAndStatisticsTest {
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
 		java.io.File[] perfFiles = new java.io.File("examples").listFiles((d, n) -> n.startsWith("perf-") && n.endsWith(".yaml"));
 		assertNotNull(perfFiles);
-		assertEquals(5, perfFiles.length);
+		assertEquals(10, perfFiles.length);
 		for (java.io.File f : perfFiles) {
 			Configuration cfg = svc.loadYaml(f);
 			Simulation sim = new Simulation(cfg, null);

@@ -68,6 +68,9 @@ import org.rainbow.language.Language;
  */
 public class ResourcesGraphPane extends BorderPane {
 
+	private static final int MAX_LOCK_CARDS = 80;
+	private static final int MAX_GRAPH_NODES = 60;
+
 	private final Pane graphCanvas = new Pane();
 	private final VBox cardsBox = new VBox(8);
 	private final ScrollPane scrollPane = new ScrollPane(cardsBox);
@@ -399,6 +402,7 @@ public class ResourcesGraphPane extends BorderPane {
 
 			boolean hideIdle = optHideUninvolved.isSelected();
 			int hiddenFree = 0;
+			int overflowHidden = 0;
 			int activeShown = 0;
 			for (Resource r : sorted) {
 				int rank = resourcePriorityRank(r, heldByRes, waitByRes, cycles);
@@ -406,8 +410,19 @@ public class ResourcesGraphPane extends BorderPane {
 					hiddenFree++;
 					continue;
 				}
+				if (activeShown >= MAX_LOCK_CARDS) {
+					overflowHidden++;
+					continue;
+				}
 				cardsBox.getChildren().add(buildLockCard(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()), cycles));
 				activeShown++;
+			}
+			if (overflowHidden > 0) {
+				Label overflowPill = new Label("+" + overflowHidden + " additional resource"
+						+ (overflowHidden == 1 ? "" : "s") + " omitted (showing top " + MAX_LOCK_CARDS
+						+ " by contention urgency)");
+				overflowPill.getStyleClass().add("rag-idle-pill");
+				cardsBox.getChildren().add(overflowPill);
 			}
 			if (hiddenFree > 0) {
 				String pillText = (activeShown == 0)
@@ -596,11 +611,31 @@ public class ResourcesGraphPane extends BorderPane {
 		Map<String, ResourceAttribution> waitByRes = indexByResourceName(
 				currentState != null ? currentState.getBlockedQueues() : null);
 
+		List<Resource> visibleResources = new ArrayList<>();
+		List<Resource> sortedResources = new ArrayList<>(resources);
+		sortedResources.sort((a, b) -> Integer.compare(
+				resourcePriorityRank(a, heldByRes, waitByRes, cycles),
+				resourcePriorityRank(b, heldByRes, waitByRes, cycles)));
+		for (Resource r : sortedResources) {
+			int rank = resourcePriorityRank(r, heldByRes, waitByRes, cycles);
+			if (optHideUninvolved.isSelected() && rank == 3) {
+				continue;
+			}
+			if (visibleResources.size() < MAX_GRAPH_NODES) {
+				visibleResources.add(r);
+			}
+		}
+		if (visibleResources.isEmpty() && !sortedResources.isEmpty()) {
+			visibleResources.addAll(sortedResources.subList(0, Math.min(MAX_GRAPH_NODES, sortedResources.size())));
+		}
+
 		Set<Integer> involvedProcIds = collectInvolvedProcessIds(currentState);
 		List<SimulatedProcess> visibleProcs = new ArrayList<>();
 		for (SimulatedProcess p : processes) {
 			if (!optHideUninvolved.isSelected() || involvedProcIds.contains(p.getId())) {
-				visibleProcs.add(p);
+				if (visibleProcs.size() < MAX_GRAPH_NODES) {
+					visibleProcs.add(p);
+				}
 			}
 		}
 		int hiddenCount = processes.size() - visibleProcs.size();
@@ -627,7 +662,7 @@ public class ResourcesGraphPane extends BorderPane {
 			double procH = 38.0;
 			double gapY = 10.0;
 
-			double resTotalH = resources.size() * resH + Math.max(0, resources.size() - 1) * gapY;
+			double resTotalH = visibleResources.size() * resH + Math.max(0, visibleResources.size() - 1) * gapY;
 			double procCount = Math.max(1, visibleProcs.size());
 			double procTotalH = procCount * procH + Math.max(0, procCount - 1) * gapY;
 			double contentH = Math.max(usableH, Math.max(resTotalH, procTotalH));
@@ -638,8 +673,8 @@ public class ResourcesGraphPane extends BorderPane {
 			double procX = canvasW - pad - procW;
 
 			double resStartY = pad + Math.max(0, (contentH - resTotalH) / 2.0);
-			for (int i = 0; i < resources.size(); i++) {
-				Resource r = resources.get(i);
+			for (int i = 0; i < visibleResources.size(); i++) {
+				Resource r = visibleResources.get(i);
 				double y = resStartY + i * (resH + gapY);
 				VBox card = buildGraphResourceNode(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()),
 						cycles, resW, resH);
@@ -669,13 +704,13 @@ public class ResourcesGraphPane extends BorderPane {
 		} else {
 			double gapX = 12.0;
 			double resW = Math.max(108.0, Math.min(142.0,
-					(usableW - Math.max(0, resources.size() - 1) * gapX) / Math.max(1, resources.size())));
+					(usableW - Math.max(0, visibleResources.size() - 1) * gapX) / Math.max(1, visibleResources.size())));
 			double procW = Math.max(94.0, Math.min(126.0,
 					(usableW - Math.max(0, visibleProcs.size() - 1) * gapX) / Math.max(1, visibleProcs.size())));
 			double resH = optResourceMeta.isSelected() ? 48.0 : 38.0;
 			double procH = 38.0;
 
-			double resRowW = resources.size() * resW + Math.max(0, resources.size() - 1) * gapX;
+			double resRowW = visibleResources.size() * resW + Math.max(0, visibleResources.size() - 1) * gapX;
 			double procRowW = Math.max(1, visibleProcs.size()) * procW
 					+ Math.max(0, visibleProcs.size() - 1) * gapX;
 			canvasW = Math.max(vpW, Math.max(resRowW, procRowW) + pad * 2);
@@ -687,8 +722,8 @@ public class ResourcesGraphPane extends BorderPane {
 			canvasH = Math.max(vpH, bottomY + procH + pad + footerH);
 
 			double resStartX = Math.max(pad, (canvasW - resRowW) / 2.0);
-			for (int i = 0; i < resources.size(); i++) {
-				Resource r = resources.get(i);
+			for (int i = 0; i < visibleResources.size(); i++) {
+				Resource r = visibleResources.get(i);
 				double x = resStartX + i * (resW + gapX);
 				VBox card = buildGraphResourceNode(r, heldByRes.get(r.getName()), waitByRes.get(r.getName()),
 						cycles, resW, resH);

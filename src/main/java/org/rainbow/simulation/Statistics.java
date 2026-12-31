@@ -84,24 +84,90 @@ public class Statistics {
 		List<SimulatedProcess> timeline = (executed != null)
 				? executed
 				: Collections.emptyList();
-		for (SimulatedProcess proc : collectActiveAndCompletedProcesses(currentState)) {
-			processStatistics.add(new ProcessStatistics(proc, timeline, stateTimeline));
+		List<SimulatedProcess> tracked = collectActiveAndCompletedProcesses(currentState);
+		Map<Integer, ProcessStatsAccumulator> byId = new HashMap<>(tracked.size());
+		List<ProcessStatsAccumulator> accs = new ArrayList<>(tracked.size());
+		for (SimulatedProcess proc : tracked) {
+			ProcessStatsAccumulator acc = new ProcessStatsAccumulator(proc);
+			byId.put(proc.getId(), acc);
+			accs.add(acc);
 		}
+
+		boolean hasStates = stateTimeline != null && !stateTimeline.isEmpty();
+		int totalTicks = timeline.size();
+		int stateLen = hasStates ? stateTimeline.size() : 0;
 		int busy = 0;
 		SimulatedProcess lastOwner = null;
-		for (SimulatedProcess p : timeline) {
+		Integer prevRunningId = null;
+		Set<Integer> blockedIds = new HashSet<>();
+		Set<Integer> readyIds = new HashSet<>();
+
+		int t = 0;
+		while (t < totalTicks) {
+			SimulatedProcess p = timeline.get(t);
+			State st = (t < stateLen) ? stateTimeline.get(t) : null;
+			int runEnd = t + 1;
+			while (runEnd < totalTicks) {
+				SimulatedProcess nextP = timeline.get(runEnd);
+				State nextSt = (runEnd < stateLen) ? stateTimeline.get(runEnd) : null;
+				if (Objects.equals(p, nextP) && nextSt == st) {
+					runEnd++;
+				} else {
+					break;
+				}
+			}
+			int span = runEnd - t;
+
+			if (st != null && st.isPriorityInversion()) {
+				priorityBoostTicks += span;
+			}
+			accumulateBlockedAndReady(st, t, runEnd, byId, blockedIds, readyIds);
+
+			Integer runningId = (p != null) ? p.getId() : null;
+			if (prevRunningId != null && !prevRunningId.equals(runningId)) {
+				ProcessStatsAccumulator prevAcc = byId.get(prevRunningId);
+				if (prevAcc != null && prevAcc.getCpuUsage() < prevAcc.getProcess().getExecutionTime()
+						&& !blockedIds.contains(prevRunningId)) {
+					prevAcc.recordPreemption();
+				}
+			}
 			if (p != null) {
-				busy++;
+				busy += span;
 				if (lastOwner != null && !lastOwner.equals(p)) {
 					contextSwitches++;
 				}
 				lastOwner = p;
+				ProcessStatsAccumulator acc = byId.get(runningId);
+				if (acc != null) {
+					acc.recordRun(t, runEnd, 0, false);
+				}
+			}
+			prevRunningId = runningId;
+			t = runEnd;
+		}
+		// Count any remaining stateTimeline priority boosts beyond timeline length if stateTimeline is longer
+		if (stateLen > totalTicks) {
+			int extra = totalTicks;
+			while (extra < stateLen) {
+				State st = stateTimeline.get(extra);
+				int runEnd = extra + 1;
+				while (runEnd < stateLen && stateTimeline.get(runEnd) == st) {
+					runEnd++;
+				}
+				if (st != null && st.isPriorityInversion()) {
+					priorityBoostTicks += (runEnd - extra);
+				}
+				extra = runEnd;
 			}
 		}
-		double coreUtil = timeline.isEmpty() ? 0.0 : (100.0 * busy / timeline.size());
+
+		for (ProcessStatsAccumulator acc : accs) {
+			processStatistics.add(new ProcessStatistics(acc, totalTicks, hasStates));
+		}
+		double coreUtil = (totalTicks == 0) ? 0.0 : (100.0 * busy / totalTicks);
 		perCoreUtilizationPercent.add(coreUtil);
 		cpuUtilizationPercent = coreUtil;
-		computeAggregates(timeline.size(), stateTimeline);
+		computeAggregates(totalTicks);
 	}
 
 	private Statistics(State currentState, List<List<SimulatedProcess>> perTickRunning,
@@ -110,9 +176,15 @@ public class Statistics {
 		List<List<SimulatedProcess>> timeline = (perTickRunning != null)
 				? perTickRunning
 				: Collections.emptyList();
-		for (SimulatedProcess proc : collectActiveAndCompletedProcesses(currentState)) {
-			processStatistics.add(new ProcessStatistics(proc, timeline, stateTimeline, true));
+		List<SimulatedProcess> tracked = collectActiveAndCompletedProcesses(currentState);
+		Map<Integer, ProcessStatsAccumulator> byId = new HashMap<>(tracked.size());
+		List<ProcessStatsAccumulator> accs = new ArrayList<>(tracked.size());
+		for (SimulatedProcess proc : tracked) {
+			ProcessStatsAccumulator acc = new ProcessStatsAccumulator(proc);
+			byId.put(proc.getId(), acc);
+			accs.add(acc);
 		}
+
 		int coreCount = 1;
 		for (List<SimulatedProcess> tickCores : timeline) {
 			if (tickCores != null && tickCores.size() > coreCount) {
@@ -122,28 +194,305 @@ public class Statistics {
 		int[] busyPerCore = new int[coreCount];
 		SimulatedProcess[] lastOwners = new SimulatedProcess[coreCount];
 		int totalBusy = 0;
-		for (List<SimulatedProcess> tickCores : timeline) {
-			if (tickCores == null) {
-				continue;
-			}
-			for (int c = 0; c < Math.min(coreCount, tickCores.size()); c++) {
-				SimulatedProcess p = tickCores.get(c);
-				if (p != null) {
-					busyPerCore[c]++;
-					totalBusy++;
-					if (lastOwners[c] != null && !lastOwners[c].equals(p)) {
-						contextSwitches++;
-					}
-					lastOwners[c] = p;
+
+		boolean hasStates = stateTimeline != null && !stateTimeline.isEmpty();
+		int totalTicks = timeline.size();
+		int stateLen = hasStates ? stateTimeline.size() : 0;
+		Set<Integer> prevRunningIds = new HashSet<>();
+		Set<Integer> currRunningIds = new HashSet<>();
+		Set<Integer> blockedIds = new HashSet<>();
+		Set<Integer> readyIds = new HashSet<>();
+
+		int t = 0;
+		while (t < totalTicks) {
+			List<SimulatedProcess> tickCores = timeline.get(t);
+			State st = (t < stateLen) ? stateTimeline.get(t) : null;
+			int runEnd = t + 1;
+			while (runEnd < totalTicks) {
+				List<SimulatedProcess> nextCores = timeline.get(runEnd);
+				State nextSt = (runEnd < stateLen) ? stateTimeline.get(runEnd) : null;
+				if (nextSt == st && sameCoreSlotList(tickCores, nextCores)) {
+					runEnd++;
+				} else {
+					break;
 				}
 			}
+			int span = runEnd - t;
+
+			if (st != null && st.isPriorityInversion()) {
+				priorityBoostTicks += span;
+			}
+			accumulateBlockedAndReady(st, t, runEnd, byId, blockedIds, readyIds);
+
+			currRunningIds.clear();
+			if (tickCores != null) {
+				int limit = Math.min(coreCount, tickCores.size());
+				for (int c = 0; c < limit; c++) {
+					SimulatedProcess p = tickCores.get(c);
+					if (p != null) {
+						busyPerCore[c] += span;
+						totalBusy += span;
+						if (lastOwners[c] != null && !lastOwners[c].equals(p)) {
+							contextSwitches++;
+						}
+						lastOwners[c] = p;
+						Integer pid = p.getId();
+						if (currRunningIds.add(pid)) {
+							ProcessStatsAccumulator acc = byId.get(pid);
+							if (acc != null) {
+								acc.recordRun(t, runEnd, c, true);
+							}
+						}
+					}
+				}
+			}
+			if (!prevRunningIds.isEmpty()) {
+				for (Integer prevPid : prevRunningIds) {
+					if (!currRunningIds.contains(prevPid)) {
+						ProcessStatsAccumulator prevAcc = byId.get(prevPid);
+						if (prevAcc != null && prevAcc.getCpuUsage() < prevAcc.getProcess().getExecutionTime()
+								&& !blockedIds.contains(prevPid)) {
+							prevAcc.recordPreemption();
+						}
+					}
+				}
+			}
+			Set<Integer> swap = prevRunningIds;
+			prevRunningIds = currRunningIds;
+			currRunningIds = swap;
+			t = runEnd;
 		}
-		int totalTicks = timeline.size();
+		if (stateLen > totalTicks) {
+			int extra = totalTicks;
+			while (extra < stateLen) {
+				State st = stateTimeline.get(extra);
+				int runEnd = extra + 1;
+				while (runEnd < stateLen && stateTimeline.get(runEnd) == st) {
+					runEnd++;
+				}
+				if (st != null && st.isPriorityInversion()) {
+					priorityBoostTicks += (runEnd - extra);
+				}
+				extra = runEnd;
+			}
+		}
+
+		for (ProcessStatsAccumulator acc : accs) {
+			processStatistics.add(new ProcessStatistics(acc, totalTicks, hasStates));
+		}
 		for (int c = 0; c < coreCount; c++) {
 			perCoreUtilizationPercent.add(totalTicks == 0 ? 0.0 : (100.0 * busyPerCore[c] / totalTicks));
 		}
 		cpuUtilizationPercent = (totalTicks == 0) ? 0.0 : (100.0 * totalBusy) / (totalTicks * coreCount);
-		computeAggregates(totalTicks, stateTimeline);
+		computeAggregates(totalTicks);
+	}
+
+	private Statistics(SimulationTrace trace, int activeTicks, State currentState) {
+		processStatistics = new ArrayList<>();
+		int clampedTicks = Math.max(0, Math.min(activeTicks, trace.getTotalDuration()));
+		List<SimulatedProcess> tracked = collectActiveAndCompletedProcesses(currentState);
+		Map<Integer, ProcessStatsAccumulator> byId = new HashMap<>(tracked.size());
+		List<ProcessStatsAccumulator> accs = new ArrayList<>(tracked.size());
+		for (SimulatedProcess proc : tracked) {
+			ProcessStatsAccumulator acc = new ProcessStatsAccumulator(proc);
+			byId.put(proc.getId(), acc);
+			accs.add(acc);
+		}
+
+		boolean smp = trace.getEffectiveConfiguration().getCpuCores() > 1;
+		int coreCount = 1;
+		if (smp) {
+			for (int i = 0; i < trace.getIntervalCount(); i++) {
+				if (trace.getIntervalStartTick(i) >= clampedTicks) {
+					break;
+				}
+				List<SimulatedProcess> cores = trace.getInterval(i).getRunningProcesses();
+				if (cores != null && cores.size() > coreCount) {
+					coreCount = cores.size();
+				}
+			}
+		}
+		int[] busyPerCore = new int[coreCount];
+		SimulatedProcess[] lastOwners = new SimulatedProcess[coreCount];
+		int totalBusy = 0;
+		Set<Integer> prevRunningIds = new HashSet<>();
+		Set<Integer> currRunningIds = new HashSet<>();
+		Set<Integer> blockedIds = new HashSet<>();
+		Set<Integer> readyIds = new HashSet<>();
+
+		for (int i = 0; i < trace.getIntervalCount(); i++) {
+			int start = trace.getIntervalStartTick(i);
+			if (start >= clampedTicks) {
+				break;
+			}
+			int end = Math.min(clampedTicks, trace.getIntervalEndTick(i));
+			int span = end - start;
+			if (span <= 0) {
+				continue;
+			}
+			State st = trace.getInterval(i);
+			if (st.isPriorityInversion()) {
+				priorityBoostTicks += span;
+			}
+			accumulateBlockedAndReady(st, start, end, byId, blockedIds, readyIds);
+
+			currRunningIds.clear();
+			if (smp) {
+				List<SimulatedProcess> tickCores = st.getRunningProcesses();
+				int limit = Math.min(coreCount, tickCores.size());
+				for (int c = 0; c < limit; c++) {
+					SimulatedProcess p = tickCores.get(c);
+					if (p != null) {
+						busyPerCore[c] += span;
+						totalBusy += span;
+						if (lastOwners[c] != null && !lastOwners[c].equals(p)) {
+							contextSwitches++;
+						}
+						lastOwners[c] = p;
+						Integer pid = p.getId();
+						if (currRunningIds.add(pid)) {
+							ProcessStatsAccumulator acc = byId.get(pid);
+							if (acc != null) {
+								acc.recordRun(start, end, c, true);
+							}
+						}
+					}
+				}
+			} else {
+				SimulatedProcess p = st.getRunning();
+				if (p != null) {
+					busyPerCore[0] += span;
+					totalBusy += span;
+					if (lastOwners[0] != null && !lastOwners[0].equals(p)) {
+						contextSwitches++;
+					}
+					lastOwners[0] = p;
+					Integer pid = p.getId();
+					currRunningIds.add(pid);
+					ProcessStatsAccumulator acc = byId.get(pid);
+					if (acc != null) {
+						acc.recordRun(start, end, 0, false);
+					}
+				}
+			}
+
+			if (!prevRunningIds.isEmpty()) {
+				for (Integer prevPid : prevRunningIds) {
+					if (!currRunningIds.contains(prevPid)) {
+						ProcessStatsAccumulator prevAcc = byId.get(prevPid);
+						if (prevAcc != null && prevAcc.getCpuUsage() < prevAcc.getProcess().getExecutionTime()
+								&& !blockedIds.contains(prevPid)) {
+							prevAcc.recordPreemption();
+						}
+					}
+				}
+			}
+			Set<Integer> swap = prevRunningIds;
+			prevRunningIds = currRunningIds;
+			currRunningIds = swap;
+		}
+
+		boolean hasStates = clampedTicks > 0;
+		for (ProcessStatsAccumulator acc : accs) {
+			processStatistics.add(new ProcessStatistics(acc, clampedTicks, hasStates));
+		}
+		for (int c = 0; c < coreCount; c++) {
+			perCoreUtilizationPercent.add(clampedTicks == 0 ? 0.0 : (100.0 * busyPerCore[c] / clampedTicks));
+		}
+		cpuUtilizationPercent = (clampedTicks == 0) ? 0.0 : (100.0 * totalBusy) / (clampedTicks * coreCount);
+		computeAggregates(clampedTicks);
+	}
+
+	private static boolean sameCoreSlotList(List<SimulatedProcess> a, List<SimulatedProcess> b) {
+		if (a == b) {
+			return true;
+		}
+		if (a == null || b == null || a.size() != b.size()) {
+			return false;
+		}
+		for (int i = 0; i < a.size(); i++) {
+			if (!Objects.equals(a.get(i), b.get(i))) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static void accumulateBlockedAndReady(
+			State st,
+			int intervalStart,
+			int intervalEndExclusive,
+			Map<Integer, ProcessStatsAccumulator> byId,
+			Set<Integer> blockedIds,
+			Set<Integer> readyIds) {
+		blockedIds.clear();
+		readyIds.clear();
+		if (st == null) {
+			return;
+		}
+		List<ResourceAttribution> blocked = st.getBlockedQueues();
+		if (blocked != null) {
+			for (ResourceAttribution ra : blocked) {
+				if (ra == null || ra.getProcessList() == null) {
+					continue;
+				}
+				for (SimulatedProcess bp : ra.getProcessList()) {
+					if (bp != null) {
+						Integer pid = bp.getId();
+						if (blockedIds.add(pid)) {
+							ProcessStatsAccumulator acc = byId.get(pid);
+							if (acc != null) {
+								acc.addBlockedWaitOverlap(intervalStart, intervalEndExclusive);
+							}
+						}
+					}
+				}
+			}
+		}
+		List<SimulatedProcess> ready = st.getReady();
+		if (ready != null) {
+			for (SimulatedProcess rp : ready) {
+				if (rp != null) {
+					Integer pid = rp.getId();
+					if (!blockedIds.contains(pid) && readyIds.add(pid)) {
+						ProcessStatsAccumulator acc = byId.get(pid);
+						if (acc != null) {
+							acc.addReadyWaitOverlap(intervalStart, intervalEndExclusive);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Computes aggregate and per-process statistics directly over the compressed intervals
+	 * of {@code trace} up to {@code activeTicks} without expanding tick-by-tick arrays.
+	 *
+	 * @param trace        immutable simulation trace
+	 * @param activeTicks  number of active ticks to analyze ({@code 0..trace.getTotalDuration()})
+	 * @param currentState state snapshot at the analysis point (used to enumerate active/completed processes)
+	 * @return computed {@link Statistics}
+	 */
+	public static Statistics fromTrace(SimulationTrace trace, int activeTicks, State currentState) {
+		if (trace == null || activeTicks <= 0) {
+			return new Statistics(currentState, Collections.emptyList());
+		}
+		return new Statistics(trace, activeTicks, currentState);
+	}
+
+	/**
+	 * Computes complete end-of-run statistics directly over all active intervals of {@code trace}.
+	 *
+	 * @param trace immutable simulation trace
+	 * @return computed {@link Statistics}
+	 */
+	public static Statistics fromTrace(SimulationTrace trace) {
+		if (trace == null || trace.getTotalDuration() <= 1) {
+			State last = (trace != null) ? trace.getFinalState() : null;
+			return new Statistics(last, Collections.emptyList());
+		}
+		return new Statistics(trace, trace.getTotalDuration() - 1, trace.getFinalState());
 	}
 
 	/**
@@ -215,7 +564,7 @@ public class Statistics {
 		return ordered;
 	}
 
-	private void computeAggregates(int totalTicks, List<State> stateTimeline) {
+	private void computeAggregates(int totalTicks) {
 		this.totalSimulatedTicks = totalTicks;
 		this.cpuIdlePercent = (totalTicks == 0) ? 0.0 : Math.max(0.0, 100.0 - cpuUtilizationPercent);
 		if (perCoreUtilizationPercent.size() > 1) {
@@ -324,14 +673,6 @@ public class Statistics {
 			jainsFairnessIndex = Math.max(0.0, Math.min(1.0, (sumX * sumX) / (fairnessN * sumX2)));
 		} else {
 			jainsFairnessIndex = (fairnessN == 0) ? 1.0 : 0.0;
-		}
-
-		if (stateTimeline != null) {
-			for (State st : stateTimeline) {
-				if (st != null && st.isPriorityInversion()) {
-					priorityBoostTicks++;
-				}
-			}
 		}
 	}
 

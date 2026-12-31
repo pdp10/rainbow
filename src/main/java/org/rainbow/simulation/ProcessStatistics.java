@@ -166,15 +166,60 @@ public class ProcessStatistics {
 		finalizeMetrics(ticks.size(), firstTick, lastTick, stateTimeline);
 	}
 
+	/**
+	 * Package-private fast constructor populated from a single-pass {@link ProcessStatsAccumulator}.
+	 */
+	ProcessStatistics(ProcessStatsAccumulator acc, int totalTicks, boolean hasStateTimeline) {
+		this.process = acc.getProcess();
+		this.deadlineConfigured = this.process.hasExplicitDeadline();
+		this.absoluteDeadline = this.process.getEffectiveAbsoluteDeadline();
+		this.cpuUsage = acc.getCpuUsage();
+		this.preemptions = acc.getPreemptions();
+		this.migrations = acc.getMigrations();
+		finalizeFromCounts(totalTicks, acc.getFirstTick(), acc.getLastTick(),
+				hasStateTimeline, acc.getBlockedTicks(), acc.getReadyTicks());
+	}
+
 	private void finalizeMetrics(int totalTicks, int firstTick, int lastTick, List<State> stateTimeline) {
+		boolean hasStates = stateTimeline != null && !stateTimeline.isEmpty();
+		int blockedTicks = 0;
+		int readyTicks = 0;
+		if (hasStates) {
+			int activeLimit = (cpuUsage == this.process.getExecutionTime() && lastTick >= 0)
+					? (lastTick + 1)
+					: totalTicks;
+			int pid = this.process.getId();
+			int limit = Math.min(activeLimit, stateTimeline.size());
+			int start = Math.max(0, this.process.getActivationTime());
+			int t = start;
+			while (t < limit) {
+				State st = stateTimeline.get(t);
+				int runEnd = t + 1;
+				while (runEnd < limit && stateTimeline.get(runEnd) == st) {
+					runEnd++;
+				}
+				if (st != null) {
+					int span = runEnd - t;
+					if (isBlockedInState(st, pid)) {
+						blockedTicks += span;
+					} else if (isReadyInState(st, pid)) {
+						readyTicks += span;
+					}
+				}
+				t = runEnd;
+			}
+		}
+		finalizeFromCounts(totalTicks, firstTick, lastTick, hasStates, blockedTicks, readyTicks);
+	}
+
+	private void finalizeFromCounts(int totalTicks, int firstTick, int lastTick,
+			boolean hasStates, int blockedTicks, int readyTicks) {
 		cpuUsagePercent = totalTicks == 0
 				? 0.0
 				: (double) 100 * cpuUsage / totalTicks;
-		int activeLimit = totalTicks;
 		if (cpuUsage == this.process.getExecutionTime() && lastTick >= 0) {
 			int endExecution = lastTick + 1;
 			completionTick = endExecution;
-			activeLimit = endExecution;
 			waitingTime = Math.max(0, endExecution - this.process.getActivationTime() - cpuUsage);
 			turnAround = endExecution - this.process.getActivationTime();
 			normalizedTurnAround = (this.process.getExecutionTime() > 0)
@@ -191,22 +236,7 @@ public class ProcessStatistics {
 			responseTime = firstTick - this.process.getActivationTime();
 		}
 
-		if (stateTimeline != null && !stateTimeline.isEmpty()) {
-			int pid = this.process.getId();
-			int blockedTicks = 0;
-			int readyTicks = 0;
-			int limit = Math.min(activeLimit, stateTimeline.size());
-			for (int t = Math.max(0, this.process.getActivationTime()); t < limit; t++) {
-				State st = stateTimeline.get(t);
-				if (st == null) {
-					continue;
-				}
-				if (isBlockedInState(st, pid)) {
-					blockedTicks++;
-				} else if (isReadyInState(st, pid)) {
-					readyTicks++;
-				}
-			}
+		if (hasStates) {
 			this.blockedWaitTime = Math.min(waitingTime, blockedTicks);
 			this.readyWaitTime = Math.max(0, waitingTime - this.blockedWaitTime);
 			if (this.blockedWaitTime == 0 && readyTicks > 0) {

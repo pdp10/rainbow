@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-system-config.schema.json",
-  "title": "Rainbow 4.19.17 System Configuration",
+  "title": "Rainbow 4.19.18 System Configuration",
   "description": "Schema for Rainbow application bounds and UI preferences (config/config.yaml).",
   "type": "object",
   "required": [
@@ -41,17 +41,17 @@
         "max_number_processes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 10000
+          "maximum": 50000
         },
         "max_number_resources": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 10000
+          "maximum": 50000
         },
         "max_number_accesses": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 20000
+          "maximum": 100000
         },
         "max_activation_time": {
           "type": "integer",
@@ -86,12 +86,12 @@
         "max_multiplicity": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 99
+          "maximum": 1000
         },
         "max_quantum": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 200
+          "maximum": 1000
         },
         "number_levels_MF_policies": {
           "type": "integer",

@@ -1,0 +1,245 @@
+# Rainbow 4.19.18 Performance & Stress Testing Example
+version: "2.0"
+metadata:
+  title: "Stress: Periodic Real-Time Avionics Hyperperiod (48,000 Ticks, 2,108 Jobs)"
+  category: Performance & Stress Testing
+  description: >
+    Large-scale periodic real-time workload with 16 harmonic avionics tasks expanded over
+    a 48,000-tick hyperperiod (2,108 concrete periodic job releases) with explicit deadlines
+    and 6 shared bus mutexes on 4 SMP cores under O(log P) Linux SCHED_DEADLINE (EDF) + SRP.
+schedulingPolicy: Linux SCHED_DEADLINE (EDF)
+assignmentPolicy: EDF (Earliest Deadline First)
+timeSlice: 5
+concurrencyProtocol: SRP
+cpuCores: 4
+periodicHorizon: 48000
+processes:
+  - name: IMU_Sample
+    activationTime: 0
+    executionTime: 18
+    basePriority: 45
+    schedulingClass: SCHED_DEADLINE
+    deadline: 100
+    period: 100
+    runtime: 18
+  - name: Gyro_Filter
+    activationTime: 5
+    executionTime: 22
+    basePriority: 44
+    schedulingClass: SCHED_DEADLINE
+    deadline: 150
+    period: 150
+    runtime: 22
+  - name: Actuator_Loop
+    activationTime: 0
+    executionTime: 30
+    basePriority: 46
+    schedulingClass: SCHED_DEADLINE
+    deadline: 200
+    period: 200
+    runtime: 30
+  - name: AirData_Calc
+    activationTime: 10
+    executionTime: 25
+    basePriority: 42
+    schedulingClass: SCHED_DEADLINE
+    deadline: 250
+    period: 250
+    runtime: 25
+  - name: FlightCtrl_A
+    activationTime: 0
+    executionTime: 45
+    basePriority: 48
+    schedulingClass: SCHED_DEADLINE
+    deadline: 300
+    period: 300
+    runtime: 45
+  - name: FlightCtrl_B
+    activationTime: 15
+    executionTime: 45
+    basePriority: 48
+    schedulingClass: SCHED_DEADLINE
+    deadline: 300
+    period: 300
+    runtime: 45
+  - name: Nav_Kalman
+    activationTime: 20
+    executionTime: 60
+    basePriority: 40
+    schedulingClass: SCHED_DEADLINE
+    deadline: 400
+    period: 400
+    runtime: 60
+  - name: Radar_Track
+    activationTime: 25
+    executionTime: 70
+    basePriority: 38
+    schedulingClass: SCHED_DEADLINE
+    deadline: 500
+    period: 500
+    runtime: 70
+  - name: Comm_Uplink
+    activationTime: 30
+    executionTime: 50
+    basePriority: 35
+    schedulingClass: SCHED_DEADLINE
+    deadline: 600
+    period: 600
+    runtime: 50
+  - name: Comm_Downlink
+    activationTime: 40
+    executionTime: 55
+    basePriority: 34
+    schedulingClass: SCHED_DEADLINE
+    deadline: 600
+    period: 600
+    runtime: 55
+  - name: Terrain_Map
+    activationTime: 50
+    executionTime: 110
+    basePriority: 30
+    schedulingClass: SCHED_DEADLINE
+    deadline: 1000
+    period: 1000
+    runtime: 110
+  - name: Fuel_Monitor
+    activationTime: 60
+    executionTime: 80
+    basePriority: 28
+    schedulingClass: SCHED_DEADLINE
+    deadline: 1200
+    period: 1200
+    runtime: 80
+  - name: Health_Diag
+    activationTime: 80
+    executionTime: 120
+    basePriority: 25
+    schedulingClass: SCHED_DEADLINE
+    deadline: 1500
+    period: 1500
+    runtime: 120
+  - name: Mission_Plan
+    activationTime: 100
+    executionTime: 180
+    basePriority: 22
+    schedulingClass: SCHED_DEADLINE
+    deadline: 2000
+    period: 2000
+    runtime: 180
+  - name: BlackBox_Log
+    activationTime: 120
+    executionTime: 160
+    basePriority: 20
+    schedulingClass: SCHED_DEADLINE
+    deadline: 2400
+    period: 2400
+    runtime: 160
+  - name: Cabin_Env
+    activationTime: 150
+    executionTime: 140
+    basePriority: 18
+    schedulingClass: SCHED_DEADLINE
+    deadline: 3000
+    period: 3000
+    runtime: 140
+resources:
+  - name: Bus_SPI
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 48
+  - name: Bus_CAN1
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 48
+  - name: Bus_FC
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 50
+  - name: Bus_NAV
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 45
+  - name: Bus_ETH
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 40
+  - name: Bus_STOR
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 35
+accesses:
+  - processName: IMU_Sample
+    resourceName: Bus_SPI
+    requestTime: 2
+    requestDuration: 3
+    mode: WRITE
+  - processName: Gyro_Filter
+    resourceName: Bus_SPI
+    requestTime: 2
+    requestDuration: 4
+    mode: WRITE
+  - processName: Actuator_Loop
+    resourceName: Bus_CAN1
+    requestTime: 2
+    requestDuration: 6
+    mode: WRITE
+  - processName: AirData_Calc
+    resourceName: Bus_CAN1
+    requestTime: 2
+    requestDuration: 5
+    mode: WRITE
+  - processName: FlightCtrl_A
+    resourceName: Bus_FC
+    requestTime: 2
+    requestDuration: 9
+    mode: WRITE
+  - processName: FlightCtrl_B
+    resourceName: Bus_FC
+    requestTime: 2
+    requestDuration: 9
+    mode: WRITE
+  - processName: Nav_Kalman
+    resourceName: Bus_NAV
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Radar_Track
+    resourceName: Bus_NAV
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Comm_Uplink
+    resourceName: Bus_ETH
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Comm_Downlink
+    resourceName: Bus_ETH
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Terrain_Map
+    resourceName: Bus_STOR
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Fuel_Monitor
+    resourceName: Bus_CAN1
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Health_Diag
+    resourceName: Bus_ETH
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: Mission_Plan
+    resourceName: Bus_STOR
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE
+  - processName: BlackBox_Log
+    resourceName: Bus_STOR
+    requestTime: 2
+    requestDuration: 10
+    mode: WRITE

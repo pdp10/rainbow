@@ -31,6 +31,7 @@
 package org.rainbow.scheduler;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 import org.rainbow.data.*;
 
@@ -143,6 +144,23 @@ public class HPF implements Interactive {
 			LinkedList<PCB> queue = readyQueue.get(key);
 			if (queue != null && queue.size() > 0) {
 				return queue.removeFirst();
+			}
+		}
+		return null;
+	}
+
+	@Override
+	public PCB extractMatching(Predicate<PCB> predicate) {
+		for (int key = maxPriority; key >= minPriority; key--) {
+			LinkedList<PCB> queue = readyQueue.get(key);
+			if (queue != null && !queue.isEmpty()) {
+				for (Iterator<PCB> it = queue.iterator(); it.hasNext();) {
+					PCB candidate = it.next();
+					if (predicate.test(candidate)) {
+						it.remove();
+						return candidate;
+					}
+				}
 			}
 		}
 		return null;

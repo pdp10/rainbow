@@ -287,9 +287,17 @@ public final class SchedulerInvariants {
 			throw new IllegalStateException("Scheduler invariant violation: trace must not be null or empty");
 		}
 		Set<Integer> prevTerminated = new HashSet<>();
+		State prevState = null;
 		int lastIdx = trace.size() - 1;
 		for (int i = 0; i < trace.size(); i++) {
 			State state = trace.get(i);
+			if (prevState != null && state == prevState) {
+				if (state.isDeadlock() && i != lastIdx) {
+					throw new IllegalStateException(
+							"Scheduler invariant violation: deadlock flagged at non-terminal state index " + i);
+				}
+				continue;
+			}
 			verifyState(state, protocol);
 			if (state.isDeadlock() && i != lastIdx) {
 				throw new IllegalStateException(
@@ -306,6 +314,7 @@ public final class SchedulerInvariants {
 						"Scheduler invariant violation: terminated set shrank at state index " + i);
 			}
 			prevTerminated = currentTerminated;
+			prevState = state;
 		}
 	}
 

@@ -12,8 +12,10 @@ package org.rainbow.scheduler;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
-import java.util.LinkedList;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.Predicate;
 import org.rainbow.data.PCB;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -43,8 +45,8 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 		return Integer.compare(a.getSimulatedProcess().getId(), b.getSimulatedProcess().getId());
 	};
 
-	/** Ordered ready tasks awaiting CPU under CFS. */
-	protected final LinkedList<PCB> readyQueue = new LinkedList<>();
+	/** Ordered Red-Black tree ready queue awaiting CPU under CFS ({@code O(log P)} insert/extract). */
+	protected final TreeSet<PCB> readyQueue = new TreeSet<>(CFS_ORDER);
 
 	/** Tracks whether each PCB has already received initial {@code min_vruntime} placement. */
 	protected final Map<PCB, Boolean> initialized = new IdentityHashMap<PCB, Boolean>();
@@ -120,7 +122,7 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 	}
 
 	/**
-	 * Updates {@link #minVruntime} monotonically from all currently runnable tasks.
+	 * Updates {@link #minVruntime} monotonically from all currently runnable tasks in {@code O(1)}.
 	 *
 	 * @param running currently active PCB, or {@code null}
 	 */
@@ -129,8 +131,8 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 		if (running != null && running.getRemainingTime() > 0) {
 			candidate = Math.min(candidate, running.getVirtualRuntime());
 		}
-		for (PCB p : readyQueue) {
-			candidate = Math.min(candidate, p.getVirtualRuntime());
+		if (!readyQueue.isEmpty()) {
+			candidate = Math.min(candidate, readyQueue.first().getVirtualRuntime());
 		}
 		if (candidate != Long.MAX_VALUE && candidate > minVruntime) {
 			minVruntime = candidate;
@@ -138,13 +140,12 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 	}
 
 	/**
-	 * Inserts {@code pcb} keeping {@link #readyQueue} sorted by virtual runtime ascending.
+	 * Inserts {@code pcb} into the {@link #readyQueue} Red-Black tree in {@code O(log P)}.
 	 *
 	 * @param pcb ready process control block to enqueue
 	 */
 	protected void enqueueSorted(PCB pcb) {
 		readyQueue.add(pcb);
-		readyQueue.sort(CFS_ORDER);
 	}
 
 	@Override
@@ -184,14 +185,30 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 		if (readyQueue.isEmpty()) {
 			return null;
 		}
-		PCB next = readyQueue.removeFirst();
+		PCB next = readyQueue.pollFirst();
 		updateMinVruntime(next);
 		return next;
 	}
 
 	@Override
+	public PCB extractMatching(Predicate<PCB> predicate) {
+		if (readyQueue.isEmpty()) {
+			return null;
+		}
+		for (Iterator<PCB> it = readyQueue.iterator(); it.hasNext();) {
+			PCB candidate = it.next();
+			if (predicate.test(candidate)) {
+				it.remove();
+				updateMinVruntime(candidate);
+				return candidate;
+			}
+		}
+		return null;
+	}
+
+	@Override
 	public PCB peekReady() {
-		return readyQueue.isEmpty() ? null : readyQueue.getFirst();
+		return readyQueue.isEmpty() ? null : readyQueue.first();
 	}
 
 	@Override

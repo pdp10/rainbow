@@ -15,7 +15,12 @@
 package org.rainbow.fx.views;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -83,6 +88,31 @@ public final class GanttTooltipFormatter {
 			String stateDesc,
 			State st,
 			ProcessStatistics stats) {
+		return buildTickProcessTooltip(proc, tick, executedTicks, stateDesc, st, stats, List.of());
+	}
+
+	/**
+	 * Formats the hover tooltip for a process at a specific tick on the Gantt canvas,
+	 * appending any contextual overlay descriptions (preemption triangles, lock-handoff
+	 * arrows, or deadline markers) adjacent to {@code tick}.
+	 *
+	 * @param proc          target process
+	 * @param tick          0-based simulation tick
+	 * @param executedTicks cumulative executed ticks up to and including {@code tick}
+	 * @param stateDesc     state description at {@code tick}
+	 * @param st            optional state snapshot at {@code tick}
+	 * @param stats         optional per-process statistics
+	 * @param overlayNotes  optional overlay annotations for markers visible at or adjacent to {@code tick}
+	 * @return formatted multi-line tooltip string
+	 */
+	public static String buildTickProcessTooltip(
+			SimulatedProcess proc,
+			int tick,
+			int executedTicks,
+			String stateDesc,
+			State st,
+			ProcessStatistics stats,
+			List<String> overlayNotes) {
 		if (proc == null) {
 			return "";
 		}
@@ -109,8 +139,156 @@ public final class GanttTooltipFormatter {
 		if (st != null && !st.getDecisionReason().isBlank()) {
 			sb.append('\n').append(st.getDecisionReason());
 		}
+		if (overlayNotes != null) {
+			for (String note : overlayNotes) {
+				if (note != null && !note.isBlank()) {
+					sb.append('\n').append(note);
+				}
+			}
+		}
 		appendStatsLines(sb, stats);
 		return sb.toString();
+	}
+
+	/**
+	 * Collects human-readable descriptions of any Gantt overlay glyphs (amber preemption
+	 * triangles, curved teal lock-handoff arrows, or dashed deadline markers) attached to
+	 * {@code proc} at {@code tick} or on its immediate right boundary ({@code tick + 1}).
+	 *
+	 * @param proc            hovered process
+	 * @param row             0-based process lane index
+	 * @param tick            hovered 0-based simulation tick
+	 * @param configuredCores configured CPU core count
+	 * @param timeline        single-core execution row array
+	 * @param multiCoreRows   SMP multi-core execution row table
+	 * @param stateTimeline   recorded state snapshots
+	 * @param processNames    ordered process lane names
+	 * @param idToRow         map from process ID to row index
+	 * @param showPreemptions whether preemption markers are enabled
+	 * @param showHandoffs    whether lock-handoff arrows are enabled
+	 * @param showDeadlines   whether deadline markers are enabled
+	 * @return ordered list of concise overlay explanation lines (possibly empty)
+	 */
+	public static List<String> describeOverlayEvents(
+			SimulatedProcess proc,
+			int row,
+			int tick,
+			int configuredCores,
+			int[] timeline,
+			List<int[]> multiCoreRows,
+			List<State> stateTimeline,
+			List<String> processNames,
+			Map<Integer, Integer> idToRow,
+			boolean showPreemptions,
+			boolean showHandoffs,
+			boolean showDeadlines) {
+		if (proc == null || row < 0 || tick < 0 || stateTimeline == null || stateTimeline.isEmpty()) {
+			return List.of();
+		}
+		List<String> notes = new ArrayList<>();
+		Integer pid = proc.getId();
+
+		// 1. Preemption triangle markers (amber downward arrowhead on the boundary between running and ready)
+		if (showPreemptions) {
+			if (tick > 0 && tick < stateTimeline.size()
+					&& GanttTimelineModel.wasRowRunningAtTick(row, tick - 1, configuredCores, timeline, multiCoreRows)
+					&& !GanttTimelineModel.wasRowRunningAtTick(row, tick, configuredCores, timeline, multiCoreRows)) {
+				State curr = stateTimeline.get(tick);
+				if (curr != null && GanttTimelineModel.collectIds(curr.getReady()).contains(pid)) {
+					notes.add("\u25BC Preemption marker (amber \u25BC): involuntarily preempted at t="
+							+ tick + " \u2192 Ready queue");
+				}
+			}
+			int nextTick = tick + 1;
+			if (nextTick < stateTimeline.size()
+					&& GanttTimelineModel.wasRowRunningAtTick(row, tick, configuredCores, timeline, multiCoreRows)
+					&& !GanttTimelineModel.wasRowRunningAtTick(row, nextTick, configuredCores, timeline, multiCoreRows)) {
+				State next = stateTimeline.get(nextTick);
+				if (next != null && GanttTimelineModel.collectIds(next.getReady()).contains(pid)) {
+					notes.add("\u25BC Preemption marker (amber \u25BC): preempted at end of tick "
+							+ tick + " (t=" + nextTick + ") \u2192 Ready queue");
+				}
+			}
+		}
+
+		// 2. Lock-handoff arrows (curved teal arrows connecting releasing holder -> acquiring waiter)
+		if (showHandoffs) {
+			Set<String> handoffLines = new LinkedHashSet<>();
+			collectHandoffNotesAtBoundary(pid, tick, stateTimeline, processNames, idToRow, false, handoffLines);
+			collectHandoffNotesAtBoundary(pid, tick + 1, stateTimeline, processNames, idToRow, true, handoffLines);
+			notes.addAll(handoffLines);
+		}
+
+		// 3. Explicit deadline marker (dashed vertical 'D' line)
+		if (showDeadlines && proc.hasExplicitDeadline()) {
+			int dl = proc.getEffectiveAbsoluteDeadline();
+			if (dl == tick || dl == tick + 1) {
+				notes.add("| Deadline marker (dashed D): absolute deadline at t=" + dl);
+			}
+		}
+		return notes;
+	}
+
+	private static void collectHandoffNotesAtBoundary(
+			Integer pid,
+			int boundaryTick,
+			List<State> stateTimeline,
+			List<String> processNames,
+			Map<Integer, Integer> idToRow,
+			boolean exitingHoveredTick,
+			Set<String> out) {
+		if (boundaryTick <= 0 || boundaryTick >= stateTimeline.size()) {
+			return;
+		}
+		State prev = stateTimeline.get(boundaryTick - 1);
+		State curr = stateTimeline.get(boundaryTick);
+		if (prev == null || curr == null || prev == curr) {
+			return;
+		}
+		Map<String, Set<Integer>> prevHolders = GanttTimelineModel.mapResourceProcessIds(prev.getAttributedResources());
+		Map<String, Set<Integer>> currHolders = GanttTimelineModel.mapResourceProcessIds(curr.getAttributedResources());
+		Map<String, Set<Integer>> prevBlocked = GanttTimelineModel.mapResourceProcessIds(prev.getBlockedQueues());
+
+		for (Map.Entry<String, Set<Integer>> be : prevBlocked.entrySet()) {
+			String resName = be.getKey();
+			Set<Integer> nowHeld = currHolders.get(resName);
+			Set<Integer> wasHeld = prevHolders.get(resName);
+			if (nowHeld == null || wasHeld == null) {
+				continue;
+			}
+			for (Integer waiterId : be.getValue()) {
+				if (!nowHeld.contains(waiterId)) {
+					continue;
+				}
+				for (Integer oldHolderId : wasHeld) {
+					if (oldHolderId.equals(waiterId) || nowHeld.contains(oldHolderId)) {
+						continue;
+					}
+					if (pid.equals(waiterId)) {
+						String fromName = resolveProcessName(oldHolderId, processNames, idToRow);
+						String verb = exitingHoveredTick ? "acquires" : "acquired";
+						out.add("\u21B3 Lock handoff (teal arrow): " + verb + " " + resName
+								+ " from " + fromName + " at t=" + boundaryTick);
+					} else if (pid.equals(oldHolderId)) {
+						String toName = resolveProcessName(waiterId, processNames, idToRow);
+						String verb = exitingHoveredTick ? "releases" : "released";
+						out.add("\u21B3 Lock handoff (teal arrow): " + verb + " " + resName
+								+ " \u2192 " + toName + " at t=" + boundaryTick);
+					}
+				}
+			}
+		}
+	}
+
+	private static String resolveProcessName(
+			Integer pid, List<String> processNames, Map<Integer, Integer> idToRow) {
+		if (pid != null && idToRow != null && processNames != null) {
+			Integer idx = idToRow.get(pid);
+			if (idx != null && idx.intValue() >= 0 && idx.intValue() < processNames.size()) {
+				return processNames.get(idx.intValue());
+			}
+		}
+		return "P#" + pid;
 	}
 
 	/**
