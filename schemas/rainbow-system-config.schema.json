@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-system-config.schema.json",
-  "title": "Rainbow 4.19.24 System Configuration",
+  "title": "Rainbow 4.19.25 System Configuration",
   "description": "Schema for Rainbow application bounds and UI preferences (config/config.yaml).",
   "type": "object",
   "required": [
@@ -171,7 +171,7 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "view_mode": { "type": "string", "enum": ["CARDS", "GRAPH"] },
+            "view_mode": { "type": "string", "enum": ["CARDS", "GRAPH", "PROFILER"] },
             "hide_uninvolved_processes": { "type": "boolean" },
             "show_priority_badges": { "type": "boolean" },
             "show_access_modes": { "type": "boolean" },

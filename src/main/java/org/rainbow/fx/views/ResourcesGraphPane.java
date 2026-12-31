@@ -22,17 +22,26 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
+import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -78,23 +87,39 @@ public class ResourcesGraphPane extends BorderPane {
 	private final Label deadlockBanner = new Label();
 	private final ToggleButton btnModeCards = new ToggleButton("Cards");
 	private final ToggleButton btnModeGraph = new ToggleButton("Graph");
+	private final ToggleButton btnModeProfiler = new ToggleButton("Profiler");
 	private final CheckMenuItem optHideUninvolved = new CheckMenuItem("Hide Idle Items");
 	private final CheckMenuItem optPriorityBadges = new CheckMenuItem("Priority Boost Badges");
 	private final CheckMenuItem optAccessModes = new CheckMenuItem("Access Mode Labels (R/W)");
 	private final CheckMenuItem optResourceMeta = new CheckMenuItem("Resource Multiplicity / Ceiling");
 
+	private final TableView<LockContentionEntry> profilerTable = new TableView<>();
+	private final Label profilerSummaryLabel = new Label();
+	private final Button btnFocusDeadlock = new Button("Deadlock Cycle");
+	private final Button btnJumpContention = new Button("Jump to Contention");
+	private final Label subgraphHeaderLabel = new Label("Select a lock above to inspect its focused subgraph");
+	private final VBox subgraphCardsBox = new VBox(8);
+	private final ScrollPane subgraphScroll = new ScrollPane(subgraphCardsBox);
+	private final SplitPane profilerSplit = new SplitPane();
+
 	private List<Resource> resources = new ArrayList<>();
 	private List<SimulatedProcess> processes = new ArrayList<>();
 	private Map<Integer, Integer> processIndexById = new HashMap<>();
+	private List<State> stateTimeline = List.of();
+	private List<LockContentionEntry> cachedProfile = List.of();
+	private boolean profileDirty = true;
+	private boolean focusDeadlockCycle = false;
 	private State currentState;
 	private boolean darkMode = false;
 	private boolean syncingSettings = false;
 	private boolean rebuilding = false;
 	private boolean pendingResizeRebuild = false;
 	private UiSettings uiSettings = new UiSettings();
+	private RagViewMode activeMode = RagViewMode.CARDS;
 	private Runnable onSettingsChanged;
 	private String highlightedProcessName = null;
 	private Consumer<String> onProcessSelected;
+	private IntConsumer onTickSelected;
 	private Consumer<String> onStatusMessage;
 	private double lastViewportW = -1;
 	private double lastViewportH = -1;
@@ -124,16 +149,19 @@ public class ResourcesGraphPane extends BorderPane {
 		ToggleGroup modeGroup = new ToggleGroup();
 		btnModeCards.setToggleGroup(modeGroup);
 		btnModeGraph.setToggleGroup(modeGroup);
+		btnModeProfiler.setToggleGroup(modeGroup);
 		btnModeCards.setSelected(true);
 		btnModeCards.setFocusTraversable(false);
 		btnModeGraph.setFocusTraversable(false);
-		btnModeCards.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px;");
-		btnModeGraph.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px;");
+		btnModeProfiler.setFocusTraversable(false);
+		btnModeCards.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-background-radius: 5 0 0 5; -fx-border-radius: 5 0 0 5;");
+		btnModeGraph.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-background-radius: 0; -fx-border-radius: 0;");
+		btnModeProfiler.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-background-radius: 0 5 5 0; -fx-border-radius: 0 5 5 0;");
 		btnModeCards.setTooltip(I18n.tooltip("Lock Contention Cards view (holders & ordered wait queues)"));
 		btnModeGraph.setTooltip(I18n.tooltip("Adaptive Resource Allocation Graph diagram"));
+		btnModeProfiler.setTooltip(I18n.tooltip("Lockstat-style Top-K Contention Profiler & on-demand hotspot/deadlock subgraph (auto-enabled for >50 resources)"));
 		modeGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
 			if (newT == null) {
-				// Keep one mode always selected
 				if (oldT != null) {
 					oldT.setSelected(true);
 				}
@@ -142,13 +170,17 @@ public class ResourcesGraphPane extends BorderPane {
 			if (syncingSettings) {
 				return;
 			}
-			RagViewMode next = (newT == btnModeGraph) ? RagViewMode.GRAPH : RagViewMode.CARDS;
+			RagViewMode next = (newT == btnModeGraph) ? RagViewMode.GRAPH
+					: (newT == btnModeProfiler ? RagViewMode.PROFILER : RagViewMode.CARDS);
+			activeMode = next;
 			uiSettings.setRagViewMode(next);
 			notifySettingsChanged();
 			rebuild();
 		});
-		HBox modeToggleBox = new HBox(2, btnModeCards, btnModeGraph);
+		HBox modeToggleBox = new HBox(0, btnModeCards, btnModeGraph, btnModeProfiler);
 		modeToggleBox.setAlignment(Pos.CENTER_RIGHT);
+
+		setupProfilerPane();
 
 		Runnable syncOpts = () -> {
 			if (syncingSettings) {
@@ -200,7 +232,7 @@ public class ResourcesGraphPane extends BorderPane {
 		scrollPane.setFitToWidth(true);
 		scrollPane.setFitToHeight(false);
 		scrollPane.viewportBoundsProperty().addListener((obs, oldB, newB) -> {
-			if (newB == null || rebuilding || uiSettings.getRagViewMode() != RagViewMode.GRAPH) {
+			if (newB == null || rebuilding || activeMode != RagViewMode.GRAPH) {
 				return;
 			}
 			if (Math.abs(newB.getWidth() - lastViewportW) >= 8.0
@@ -211,7 +243,7 @@ public class ResourcesGraphPane extends BorderPane {
 					pendingResizeRebuild = true;
 					Platform.runLater(() -> {
 						pendingResizeRebuild = false;
-						if (uiSettings.getRagViewMode() == RagViewMode.GRAPH) {
+						if (activeMode == RagViewMode.GRAPH) {
 							rebuild();
 						}
 					});
@@ -219,6 +251,102 @@ public class ResourcesGraphPane extends BorderPane {
 			}
 		});
 		setCenter(scrollPane);
+	}
+
+	@SuppressWarnings("unchecked")
+	private void setupProfilerPane() {
+		TableColumn<LockContentionEntry, String> cRes = new TableColumn<>("Resource");
+		cRes.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().resourceName()));
+		cRes.setPrefWidth(130);
+
+		TableColumn<LockContentionEntry, String> cWait = new TableColumn<>("Blocked (t)");
+		cWait.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().totalBlockedWaitTicks())));
+		cWait.setPrefWidth(85);
+
+		TableColumn<LockContentionEntry, String> cPeak = new TableColumn<>("Peak Wait");
+		cPeak.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().peakWaiters())));
+		cPeak.setPrefWidth(78);
+
+		TableColumn<LockContentionEntry, String> cCont = new TableColumn<>("Contended (t)");
+		cCont.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().contentionTicks())));
+		cCont.setPrefWidth(92);
+
+		TableColumn<LockContentionEntry, String> cHeld = new TableColumn<>("Held (t)");
+		cHeld.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().totalHeldTicks())));
+		cHeld.setPrefWidth(74);
+
+		TableColumn<LockContentionEntry, String> cBoost = new TableColumn<>("Boost (t)");
+		cBoost.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().boostOverlapTicks())));
+		cBoost.setPrefWidth(74);
+
+		TableColumn<LockContentionEntry, String> cStatus = new TableColumn<>("Status");
+		cStatus.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().statusLabel()));
+		cStatus.setPrefWidth(85);
+
+		profilerTable.getColumns().addAll(cRes, cWait, cPeak, cCont, cHeld, cBoost, cStatus);
+		profilerTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+		profilerTable.setPlaceholder(new Label("No shared resources configured."));
+		profilerTable.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
+			if (sel != null) {
+				focusDeadlockCycle = false;
+				btnJumpContention.setDisable(sel.firstContentionTick() < 0);
+				rebuildProfilerSubgraph();
+			}
+		});
+		profilerTable.setRowFactory(tv -> {
+			TableRow<LockContentionEntry> row = new TableRow<>();
+			row.setOnMouseClicked(ev -> {
+				if (ev.getClickCount() >= 2 && !row.isEmpty()) {
+					LockContentionEntry entry = row.getItem();
+					if (entry != null && entry.firstContentionTick() >= 0 && onTickSelected != null) {
+						onTickSelected.accept(entry.firstContentionTick());
+					}
+				}
+			});
+			return row;
+		});
+
+		profilerSummaryLabel.setStyle("-fx-font-size: 11px; -fx-opacity: 0.78;");
+		btnFocusDeadlock.setFocusTraversable(false);
+		btnFocusDeadlock.setStyle("-fx-font-size: 11px; -fx-padding: 2 8 2 8; -fx-text-fill: #dc2626; -fx-font-weight: bold;");
+		btnFocusDeadlock.setVisible(false);
+		btnFocusDeadlock.setManaged(false);
+		btnFocusDeadlock.setOnAction(e -> {
+			focusDeadlockCycle = true;
+			profilerTable.getSelectionModel().clearSelection();
+			rebuildProfilerSubgraph();
+		});
+
+		btnJumpContention.setFocusTraversable(false);
+		btnJumpContention.setStyle("-fx-font-size: 11px; -fx-padding: 2 8 2 8;");
+		btnJumpContention.setDisable(true);
+		btnJumpContention.setOnAction(e -> {
+			LockContentionEntry sel = profilerTable.getSelectionModel().getSelectedItem();
+			if (sel != null && sel.firstContentionTick() >= 0 && onTickSelected != null) {
+				onTickSelected.accept(sel.firstContentionTick());
+			}
+		});
+
+		Region pSpacer = new Region();
+		HBox.setHgrow(pSpacer, Priority.ALWAYS);
+		HBox profilerBar = new HBox(6, profilerSummaryLabel, pSpacer, btnFocusDeadlock, btnJumpContention);
+		profilerBar.setAlignment(Pos.CENTER_LEFT);
+		profilerBar.setPadding(new Insets(0, 2, 4, 2));
+
+		VBox topPane = new VBox(4, profilerBar, profilerTable);
+		VBox.setVgrow(profilerTable, Priority.ALWAYS);
+
+		subgraphHeaderLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 11.5px;");
+		subgraphCardsBox.setPadding(new Insets(4, 6, 6, 4));
+		subgraphCardsBox.setFillWidth(true);
+		subgraphScroll.setFitToWidth(true);
+		VBox bottomPane = new VBox(4, subgraphHeaderLabel, subgraphScroll);
+		bottomPane.setPadding(new Insets(6, 0, 0, 0));
+		VBox.setVgrow(subgraphScroll, Priority.ALWAYS);
+
+		profilerSplit.setOrientation(Orientation.VERTICAL);
+		profilerSplit.getItems().setAll(topPane, bottomPane);
+		profilerSplit.setDividerPositions(0.55);
 	}
 
 	/**
@@ -232,13 +360,48 @@ public class ResourcesGraphPane extends BorderPane {
 		this.onSettingsChanged = onChange;
 		syncingSettings = true;
 		try {
-			boolean graphMode = uiSettings.getRagViewMode() == RagViewMode.GRAPH;
-			btnModeGraph.setSelected(graphMode);
-			btnModeCards.setSelected(!graphMode);
+			activeMode = uiSettings.getRagViewMode();
+			selectModeButton(activeMode);
 			optHideUninvolved.setSelected(uiSettings.isRagHideUninvolvedProcesses());
 			optPriorityBadges.setSelected(uiSettings.isRagShowPriorityBadges());
 			optAccessModes.setSelected(uiSettings.isRagShowAccessModes());
 			optResourceMeta.setSelected(uiSettings.isRagShowResourceMeta());
+		} finally {
+			syncingSettings = false;
+		}
+		rebuild();
+	}
+
+	private void selectModeButton(RagViewMode mode) {
+		switch (mode) {
+		case GRAPH -> btnModeGraph.setSelected(true);
+		case PROFILER -> btnModeProfiler.setSelected(true);
+		default -> btnModeCards.setSelected(true);
+		}
+	}
+
+	/**
+	 * Returns the currently displayed Resource Assignment view mode.
+	 *
+	 * @return active {@link RagViewMode}
+	 */
+	public RagViewMode getActiveViewMode() {
+		return activeMode;
+	}
+
+	/**
+	 * Switches the displayed Resource Assignment view mode explicitly.
+	 *
+	 * @param mode target mode (ignored if {@code null})
+	 */
+	public void setActiveViewMode(RagViewMode mode) {
+		if (mode == null) {
+			return;
+		}
+		activeMode = mode;
+		syncingSettings = true;
+		try {
+			selectModeButton(mode);
 		} finally {
 			syncingSettings = false;
 		}
@@ -275,7 +438,45 @@ public class ResourcesGraphPane extends BorderPane {
 			this.processIndexById.put(this.processes.get(i).getId(), i);
 		}
 		this.currentState = null;
+		this.stateTimeline = List.of();
+		this.cachedProfile = List.of();
+		this.profileDirty = true;
+		this.focusDeadlockCycle = false;
+		if (LockContentionProfiler.shouldAutoEnableProfiler(this.resources.size())) {
+			activeMode = RagViewMode.PROFILER;
+		} else {
+			activeMode = uiSettings.getRagViewMode();
+		}
+		syncingSettings = true;
+		try {
+			selectModeButton(activeMode);
+		} finally {
+			syncingSettings = false;
+		}
 		rebuild();
+	}
+
+	/**
+	 * Supplies the full tick-ordered trace so the Lock Contention Profiler can rank hotspots
+	 * across the entire simulation in one interval-skipping pass.
+	 *
+	 * @param states full simulation state trace
+	 */
+	public void updateStateTimeline(List<State> states) {
+		this.stateTimeline = (states == null) ? List.of() : states;
+		this.profileDirty = true;
+		if (activeMode == RagViewMode.PROFILER) {
+			rebuild();
+		}
+	}
+
+	/**
+	 * Registers a callback invoked when the user jumps to a lock's first contention tick from Profiler mode.
+	 *
+	 * @param listener tick seek handler
+	 */
+	public void setOnTickSelected(IntConsumer listener) {
+		this.onTickSelected = listener;
 	}
 
 	/**
@@ -372,13 +573,118 @@ public class ResourcesGraphPane extends BorderPane {
 				return;
 			}
 
-			if (uiSettings.getRagViewMode() == RagViewMode.CARDS) {
-				rebuildLockCards(cycles);
+			if (activeMode == RagViewMode.PROFILER) {
+				setCenter(profilerSplit);
+				rebuildProfiler(cycles);
 			} else {
-				rebuildAdaptiveGraph(cycles);
+				setCenter(scrollPane);
+				if (activeMode == RagViewMode.CARDS) {
+					rebuildLockCards(cycles);
+				} else {
+					rebuildAdaptiveGraph(cycles);
+				}
 			}
 		} finally {
 			rebuilding = false;
+		}
+	}
+
+	private void rebuildProfiler(ResourceCycleAnalysis cycles) {
+		if (profileDirty) {
+			cachedProfile = LockContentionProfiler.profile(resources, stateTimeline);
+			profileDirty = false;
+		}
+		int totalRes = cachedProfile.size();
+		int shown = Math.min(totalRes, LockContentionProfiler.DEFAULT_TOP_K);
+		List<LockContentionEntry> topK = cachedProfile.subList(0, shown);
+
+		LockContentionEntry prevSel = profilerTable.getSelectionModel().getSelectedItem();
+		String prevName = (prevSel != null) ? prevSel.resourceName() : null;
+		profilerTable.setItems(FXCollections.observableArrayList(topK));
+
+		boolean hasDeadlock = false;
+		for (LockContentionEntry entry : cachedProfile) {
+			if (entry.inDeadlockCycle()) {
+				hasDeadlock = true;
+				break;
+			}
+		}
+		btnFocusDeadlock.setVisible(hasDeadlock);
+		btnFocusDeadlock.setManaged(hasDeadlock);
+
+		profilerSummaryLabel.setText(totalRes > shown
+				? "Top " + shown + " of " + totalRes + " locks by contention (double-click to jump)"
+				: totalRes + " lock" + (totalRes == 1 ? "" : "s") + " profiled (double-click to jump)");
+
+		if (!focusDeadlockCycle && !topK.isEmpty()) {
+			LockContentionEntry toSelect = topK.get(0);
+			if (prevName != null) {
+				for (LockContentionEntry e : topK) {
+					if (prevName.equals(e.resourceName())) {
+						toSelect = e;
+						break;
+					}
+				}
+			}
+			profilerTable.getSelectionModel().select(toSelect);
+			btnJumpContention.setDisable(toSelect.firstContentionTick() < 0);
+		} else {
+			btnJumpContention.setDisable(true);
+		}
+		rebuildProfilerSubgraph();
+	}
+
+	private void rebuildProfilerSubgraph() {
+		subgraphCardsBox.getChildren().clear();
+		State inspectState = currentState;
+		if (inspectState == null && !stateTimeline.isEmpty()) {
+			inspectState = stateTimeline.get(stateTimeline.size() - 1);
+		}
+		if (inspectState == null) {
+			subgraphHeaderLabel.setText("Focused Subgraph — no active state snapshot yet");
+			return;
+		}
+		ResourceCycleAnalysis cycles = inspectState.isDeadlock()
+				? analyzeDeadlockCycles(inspectState)
+				: ResourceCycleAnalysis.EMPTY;
+		LockContentionEntry selected = profilerTable.getSelectionModel().getSelectedItem();
+		String focusName = (selected != null) ? selected.resourceName() : null;
+		Set<String> subResNames = LockContentionProfiler.extractSubgraphResources(
+				inspectState, focusName, focusDeadlockCycle);
+
+		if (focusDeadlockCycle) {
+			subgraphHeaderLabel.setText("Deadlock Cycle Subgraph (" + subResNames.size() + " lock"
+					+ (subResNames.size() == 1 ? "" : "s") + ")");
+		} else if (focusName != null) {
+			subgraphHeaderLabel.setText("Focused Subgraph: " + focusName + " (+ "
+					+ Math.max(0, subResNames.size() - 1) + " coupled lock"
+					+ (subResNames.size() - 1 == 1 ? "" : "s") + ")");
+		} else {
+			subgraphHeaderLabel.setText("Select a lock above to inspect its focused subgraph");
+			return;
+		}
+
+		if (subResNames.isEmpty()) {
+			Label none = new Label("No active holders or waiters in the selected subgraph at this tick.");
+			none.setStyle("-fx-opacity: 0.72; -fx-padding: 8;");
+			subgraphCardsBox.getChildren().add(none);
+			return;
+		}
+
+		Map<String, ResourceAttribution> heldByRes = indexByResourceName(inspectState.getAttributedResources());
+		Map<String, ResourceAttribution> waitByRes = indexByResourceName(inspectState.getBlockedQueues());
+		Map<String, Resource> resByName = new HashMap<>(resources.size() * 2);
+		for (Resource r : resources) {
+			if (r != null) {
+				resByName.put(r.getName(), r);
+			}
+		}
+		for (String rName : subResNames) {
+			Resource r = resByName.get(rName);
+			if (r != null) {
+				subgraphCardsBox.getChildren().add(
+						buildLockCard(r, heldByRes.get(rName), waitByRes.get(rName), cycles));
+			}
 		}
 	}
 

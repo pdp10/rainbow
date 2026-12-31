@@ -23,7 +23,9 @@ public enum RagViewMode {
 	/** Adaptive auto-fit bipartite Resource-Process diagram with Bézier arrows. */
 	GRAPH,
 	/** Compact lock-centric contention cards showing holders and ordered wait queues. */
-	CARDS;
+	CARDS,
+	/** Lockstat-style Top-K contention profiler with on-demand hotspot and deadlock subgraph extraction. */
+	PROFILER;
 
 	/**
 	 * Parses a mode token safely, defaulting to {@link #CARDS}.

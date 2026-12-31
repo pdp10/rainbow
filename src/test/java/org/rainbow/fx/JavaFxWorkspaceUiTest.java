@@ -38,6 +38,7 @@ import javafx.util.Duration;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.rainbow.config.RagViewMode;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.StatsDefaultTab;
 import org.rainbow.config.UiSettings;
@@ -447,7 +448,16 @@ class JavaFxWorkspaceUiTest {
 			ResourcesGraphPane rag = new ResourcesGraphPane();
 			rag.initialize(rwSim.getEffectiveConfiguration().getResources(),
 					rwSim.getEffectiveConfiguration().getProcesses());
+			assertEquals(RagViewMode.PROFILER, rag.getActiveViewMode(),
+					"2,000-resource trace should auto-enable Profiler mode");
+			rag.updateStateTimeline(rwSim.getFullStateTrace());
 			rag.updateState(rwSim.getFullStateTrace().get(Math.min(20, rwSim.getDuration() - 1)));
+			rag.setActiveViewMode(RagViewMode.CARDS);
+			assertEquals(RagViewMode.CARDS, rag.getActiveViewMode());
+			rag.setActiveViewMode(RagViewMode.GRAPH);
+			assertEquals(RagViewMode.GRAPH, rag.getActiveViewMode());
+			rag.setActiveViewMode(RagViewMode.PROFILER);
+			assertEquals(RagViewMode.PROFILER, rag.getActiveViewMode());
 
 			// 3. Two-tab WorkloadGeneratorDialog generates both curated presets and statistical distributions
 			WorkloadGeneratorDialog genDlg = new WorkloadGeneratorDialog(null);

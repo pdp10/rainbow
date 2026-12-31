@@ -16,7 +16,7 @@
   </properties>
   <!-- Output to jar format -->
   <packaging>jar</packaging>
-  <version>4.19.24</version>
+  <version>4.19.25</version>
   <name>Rainbow</name>
   <description>An interactive JavaFX simulator of OS process scheduling and resource allocation policies</description>
   <url>https://github.com/pdp10/rainbow</url>

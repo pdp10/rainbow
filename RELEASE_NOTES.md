@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.25] - 2026-12-31
+
+### Added
+
+- **Resource Assignment Lock Contention Profiler & Deadlock Subgraph Extraction (`Cards` | `Graph` | `Profiler`)**:
+  - Added `PROFILER` mode to `RagViewMode` (`schemas/rainbow-system-config.schema.json`) and a 3-button segmented selector (**Cards** | **Graph** | **Profiler**) in `ResourcesGraphPane` that auto-activates when a scenario defines `> 50` shared resources.
+  - Added pure JavaFX-free `LockContentionEntry` and `LockContentionProfiler` performing a single run-length-skipping pass over the simulation trace to rank resources by deadlock cycle participation, cumulative blocked wait ticks, peak concurrent waiters, contended ticks, held ticks, and priority-boost overlap.
+  - Added an interactive Top-K contention table with double-click / **Jump to Contention** playhead navigation and an on-demand **Focused Subgraph** panel showing only the selected hotspot lock (and coupled 1-hop locks) or the exact circular deadlock wait cycle.
+
+---
+
 ## [4.19.24] - 2026-12-31
 
 ### Improved

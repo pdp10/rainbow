@@ -258,6 +258,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		runningGraphPane.bindSettings(uiSettings, saveSettings);
 		resourcesGraphPane = new ResourcesGraphPane();
 		resourcesGraphPane.setOnProcessSelected(this::toggleHighlightedProcess);
+		resourcesGraphPane.setOnTickSelected(this::seekToTick);
 		resourcesGraphPane.setOnStatusMessage(msg -> setStatus(msg, "status-pill-ok", Language.getStatusSaved()));
 		resourcesGraphPane.bindSettings(uiSettings, saveSettings);
 		simulationTables = new SimulationTables();
@@ -900,10 +901,16 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void populateEventLog(Simulation sim) {
-		if (eventLogPane == null || sim == null) {
+		if (sim == null) {
 			return;
 		}
-		eventLogPane.setFullTrace(sim.getFullStateTrace());
+		List<State> fullTrace = sim.getFullStateTrace();
+		if (eventLogPane != null) {
+			eventLogPane.setFullTrace(fullTrace);
+		}
+		if (resourcesGraphPane != null) {
+			resourcesGraphPane.updateStateTimeline(fullTrace);
+		}
 	}
 
 	private void seekToTick(int targetTick) {
