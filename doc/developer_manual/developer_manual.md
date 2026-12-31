@@ -1,4 +1,4 @@
-# Rainbow 4.19.11 — Developer Manual & Architecture Guide
+# Rainbow 4.19.12 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.11.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.12.
 
 ---
 
@@ -74,10 +74,10 @@ org.rainbow.main  (Entry point & Headless CLI)
 | `org.rainbow.simulation` | UI-independent timeline navigation (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), automated diagnostics (`SimulationDiagnostics`), and side-by-side policy benchmarking (`PolicyComparator`). |
 | `org.rainbow.io` | Schema-validated YAML v2.0 scenario load/save (`ConfigurationFileService`) and full simulation output exporter (`SimulationYamlExporter`). |
 | `org.rainbow.language` | Multi-language YAML bundle loader (`Language`) covering 27 locales with classpath fallback. |
-| `org.rainbow.fx` | Primary JavaFX 27 application (`RainbowFXApp`), Left Activity Rail, Quick Policy Bar, and OS-native Light/Dark CSS themes. |
+| `org.rainbow.fx` | Primary JavaFX 27 application (`RainbowFXApp`), `QuickPolicyBar`, `ActivityRailBuilder`, `WorkspaceMenuHelper`, JavaFX-free `SimulationEventMatcher`, and OS-native Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | Reactive localization bindings (`I18n`), non-auto-hiding tooltip configuration, HiDPI vector `SVGPath` icons (`FxIcons`), `FxSnapshot`, and Okabe-Ito `ProcessColorPalette`. |
 | `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant docking framework (`DockWorkspace`, `DockZone`, `DockableView`) with versioned layout persistence (`layout.version=3`). |
-| `org.rainbow.fx.views` | Visualization views (`RunningGraphPane`, `ResourcesGraphPane`, `StatisticsPane`, `SimulationTables`, `EventLogPane`). |
+| `org.rainbow.fx.views` | Visualization views (`RunningGraphPane` backed by `GanttTimelineModel`, `GanttTooltipFormatter`, and `GanttOverlayRenderer`; `ResourcesGraphPane`, `StatisticsPane`, `SimulationTables`, `EventLogPane`). |
 | `org.rainbow.fx.dialogs` | Modal dialogs (`UserManualDialog` Help Center, `ConfigurationDialog`, `ComparePoliciesDialog`, `ExampleBrowserDialog`, `WorkloadGeneratorDialog`, `GuidedLabsDialog`, `PythonPolicyDialog`, `KeyboardShortcutsDialog`, `LanguagePickerDialog`, `AboutDialog`). |
 
 ---

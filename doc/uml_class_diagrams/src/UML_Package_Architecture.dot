@@ -18,9 +18,9 @@ digraph PackageArchitecture {
   subgraph cluster_ui {
     label="Presentation Layer (JavaFX 27)";
     style=rounded; color="#3B82F6"; bgcolor="#EFF6FF";
-    fx [label="org.rainbow.fx\n(RainbowFXApp)", fillcolor="#DBEAFE", color="#1D4ED8"];
+    fx [label="org.rainbow.fx\n(RainbowFXApp, QuickPolicyBar, ActivityRailBuilder,\nSimulationEventMatcher, WorkspaceMenuHelper)", fillcolor="#DBEAFE", color="#1D4ED8"];
     fx_dock [label="org.rainbow.fx.dock\n(DockWorkspace, DockZone, DockableView)", fillcolor="#DBEAFE", color="#1D4ED8"];
-    fx_views [label="org.rainbow.fx.views\n(Timeline, RAG Cards/Graph, Statistics, Tables, EventLog)", fillcolor="#DBEAFE", color="#1D4ED8"];
+    fx_views [label="org.rainbow.fx.views\n(RunningGraphPane + GanttTimelineModel/Formatter/Overlay,\nResourcesGraphPane, StatisticsPane, Tables, EventLogPane)", fillcolor="#DBEAFE", color="#1D4ED8"];
     fx_dialogs [label="org.rainbow.fx.dialogs\n(Config, Compare, Examples, Labs, Workload, Python, Help)", fillcolor="#DBEAFE", color="#1D4ED8"];
     fx_util [label="org.rainbow.fx.util\n(I18n, FxIcons, FxSnapshot, ProcessColorPalette)", fillcolor="#DBEAFE", color="#1D4ED8"];
   }
@@ -36,10 +36,10 @@ digraph PackageArchitecture {
   subgraph cluster_engine {
     label="Simulation & Scheduling Core (UI-Independent)";
     style=rounded; color="#D97706"; bgcolor="#FFFBEB";
-    sim [label="org.rainbow.simulation\n(Simulation, Evolution, Statistics, Diagnostics, PolicyComparator)", fillcolor="#FEF3C7", color="#B45309"];
-    sched [label="org.rainbow.scheduler\n(Schedulers, PolicyFactory, 45 CPU Policies + Python)", fillcolor="#FEF3C7", color="#B45309"];
+    sim [label="org.rainbow.simulation\n(Simulation, Evolution, Statistics, DiagnosticsAnalyzer,\nPolicyComparator, WorkloadGenerator)", fillcolor="#FEF3C7", color="#B45309"];
+    sched [label="org.rainbow.scheduler\n(Schedulers, SmpProtocolController, SmpStateHistory,\nSchedulerInvariants, PolicyFactory, 45 Policies + Python)", fillcolor="#FEF3C7", color="#B45309"];
     assign [label="org.rainbow.scheduler.assignment\n(AssignmentPolicy, AssignmentPolicyType, 15 Policies)", fillcolor="#FEF3C7", color="#B45309"];
-    data [label="org.rainbow.data\n(Configuration, State, SimulatedProcess, PCB, Resource)", fillcolor="#FEF3C7", color="#B45309"];
+    data [label="org.rainbow.data\n(Configuration, State, ResourceAttribution,\nSimulatedProcess, PCB, Resource)", fillcolor="#FEF3C7", color="#B45309"];
   }
 
   main -> fx;

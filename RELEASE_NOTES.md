@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.12] - 2026-12-31
+
+### Changed
+
+- **Modular decomposition of `RainbowSmpScheduler`, `RunningGraphPane`, and `RainbowFXApp`**:
+  - Extracted `SmpProtocolController` (SMP ICPP/PI/AutoBoost/SRP/NPCS coordination) and `SmpStateHistory` (decision-reason assembly and run-length state merging) out of `RainbowSmpScheduler` (`807 → 476` lines).
+  - Extracted JavaFX-free `GanttTimelineModel` (geometry, hit-testing, execution lookups, and drag-selection metrics), JavaFX-free `GanttTooltipFormatter`, and stateless `GanttOverlayRenderer` out of `RunningGraphPane` (`1,615 → ~1,040` lines).
+  - Extracted JavaFX-free `SimulationEventMatcher` (conditional event stepping, running-process signatures, YAML drop filtering, playback speed clamping, and policy tooltip formatting), `QuickPolicyBar`, and `ActivityRailBuilder` out of `RainbowFXApp` (`1,771 → 1,459` lines).
+- **Updated UML architecture diagrams & Developer Manual**: Regenerated all six UML diagrams (`UML_Package_Architecture`, `UML_Data_Model`, `UML_Scheduler_And_Assignment`, `UML_Simulation_And_Support`, `UML_JavaFX_UI_And_Docking`, and `UML_Simulation_Sequence`) from their Graphviz `.dot` sources to reflect the decomposed architecture, `SchedulerInvariants`, immutable `State`/`ResourceAttribution` snapshots, 6 lock protocols, and 27 locales.
+
+---
+
 ## [4.19.11] - 2026-12-31
 
 ### Added

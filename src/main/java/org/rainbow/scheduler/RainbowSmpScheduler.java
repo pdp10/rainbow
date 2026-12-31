@@ -10,21 +10,15 @@
 package org.rainbow.scheduler;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Map;
 import org.rainbow.config.RainbowConfig;
-import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
-import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PCB;
-import org.rainbow.data.Request;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
-import org.rainbow.scheduler.assignment.AssignmentPolicy;
 
 /**
  * Multi-core Symmetric Multiprocessing (SMP) discrete-event scheduler supporting
@@ -39,12 +33,9 @@ public class RainbowSmpScheduler extends Scheduler {
 	private final int[] coreOverheadTicks;
 	private final PCB[] lastCorePcb;
 	private final int[] coreSliceTicks;
-	private final ConcurrencyProtocol protocol;
-	private final Map<PCB, Resource> blockedOn = new HashMap<>();
+	private final SmpProtocolController protocolController;
 	private final List<String> stepNotes = new ArrayList<>();
 	private int lastVictimCore = -1;
-	private boolean icppViolated = false;
-	private boolean elevationActive = false;
 
 	private final class SmpDispatcher implements ProcessDispatcherInterface {
 		@Override
@@ -95,7 +86,7 @@ public class RainbowSmpScheduler extends Scheduler {
 			if (idx < 0 || idx >= coreCount || cores[idx] == null) {
 				return true;
 			}
-			return isCorePreemptionPermitted(candidate, cores[idx]);
+			return protocolController.isCorePreemptionPermitted(candidate, cores[idx]);
 		}
 	}
 
@@ -112,7 +103,13 @@ public class RainbowSmpScheduler extends Scheduler {
 		this.coreOverheadTicks = new int[coreCount];
 		this.lastCorePcb = new PCB[coreCount];
 		this.coreSliceTicks = new int[coreCount];
-		this.protocol = configuration.getConcurrencyProtocol();
+		this.protocolController = new SmpProtocolController(
+				configuration.getConcurrencyProtocol(),
+				schedulingPolicy,
+				availableResources,
+				assignment,
+				currentAttribution,
+				pcbTable);
 		setProcessDispatcherInterface(new SmpDispatcher());
 	}
 
@@ -131,7 +128,7 @@ public class RainbowSmpScheduler extends Scheduler {
 			if (candidate != null && !candidate.getSimulatedProcess().isCoreAllowed(c, coreCount)) {
 				continue;
 			}
-			if (victim == -1 || isLowerPriority(running, cores[victim])) {
+			if (victim == -1 || schedulingPolicy.isHigherUrgency(cores[victim], running)) {
 				victim = c;
 			}
 		}
@@ -140,69 +137,6 @@ public class RainbowSmpScheduler extends Scheduler {
 
 	private int selectVictimCore() {
 		return selectVictimCoreFor(null);
-	}
-
-	private boolean isLowerPriority(PCB a, PCB b) {
-		return schedulingPolicy.isHigherUrgency(b, a);
-	}
-
-	private boolean isCorePreemptionPermitted(PCB candidate, PCB victimPcb) {
-		if (victimPcb == null || candidate == null) {
-			return true;
-		}
-		if (protocol == ConcurrencyProtocol.NPCS) {
-			for (Resource held : victimPcb.getUsedResources()) {
-				if (held instanceof NoPreemptiveResource) {
-					elevationActive = true;
-					return false;
-				}
-			}
-		} else if (protocol == ConcurrencyProtocol.SRP) {
-			int sysCeil = computeSmpSrpCeiling();
-			if (sysCeil != Integer.MIN_VALUE) {
-				int candLevel = smpPreemptionLevel(candidate.getSimulatedProcess());
-				if (candLevel <= sysCeil) {
-					elevationActive = true;
-					return false;
-				}
-			}
-		}
-		return true;
-	}
-
-	private int smpPreemptionLevel(SimulatedProcess sp) {
-		return schedulingPolicy.preemptionLevel(sp);
-	}
-
-	private int computeSmpSrpCeiling() {
-		int ceiling = Integer.MIN_VALUE;
-		if (availableResources == null) {
-			return ceiling;
-		}
-		for (Resource res : availableResources) {
-			if (!(res instanceof NoPreemptiveResource npr)) {
-				continue;
-			}
-			LinkedList<PCB> holders = currentAttribution.get(res);
-			int held = (holders != null) ? holders.size() : 0;
-			if (held > 0 && held >= res.getMultiplicity()) {
-				int c = npr.getCeilingPriority();
-				for (PCB active : pcbTable.values()) {
-					for (org.rainbow.data.Access acc : active.getSimulatedProcess().getAccessesList()) {
-						if (res.equals(acc.getResource())) {
-							int lvl = smpPreemptionLevel(active.getSimulatedProcess());
-							if (lvl > c) {
-								c = lvl;
-							}
-						}
-					}
-				}
-				if (c > ceiling) {
-					ceiling = c;
-				}
-			}
-		}
-		return ceiling;
 	}
 
 	@Override
@@ -218,7 +152,7 @@ public class RainbowSmpScheduler extends Scheduler {
 					if (nextAt > currentTime) {
 						int idleDur = nextAt - currentTime;
 						currentTime = nextAt;
-						appendMergedState(history, computeSmpState(idleDur));
+						SmpStateHistory.appendMergedState(history, computeSmpState(idleDur));
 					}
 				}
 
@@ -231,12 +165,12 @@ public class RainbowSmpScheduler extends Scheduler {
 
 				if (!hasActiveOrSwitchingCore()) {
 					currentTime++;
-					appendMergedState(history, computeSmpState(1));
+					SmpStateHistory.appendMergedState(history, computeSmpState(1));
 					continue;
 				}
 
 				State tickState = computeSmpState(1);
-				appendMergedState(history, tickState);
+				SmpStateHistory.appendMergedState(history, tickState);
 				advanceOneTickAcrossCores();
 			}
 
@@ -306,17 +240,7 @@ public class RainbowSmpScheduler extends Scheduler {
 						break;
 					}
 					if (!tryAllocate(cores[c], reqRes)) {
-						PCB blocked = cores[c];
-						AssignmentPolicy reqPolicy = assignment.get(reqRes);
-						if (reqPolicy != null && reqPolicy.usesWaitDieRollback()) {
-							recomputePriorityOnRelease(blocked);
-						}
-						blockedOn.put(blocked, reqRes);
-						assignment.get(reqRes).insert(new Request(blocked));
-						if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
-								|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST) {
-							propagatePiBoost(reqRes);
-						}
+						protocolController.onProcessBlocked(cores[c], reqRes);
 						cores[c] = null;
 						coreSliceTicks[c] = 0;
 						progress = true;
@@ -336,7 +260,7 @@ public class RainbowSmpScheduler extends Scheduler {
 				}
 				int victim = selectVictimCoreFor(topCandidate);
 				if (victim >= 0 && pre.shouldPreempt(topCandidate, cores[victim])
-						&& isCorePreemptionPermitted(topCandidate, cores[victim])) {
+						&& protocolController.isCorePreemptionPermitted(topCandidate, cores[victim])) {
 					PCB next = schedulingPolicy.extract();
 					PCB displaced = cores[victim];
 					cores[victim] = null;
@@ -348,17 +272,7 @@ public class RainbowSmpScheduler extends Scheduler {
 							if (reqRes == null || tryAllocate(cores[victim], reqRes)) {
 								continue;
 							}
-							PCB blocked = cores[victim];
-							AssignmentPolicy reqPolicy = assignment.get(reqRes);
-							if (reqPolicy != null && reqPolicy.usesWaitDieRollback()) {
-								recomputePriorityOnRelease(blocked);
-							}
-							blockedOn.put(blocked, reqRes);
-							assignment.get(reqRes).insert(new Request(blocked));
-							if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
-									|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST) {
-								propagatePiBoost(reqRes);
-							}
+							protocolController.onProcessBlocked(cores[victim], reqRes);
 							cores[victim] = null;
 							coreSliceTicks[victim] = 0;
 							PCB replacement = extractEligibleForCore(victim, false);
@@ -371,7 +285,7 @@ public class RainbowSmpScheduler extends Scheduler {
 				}
 			}
 		}
-		enforceSmpLockPriorityFloors();
+		protocolController.enforceLockPriorityFloors();
 	}
 
 	private boolean assignProcessToCore(int coreIndex, PCB pcb) {
@@ -453,19 +367,7 @@ public class RainbowSmpScheduler extends Scheduler {
 			if (!allocate(resource)) {
 				return false;
 			}
-			if (protocol == ConcurrencyProtocol.ICPP && resource instanceof NoPreemptiveResource npr) {
-				int ceil = npr.getCeilingPriority();
-				if (holder.getActivePriority() <= ceil) {
-					elevationActive = true;
-					holder.setActivePriority(ceil);
-				} else {
-					icppViolated = true;
-				}
-			} else if ((protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
-					|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST)
-					&& resource instanceof NoPreemptiveResource) {
-				propagatePiBoost(resource);
-			}
+			protocolController.onResourceAllocated(holder, resource);
 			return true;
 		} finally {
 			currentPcb = saved;
@@ -505,60 +407,20 @@ public class RainbowSmpScheduler extends Scheduler {
 			if (pcb.getRemainingTime() <= 0) {
 				cores[c] = null;
 				coreSliceTicks[c] = 0;
-				releaseAllResourcesWithProtocol(pcb);
+				releaseAllResources(pcb);
 				pcbTable.remove(pcb.getSimulatedProcess().getId());
 				terminatedProcesses.add(pcb.getSimulatedProcess());
-			} else if (sliced && coreSliceTicks[c] >= sliceFor(pcb, defaultSlice)) {
+			} else if (sliced && coreSliceTicks[c] >= schedulingPolicy.sliceFor(pcb, defaultSlice)) {
 				coreSliceTicks[c] = 0;
-				if (schedulingPolicy.size() > 0 || sliced) {
-					cores[c] = null;
-					sliceYielded.add(pcb);
-				}
+				cores[c] = null;
+				sliceYielded.add(pcb);
 			}
 		}
 
 		for (PCB yielded : sliceYielded) {
 			schedulingPolicy.insert(yielded);
 		}
-		enforceSmpLockPriorityFloors();
-	}
-
-	private void enforceSmpLockPriorityFloors() {
-		if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
-				|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST) {
-			for (PCB pcb : pcbTable.values()) {
-				int oldPrio = pcb.getActivePriority();
-				int floor = computeEffectivePiPriority(pcb);
-				if (oldPrio < floor) {
-					pcb.setActivePriority(floor);
-					schedulingPolicy.refreshPriority(pcb, oldPrio);
-				}
-			}
-		} else if (protocol == ConcurrencyProtocol.ICPP) {
-			for (PCB pcb : pcbTable.values()) {
-				int maxCeiling = pcb.getSimulatedProcess().getInitialPriority();
-				boolean violated = false;
-				for (Resource held : pcb.getUsedResources()) {
-					if (held instanceof NoPreemptiveResource npr) {
-						int ceil = npr.getCeilingPriority();
-						if (pcb.getSimulatedProcess().getInitialPriority() > ceil) {
-							violated = true;
-						} else if (ceil > maxCeiling) {
-							maxCeiling = ceil;
-						}
-					}
-				}
-				if (!violated && pcb.getActivePriority() < maxCeiling) {
-					int oldPrio = pcb.getActivePriority();
-					pcb.setActivePriority(maxCeiling);
-					schedulingPolicy.refreshPriority(pcb, oldPrio);
-				}
-			}
-		}
-	}
-
-	private int sliceFor(PCB pcb, int defaultSlice) {
-		return schedulingPolicy.sliceFor(pcb, defaultSlice);
+		protocolController.enforceLockPriorityFloors();
 	}
 
 	private void releaseExpiredResources(PCB pcb) {
@@ -568,97 +430,15 @@ public class RainbowSmpScheduler extends Scheduler {
 			if (holders != null) {
 				holders.remove(pcb);
 			}
-			recomputePriorityOnRelease(pcb);
+			protocolController.recomputePriorityOnRelease(pcb);
 			signalNextWaitingProcess(released);
 			released = pcb.getReleasedResource();
 		}
 	}
 
-	private void releaseAllResourcesWithProtocol(PCB terminated) {
-		releaseAllResources(terminated);
-	}
-
-	private void recomputePriorityOnRelease(PCB pcb) {
-		if (protocol == ConcurrencyProtocol.NONE) {
-			return;
-		}
-		int oldPrio = pcb.getActivePriority();
-		int target = pcb.getSimulatedProcess().getInitialPriority();
-		if (protocol == ConcurrencyProtocol.ICPP) {
-			for (Resource held : pcb.getUsedResources()) {
-				if (held instanceof NoPreemptiveResource npr && npr.getCeilingPriority() > target) {
-					target = npr.getCeilingPriority();
-				}
-			}
-		} else if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
-				|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST) {
-			target = computeEffectivePiPriority(pcb);
-		}
-		if (oldPrio != target) {
-			pcb.setActivePriority(target);
-			schedulingPolicy.refreshPriority(pcb, oldPrio);
-		}
-	}
-
 	@Override
 	protected void onProcessWoken(PCB woken) {
-		blockedOn.remove(woken);
-	}
-
-	private void propagatePiBoost(Resource resource) {
-		if (!(resource instanceof NoPreemptiveResource)) {
-			return;
-		}
-		LinkedList<PCB> holders = currentAttribution.get(resource);
-		if (holders == null) {
-			return;
-		}
-		for (PCB holder : new LinkedList<PCB>(holders)) {
-			int oldPrio = holder.getActivePriority();
-			int target = computeEffectivePiPriority(holder);
-			if (target > oldPrio) {
-				holder.setActivePriority(target);
-				schedulingPolicy.refreshPriority(holder, oldPrio);
-				elevationActive = true;
-				Resource parent = blockedOn.get(holder);
-				if (parent != null) {
-					AssignmentPolicy parentPol = assignment.get(parent);
-					if (parentPol != null) {
-						parentPol.refreshPriority(holder.getSimulatedProcess().getId(), target);
-					}
-					propagatePiBoost(parent);
-				}
-			}
-		}
-	}
-
-	private int computeEffectivePiPriority(PCB holder) {
-		int basePrio = holder.getSimulatedProcess().getInitialPriority();
-		boolean autoBoost = (protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST);
-		if (autoBoost && basePrio > RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING) {
-			return basePrio;
-		}
-		int maxPrio = basePrio;
-		for (Resource held : holder.getUsedResources()) {
-			if (!(held instanceof NoPreemptiveResource)) {
-				continue;
-			}
-			AssignmentPolicy policy = assignment.get(held);
-			if (policy == null) {
-				continue;
-			}
-			for (Request req : policy.getRequestsQueue()) {
-				PCB waiter = pcbTable.get(req.getId());
-				int prio = (waiter != null) ? waiter.getActivePriority() : req.getPriority();
-				if (autoBoost) {
-					prio = Math.min(RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING, prio);
-				}
-				if (prio > maxPrio) {
-					maxPrio = prio;
-				}
-			}
-		}
-		return maxPrio;
+		protocolController.onProcessWoken(woken);
 	}
 
 	private State computeSmpState(int duration) {
@@ -669,139 +449,28 @@ public class RainbowSmpScheduler extends Scheduler {
 			perCore.add(cores[c] != null ? cores[c].getSimulatedProcess() : null);
 		}
 		state.setRunningProcesses(perCore);
-		if (icppViolated) {
+		boolean violationFlag = protocolController.isIcppViolated();
+		if (violationFlag) {
 			state.setCeilingPriorityViolation(true);
 		}
-		boolean anyBoosted = elevationActive;
-		if (!anyBoosted && protocol != ConcurrencyProtocol.NONE) {
-			for (PCB p : pcbTable.values()) {
-				if (p.getActivePriority() > p.getSimulatedProcess().getInitialPriority()) {
-					anyBoosted = true;
-					break;
-				}
-			}
-		}
+		boolean anyBoosted = protocolController.hasAnyActiveBoost();
 		if (anyBoosted) {
 			state.setPriorityInversion(true);
 		}
-		boolean boostFlag = stateHasBoost(elevationActive, icppViolated);
-		boolean violationFlag = icppViolated;
-		icppViolated = false;
-		elevationActive = false;
+		boolean boostFlag = violationFlag || anyBoosted;
+		protocolController.resetTickFlags();
 		int checkEndTick = currentTime + (hasActiveOrSwitchingCore() ? duration : 0);
 		state.setDeadlineMissed(hasMissedExplicitDeadline(checkEndTick));
-		state.setDecisionReason(buildSmpDecisionReason(boostFlag, violationFlag));
+		state.setDecisionReason(SmpStateHistory.buildDecisionReason(
+				schedulingPolicyName,
+				cores,
+				pendingCorePcb,
+				coreOverheadTicks,
+				stepNotes,
+				boostFlag,
+				violationFlag,
+				schedulingPolicy.getStatusNote()));
 		stepNotes.clear();
 		return state;
-	}
-
-	private String buildSmpDecisionReason(boolean boostFlag, boolean violationFlag) {
-		StringBuilder sb = new StringBuilder();
-		if (!stepNotes.isEmpty()) {
-			sb.append(String.join("; ", stepNotes));
-		}
-		StringBuilder runningDesc = new StringBuilder();
-		for (int c = 0; c < coreCount; c++) {
-			if (cores[c] != null) {
-				if (!runningDesc.isEmpty()) {
-					runningDesc.append(", ");
-				}
-				runningDesc.append("C").append(c).append(':').append(cores[c].getSimulatedProcess().getName());
-			} else if (coreOverheadTicks[c] > 0 && pendingCorePcb[c] != null) {
-				if (!runningDesc.isEmpty()) {
-					runningDesc.append(", ");
-				}
-				runningDesc.append("C").append(c).append(":overhead(").append(pendingCorePcb[c].getSimulatedProcess().getName()).append(')');
-			}
-		}
-		if (!runningDesc.isEmpty()) {
-			if (!sb.isEmpty()) {
-				sb.append(" | ");
-			}
-			sb.append(schedulingPolicyName).append(" SMP -> ").append(runningDesc);
-		} else if (sb.isEmpty()) {
-			sb.append("SMP cores idle");
-		}
-		if (violationFlag) {
-			sb.append(" | ICPP violation");
-		} else if (boostFlag) {
-			sb.append(" | Lock priority boost active");
-		}
-		String policyNote = schedulingPolicy.getStatusNote();
-		if (policyNote != null && !policyNote.isEmpty()) {
-			sb.append(" | ").append(policyNote);
-		}
-		return sb.toString();
-	}
-
-	private boolean stateHasBoost(boolean elevation, boolean violation) {
-		if (violation || elevation) {
-			return true;
-		}
-		if (protocol != ConcurrencyProtocol.NONE) {
-			for (PCB p : pcbTable.values()) {
-				if (p.getActivePriority() > p.getSimulatedProcess().getInitialPriority()) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	private static void appendMergedState(LinkedList<State> history, State candidate) {
-		if (history.isEmpty()) {
-			history.add(candidate);
-			return;
-		}
-		State last = history.getLast();
-		if (statesEquivalent(last, candidate)) {
-			State merged = new State(last.getDuration() + candidate.getDuration());
-			merged.setRunningProcesses(last.getRunningProcesses());
-			merged.setReady(last.getReady());
-			merged.setAttributedResources(last.getAttributedResources());
-			merged.setBlocked(last.getBlockedQueues());
-			merged.setTerminated(last.getTerminated());
-			merged.setActivePriorities(last.getActivePriorities());
-			merged.setDeadlock(last.isDeadlock());
-			merged.setCeilingPriorityViolation(last.isCeilingPriorityViolation());
-			merged.setPriorityInversion(last.isPriorityInversion());
-			merged.setDeadlineMissed(last.isDeadlineMissed());
-			merged.setDecisionReason(last.getDecisionReason());
-			history.set(history.size() - 1, merged);
-		} else {
-			history.add(candidate);
-		}
-	}
-
-	private static boolean statesEquivalent(State a, State b) {
-		return a.isDeadlock() == b.isDeadlock()
-				&& a.isCeilingPriorityViolation() == b.isCeilingPriorityViolation()
-				&& a.isPriorityInversion() == b.isPriorityInversion()
-				&& a.isDeadlineMissed() == b.isDeadlineMissed()
-				&& java.util.Objects.equals(a.getDecisionReason(), b.getDecisionReason())
-				&& Arrays.equals(a.getRunningProcesses().toArray(), b.getRunningProcesses().toArray())
-				&& java.util.Objects.equals(a.getReady(), b.getReady())
-				&& java.util.Objects.equals(a.getTerminated(), b.getTerminated())
-				&& java.util.Objects.equals(a.getActivePriorities(), b.getActivePriorities())
-				&& attributionNamesEqual(a.getAttributedResources(), b.getAttributedResources())
-				&& attributionNamesEqual(a.getBlockedQueues(), b.getBlockedQueues());
-	}
-
-	private static boolean attributionNamesEqual(
-			List<org.rainbow.data.ResourceAttribution> l1,
-			List<org.rainbow.data.ResourceAttribution> l2) {
-		if (l1 == l2) {
-			return true;
-		}
-		if (l1 == null || l2 == null || l1.size() != l2.size()) {
-			return false;
-		}
-		for (int i = 0; i < l1.size(); i++) {
-			if (!java.util.Objects.equals(l1.get(i).getResource(), l2.get(i).getResource())
-					|| !java.util.Objects.equals(l1.get(i).getProcessList(), l2.get(i).getProcessList())) {
-				return false;
-			}
-		}
-		return true;
 	}
 }

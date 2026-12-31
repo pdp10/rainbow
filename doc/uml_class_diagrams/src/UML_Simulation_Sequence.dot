@@ -10,8 +10,8 @@ digraph SimulationSequence {
         <TD BGCOLOR="#DBEAFE" BORDER="1" COLOR="#1D4ED8"><B>Controller</B><BR/>RainbowFXApp</TD>
         <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Facade</B><BR/>Simulation</TD>
         <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Timeline</B><BR/>Evolution</TD>
-        <TD BGCOLOR="#FCE7F3" BORDER="1" COLOR="#9D174D"><B>Engine</B><BR/>Scheduler / Policy</TD>
-        <TD BGCOLOR="#CCFBF1" BORDER="1" COLOR="#0F766E"><B>Views</B><BR/>DockWorkspace + 4 Panes</TD>
+        <TD BGCOLOR="#FCE7F3" BORDER="1" COLOR="#9D174D"><B>Engine &amp; Contracts</B><BR/>Scheduler / Invariants</TD>
+        <TD BGCOLOR="#CCFBF1" BORDER="1" COLOR="#0F766E"><B>Views</B><BR/>DockWorkspace (8 Views)</TD>
       </TR>
       <TR><TD COLSPAN="6" HEIGHT="6"></TD></TR>
       <TR>
@@ -28,7 +28,7 @@ digraph SimulationSequence {
         <TD></TD>
         <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Evolution(cfg)</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#FDF2F8" BORDER="1" COLOR="#F9A8D4">scheduler.run() computes all States</TD>
+        <TD BGCOLOR="#FDF2F8" BORDER="1" COLOR="#F9A8D4">scheduler.run() + SchedulerInvariants.checkTrace()</TD>
       </TR>
       <TR>
         <TD></TD>
@@ -36,15 +36,15 @@ digraph SimulationSequence {
         <TD ALIGN="CENTER">&#11013;</TD>
         <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">start() resets tick to -1</TD>
         <TD></TD>
-        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">Initialize Gantt, RAG, Tables, Stats</TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">Initialize Gantt, RAG, Stats, Tables, Event Log</TD>
       </TR>
       <TR><TD COLSPAN="6" HEIGHT="4"></TD></TR>
       <TR>
-        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">2. Click Step Forward / End</TD>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">2. Step / Next Event / Seek</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">simForward() / simEnd()</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">simForward() / advanceToNextEvent()</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">forward() / end() &amp; statistics()</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">forward() / seekToTick() &amp; statistics()</TD>
         <TD ALIGN="CENTER">&#10132; evolution.forward()</TD>
       </TR>
       <TR>
@@ -53,7 +53,7 @@ digraph SimulationSequence {
         <TD ALIGN="CENTER">&#11013;</TD>
         <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">Notify SimulationListener</TD>
         <TD></TD>
-        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">RunningGraphPane.updateTimeline()</TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">RunningGraphPane + GanttOverlayRenderer</TD>
       </TR>
       <TR>
         <TD></TD>
@@ -61,7 +61,7 @@ digraph SimulationSequence {
         <TD ALIGN="CENTER">&#11013;</TD>
         <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">onStateChanged(state)</TD>
         <TD></TD>
-        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">RAG + 4 SimulationTables update</TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">RAG + SimulationTables + EventLogPane</TD>
       </TR>
       <TR>
         <TD></TD>
@@ -69,13 +69,13 @@ digraph SimulationSequence {
         <TD ALIGN="CENTER">&#11013;</TD>
         <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Statistics(state, timeline)</TD>
         <TD></TD>
-        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">StatisticsPane KPIs, table &amp; bar chart</TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">StatisticsPane KPIs, charts &amp; DiagnosticsAnalyzer</TD>
       </TR>
       <TR><TD COLSPAN="6" HEIGHT="4"></TD></TR>
       <TR>
         <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">3. Dock / Drag / Max / Float</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">Views menu sync</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">Views menu &amp; Activity Rail sync</TD>
         <TD></TD>
         <TD></TD>
         <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">DockWorkspace moves/minimizes/floats DockableView</TD>

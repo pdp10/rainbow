@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
-import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.fx.dialogs.ComparePoliciesDialog;
 import org.rainbow.fx.dialogs.ExampleBrowserDialog;
 import org.rainbow.fx.dialogs.KeyboardShortcutsDialog;
@@ -32,14 +31,12 @@ import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.util.ProcessColorPalette;
 import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
-import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -51,7 +48,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -63,7 +59,6 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
@@ -74,7 +69,6 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -144,12 +138,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Label statusLabel;
 	private Label tickLabel;
 	private String lastDecisionReason = "";
-	private Tooltip quickSchedTooltip;
 	private Slider tickScrubber;
 	private boolean updatingScrubber = false;
 	private Spinner<Integer> stepSpinner;
 	private Spinner<Double> speedSpinner;
-	private ComboBox<EventFilter> nextEventCombo;
+	private ComboBox<SimulationEventMatcher.EventFilter> nextEventCombo;
 	private Button btnNextEvent;
 
 	private Button btnSave;
@@ -175,14 +168,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Timeline playTimeline;
 	private boolean autoPlaying = false;
 
-	private ComboBox<String> quickSchedCombo;
-	private ComboBox<String> quickAssignCombo;
-	private ComboBox<ConcurrencyProtocol> quickProtocolCombo;
-	private Spinner<Integer> quickCoresSpinner;
-	private Spinner<Integer> quickQuantumSpinner;
-	private Spinner<Integer> quickCtxSwitchSpinner;
-	private Spinner<Integer> quickMigrationSpinner;
-	private boolean syncingQuickControls = false;
+	private QuickPolicyBar quickPolicyBar;
 
 	private Configuration configuration;
 	private Simulation simulation;
@@ -305,10 +291,26 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
 				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT, false);
 
-		policyToolBar = buildPolicyToolBar();
+		quickPolicyBar = new QuickPolicyBar(() -> configuration, updated -> loadSimulation(updated, false));
+		policyToolBar = quickPolicyBar.getToolBar();
 		applyPolicyBarVisibility(uiSettings.isPolicyBarVisible(), false);
 		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), policyToolBar);
-		VBox activityRail = buildActivityRail();
+		ActivityRailBuilder.RailNodes railNodes = ActivityRailBuilder.build(
+				activityViewButtons,
+				viewId -> {
+					if (dockWorkspace != null) {
+						dockWorkspace.setViewOpen(viewId, !dockWorkspace.isViewOpen(viewId));
+					}
+				},
+				() -> applyPolicyBarVisibility(!uiSettings.isPolicyBarVisible(), true),
+				this::openExampleBrowser,
+				this::showCompareDialog,
+				this::showPythonPolicyDialog,
+				this::showKeyboardShortcuts);
+		btnActivityPolicyBar = railNodes.policyBarButton();
+		btnActivityCompare = railNodes.compareButton();
+		updatePolicyBarButtonStyle();
+		VBox activityRail = railNodes.rail();
 		dockWorkspace.setOnStateChanged(this::syncViewsMenu);
 		dockWorkspace.loadLayout(layoutFilePath());
 		syncViewsMenu();
@@ -482,8 +484,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		I18n.bind(speedLbl.textProperty(), () -> Language.getPlaySpeed() + ":");
 
 		nextEventCombo = new ComboBox<>();
-		nextEventCombo.getItems().setAll(EventFilter.values());
-		nextEventCombo.setValue(EventFilter.ANY);
+		nextEventCombo.getItems().setAll(SimulationEventMatcher.EventFilter.values());
+		nextEventCombo.setValue(SimulationEventMatcher.EventFilter.ANY);
 		nextEventCombo.setPrefWidth(135);
 		btnNextEvent = new Button();
 		I18n.bind(btnNextEvent.textProperty(), Language::getNextEvent);
@@ -496,81 +498,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				stepLbl, stepSpinner, speedLbl, speedSpinner,
 				new Separator(),
 				nextEventCombo, btnNextEvent);
-	}
-
-	private ToolBar buildPolicyToolBar() {
-		quickSchedCombo = new ComboBox<>();
-		quickSchedCombo.getItems().setAll(SchedulingPolicyType.selectableDisplayNames());
-		quickSchedCombo.setPrefWidth(220);
-		quickSchedTooltip = I18n.tooltip(Language.getSchedulingPolicy());
-		quickSchedCombo.setTooltip(quickSchedTooltip);
-		quickSchedCombo.setCellFactory(listView -> new ListCell<String>() {
-			@Override
-			protected void updateItem(String item, boolean empty) {
-				super.updateItem(item, empty);
-				if (empty || item == null) {
-					setText(null);
-					setTooltip(null);
-				} else {
-					setText(item);
-					SchedulingPolicyType type = SchedulingPolicyType.fromName(item);
-					setTooltip(I18n.tooltip(item + "\n" + type.getDescription()));
-				}
-			}
-		});
-		quickSchedCombo.setOnAction(e -> applyQuickToolbarOverride());
-
-		quickAssignCombo = new ComboBox<>();
-		quickAssignCombo.getItems().setAll(AssignmentPolicyType.displayNames());
-		quickAssignCombo.setPrefWidth(185);
-		quickAssignCombo.setTooltip(I18n.tooltip(Language::getAssignmentPolicy));
-		quickAssignCombo.setOnAction(e -> applyQuickToolbarOverride());
-
-		quickProtocolCombo = new ComboBox<>();
-		quickProtocolCombo.getItems().setAll(ConcurrencyProtocol.values());
-		quickProtocolCombo.setPrefWidth(165);
-		quickProtocolCombo.setTooltip(I18n.tooltip(Language::getLockProtocol));
-		quickProtocolCombo.setOnAction(e -> applyQuickToolbarOverride());
-
-		quickCoresSpinner = new Spinner<>(1, 16, 1);
-		quickCoresSpinner.setPrefWidth(64);
-		quickCoresSpinner.setTooltip(I18n.tooltip(Language::getCpuCores));
-		quickCoresSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
-
-		Label coresLbl = new Label();
-		I18n.bind(coresLbl.textProperty(), () -> Language.getCpuCores() + ":");
-
-		quickQuantumSpinner = new Spinner<>(1, Math.max(20, RainbowConfig.getMaxQuantum()), 2);
-		quickQuantumSpinner.setPrefWidth(64);
-		quickQuantumSpinner.setTooltip(I18n.tooltip(Language::getQuantum));
-		quickQuantumSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
-
-		Label quantumLbl = new Label();
-		I18n.bind(quantumLbl.textProperty(), () -> Language.getQuantum() + ":");
-
-		quickCtxSwitchSpinner = new Spinner<>(0, 20, 0);
-		quickCtxSwitchSpinner.setPrefWidth(64);
-		quickCtxSwitchSpinner.setTooltip(I18n.tooltip(Language::getContextSwitchCost));
-		quickCtxSwitchSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
-
-		Label ctxLbl = new Label();
-		I18n.bind(ctxLbl.textProperty(), () -> Language.getContextSwitchCost() + ":");
-
-		quickMigrationSpinner = new Spinner<>(0, 20, 0);
-		quickMigrationSpinner.setPrefWidth(64);
-		quickMigrationSpinner.setTooltip(I18n.tooltip(
-				"SMP cross-core migration penalty in ticks (applies when CPU Cores > 1)"));
-		quickMigrationSpinner.valueProperty().addListener((obs, o, n) -> applyQuickToolbarOverride());
-
-		Label migLbl = new Label();
-		I18n.bind(migLbl.textProperty(), () -> Language.getMigrationCost() + ":");
-
-		return new ToolBar(
-				quickSchedCombo, quickAssignCombo, quickProtocolCombo,
-				coresLbl, quickCoresSpinner,
-				quantumLbl, quickQuantumSpinner,
-				ctxLbl, quickCtxSwitchSpinner,
-				migLbl, quickMigrationSpinner);
 	}
 
 	private Menu buildLanguageMenu() {
@@ -639,39 +566,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		});
 	}
 
-	private void applyQuickToolbarOverride() {
-		if (syncingQuickControls || configuration == null) {
-			return;
-		}
-		String sched = quickSchedCombo.getValue();
-		String assign = quickAssignCombo.getValue();
-		ConcurrencyProtocol proto = quickProtocolCombo.getValue();
-		int cores = quickCoresSpinner.getValue() != null ? quickCoresSpinner.getValue() : 1;
-		if (sched == null || assign == null || proto == null) {
-			return;
-		}
-		if (proto == ConcurrencyProtocol.ICPP && !SchedulingPolicyType.fromName(sched).isIcppSupported()) {
-			proto = ConcurrencyProtocol.NONE;
-			syncingQuickControls = true;
-			try {
-				quickProtocolCombo.setValue(proto);
-			} finally {
-				syncingQuickControls = false;
-			}
-		}
-		Configuration updated = configuration.copyWith(sched, assign, proto, cores);
-		if (quickQuantumSpinner != null && quickQuantumSpinner.getValue() != null) {
-			updated.setTimeSlice(quickQuantumSpinner.getValue().intValue());
-		}
-		if (quickCtxSwitchSpinner != null && quickCtxSwitchSpinner.getValue() != null) {
-			updated.setContextSwitchCost(quickCtxSwitchSpinner.getValue().intValue());
-		}
-		if (quickMigrationSpinner != null && quickMigrationSpinner.getValue() != null) {
-			updated.setMigrationCost(quickMigrationSpinner.getValue().intValue());
-		}
-		loadSimulation(updated, false);
-	}
-
 	private static Menu boundMenu(Supplier<String> textSupplier) {
 		Menu menu = new Menu();
 		I18n.bind(menu.textProperty(), textSupplier);
@@ -696,43 +590,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void updatePolicyTooltip() {
-		if (quickSchedTooltip == null) {
-			return;
+		if (quickPolicyBar != null) {
+			quickPolicyBar.updateTooltip(configuration, lastDecisionReason);
 		}
-		String policyName = (configuration != null && configuration.getSchedulingPolicy() != null)
-				? configuration.getSchedulingPolicy()
-				: (quickSchedCombo != null ? quickSchedCombo.getValue() : null);
-		if (policyName == null || policyName.isBlank()) {
-			quickSchedTooltip.setText(Language.getSchedulingPolicy());
-			return;
-		}
-		SchedulingPolicyType type = SchedulingPolicyType.fromName(policyName);
-		StringBuilder sb = new StringBuilder();
-		sb.append(policyName).append('\n').append(type.getDescription());
-		if (configuration != null) {
-			boolean hasTitle = !configuration.getTitle().isBlank();
-			boolean hasDesc = !configuration.getDescription().isBlank();
-			boolean hasCat = !configuration.getCategory().isBlank();
-			if (hasTitle || hasDesc) {
-				sb.append("\n\n");
-				if (hasCat) {
-					sb.append('[').append(configuration.getCategory()).append("] ");
-				}
-				if (hasTitle) {
-					sb.append(configuration.getTitle());
-				}
-				if (hasDesc) {
-					if (hasTitle || hasCat) {
-						sb.append('\n');
-					}
-					sb.append(configuration.getDescription());
-				}
-			}
-		}
-		if (lastDecisionReason != null && !lastDecisionReason.isBlank()) {
-			sb.append("\n\nCurrent tick: ").append(lastDecisionReason);
-		}
-		quickSchedTooltip.setText(sb.toString());
 	}
 
 	private HBox buildStatusBar() {
@@ -998,9 +858,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (simulation == null || simulation.getCurrentTick() >= simulation.getDuration()) {
 			return;
 		}
-		EventFilter filter = (nextEventCombo != null && nextEventCombo.getValue() != null)
+		SimulationEventMatcher.EventFilter filter = (nextEventCombo != null && nextEventCombo.getValue() != null)
 				? nextEventCombo.getValue()
-				: EventFilter.ANY;
+				: SimulationEventMatcher.EventFilter.ANY;
 		int savedStep = simulation.getStepSize();
 		try {
 			simulation.setStepSize(1);
@@ -1008,7 +868,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				State prev = simulation.getCurrentState();
 				simulation.forward();
 				State curr = simulation.getCurrentState();
-				if (matchesEventFilter(filter, prev, curr)) {
+				if (SimulationEventMatcher.matches(filter, prev, curr)) {
 					break;
 				}
 			}
@@ -1017,55 +877,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			simulation.setStepSize(savedStep);
 		}
 		updateControlsState();
-	}
-
-	private static boolean matchesEventFilter(EventFilter filter, State prev, State curr) {
-		if (curr == null) {
-			return false;
-		}
-		return switch (filter) {
-			case DEADLOCK -> curr.isDeadlock();
-			case ICPP_VIOLATION -> curr.isCeilingPriorityViolation();
-			case PRIORITY_BOOST -> curr.isPriorityInversion() && (prev == null || !prev.isPriorityInversion());
-			case DEADLINE_MISS -> curr.isDeadlineMissed() && (prev == null || !prev.isDeadlineMissed());
-			case ANY -> curr.isDeadlock()
-					|| curr.isCeilingPriorityViolation()
-					|| (curr.isPriorityInversion() && (prev == null || !prev.isPriorityInversion()))
-					|| (curr.isDeadlineMissed() && (prev == null || !prev.isDeadlineMissed()))
-					|| (prev != null && !runningSignature(prev).equals(runningSignature(curr)));
-		};
-	}
-
-	private static String runningSignature(State s) {
-		List<SimulatedProcess> multi = s.getRunningProcesses();
-		if (multi != null && !multi.isEmpty()) {
-			StringBuilder sb = new StringBuilder();
-			for (SimulatedProcess p : multi) {
-				sb.append(p != null ? p.getName() : "-").append(',');
-			}
-			return sb.toString();
-		}
-		SimulatedProcess single = s.getRunning();
-		return single != null ? single.getName() : "-";
-	}
-
-	private enum EventFilter {
-		ANY(Language::getEventAny),
-		PRIORITY_BOOST(Language::getEventPriorityBoost),
-		ICPP_VIOLATION(Language::getEventIcppViolation),
-		DEADLINE_MISS(Language::getEventDeadlineMiss),
-		DEADLOCK(Language::getEventDeadlock);
-
-		private final Supplier<String> labelSupplier;
-
-		EventFilter(Supplier<String> labelSupplier) {
-			this.labelSupplier = labelSupplier;
-		}
-
-		@Override
-		public String toString() {
-			return labelSupplier.get();
-		}
 	}
 
 	private void updateExplainerBar(String reason) {
@@ -1092,11 +903,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private double getPlayIntervalSeconds() {
-		Double val = (speedSpinner != null) ? speedSpinner.getValue() : null;
-		if (val == null || val.doubleValue() < 0.05) {
-			return 0.5;
-		}
-		return Math.min(10.0, Math.max(0.05, val.doubleValue()));
+		return SimulationEventMatcher.clampPlayIntervalSeconds(
+				(speedSpinner != null) ? speedSpinner.getValue() : null);
 	}
 
 	private void startAutoPlay() {
@@ -1301,42 +1109,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (btnActivityCompare != null) {
 			btnActivityCompare.setDisable(!hasConf);
 		}
-		if (quickSchedCombo != null) {
-			syncingQuickControls = true;
-			try {
-				quickSchedCombo.setDisable(!hasConf);
-				quickAssignCombo.setDisable(!hasConf);
-				quickProtocolCombo.setDisable(!hasConf);
-				quickCoresSpinner.setDisable(!hasConf);
-				boolean timeSharing = hasConf && (SchedulingPolicyType.fromName(configuration.getSchedulingPolicy()).isTimeSharing()
-						|| configuration.hasPythonPolicy());
-				if (quickQuantumSpinner != null) {
-					quickQuantumSpinner.setDisable(!timeSharing);
-				}
-				if (quickCtxSwitchSpinner != null) {
-					quickCtxSwitchSpinner.setDisable(!hasConf);
-				}
-				if (quickMigrationSpinner != null) {
-					quickMigrationSpinner.setDisable(!hasConf || configuration.getCpuCores() <= 1);
-				}
-				if (hasConf) {
-					quickSchedCombo.setValue(configuration.getSchedulingPolicy());
-					quickAssignCombo.setValue(configuration.getAssignmentPolicy());
-					quickProtocolCombo.setValue(configuration.getConcurrencyProtocol());
-					quickCoresSpinner.getValueFactory().setValue(configuration.getCpuCores());
-					if (quickQuantumSpinner != null) {
-						quickQuantumSpinner.getValueFactory().setValue(Math.max(1, configuration.getTimeSlice()));
-					}
-					if (quickCtxSwitchSpinner != null) {
-						quickCtxSwitchSpinner.getValueFactory().setValue(Math.max(0, configuration.getContextSwitchCost()));
-					}
-					if (quickMigrationSpinner != null) {
-						quickMigrationSpinner.getValueFactory().setValue(Math.max(0, configuration.getMigrationCost()));
-					}
-				}
-			} finally {
-				syncingQuickControls = false;
-			}
+		if (quickPolicyBar != null) {
+			quickPolicyBar.syncFromConfiguration(configuration);
 		}
 
 		btnStart.setDisable(atStart);
@@ -1371,9 +1145,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		I18n.refresh();
 		if (nextEventCombo != null) {
-			EventFilter prevFilter = nextEventCombo.getValue();
-			nextEventCombo.getItems().setAll(EventFilter.values());
-			nextEventCombo.setValue(prevFilter != null ? prevFilter : EventFilter.ANY);
+			SimulationEventMatcher.EventFilter prevFilter = nextEventCombo.getValue();
+			nextEventCombo.getItems().setAll(SimulationEventMatcher.EventFilter.values());
+			nextEventCombo.setValue(prevFilter != null ? prevFilter : SimulationEventMatcher.EventFilter.ANY);
 		}
 		updateTickLabel();
 		if (simulation != null) {
@@ -1442,14 +1216,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private void installDragAndDrop() {
 		rootPane.setOnDragOver(event -> {
 			Dragboard db = event.getDragboard();
-			if (db.hasFiles() && findFirstYamlFile(db.getFiles()) != null) {
+			if (db.hasFiles() && SimulationEventMatcher.findFirstYamlFile(db.getFiles()) != null) {
 				event.acceptTransferModes(TransferMode.COPY);
 			}
 			event.consume();
 		});
 		rootPane.setOnDragDropped(event -> {
 			Dragboard db = event.getDragboard();
-			File dropped = db.hasFiles() ? findFirstYamlFile(db.getFiles()) : null;
+			File dropped = db.hasFiles() ? SimulationEventMatcher.findFirstYamlFile(db.getFiles()) : null;
 			boolean success = false;
 			if (dropped != null && confirmSaveIfDirty()) {
 				try {
@@ -1465,16 +1239,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			event.setDropCompleted(success);
 			event.consume();
 		});
-	}
-
-	private static File findFirstYamlFile(List<File> files) {
-		for (File f : files) {
-			String name = f.getName().toLowerCase(Locale.ROOT);
-			if (f.isFile() && (name.endsWith(".yaml") || name.endsWith(".yml"))) {
-				return f;
-			}
-		}
-		return null;
 	}
 
 	private void installKeyboardShortcuts() {
@@ -1602,82 +1366,6 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				}
 			}
 		}
-	}
-
-	private VBox buildActivityRail() {
-		VBox rail = new VBox(4);
-		rail.getStyleClass().add("activity-bar");
-		rail.setAlignment(Pos.TOP_CENTER);
-		rail.setPrefWidth(46);
-		rail.setMinWidth(46);
-		rail.setMaxWidth(46);
-		rail.setPadding(new Insets(6, 3, 6, 3));
-
-		Button bGantt = activityViewButton(VIEW_RUNNING, "gantt", Language::getGraphOfRunningProcesses);
-		Button bRag = activityViewButton(VIEW_RAG, "graph", Language::getGraphOfResourcesAssignment);
-		Button bStats = activityViewButton(VIEW_STATISTICS, "stats", Language::getStatistics);
-
-		Separator sepMid = new Separator();
-		sepMid.setMaxWidth(28);
-
-		Button bProcs = activityViewButton(VIEW_PROCESSES, "table", Language::getProcesses);
-		Button bLog = activityViewButton(VIEW_EVENT_LOG, "log", Language::getEventLog);
-		Button bRes = activityViewButton(VIEW_RESOURCES, "resources", Language::getResources);
-		Button bReady = activityViewButton(VIEW_READY, "ready", Language::getReadyQueue);
-		Button bTerm = activityViewButton(VIEW_TERMINATED, "done", Language::getTerminated);
-
-		Region spacer = new Region();
-		VBox.setVgrow(spacer, Priority.ALWAYS);
-
-		Separator sepBot = new Separator();
-		sepBot.setMaxWidth(28);
-
-		btnActivityPolicyBar = activityToolButton("sliders", () -> "Toggle Quick Policy Bar",
-				e -> applyPolicyBarVisibility(!uiSettings.isPolicyBarVisible(), true));
-		updatePolicyBarButtonStyle();
-
-		Button bBrowse = activityToolButton("search", Language::getBrowseExamples, e -> openExampleBrowser());
-		btnActivityCompare = activityToolButton("compare", Language::getComparePolicies, e -> showCompareDialog());
-		Button bPython = activityToolButton("code", Language::getPythonPolicy, e -> showPythonPolicyDialog());
-		Button bKeys = activityToolButton("keyboard", Language::getKeyboardShortcuts, e -> showKeyboardShortcuts());
-
-		rail.getChildren().addAll(
-				bGantt, bRag, bStats,
-				sepMid,
-				bProcs, bLog, bRes, bReady, bTerm,
-				spacer,
-				sepBot,
-				btnActivityPolicyBar, bBrowse, btnActivityCompare, bPython, bKeys);
-		return rail;
-	}
-
-	private Button activityViewButton(String viewId, String iconKey, Supplier<String> tipSupplier) {
-		Button btn = new Button();
-		btn.setGraphic(FxIcons.vector(iconKey, 18));
-		btn.setTooltip(I18n.tooltip(tipSupplier));
-		btn.setFocusTraversable(false);
-		btn.getStyleClass().add("activity-btn");
-		btn.setPrefSize(38, 34);
-		btn.setOnAction(e -> {
-			if (dockWorkspace != null) {
-				boolean currentlyOpen = dockWorkspace.isViewOpen(viewId);
-				dockWorkspace.setViewOpen(viewId, !currentlyOpen);
-			}
-		});
-		activityViewButtons.put(viewId, btn);
-		return btn;
-	}
-
-	private Button activityToolButton(String iconKey, Supplier<String> tipSupplier,
-			javafx.event.EventHandler<javafx.event.ActionEvent> action) {
-		Button btn = new Button();
-		btn.setGraphic(FxIcons.vector(iconKey, 17));
-		btn.setTooltip(I18n.tooltip(tipSupplier));
-		btn.setFocusTraversable(false);
-		btn.getStyleClass().add("activity-btn");
-		btn.setPrefSize(38, 32);
-		btn.setOnAction(action);
-		return btn;
 	}
 
 	private void applyPolicyBarVisibility(boolean visible, boolean persist) {

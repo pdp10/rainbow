@@ -11,14 +11,10 @@ package org.rainbow.fx.views;
 
 import java.io.File;
 import java.io.IOException;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import javafx.geometry.Insets;
@@ -49,7 +45,6 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
 import org.rainbow.config.UiSettings;
 import org.rainbow.config.UiSettings.RowDensity;
-import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
@@ -68,7 +63,6 @@ import org.rainbow.simulation.Statistics;
 public class RunningGraphPane extends BorderPane {
 
 	private static final double MAX_CANVAS_DIM = 4096.0;
-	private static final DecimalFormat FMT = new DecimalFormat("0.00");
 
 	private final Label statusBanner = new Label();
 	private final ToggleButton coreViewToggle = new ToggleButton();
@@ -334,7 +328,7 @@ public class RunningGraphPane extends BorderPane {
 
 	private int pixelXToTick(double mx) {
 		double scrollX = hScroll.isVisible() ? hScroll.getValue() : 0;
-		return (int) Math.floor((mx - leftMargin + scrollX) / tickWidth);
+		return GanttTimelineModel.pixelXToTick(mx, leftMargin, scrollX, tickWidth);
 	}
 
 	/**
@@ -393,10 +387,9 @@ public class RunningGraphPane extends BorderPane {
 		if (mx < leftMargin && my >= lastContentTop && my <= lastPlotBottom) {
 			if (onProcessSelected != null && !coreViewToggle.isSelected() && !processNames.isEmpty()) {
 				double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
-				int rows = processNames.size();
-				int visualRow = (int) Math.floor((my - lastContentTop + scrollY) / rowHeight);
-				int procIdx = rows - 1 - visualRow;
-				if (procIdx >= 0 && procIdx < processNames.size()) {
+				int procIdx = GanttTimelineModel.processRowFromY(
+						my, lastContentTop, scrollY, rowHeight, processNames.size());
+				if (procIdx >= 0) {
 					onProcessSelected.accept(processNames.get(procIdx));
 				}
 			}
@@ -705,7 +698,7 @@ public class RunningGraphPane extends BorderPane {
 		double maxLabelWidth = 64;
 		Font labelFont = Font.font("SansSerif", FontWeight.SEMI_BOLD, 12);
 		for (String name : yLabels) {
-			Text probe = new Text(truncate(name, 18));
+			Text probe = new Text(GanttTooltipFormatter.truncate(name, 18));
 			probe.setFont(labelFont);
 			maxLabelWidth = Math.max(maxLabelWidth, probe.getLayoutBounds().getWidth() + 24);
 		}
@@ -802,28 +795,36 @@ public class RunningGraphPane extends BorderPane {
 			}
 		}
 
+		GanttOverlayRenderer.Viewport vp = new GanttOverlayRenderer.Viewport(
+				leftMargin, TOP_MARGIN, rowHeight, tickWidth, scrollX, scrollY,
+				contentTop, plotRight, plotBottom, rows, firstTick, lastTick, darkMode);
+
 		if (coreMode) {
-			drawCoreLanes(gc, rows, coreCount, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+			drawCoreLanes(gc, vp, coreCount);
 		} else {
 			if (optReadyOverlay.isSelected() || optBlockedOverlay.isSelected()) {
-				drawWaitOverlays(gc, rows, firstTick, Math.min(lastTick, stateTimeline.size()),
-						scrollX, scrollY, contentTop, plotBottom);
+				GanttOverlayRenderer.drawWaitOverlays(gc, vp, stateTimeline, processModels,
+						optReadyOverlay.isSelected(), optBlockedOverlay.isSelected());
 			}
-			drawProcessLanes(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+			drawProcessLanes(gc, vp);
 			if (optPreemptions.isSelected()) {
-				drawPreemptionMarkers(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+				GanttOverlayRenderer.drawPreemptionMarkers(gc, vp, stateTimeline, processModels,
+						configuredCores, timeline, multiCoreRows, maxExecutedTicks());
 			}
 			if (optHandoffs.isSelected()) {
-				drawLockHandoffArrows(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+				GanttOverlayRenderer.drawLockHandoffArrows(gc, vp, stateTimeline, processNames,
+						idToRow, highlightedProcessName);
 			}
 			if (optDeadlines.isSelected()) {
-				drawDeadlineMarkers(gc, rows, firstTick, lastTick, scrollX, scrollY, contentTop, plotBottom);
+				GanttOverlayRenderer.drawDeadlineMarkers(gc, vp, processModels, currentTick,
+						configuredCores, timeline, multiCoreRows, stateTimeline);
 			}
 		}
 
 		// Perfetto-style drag-to-measure selection window
 		if (hasSelection()) {
-			drawSelectionWindow(gc, scrollX, plotRight, plotBottom);
+			GanttOverlayRenderer.drawSelectionWindow(gc, vp, selectionStartTick, selectionEndTick,
+					configuredCores, timeline, multiCoreRows);
 		}
 
 		// Current simulation tick cursor
@@ -870,7 +871,7 @@ public class RunningGraphPane extends BorderPane {
 				boolean isHl = highlightedProcessName != null && !coreMode && highlightedProcessName.equals(lbl);
 				gc.setFill(isHl ? (darkMode ? Color.web("#38bdf8") : Color.web("#2563eb")) : textColor);
 				gc.setFont(isHl ? Font.font("SansSerif", FontWeight.BOLD, 12) : labelFont);
-				gc.fillText(truncate(lbl, 18), 10, y + rowHeight * 0.63);
+				gc.fillText(GanttTooltipFormatter.truncate(lbl, 18), 10, y + rowHeight * 0.63);
 			}
 		}
 		gc.restore();
@@ -882,8 +883,7 @@ public class RunningGraphPane extends BorderPane {
 		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
 	}
 
-	private void drawProcessLanes(GraphicsContext gc, int rows, int firstTick, int lastTick,
-			double scrollX, double scrollY, double contentTop, double plotBottom) {
+	private void drawProcessLanes(GraphicsContext gc, GanttOverlayRenderer.Viewport vp) {
 		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
 			for (int r = 0; r < processNames.size(); r++) {
 				int i = 0;
@@ -901,8 +901,8 @@ public class RunningGraphPane extends BorderPane {
 					Color color = adjustHighlightColor(
 							ProcessColorPalette.colorForIndex(r, processNames.size()),
 							processNames.get(r));
-					drawExecutionBlock(gc, r, rows, start, end, firstTick, lastTick,
-							scrollX, scrollY, contentTop, plotBottom, color, "C" + core);
+					GanttOverlayRenderer.drawExecutionBlock(gc, vp, r, start, end, color, "C" + core,
+							optBlockLabels.isSelected());
 				}
 			}
 		} else {
@@ -921,17 +921,14 @@ public class RunningGraphPane extends BorderPane {
 				Color color = adjustHighlightColor(
 						ProcessColorPalette.colorForIndex(row, processNames.size()),
 						processNames.get(row));
-				drawExecutionBlock(gc, row, rows, start, end, firstTick, lastTick,
-						scrollX, scrollY, contentTop, plotBottom, color, null);
+				GanttOverlayRenderer.drawExecutionBlock(gc, vp, row, start, end, color, null,
+						optBlockLabels.isSelected());
 			}
 		}
 	}
 
-	private void drawCoreLanes(GraphicsContext gc, int rows, int coreCount, int firstTick, int lastTick,
-			double scrollX, double scrollY, double contentTop, double plotBottom) {
-		int traceLen = (configuredCores > 1 && !multiCoreRows.isEmpty())
-				? multiCoreRows.size()
-				: timeline.length;
+	private void drawCoreLanes(GraphicsContext gc, GanttOverlayRenderer.Viewport vp, int coreCount) {
+		int traceLen = maxExecutedTicks();
 		for (int c = 0; c < coreCount; c++) {
 			int rowIdx = coreCount - 1 - c;
 			int i = 0;
@@ -949,367 +946,18 @@ public class RunningGraphPane extends BorderPane {
 				Color color = adjustHighlightColor(
 						ProcessColorPalette.colorForIndex(proc, processNames.size()),
 						processNames.get(proc));
-				drawExecutionBlock(gc, rowIdx, rows, start, end, firstTick, lastTick,
-						scrollX, scrollY, contentTop, plotBottom, color, processNames.get(proc));
+				GanttOverlayRenderer.drawExecutionBlock(gc, vp, rowIdx, start, end, color, processNames.get(proc),
+						optBlockLabels.isSelected());
 			}
 		}
-	}
-
-	private void drawWaitOverlays(GraphicsContext gc, int rows, int firstTick, int maxStateTick,
-			double scrollX, double scrollY, double contentTop, double plotBottom) {
-		if (stateTimeline.isEmpty() || firstTick >= maxStateTick) {
-			return;
-		}
-		Color readyBand = darkMode ? Color.rgb(175, 175, 180, 0.20) : Color.rgb(148, 163, 184, 0.28);
-		Color blockedBand = darkMode ? Color.rgb(245, 158, 11, 0.32) : Color.rgb(245, 158, 11, 0.30);
-
-		for (int t = Math.max(0, firstTick); t < maxStateTick; t++) {
-			State st = stateTimeline.get(t);
-			if (st == null) {
-				continue;
-			}
-			double x = leftMargin + t * tickWidth - scrollX + 1;
-			double w = Math.max(2, tickWidth - 2);
-			Set<Integer> readyIds = collectIds(st.getReady());
-			Set<Integer> blockedIds = collectBlockedIds(st);
-
-			for (int r = 0; r < processModels.size(); r++) {
-				int pid = processModels.get(r).getId();
-				boolean isBlocked = optBlockedOverlay.isSelected() && blockedIds.contains(pid);
-				boolean isReady = optReadyOverlay.isSelected() && !blockedIds.contains(pid) && readyIds.contains(pid);
-				if (!isBlocked && !isReady) {
-					continue;
-				}
-				double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + rowHeight * 0.28;
-				double h = Math.max(4, rowHeight * 0.44);
-				if (y + h < TOP_MARGIN || y > plotBottom) {
-					continue;
-				}
-				gc.setFill(isBlocked ? blockedBand : readyBand);
-				gc.fillRect(x, y, w, h);
-			}
-		}
-	}
-
-	private void drawPreemptionMarkers(GraphicsContext gc, int rows, int firstTick, int lastTick,
-			double scrollX, double scrollY, double contentTop, double plotBottom) {
-		if (stateTimeline.size() < 2) {
-			return;
-		}
-		int maxT = Math.min(lastTick, Math.min(maxExecutedTicks(), stateTimeline.size()) - 1);
-		int minT = Math.max(1, firstTick);
-		Color markerColor = darkMode ? Color.web("#fbbf24") : Color.web("#d97706");
-
-		for (int t = minT; t <= maxT; t++) {
-			State curr = stateTimeline.get(t);
-			if (curr == null) {
-				continue;
-			}
-			Set<Integer> readyNow = collectIds(curr.getReady());
-			if (readyNow.isEmpty()) {
-				continue;
-			}
-			double x = leftMargin + t * tickWidth - scrollX;
-			for (int r = 0; r < processModels.size(); r++) {
-				if (!wasRowRunningAtTick(r, t - 1) || wasRowRunningAtTick(r, t)) {
-					continue;
-				}
-				if (!readyNow.contains(processModels.get(r).getId())) {
-					continue;
-				}
-				double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + 2;
-				if (y + 8 < TOP_MARGIN || y > plotBottom) {
-					continue;
-				}
-				gc.setFill(markerColor);
-				double[] xs = { x - 3.5, x + 3.5, x };
-				double[] ys = { y, y, y + 6.0 };
-				gc.fillPolygon(xs, ys, 3);
-			}
-		}
-	}
-
-	private boolean wasRowRunningAtTick(int row, int tick) {
-		if (tick < 0) {
-			return false;
-		}
-		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
-			return coreForRowAtTick(row, tick) >= 0;
-		}
-		return tick < timeline.length && timeline[tick] == row;
-	}
-
-	private void drawLockHandoffArrows(GraphicsContext gc, int rows, int firstTick, int lastTick,
-			double scrollX, double scrollY, double contentTop, double plotBottom) {
-		if (stateTimeline.size() < 2) {
-			return;
-		}
-		int maxT = Math.min(lastTick, stateTimeline.size() - 1);
-		int minT = Math.max(1, firstTick);
-		int drawn = 0;
-		final int maxArrowsPerFrame = 80;
-
-		for (int t = minT; t <= maxT && drawn < maxArrowsPerFrame; t++) {
-			State prev = stateTimeline.get(t - 1);
-			State curr = stateTimeline.get(t);
-			if (prev == null || curr == null || prev.getBlockedQueues() == null
-					|| prev.getAttributedResources() == null || curr.getAttributedResources() == null) {
-				continue;
-			}
-			Map<String, Set<Integer>> prevHolders = mapResourceProcessIds(prev.getAttributedResources());
-			Map<String, Set<Integer>> currHolders = mapResourceProcessIds(curr.getAttributedResources());
-			Map<String, Set<Integer>> prevBlocked = mapResourceProcessIds(prev.getBlockedQueues());
-
-			double x = leftMargin + t * tickWidth - scrollX;
-			for (Map.Entry<String, Set<Integer>> be : prevBlocked.entrySet()) {
-				String resName = be.getKey();
-				Set<Integer> nowHeld = currHolders.get(resName);
-				Set<Integer> wasHeld = prevHolders.get(resName);
-				if (nowHeld == null || wasHeld == null) {
-					continue;
-				}
-				for (Integer waiterId : be.getValue()) {
-					if (!nowHeld.contains(waiterId)) {
-						continue;
-					}
-					Integer toRow = idToRow.get(waiterId);
-					if (toRow == null) {
-						continue;
-					}
-					for (Integer oldHolderId : wasHeld) {
-						if (oldHolderId.equals(waiterId) || nowHeld.contains(oldHolderId)) {
-							continue;
-						}
-						Integer fromRow = idToRow.get(oldHolderId);
-						if (fromRow == null) {
-							continue;
-						}
-						double y1 = contentTop + (rows - 1 - fromRow) * rowHeight - scrollY + rowHeight * 0.5;
-						double y2 = contentTop + (rows - 1 - toRow) * rowHeight - scrollY + rowHeight * 0.5;
-						if ((y1 < TOP_MARGIN && y2 < TOP_MARGIN) || (y1 > plotBottom && y2 > plotBottom)) {
-							continue;
-						}
-						boolean relevant = (highlightedProcessName == null)
-								|| highlightedProcessName.equals(processNames.get(fromRow))
-								|| highlightedProcessName.equals(processNames.get(toRow));
-						Color arrowColor = darkMode
-								? Color.rgb(45, 212, 191, relevant ? 0.85 : 0.22)
-								: Color.rgb(13, 148, 136, relevant ? 0.85 : 0.22);
-						double ctrlX = x + Math.min(18.0, Math.max(8.0, tickWidth * 0.55));
-						double midY = (y1 + y2) * 0.5;
-
-						gc.save();
-						gc.setStroke(arrowColor);
-						gc.setLineWidth(1.4);
-						gc.beginPath();
-						gc.moveTo(x, y1);
-						gc.quadraticCurveTo(ctrlX, midY, x, y2);
-						gc.stroke();
-
-						double dir = (y2 >= y1) ? 1.0 : -1.0;
-						gc.setFill(arrowColor);
-						gc.fillPolygon(
-								new double[] { x, x - 3.5, x + 3.5 },
-								new double[] { y2, y2 - dir * 5.5, y2 - dir * 5.5 },
-								3);
-						gc.restore();
-						drawn++;
-						break;
-					}
-				}
-			}
-		}
-	}
-
-	private static Map<String, Set<Integer>> mapResourceProcessIds(List<ResourceAttribution> list) {
-		Map<String, Set<Integer>> map = new HashMap<String, Set<Integer>>();
-		if (list != null) {
-			for (ResourceAttribution ra : list) {
-				if (ra != null && ra.getResource() != null && ra.getProcessList() != null) {
-					Set<Integer> ids = map.computeIfAbsent(ra.getResource().getName(), k -> new HashSet<Integer>());
-					for (SimulatedProcess p : ra.getProcessList()) {
-						if (p != null) {
-							ids.add(p.getId());
-						}
-					}
-				}
-			}
-		}
-		return map;
-	}
-
-	private void drawSelectionWindow(GraphicsContext gc, double scrollX, double plotRight, double plotBottom) {
-		double x1 = Math.max(leftMargin, leftMargin + selectionStartTick * tickWidth - scrollX);
-		double x2 = Math.min(plotRight, leftMargin + selectionEndTick * tickWidth - scrollX);
-		if (x2 <= x1) {
-			return;
-		}
-		gc.setFill(darkMode ? Color.rgb(53, 132, 228, 0.18) : Color.rgb(37, 99, 235, 0.14));
-		gc.fillRect(x1, TOP_MARGIN, x2 - x1, plotBottom - TOP_MARGIN);
-		gc.setStroke(darkMode ? Color.web("#60a5fa") : Color.web("#2563eb"));
-		gc.setLineWidth(1.4);
-		gc.strokeLine(x1, TOP_MARGIN, x1, plotBottom);
-		gc.strokeLine(x2, TOP_MARGIN, x2, plotBottom);
-
-		// Compute live window metrics over [selectionStartTick .. selectionEndTick)
-		int span = selectionEndTick - selectionStartTick;
-		int cores = Math.max(1, configuredCores);
-		int busy = 0;
-		int switches = 0;
-		int[] prevOwners = new int[cores];
-		for (int c = 0; c < cores; c++) {
-			prevOwners[c] = -1;
-		}
-		for (int t = selectionStartTick; t < selectionEndTick; t++) {
-			for (int c = 0; c < cores; c++) {
-				int proc = procForCoreAtTick(c, t);
-				if (proc >= 0) {
-					busy++;
-					if (prevOwners[c] >= 0 && prevOwners[c] != proc) {
-						switches++;
-					}
-					prevOwners[c] = proc;
-				}
-			}
-		}
-		double utilPct = (span > 0) ? (100.0 * busy / (span * cores)) : 0.0;
-		String label = "[" + selectionStartTick + ".." + selectionEndTick + "] (\u0394" + span + "t)  \u00B7  CPU "
-				+ FMT.format(utilPct) + "%  \u00B7  " + switches + " ctx sw";
-		Font pillFont = Font.font("SansSerif", FontWeight.BOLD, 11);
-		Text probe = new Text(label);
-		probe.setFont(pillFont);
-		double pillW = probe.getLayoutBounds().getWidth() + 14;
-		double pillH = 20;
-		double pillX = Math.max(leftMargin + 4, Math.min(plotRight - pillW - 4, (x1 + x2 - pillW) * 0.5));
-		double pillY = TOP_MARGIN + 4;
-
-		gc.setFill(darkMode ? Color.web("#1e3a5f", 0.94) : Color.web("#1d4ed8", 0.92));
-		gc.fillRoundRect(pillX, pillY, pillW, pillH, 6, 6);
-		gc.setFill(Color.WHITE);
-		gc.setFont(pillFont);
-		gc.fillText(label, pillX + 7, pillY + 14);
-	}
-
-	private void drawDeadlineMarkers(GraphicsContext gc, int rows, int firstTick, int lastTick,
-			double scrollX, double scrollY, double contentTop, double plotBottom) {
-		for (int r = 0; r < processModels.size(); r++) {
-			SimulatedProcess p = processModels.get(r);
-			if (!p.hasExplicitDeadline()) {
-				continue;
-			}
-			int deadlineTick = p.getEffectiveAbsoluteDeadline();
-			if (deadlineTick < firstTick || deadlineTick > lastTick) {
-				continue;
-			}
-			double x = leftMargin + deadlineTick * tickWidth - scrollX;
-			double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + 2;
-			double h = Math.max(10, rowHeight - 4);
-			if (y + h < TOP_MARGIN || y > plotBottom) {
-				continue;
-			}
-
-			int completion = findCompletionTick(r);
-			boolean missed = (completion > deadlineTick) || (completion < 0 && currentTick > deadlineTick);
-			boolean met = (completion >= 0 && completion <= deadlineTick);
-			Color markerColor = missed
-					? Color.web("#dc2626")
-					: (met ? Color.web("#16a34a") : Color.web("#d97706"));
-
-			gc.save();
-			gc.setStroke(markerColor);
-			gc.setLineWidth(2.0);
-			gc.setLineDashes(4, 3);
-			gc.strokeLine(x, y, x, y + h);
-			gc.restore();
-
-			gc.setFill(markerColor);
-			gc.setFont(Font.font("SansSerif", FontWeight.BOLD, 10));
-			gc.fillText("D", x + 3, y + 10);
-		}
-	}
-
-	private int findCompletionTick(int row) {
-		int lastActive = -1;
-		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
-			for (int t = 0; t < multiCoreRows.size(); t++) {
-				if (coreForRowAtTick(row, t) >= 0) {
-					lastActive = t + 1;
-				}
-			}
-		} else {
-			for (int t = 0; t < timeline.length; t++) {
-				if (timeline[t] == row) {
-					lastActive = t + 1;
-				}
-			}
-		}
-		if (lastActive < 0 || row >= processModels.size()) {
-			return -1;
-		}
-		int pid = processModels.get(row).getId();
-		if (lastActive - 1 < stateTimeline.size()) {
-			State st = stateTimeline.get(stateTimeline.size() - 1);
-			if (st != null && st.getTerminated() != null) {
-				for (SimulatedProcess term : st.getTerminated()) {
-					if (term != null && term.getId() == pid) {
-						return lastActive;
-					}
-				}
-			}
-		}
-		return -1;
-	}
-
-	private static Set<Integer> collectIds(List<SimulatedProcess> list) {
-		Set<Integer> ids = new HashSet<>();
-		if (list != null) {
-			for (SimulatedProcess p : list) {
-				if (p != null) {
-					ids.add(p.getId());
-				}
-			}
-		}
-		return ids;
-	}
-
-	private static Set<Integer> collectBlockedIds(State st) {
-		Set<Integer> ids = new HashSet<>();
-		if (st.getBlockedQueues() != null) {
-			for (ResourceAttribution ra : st.getBlockedQueues()) {
-				if (ra != null && ra.getProcessList() != null) {
-					for (SimulatedProcess p : ra.getProcessList()) {
-						if (p != null) {
-							ids.add(p.getId());
-						}
-					}
-				}
-			}
-		}
-		return ids;
 	}
 
 	private int procForCoreAtTick(int core, int tick) {
-		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
-			if (tick < 0 || tick >= multiCoreRows.size()) {
-				return -1;
-			}
-			int[] slots = multiCoreRows.get(tick);
-			return (core >= 0 && core < slots.length) ? slots[core] : -1;
-		}
-		return (core == 0 && tick >= 0 && tick < timeline.length) ? timeline[tick] : -1;
+		return GanttTimelineModel.procForCoreAtTick(core, tick, configuredCores, timeline, multiCoreRows);
 	}
 
 	private int coreForRowAtTick(int row, int tick) {
-		if (tick < 0 || tick >= multiCoreRows.size()) {
-			return -1;
-		}
-		int[] slots = multiCoreRows.get(tick);
-		for (int c = 0; c < slots.length; c++) {
-			if (slots[c] == row) {
-				return c;
-			}
-		}
-		return -1;
+		return GanttTimelineModel.coreForRowAtTick(row, tick, multiCoreRows);
 	}
 
 	private Color adjustHighlightColor(Color base, String procName) {
@@ -1317,34 +965,6 @@ public class RunningGraphPane extends BorderPane {
 			return base;
 		}
 		return new Color(base.getRed(), base.getGreen(), base.getBlue(), 0.25);
-	}
-
-	private void drawExecutionBlock(GraphicsContext gc, int row, int totalRows, int start, int end,
-			int firstTick, int lastTick, double scrollX, double scrollY, double contentTop, double plotBottom,
-			Color barColor, String label) {
-		if (end < firstTick || start > lastTick) {
-			return;
-		}
-		double y = contentTop + (totalRows - 1 - row) * rowHeight - scrollY + 3;
-		double h = Math.max(8, rowHeight - 6);
-		if (y + h < TOP_MARGIN || y > plotBottom) {
-			return;
-		}
-		double x = leftMargin + start * tickWidth - scrollX + 1;
-		double w = (end - start) * tickWidth - 2;
-
-		gc.setFill(barColor);
-		gc.fillRoundRect(x, y, Math.max(4, w), h, 6, 6);
-		gc.setStroke(barColor.darker());
-		gc.setLineWidth(1);
-		gc.strokeRoundRect(x, y, Math.max(4, w), h, 6, 6);
-
-		if (optBlockLabels.isSelected() && label != null && w >= 22 && h >= 14) {
-			gc.setFill(Color.WHITE);
-			gc.setFont(Font.font("SansSerif", FontWeight.BOLD, 10));
-			int maxChars = Math.max(2, (int) ((w - 8) / 6.2));
-			gc.fillText(truncate(label, maxChars), x + 4, y + h * 0.72);
-		}
 	}
 
 	private void updateScrollBarRanges(double plotW, double contentW, double plotH, double contentH) {
@@ -1409,21 +1029,23 @@ public class RunningGraphPane extends BorderPane {
 				hoverTooltip.hide();
 				return;
 			}
-			int rows = processNames.size();
-			int visualRow = (int) Math.floor((my - lastContentTop + scrollY) / rowHeight);
-			int procRow = rows - 1 - visualRow;
+			int procRow = GanttTimelineModel.processRowFromY(
+					my, lastContentTop, scrollY, rowHeight, processNames.size());
 			if (procRow < 0 || procRow >= processModels.size()) {
 				hoverTooltip.hide();
 				return;
 			}
-			showOrMoveHoverTooltip(buildProcessSummaryTooltip(processModels.get(procRow)), screenX, screenY);
+			SimulatedProcess proc = processModels.get(procRow);
+			int traceLen = maxExecutedTicks();
+			showOrMoveHoverTooltip(
+					GanttTooltipFormatter.buildProcessSummaryTooltip(
+							proc, executedTicksForProcess(proc, traceLen), statsByProcessId.get(proc.getId())),
+					screenX, screenY);
 			return;
 		}
 
-		int tick = (int) ((mx - leftMargin + scrollX) / tickWidth);
-		int totalTicks = (configuredCores > 1 && !multiCoreRows.isEmpty())
-				? multiCoreRows.size()
-				: timeline.length;
+		int tick = GanttTimelineModel.pixelXToTick(mx, leftMargin, scrollX, tickWidth);
+		int totalTicks = maxExecutedTicks();
 		if (tick < 0 || tick >= totalTicks) {
 			hoverTooltip.hide();
 			return;
@@ -1432,15 +1054,18 @@ public class RunningGraphPane extends BorderPane {
 		State st = (tick < stateTimeline.size()) ? stateTimeline.get(tick) : null;
 		if (isCoreLanesMode()) {
 			int coreCount = Math.max(1, configuredCores);
-			int visualRow = (int) Math.floor((my - lastContentTop + scrollY) / rowHeight);
-			if (visualRow < 0 || visualRow >= coreCount) {
+			int visualRow = GanttTimelineModel.coreRowFromY(my, lastContentTop, scrollY, rowHeight, coreCount);
+			if (visualRow < 0) {
 				hoverTooltip.hide();
 				return;
 			}
 			int procRow = procForCoreAtTick(visualRow, tick);
 			if (procRow >= 0 && procRow < processModels.size()) {
-				showOrMoveHoverTooltip(buildTickProcessTooltip(
-						processModels.get(procRow), tick, "Core " + visualRow + " (" + Language.getExecutingState() + ")", st),
+				SimulatedProcess proc = processModels.get(procRow);
+				showOrMoveHoverTooltip(GanttTooltipFormatter.buildTickProcessTooltip(
+						proc, tick, executedTicksForProcess(proc, tick + 1),
+						"Core " + visualRow + " (" + Language.getExecutingState() + ")",
+						st, statsByProcessId.get(proc.getId())),
 						screenX, screenY);
 			} else {
 				String reason = (st != null && !st.getDecisionReason().isBlank()) ? "\n" + st.getDecisionReason() : "";
@@ -1450,9 +1075,8 @@ public class RunningGraphPane extends BorderPane {
 			return;
 		}
 
-		int rows = processNames.size();
-		int visualRow = (int) Math.floor((my - lastContentTop + scrollY) / rowHeight);
-		int procRow = rows - 1 - visualRow;
+		int procRow = GanttTimelineModel.processRowFromY(
+				my, lastContentTop, scrollY, rowHeight, processNames.size());
 		if (procRow < 0 || procRow >= processModels.size()) {
 			hoverTooltip.hide();
 			return;
@@ -1463,45 +1087,17 @@ public class RunningGraphPane extends BorderPane {
 			int core = coreForRowAtTick(procRow, tick);
 			stateText = (core >= 0)
 					? "Core " + core + " (" + Language.getExecutingState() + ")"
-					: describeNonRunningState(proc, st);
+					: GanttTooltipFormatter.describeNonRunningState(proc, st);
 		} else {
 			int runningRow = timeline[tick];
 			stateText = (runningRow == procRow)
 					? Language.getExecutingState()
-					: describeNonRunningState(proc, st);
+					: GanttTooltipFormatter.describeNonRunningState(proc, st);
 		}
-		showOrMoveHoverTooltip(buildTickProcessTooltip(proc, tick, stateText, st), screenX, screenY);
-	}
-
-	private String describeNonRunningState(SimulatedProcess proc, State st) {
-		if (st != null) {
-			if (st.getBlockedQueues() != null) {
-				for (ResourceAttribution ra : st.getBlockedQueues()) {
-					if (ra != null && ra.getResource() != null && ra.getProcessList() != null) {
-						for (SimulatedProcess p : ra.getProcessList()) {
-							if (p != null && Objects.equals(p.getId(), proc.getId())) {
-								return Language.getBlockedState() + " on " + ra.getResource().getName();
-							}
-						}
-					}
-				}
-			}
-			if (st.getReady() != null) {
-				for (SimulatedProcess p : st.getReady()) {
-					if (p != null && Objects.equals(p.getId(), proc.getId())) {
-						return Language.getReadyState();
-					}
-				}
-			}
-			if (st.getTerminated() != null) {
-				for (SimulatedProcess p : st.getTerminated()) {
-					if (p != null && Objects.equals(p.getId(), proc.getId())) {
-						return Language.getTerminatedState();
-					}
-				}
-			}
-		}
-		return Language.getToActivateState();
+		showOrMoveHoverTooltip(GanttTooltipFormatter.buildTickProcessTooltip(
+				proc, tick, executedTicksForProcess(proc, tick + 1),
+				stateText, st, statsByProcessId.get(proc.getId())),
+				screenX, screenY);
 	}
 
 	private int executedTicksForProcess(SimulatedProcess proc, int upToTickExclusive) {
@@ -1509,107 +1105,7 @@ public class RunningGraphPane extends BorderPane {
 		if (row == null) {
 			return 0;
 		}
-		int r = row.intValue();
-		int count = 0;
-		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
-			int limit = Math.min(upToTickExclusive, multiCoreRows.size());
-			for (int t = 0; t < limit; t++) {
-				if (coreForRowAtTick(r, t) >= 0) {
-					count++;
-				}
-			}
-		} else {
-			int limit = Math.min(upToTickExclusive, timeline.length);
-			for (int t = 0; t < limit; t++) {
-				if (timeline[t] == r) {
-					count++;
-				}
-			}
-		}
-		return count;
-	}
-
-	private String buildTickProcessTooltip(SimulatedProcess proc, int tick, String stateDesc, State st) {
-		StringBuilder sb = new StringBuilder();
-		sb.append(proc.getName()).append("  \u2022  ").append(Language.getTickWord()).append(' ').append(tick)
-				.append("  \u2022  ").append(stateDesc);
-		int done = executedTicksForProcess(proc, tick + 1);
-		int total = Math.max(0, proc.getExecutionTime());
-		int rem = Math.max(0, total - done);
-		sb.append("\n").append(Language.getActivationTime()).append(": ").append(proc.getActivationTime())
-				.append("  |  ").append(Language.getExecutionTime()).append(": ").append(done).append('/').append(total)
-				.append(" (").append(rem).append(" rem)");
-		int basePrio = proc.getInitialPriority();
-		Integer activePrio = (st != null) ? st.getActivePriorities().get(proc.getId()) : null;
-		sb.append("\nClass: ").append(proc.getSchedulingClass().getDisplayName())
-				.append("  |  Priority: ");
-		if (activePrio != null && activePrio.intValue() != basePrio) {
-			sb.append(basePrio).append(" \u2192 ").append(activePrio).append(" \u2191");
-		} else {
-			sb.append(basePrio);
-		}
-		if (proc.hasExplicitDeadline()) {
-			sb.append("  |  Deadline: t=").append(proc.getEffectiveAbsoluteDeadline());
-		}
-		if (st != null && !st.getDecisionReason().isBlank()) {
-			sb.append("\n").append(st.getDecisionReason());
-		}
-		appendStatsLines(sb, proc);
-		return sb.toString();
-	}
-
-	private String buildProcessSummaryTooltip(SimulatedProcess proc) {
-		StringBuilder sb = new StringBuilder();
-		sb.append(proc.getName()).append("  (").append(proc.getSchedulingClass().getDisplayName()).append(')');
-		int traceLen = (configuredCores > 1 && !multiCoreRows.isEmpty()) ? multiCoreRows.size() : timeline.length;
-		int done = executedTicksForProcess(proc, traceLen);
-		int total = Math.max(0, proc.getExecutionTime());
-		int rem = Math.max(0, total - done);
-		sb.append("\n").append(Language.getActivationTime()).append(": ").append(proc.getActivationTime())
-				.append("  |  ").append(Language.getExecutionTime()).append(": ").append(done).append('/').append(total)
-				.append(" (").append(rem).append(" rem)")
-				.append("  |  ").append(Language.getBasePriority()).append(": ").append(proc.getInitialPriority());
-		if (proc.hasExplicitDeadline()) {
-			sb.append("  |  Deadline: t=").append(proc.getEffectiveAbsoluteDeadline());
-		}
-		appendStatsLines(sb, proc);
-		return sb.toString();
-	}
-
-	private void appendStatsLines(StringBuilder sb, SimulatedProcess proc) {
-		ProcessStatistics ps = statsByProcessId.get(proc.getId());
-		if (ps == null) {
-			return;
-		}
-		String resp = ps.getResponseTime() >= 0 ? ps.getResponseTime() + "t" : "--";
-		String turn = ps.getTurnAround() >= 0
-				? ps.getTurnAround() + "t (" + FMT.format(ps.getNormalizedTurnAround()) + "x)"
-				: "--";
-		sb.append("\nResp: ").append(resp)
-				.append("  |  Wait: ").append(ps.getWaitingTime()).append("t (R:")
-				.append(ps.getReadyWaitTime()).append(" B:").append(ps.getBlockedWaitTime()).append(')')
-				.append("  |  Turn: ").append(turn);
-		sb.append("\nCPU: ").append(ps.getCPUUsage()).append("t (")
-				.append(FMT.format(ps.getCPUUsagePercent())).append("%)")
-				.append("  |  Preemptions: ").append(ps.getPreemptions());
-		if (ps.getMigrations() > 0) {
-			sb.append("  |  Migrations: ").append(ps.getMigrations());
-		}
-		if (ps.isDeadlineConfigured()) {
-			if (ps.getCompletionTick() >= 0) {
-				int lat = ps.getDeadlineLateness();
-				sb.append("  |  DL: ").append(ps.isDeadlineMet() ? Language.getDeadlineMet() : Language.getDeadlineMissed())
-						.append(" (").append(lat <= 0 ? "" : "+").append(lat).append("t)");
-			} else {
-				sb.append("  |  DL: t=").append(ps.getAbsoluteDeadline());
-			}
-		}
-	}
-
-	private static String truncate(String s, int max) {
-		if (s == null || s.length() <= max) {
-			return s == null ? "" : s;
-		}
-		return s.substring(0, max - 2) + "..";
+		return GanttTimelineModel.executedTicksForRow(
+				row.intValue(), upToTickExclusive, configuredCores, timeline, multiCoreRows);
 	}
 }
