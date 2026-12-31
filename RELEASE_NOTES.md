@@ -4,6 +4,15 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.29] - 2026-12-31
+
+### Added
+
+- **Loaded Configuration Path in Main Window Title (`RainbowFXApp`, `SimulationEventMatcher`)**:
+  - Updated the main window title bar to display the active YAML file path alongside the Rainbow title using `~` home-directory abbreviation (e.g., `Rainbow 4.19.29 · ~/local_software/rainbow/examples/scheduler-fifo.yaml`), or the scenario title for unsaved generated workloads.
+
+---
+
 ## [4.19.28] - 2026-12-31
 
 ### Fixed & Improved

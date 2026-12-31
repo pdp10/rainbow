@@ -15,8 +15,10 @@
 package org.rainbow.fx;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -161,5 +163,47 @@ public final class SimulationEventMatcher {
 			sb.append("\n\nCurrent tick: ").append(lastDecisionReason);
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * Formats the main application window title displaying the application name alongside
+	 * the loaded configuration file path (abbreviating the user's home prefix to {@code ~}),
+	 * or a fallback scenario title when the active configuration has not been saved to disk.
+	 *
+	 * @param appName       application name (e.g., {@code "Rainbow 4.19.29"})
+	 * @param loadedFile    loaded or saved YAML file (may be {@code null})
+	 * @param fallbackTitle scenario title when no file path is associated (may be {@code null})
+	 * @param userHome      current user's home directory path (may be {@code null})
+	 * @return formatted window title string
+	 */
+	public static String formatWindowTitle(
+			String appName, File loadedFile, String fallbackTitle, String userHome) {
+		String base = (appName != null && !appName.isBlank())
+				? appName.trim()
+				: RainbowConfig.DEFAULT_APPLICATION_NAME;
+		if (loadedFile != null) {
+			String abs = loadedFile.toPath().toAbsolutePath().normalize().toString();
+			String display = abbreviateHome(abs, userHome);
+			return base + " \u00B7 " + display;
+		}
+		if (fallbackTitle != null && !fallbackTitle.isBlank()) {
+			return base + " \u00B7 " + fallbackTitle.trim();
+		}
+		return base;
+	}
+
+	private static String abbreviateHome(String absolutePath, String userHome) {
+		if (absolutePath == null || userHome == null || userHome.isBlank()) {
+			return absolutePath;
+		}
+		String home = Path.of(userHome).toAbsolutePath().normalize().toString();
+		if (absolutePath.equals(home)) {
+			return "~";
+		}
+		String prefix = home.endsWith(File.separator) ? home : home + File.separator;
+		if (absolutePath.startsWith(prefix)) {
+			return "~" + File.separator + absolutePath.substring(prefix.length());
+		}
+		return absolutePath;
 	}
 }

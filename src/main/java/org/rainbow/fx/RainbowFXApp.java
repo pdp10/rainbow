@@ -179,6 +179,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private QuickPolicyBar quickPolicyBar;
 
 	private Configuration configuration;
+	private File loadedConfigFile;
 	private Simulation simulation;
 	private List<State> latestStateSlice = Collections.emptyList();
 	private boolean configurationSaved = false;
@@ -535,6 +536,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			Configuration cfg = fileService.loadYaml(file);
+			loadedConfigFile = file;
 			recordRecentFile(file);
 			loadSimulation(cfg, true);
 			setStatus(Language.getOpenConfiguration() + ": " + file.getName(), "status-pill-neutral", Language.getStatusLoaded());
@@ -596,6 +598,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private void loadSimulationDataFile(File file) {
 		try {
 			SimulationTrace trace = SimulationYamlImporter.loadYaml(file);
+			loadedConfigFile = file;
 			recordRecentFile(file);
 			loadSimulationTrace(trace, true);
 			setStatus(Language.getLoadYamlOutput() + ": " + file.getName(),
@@ -672,6 +675,17 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return btn;
 	}
 
+	private void updateWindowTitle() {
+		if (primaryStage == null) {
+			return;
+		}
+		primaryStage.setTitle(SimulationEventMatcher.formatWindowTitle(
+				RainbowConfig.getApplicationName(),
+				loadedConfigFile,
+				configuration != null ? configuration.getTitle() : null,
+				System.getProperty("user.home")));
+	}
+
 	private void updatePolicyTooltip() {
 		if (quickPolicyBar != null) {
 			quickPolicyBar.updateTooltip(configuration, lastDecisionReason);
@@ -713,7 +727,10 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			return;
 		}
 		Optional<Configuration> result = ConfigurationDialog.edit(primaryStage, null);
-		result.ifPresent(cfg -> loadSimulation(cfg, false));
+		result.ifPresent(cfg -> {
+			loadedConfigFile = null;
+			loadSimulation(cfg, false);
+		});
 	}
 
 	private void modifyConfiguration() {
@@ -729,6 +746,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			return;
 		}
 		WorkloadGeneratorDialog.open(primaryStage).ifPresent(cfg -> {
+			loadedConfigFile = null;
 			loadSimulation(cfg, false);
 			setStatus("Generated: " + cfg.getTitle(), "status-pill-neutral", Language.getStatusLoaded());
 		});
@@ -736,6 +754,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void openGuidedLabs() {
 		GuidedLabsDialog labs = new GuidedLabsDialog(primaryStage, cfg -> {
+			loadedConfigFile = null;
 			loadSimulation(cfg, true);
 			simEnd();
 			setStatus("Lab loaded: " + cfg.getTitle(), "status-pill-ok", Language.getStatusCompleted());
@@ -756,6 +775,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			Configuration loaded = fileService.loadYaml(chosen);
+			loadedConfigFile = chosen;
 			RainbowConfig.rememberUserDirectory(chosen);
 			recordRecentFile(chosen);
 			loadSimulation(loaded, true);
@@ -782,9 +802,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			fileService.saveYaml(configuration, chosen);
+			loadedConfigFile = chosen;
 			RainbowConfig.rememberUserDirectory(chosen);
 			recordRecentFile(chosen);
 			configurationSaved = true;
+			updateWindowTitle();
 			setStatus(Language.getSave() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusSaved());
 			return true;
 		} catch (IOException ex) {
@@ -892,6 +914,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		this.configuration = cfg;
 		this.simulation = sim;
 		this.configurationSaved = saved;
+		updateWindowTitle();
 		clearHighlightedProcess();
 		initViewsForConfiguration(sim.getEffectiveConfiguration());
 		// Auto-hide Resource assignment view on pure CPU scenarios so Gantt gets full width;
@@ -1359,12 +1382,14 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				try {
 					if (SimulationYamlImporter.isSimulationOutputYaml(dropped)) {
 						SimulationTrace trace = SimulationYamlImporter.loadYaml(dropped);
+						loadedConfigFile = dropped;
 						recordRecentFile(dropped);
 						loadSimulationTrace(trace, true);
 						setStatus(Language.getLoadYamlOutput() + ": " + dropped.getName(),
 								"status-pill-neutral", Language.getStatusLoaded());
 					} else {
 						Configuration loaded = fileService.loadYaml(dropped);
+						loadedConfigFile = dropped;
 						recordRecentFile(dropped);
 						loadSimulation(loaded, true);
 						setStatus(Language.getOpenConfiguration() + ": " + dropped.getName(),
