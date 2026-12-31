@@ -133,9 +133,11 @@ public class ResourcesGraphPane extends BorderPane {
 		Label legendAlloc = new Label();
 		I18n.bind(legendAlloc.textProperty(), () -> "\u25CF " + Language.getAttributedHeld());
 		legendAlloc.setStyle("-fx-text-fill: #2563eb; -fx-font-weight: bold; -fx-font-size: 11px;");
+		legendAlloc.setTooltip(I18n.tooltip(Language::getAttributedHeld));
 		Label legendRequest = new Label();
 		I18n.bind(legendRequest.textProperty(), () -> "\u25CF " + Language.getRequestBlocked());
 		legendRequest.setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold; -fx-font-size: 11px;");
+		legendRequest.setTooltip(I18n.tooltip(Language::getRequestBlocked));
 		I18n.bind(legendCycle.textProperty(), () -> "\u25CF " + Language.getDeadlock());
 		legendCycle.setStyle("-fx-text-fill: #dc2626; -fx-font-weight: bold; -fx-font-size: 11px;");
 		legendCycle.setVisible(false);
@@ -157,9 +159,12 @@ public class ResourcesGraphPane extends BorderPane {
 		btnModeCards.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-background-radius: 5 0 0 5; -fx-border-radius: 5 0 0 5;");
 		btnModeGraph.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-background-radius: 0; -fx-border-radius: 0;");
 		btnModeProfiler.setStyle("-fx-padding: 2 8 2 8; -fx-font-size: 11px; -fx-background-radius: 0 5 5 0; -fx-border-radius: 0 5 5 0;");
+		btnModeCards.setMinWidth(Region.USE_PREF_SIZE);
+		btnModeGraph.setMinWidth(Region.USE_PREF_SIZE);
+		btnModeProfiler.setMinWidth(Region.USE_PREF_SIZE);
 		btnModeCards.setTooltip(I18n.tooltip("Lock Contention Cards view (holders & ordered wait queues)"));
 		btnModeGraph.setTooltip(I18n.tooltip("Adaptive Resource Allocation Graph diagram"));
-		btnModeProfiler.setTooltip(I18n.tooltip("Lockstat-style Top-K Contention Profiler & on-demand hotspot/deadlock subgraph (auto-enabled for >50 resources)"));
+		btnModeProfiler.setTooltip(I18n.tooltip("Lockstat-style Top-K Contention Profiler & on-demand hotspot/deadlock subgraph (auto-enable threshold configurable in Preferences)"));
 		modeGroup.selectedToggleProperty().addListener((obs, oldT, newT) -> {
 			if (newT == null) {
 				if (oldT != null) {
@@ -179,6 +184,7 @@ public class ResourcesGraphPane extends BorderPane {
 		});
 		HBox modeToggleBox = new HBox(0, btnModeCards, btnModeGraph, btnModeProfiler);
 		modeToggleBox.setAlignment(Pos.CENTER_RIGHT);
+		modeToggleBox.setMinWidth(Region.USE_PREF_SIZE);
 
 		setupProfilerPane();
 
@@ -205,6 +211,7 @@ public class ResourcesGraphPane extends BorderPane {
 
 		MenuButton optsBtn = new MenuButton("", FxIcons.vector("gear", 14));
 		optsBtn.setFocusTraversable(false);
+		optsBtn.setMinWidth(Region.USE_PREF_SIZE);
 		optsBtn.setTooltip(I18n.tooltip("Resource graph options"));
 		optsBtn.getItems().addAll(
 				optHideUninvolved, optPriorityBadges, optAccessModes, optResourceMeta,

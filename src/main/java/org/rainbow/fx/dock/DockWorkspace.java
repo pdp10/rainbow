@@ -42,8 +42,8 @@ import org.rainbow.fx.util.I18n;
  */
 public final class DockWorkspace extends BorderPane {
 
-	private static final String LAYOUT_SCHEMA_VERSION = "3";
-	private static final double DEFAULT_TOP_DIVIDER = 0.66;
+	private static final String LAYOUT_SCHEMA_VERSION = "4";
+	private static final double DEFAULT_TOP_DIVIDER = 0.60;
 	private static final double DEFAULT_MAIN_DIVIDER = 0.54;
 
 	private final DockZone topLeft;
@@ -495,7 +495,7 @@ public final class DockWorkspace extends BorderPane {
 			view.setMaximized(false);
 			target.addView(view);
 		}
-		topSplit.setDividerPositions(0.55);
+		topSplit.setDividerPositions(DEFAULT_TOP_DIVIDER);
 		bottomSplit.setDividerPositions(0.45);
 		mainSplit.setDividerPositions(0.50);
 		refreshLayout();
@@ -551,6 +551,17 @@ public final class DockWorkspace extends BorderPane {
 	}
 
 	/**
+	 * Returns the current horizontal divider ratio between the top-left and top-right quadrants
+	 * (for example Execution Timeline vs. Resource Assignment), or {@code 1.0} if collapsed.
+	 *
+	 * @return top split divider position in {@code (0.0, 1.0]}
+	 */
+	public double getTopDividerPosition() {
+		double[] positions = topSplit.getDividerPositions();
+		return positions.length > 0 ? positions[0] : 1.0;
+	}
+
+	/**
 	 * Persists view quadrant assignments, open/minimized flags, and split divider
 	 * positions to a properties file.
 	 *
@@ -587,7 +598,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(parent);
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 4.19.32 Workspace Layout");
+			props.store(out, "Rainbow 4.19.33 Workspace Layout");
 		}
 	}
 

@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.33] - 2026-12-31
+
+### Improved & Updated
+
+- **60:40 Default Execution Timeline / Resource Assignment Split Ratio (`DockWorkspace`)**:
+  - Updated `DEFAULT_TOP_DIVIDER` (and the 4-Quadrant layout preset's top split) to `0.60` (60:40 between Execution Timeline and Resource Assignment) and bumped `LAYOUT_SCHEMA_VERSION` to `"4"` so existing workspaces migrate cleanly to the balanced split ratio.
+- **Documentation, UML Diagrams & Live README Screenshot Refresh**:
+  - Updated `README.md`, `doc/user_manual/user_manual.md`, `doc/developer_manual/developer_manual.md`, and all UML class/architecture diagrams (`doc/uml_class_diagrams/`) to document every feature added across `v4.19.20`–`v4.19.33` (CSV export, statistical workload generator, Heatmap zoom & drill-down, Lock Contention Profiler & deadlock subgraphs, unified `~/.local/rainbow/config.yaml` & Preferences UI, configurable auto-thresholds, synchronized Gantt Diff scrolling, `(?)` configuration description button, status bar truncation + tooltip, and 60:40 layout).
+  - Regenerated `doc/screenshots/rainbow_gui_execution.png` at 2× HiDPI from the live `4.19.33` workspace.
+
+---
+
 ## [4.19.32] - 2026-12-31
 
 ### Added & Fixed

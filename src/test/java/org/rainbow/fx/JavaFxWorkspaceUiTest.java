@@ -164,8 +164,10 @@ class JavaFxWorkspaceUiTest {
 				assertTrue(restored.isViewOpen("running"));
 				assertTrue(restored.isViewOpen("rag"));
 				assertFalse(restored.isViewOpen("log"));
+				assertEquals(0.60, restored.getTopDividerPosition(), 0.01);
 				restored.applyFourQuadrantLayout("log");
 				assertTrue(restored.isViewOpen("log"));
+				assertEquals(0.60, restored.getTopDividerPosition(), 0.01);
 				restored.applyMaximumLayout();
 
 				assertFalse(restored.loadLayout(null));
