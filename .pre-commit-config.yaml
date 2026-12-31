@@ -12,6 +12,12 @@ repos:
         args: [--fix=lf]
         exclude: \.(bat|cmd)$
 
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+        name: Secret detection (gitleaks)
+
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.11.2
     hooks:
@@ -21,6 +27,34 @@ repos:
       - id: ruff-format
         name: Python formatting (Ruff)
         args: [--config, python/pyproject.toml]
+
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.14.1
+    hooks:
+      - id: mypy
+        name: Python static type checking (mypy)
+        args: [--config-file=python/pyproject.toml, python, scripts]
+        files: ^(python|scripts)/.*\.py$
+        pass_filenames: false
+
+  - repo: https://github.com/koalaman/shellcheck-precommit
+    rev: v0.12.0
+    hooks:
+      - id: shellcheck
+        name: Shell script linting (ShellCheck)
+        exclude: ^mvnw$
+
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: GitHub Actions workflow linting (actionlint)
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.25.0
+    hooks:
+      - id: markdownlint-cli2
+        name: Markdown linting (markdownlint-cli2)
 
   - repo: local
     hooks:
@@ -38,6 +72,14 @@ repos:
         files: ^(src/.*\.java|pom\.xml|config/(checkstyle|pmd-ruleset)\.xml)$
         pass_filenames: false
 
+      - id: rainbow-java-spotbugs
+        name: Java bytecode bug analysis (SpotBugs)
+        entry: ./mvnw -B -q test-compile spotbugs:check
+        language: system
+        files: ^(src/main/java/.*\.java|pom\.xml|config/spotbugs-exclude\.xml)$
+        pass_filenames: false
+        stages: [pre-push]
+
       - id: rainbow-java-imports
         name: Check unused Java imports
         entry: python3 scripts/verify_repo.py --java-imports
@@ -46,10 +88,10 @@ repos:
         pass_filenames: false
 
       - id: rainbow-java-hygiene
-        name: Check Java DAG, DIP & hygiene rules
+        name: Check Java GPLv3 headers, DAG, DIP & hygiene rules
         entry: python3 scripts/verify_repo.py --java-hygiene
         language: system
-        files: ^src/main/java/.*\.java$
+        files: ^src/.*\.java$
         pass_filenames: false
 
       - id: rainbow-python-checks

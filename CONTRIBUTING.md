@@ -1,6 +1,6 @@
 # Contributing to Rainbow
 
-Thank you for contributing to Rainbow 4.19.9.
+Thank you for contributing to Rainbow 4.19.10.
 
 ## Development Prerequisites
 
@@ -10,11 +10,12 @@ Thank you for contributing to Rainbow 4.19.9.
 
 ## Pre-Commit Hooks & Local Verification Checklist
 
-Install pre-commit hooks so formatting (Spotless, Ruff, `.editorconfig`), Java static analysis (Checkstyle, PMD, unused imports, DAG & DIP rules), Python 3.13+ checks, and YAML schema/i18n parity run automatically on every commit (matching `.github/workflows/ci.yml`):
+Install pre-commit hooks so formatting (Spotless, Ruff, markdownlint, `.editorconfig`), Java static & bytecode analysis (Checkstyle, PMD, SpotBugs on pre-push, unused imports, GPLv3 headers, DAG & DIP rules), Python 3.13+ type checking (mypy), shell & workflow linting (ShellCheck, actionlint), secret scanning (gitleaks), and YAML schema/i18n parity run automatically (matching `.github/workflows/ci.yml`):
 
 ```bash
 # Option A: standard pre-commit framework (https://pre-commit.com)
 pre-commit install
+pre-commit install --hook-type pre-push
 
 # Option B: lightweight built-in Git hook (uses Python 3.13+ and bundled ./mvnw)
 git config core.hooksPath .githooks
@@ -29,16 +30,16 @@ Before opening a pull request against `main`, ensure all checks pass:
 # 2. Run consolidated hygiene, formatting, unused-import, DAG, DIP, schema & i18n checks
 python3 scripts/verify_repo.py --all
 
-# 3. Compile, run JUnit 6 unit tests, Spotless, Checkstyle, PMD, package fat JAR & JaCoCo report
+# 3. Compile, run JUnit 6 unit tests, Spotless, Checkstyle, PMD, SpotBugs, package fat JAR & JaCoCo report
 ./mvnw -B verify
 
-# 3. Verify strict Javadoc generation (-Xdoclint:all)
+# 4. Verify strict Javadoc generation (-Xdoclint:all)
 ./mvnw -B javadoc:javadoc
 
-# 4. Run Python 3.13+ SDK tests (optional)
+# 5. Run Python 3.13+ SDK tests (optional)
 python3 -W error -m unittest discover -s python/tests -v
 
-# 5. Launch the JavaFX UI locally
+# 6. Launch the JavaFX UI locally
 ./rainbow.sh
 ```
 

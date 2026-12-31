@@ -288,8 +288,9 @@ public final class UiSettings {
 		if (path == null) {
 			throw new IllegalArgumentException("path must not be null");
 		}
-		if (path.getParent() != null) {
-			Files.createDirectories(path.getParent());
+		Path parent = path.getParent();
+		if (parent != null) {
+			Files.createDirectories(parent);
 		}
 		Files.writeString(path, toJson(), StandardCharsets.UTF_8);
 	}

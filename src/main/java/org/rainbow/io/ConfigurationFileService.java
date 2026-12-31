@@ -1,3 +1,12 @@
+/*
+ * Rainbow - A simulator for process scheduling algorithms
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ */
 package org.rainbow.io;
 
 import java.io.File;
@@ -517,7 +526,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.19.9 Configuration\n");
+			output.write("# Rainbow 4.19.10 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}

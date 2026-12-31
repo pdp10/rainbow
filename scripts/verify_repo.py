@@ -13,6 +13,7 @@ import py_compile
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,7 +63,12 @@ def check_java_hygiene() -> list[str]:
         text = java_file.read_text(encoding="utf-8")
         code = _strip_java_non_code(text)
 
-        # 1. Acyclic 13-package DAG guards
+        # 1. GPLv3 license header enforcement across src/main/java
+        header_window = "\n".join(text.splitlines()[:25])
+        if "GNU General Public License" not in header_window:
+            errors.append(f"{rel}: missing GNU General Public License (GPLv3) header")
+
+        # 2. Acyclic 13-package DAG guards
         if "/org/rainbow/fx/" not in rel_str and re.search(r"^import\s+javafx\.", text, re.M):
             errors.append(f"{rel}: JavaFX import forbidden outside org.rainbow.fx.*")
         if "/org/rainbow/scheduler/" in rel_str:
@@ -96,19 +102,19 @@ def check_java_hygiene() -> list[str]:
                 if re.search(rf"^import\s+{re.escape(forbidden)}\b", text, re.M):
                     errors.append(f"{rel}: DAG violation (config must not import {forbidden})")
 
-        # 2. Locale-safe case conversions
+        # 3. Locale-safe case conversions
         for match in re.finditer(r"\.to(?:Lower|Upper)Case\(\s*\)", code):
             line_no = code[: match.start()].count("\n") + 1
             errors.append(f"{rel}:{line_no}: locale-sensitive {match.group(0)} (pass Locale.ROOT)")
 
-        # 3. No printStackTrace or stray System.out/err outside CLI entrypoints
+        # 4. No printStackTrace or stray System.out/err outside CLI entrypoints
         if re.search(r"\.printStackTrace\s*\(", code):
             errors.append(f"{rel}: avoid printStackTrace(); use System.Logger")
         if java_file.name not in ("RainbowCli.java", "Rainbow.java"):
             if re.search(r"\bSystem\.(?:out|err)\.", code):
                 errors.append(f"{rel}: avoid System.out/err in library/UI code; use System.Logger")
 
-        # 4. Dependency Inversion guard: scheduler kernels must not instanceof concrete policies
+        # 5. Dependency Inversion guard: scheduler kernels must not instanceof concrete policies
         if java_file.name in (
             "Scheduler.java",
             "RainbowScheduler.java",
@@ -127,6 +133,14 @@ def check_java_hygiene() -> list[str]:
                     errors.append(
                         f"{rel}:{line_no}: DIP violation — scheduler kernel must not instanceof '{target}'"
                     )
+
+    # 6. GPLv3 license header enforcement across src/test/java
+    test_root = REPO_ROOT / "src" / "test" / "java"
+    for java_file in sorted(test_root.rglob("*.java")):
+        rel = java_file.relative_to(REPO_ROOT)
+        header_window = "\n".join(java_file.read_text(encoding="utf-8").splitlines()[:25])
+        if "GNU General Public License" not in header_window:
+            errors.append(f"{rel}: missing GNU General Public License (GPLv3) header")
 
     return errors
 
@@ -189,8 +203,8 @@ def check_formatting() -> list[str]:
 def check_schemas() -> list[str]:
     """Validate YAML configurations, language bundles, examples, and Language.java key parity."""
     try:
-        import jsonschema  # type: ignore[import-not-found]
-        import yaml  # type: ignore[import-not-found]
+        import jsonschema
+        import yaml
     except ImportError as exc:
         return [
             f"Missing schema validation dependency ({exc}). "
@@ -199,14 +213,15 @@ def check_schemas() -> list[str]:
 
     errors: list[str] = []
 
-    def _load_json(rel: str) -> dict:
-        return json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))
+    def _load_json(rel: str) -> dict[str, Any]:
+        loaded: dict[str, Any] = json.loads((REPO_ROOT / rel).read_text(encoding="utf-8"))
+        return loaded
 
-    def _validate(rel: str, schema: dict) -> dict | None:
+    def _validate(rel: str, schema: dict[str, Any]) -> dict[str, Any] | None:
         try:
-            data = yaml.safe_load((REPO_ROOT / rel).read_text(encoding="utf-8"))
+            data: Any = yaml.safe_load((REPO_ROOT / rel).read_text(encoding="utf-8"))
             jsonschema.validate(data, schema)
-            return data
+            return data if isinstance(data, dict) else None
         except Exception as exc:
             errors.append(f"{rel}: schema validation failed: {exc}")
             return None

@@ -190,7 +190,7 @@ public final class RainbowCli {
 
 			out.println(runSingleSimulation(cfg, format, includeTimeline, includeDiagnostics));
 			return 0;
-		} catch (Exception ex) {
+		} catch (IOException | RuntimeException ex) {
 			err.println("Rainbow CLI error: " + ex.getMessage());
 			return 1;
 		}
@@ -261,7 +261,8 @@ public final class RainbowCli {
 		if (pythonPolicyPath != null && !pythonPolicyPath.isBlank()) {
 			Path scriptPath = Path.of(pythonPolicyPath);
 			String src = Files.readString(scriptPath, StandardCharsets.UTF_8);
-			copy.setPythonPolicy(scriptPath.getFileName().toString(), src);
+			Path fileName = scriptPath.getFileName();
+			copy.setPythonPolicy(fileName != null ? fileName.toString() : pythonPolicyPath, src);
 			if (schedOverride == null || schedOverride.isBlank()) {
 				copy.setSchedulingPolicy(SchedulingPolicyType.CUSTOM_PYTHON.getDisplayName());
 			}
@@ -339,7 +340,7 @@ public final class RainbowCli {
 						out.println(runSingleSimulation(cfg, "json", timeline, diagnostics));
 					}
 					out.flush();
-				} catch (Exception ex) {
+				} catch (IOException | RuntimeException ex) {
 					out.println("{\"ok\":false,\"error\":" + jsonString(ex.getMessage()) + "}");
 					out.flush();
 					err.println("Batch item failed: " + ex.getMessage());

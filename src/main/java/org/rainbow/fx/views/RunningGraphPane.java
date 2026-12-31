@@ -1,3 +1,12 @@
+/*
+ * Rainbow - A simulator for process scheduling algorithms
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ */
 package org.rainbow.fx.views;
 
 import java.io.File;
@@ -8,6 +17,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -117,8 +127,8 @@ public class RunningGraphPane extends BorderPane {
 	private double leftMargin = 100;
 	private double rowHeight = 28;
 	private double tickWidth = 26;
-	private final double topMargin = 12;
-	private final double bottomMargin = 24;
+	private static final double TOP_MARGIN = 12;
+	private static final double BOTTOM_MARGIN = 24;
 	private double lastContentTop = 12;
 	private double lastPlotBottom = 220;
 
@@ -272,7 +282,7 @@ public class RunningGraphPane extends BorderPane {
 		canvas.setOnMouseMoved(e -> updateHoverTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY()));
 		canvas.setOnMouseExited(e -> hoverTooltip.hide());
 		canvas.setOnMousePressed(e -> {
-			if (e.isPrimaryButtonDown() && e.getX() >= leftMargin && e.getY() >= topMargin
+			if (e.isPrimaryButtonDown() && e.getX() >= leftMargin && e.getY() >= TOP_MARGIN
 					&& e.getY() <= lastPlotBottom && maxExecutedTicks() > 0) {
 				dragPressX = e.getX();
 				dragAnchorTick = pixelXToTick(e.getX());
@@ -392,7 +402,7 @@ public class RunningGraphPane extends BorderPane {
 			}
 			return;
 		}
-		if (onTickClicked == null || totalDuration <= 0 || mx < leftMargin || my < topMargin || my > lastPlotBottom) {
+		if (onTickClicked == null || totalDuration <= 0 || mx < leftMargin || my < TOP_MARGIN || my > lastPlotBottom) {
 			return;
 		}
 		double scrollX = hScroll.isVisible() ? hScroll.getValue() : 0;
@@ -719,7 +729,7 @@ public class RunningGraphPane extends BorderPane {
 		int maxTicksVisible = Math.max(totalDuration, executedTicks);
 		int ticks = Math.max(12, maxTicksVisible + 2);
 		double plotW = Math.max(40, canvasW - leftMargin);
-		double plotH = Math.max(40, canvasH - topMargin - bottomMargin);
+		double plotH = Math.max(40, canvasH - TOP_MARGIN - BOTTOM_MARGIN);
 		double contentW = ticks * tickWidth + 32;
 		double contentH = rows * rowHeight;
 
@@ -752,8 +762,8 @@ public class RunningGraphPane extends BorderPane {
 
 		// Pin the X-axis cleanly near the bottom of the viewport and anchor lanes right above it
 		// so there is never an empty gap beneath the X-axis when there are few processes.
-		double plotBottom = topMargin + plotH;
-		double contentTop = (contentH < plotH) ? (plotBottom - contentH) : topMargin;
+		double plotBottom = TOP_MARGIN + plotH;
+		double contentTop = (contentH < plotH) ? (plotBottom - contentH) : TOP_MARGIN;
 		lastContentTop = contentTop;
 		lastPlotBottom = plotBottom;
 		double plotRight = Math.min(canvasW, leftMargin + plotW);
@@ -764,15 +774,15 @@ public class RunningGraphPane extends BorderPane {
 
 		gc.save();
 		gc.beginPath();
-		gc.rect(leftMargin, topMargin, Math.max(0, plotRight - leftMargin), plotH);
+		gc.rect(leftMargin, TOP_MARGIN, Math.max(0, plotRight - leftMargin), plotH);
 		gc.clip();
 
 		for (int r = 0; r < rows; r++) {
 			double y = contentTop + (rows - 1 - r) * rowHeight - scrollY;
-			if (y + rowHeight < topMargin || y > plotBottom) {
+			if (y + rowHeight < TOP_MARGIN || y > plotBottom) {
 				continue;
 			}
-			if (r % 2 == 1) {
+			if ((r & 1) != 0) {
 				gc.setFill(rowAlt);
 				gc.fillRect(leftMargin, y, plotRight - leftMargin, rowHeight);
 			}
@@ -788,7 +798,7 @@ public class RunningGraphPane extends BorderPane {
 				double x = leftMargin + t * tickWidth - scrollX;
 				gc.setStroke(gridColor);
 				gc.setLineWidth(t % 5 == 0 ? 1.2 : 0.7);
-				gc.strokeLine(x, topMargin, x, plotBottom);
+				gc.strokeLine(x, TOP_MARGIN, x, plotBottom);
 			}
 		}
 
@@ -822,7 +832,7 @@ public class RunningGraphPane extends BorderPane {
 			if (cursorX >= leftMargin && cursorX <= plotRight) {
 				gc.setStroke(darkMode ? Color.web("#38bdf8") : Color.web("#2563eb"));
 				gc.setLineWidth(1.6);
-				gc.strokeLine(cursorX, topMargin, cursorX, plotBottom);
+				gc.strokeLine(cursorX, TOP_MARGIN, cursorX, plotBottom);
 			}
 		}
 		gc.restore();
@@ -830,7 +840,7 @@ public class RunningGraphPane extends BorderPane {
 		// Draw tick axis labels close to the bottom of the view
 		gc.save();
 		gc.beginPath();
-		gc.rect(leftMargin - 8, plotBottom, Math.max(0, canvasW - leftMargin + 8), bottomMargin);
+		gc.rect(leftMargin - 8, plotBottom, Math.max(0, canvasW - leftMargin + 8), BOTTOM_MARGIN);
 		gc.clip();
 		gc.setFont(Font.font("SansSerif", 11));
 		gc.setFill(axisColor);
@@ -846,13 +856,13 @@ public class RunningGraphPane extends BorderPane {
 		// Draw pinned left axis labels
 		gc.save();
 		gc.beginPath();
-		gc.rect(0, topMargin, leftMargin, plotH);
+		gc.rect(0, TOP_MARGIN, leftMargin, plotH);
 		gc.clip();
 		gc.setFill(textColor);
 		gc.setFont(labelFont);
 		for (int r = 0; r < rows; r++) {
 			double y = contentTop + (rows - 1 - r) * rowHeight - scrollY;
-			if (y + rowHeight < topMargin || y > plotBottom) {
+			if (y + rowHeight < TOP_MARGIN || y > plotBottom) {
 				continue;
 			}
 			if (r < yLabels.size()) {
@@ -868,7 +878,7 @@ public class RunningGraphPane extends BorderPane {
 		// Axes
 		gc.setStroke(axisColor);
 		gc.setLineWidth(1.6);
-		gc.strokeLine(leftMargin, topMargin, leftMargin, plotBottom);
+		gc.strokeLine(leftMargin, TOP_MARGIN, leftMargin, plotBottom);
 		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
 	}
 
@@ -972,7 +982,7 @@ public class RunningGraphPane extends BorderPane {
 				}
 				double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + rowHeight * 0.28;
 				double h = Math.max(4, rowHeight * 0.44);
-				if (y + h < topMargin || y > plotBottom) {
+				if (y + h < TOP_MARGIN || y > plotBottom) {
 					continue;
 				}
 				gc.setFill(isBlocked ? blockedBand : readyBand);
@@ -1008,7 +1018,7 @@ public class RunningGraphPane extends BorderPane {
 					continue;
 				}
 				double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + 2;
-				if (y + 8 < topMargin || y > plotBottom) {
+				if (y + 8 < TOP_MARGIN || y > plotBottom) {
 					continue;
 				}
 				gc.setFill(markerColor);
@@ -1076,7 +1086,7 @@ public class RunningGraphPane extends BorderPane {
 						}
 						double y1 = contentTop + (rows - 1 - fromRow) * rowHeight - scrollY + rowHeight * 0.5;
 						double y2 = contentTop + (rows - 1 - toRow) * rowHeight - scrollY + rowHeight * 0.5;
-						if ((y1 < topMargin && y2 < topMargin) || (y1 > plotBottom && y2 > plotBottom)) {
+						if ((y1 < TOP_MARGIN && y2 < TOP_MARGIN) || (y1 > plotBottom && y2 > plotBottom)) {
 							continue;
 						}
 						boolean relevant = (highlightedProcessName == null)
@@ -1135,11 +1145,11 @@ public class RunningGraphPane extends BorderPane {
 			return;
 		}
 		gc.setFill(darkMode ? Color.rgb(53, 132, 228, 0.18) : Color.rgb(37, 99, 235, 0.14));
-		gc.fillRect(x1, topMargin, x2 - x1, plotBottom - topMargin);
+		gc.fillRect(x1, TOP_MARGIN, x2 - x1, plotBottom - TOP_MARGIN);
 		gc.setStroke(darkMode ? Color.web("#60a5fa") : Color.web("#2563eb"));
 		gc.setLineWidth(1.4);
-		gc.strokeLine(x1, topMargin, x1, plotBottom);
-		gc.strokeLine(x2, topMargin, x2, plotBottom);
+		gc.strokeLine(x1, TOP_MARGIN, x1, plotBottom);
+		gc.strokeLine(x2, TOP_MARGIN, x2, plotBottom);
 
 		// Compute live window metrics over [selectionStartTick .. selectionEndTick)
 		int span = selectionEndTick - selectionStartTick;
@@ -1171,7 +1181,7 @@ public class RunningGraphPane extends BorderPane {
 		double pillW = probe.getLayoutBounds().getWidth() + 14;
 		double pillH = 20;
 		double pillX = Math.max(leftMargin + 4, Math.min(plotRight - pillW - 4, (x1 + x2 - pillW) * 0.5));
-		double pillY = topMargin + 4;
+		double pillY = TOP_MARGIN + 4;
 
 		gc.setFill(darkMode ? Color.web("#1e3a5f", 0.94) : Color.web("#1d4ed8", 0.92));
 		gc.fillRoundRect(pillX, pillY, pillW, pillH, 6, 6);
@@ -1194,7 +1204,7 @@ public class RunningGraphPane extends BorderPane {
 			double x = leftMargin + deadlineTick * tickWidth - scrollX;
 			double y = contentTop + (rows - 1 - r) * rowHeight - scrollY + 2;
 			double h = Math.max(10, rowHeight - 4);
-			if (y + h < topMargin || y > plotBottom) {
+			if (y + h < TOP_MARGIN || y > plotBottom) {
 				continue;
 			}
 
@@ -1317,7 +1327,7 @@ public class RunningGraphPane extends BorderPane {
 		}
 		double y = contentTop + (totalRows - 1 - row) * rowHeight - scrollY + 3;
 		double h = Math.max(8, rowHeight - 6);
-		if (y + h < topMargin || y > plotBottom) {
+		if (y + h < TOP_MARGIN || y > plotBottom) {
 			return;
 		}
 		double x = leftMargin + start * tickWidth - scrollX + 1;
@@ -1469,7 +1479,7 @@ public class RunningGraphPane extends BorderPane {
 				for (ResourceAttribution ra : st.getBlockedQueues()) {
 					if (ra != null && ra.getResource() != null && ra.getProcessList() != null) {
 						for (SimulatedProcess p : ra.getProcessList()) {
-							if (p != null && p.getId() == proc.getId()) {
+							if (p != null && Objects.equals(p.getId(), proc.getId())) {
 								return Language.getBlockedState() + " on " + ra.getResource().getName();
 							}
 						}
@@ -1478,14 +1488,14 @@ public class RunningGraphPane extends BorderPane {
 			}
 			if (st.getReady() != null) {
 				for (SimulatedProcess p : st.getReady()) {
-					if (p != null && p.getId() == proc.getId()) {
+					if (p != null && Objects.equals(p.getId(), proc.getId())) {
 						return Language.getReadyState();
 					}
 				}
 			}
 			if (st.getTerminated() != null) {
 				for (SimulatedProcess p : st.getTerminated()) {
-					if (p != null && p.getId() == proc.getId()) {
+					if (p != null && Objects.equals(p.getId(), proc.getId())) {
 						return Language.getTerminatedState();
 					}
 				}

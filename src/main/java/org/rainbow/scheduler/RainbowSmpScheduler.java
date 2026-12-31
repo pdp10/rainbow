@@ -42,7 +42,6 @@ public class RainbowSmpScheduler extends Scheduler {
 	private final ConcurrencyProtocol protocol;
 	private final Map<PCB, Resource> blockedOn = new HashMap<>();
 	private final List<String> stepNotes = new ArrayList<>();
-	private int activeCore = -1;
 	private int lastVictimCore = -1;
 	private boolean icppViolated = false;
 	private boolean elevationActive = false;
@@ -56,16 +55,14 @@ public class RainbowSmpScheduler extends Scheduler {
 
 		@Override
 		public PCB getCurrentPcb() {
-			if (activeCore >= 0 && activeCore < coreCount) {
-				return cores[activeCore];
-			}
 			for (int c = 0; c < coreCount; c++) {
 				if (cores[c] == null) {
 					return null;
 				}
 			}
-			lastVictimCore = selectVictimCore();
-			return (lastVictimCore >= 0) ? cores[lastVictimCore] : null;
+			int victim = selectVictimCore();
+			lastVictimCore = victim;
+			return (victim >= 0 && victim < cores.length) ? cores[victim] : null;
 		}
 
 		@Override
@@ -80,7 +77,7 @@ public class RainbowSmpScheduler extends Scheduler {
 
 		@Override
 		public void preemptCurrentPcb() {
-			int idx = (activeCore >= 0) ? activeCore : lastVictimCore;
+			int idx = lastVictimCore;
 			if (idx >= 0 && idx < coreCount) {
 				cores[idx] = null;
 				coreSliceTicks[idx] = 0;
@@ -94,7 +91,7 @@ public class RainbowSmpScheduler extends Scheduler {
 
 		@Override
 		public boolean canPreemptCurrent(PCB candidate) {
-			int idx = (activeCore >= 0) ? activeCore : lastVictimCore;
+			int idx = lastVictimCore;
 			if (idx < 0 || idx >= coreCount || cores[idx] == null) {
 				return true;
 			}
@@ -275,7 +272,6 @@ public class RainbowSmpScheduler extends Scheduler {
 	}
 
 	private void dispatchAndAcquireResources() {
-		activeCore = -1;
 		// When migration penalty is active, prefer matching idle cores to a process's lastCore first.
 		if (migrationCost > 0 && schedulingPolicy.size() > 0) {
 			for (int c = 0; c < coreCount; c++) {

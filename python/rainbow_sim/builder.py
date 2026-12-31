@@ -13,7 +13,7 @@ type PathInput = str | os.PathLike[str]
 def _dump_yaml(doc: dict[str, Any]) -> str:
     """Serialize a Rainbow v2.0 configuration dict to clean block YAML (falls back to JSON if PyYAML absent)."""
     try:
-        import yaml  # type: ignore[import-not-found]
+        import yaml
 
         return (
             "# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json\n"

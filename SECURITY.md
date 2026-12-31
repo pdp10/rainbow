@@ -5,12 +5,13 @@
 | Version | Supported |
 | --- | --- |
 | `4.19.x` | Yes |
-| `< 4.19.9` | No (upgrade to `4.19.9`) |
+| `< 4.19.10` | No (upgrade to `4.19.10`) |
 
 ## Reporting a Vulnerability
 
-If you discover a security issue (for example, YAML parsing vulnerabilities, unsafe deserialization, or dependency CVEs), please **do not** disclose it in a public GitHub issue before maintainers can review it.
+If you discover a security issue (for example, YAML parsing vulnerabilities, unsafe deserialization, or dependency CVEs), please do not disclose it in a public GitHub issue before maintainers can review it.
 
 Instead:
-- Open a GitHub **Private Vulnerability Reporting** advisory at https://github.com/pdp10/rainbow/security/advisories/new, **or**
+
+- Open a GitHub Private Vulnerability Reporting advisory at [https://github.com/pdp10/rainbow/security/advisories/new](https://github.com/pdp10/rainbow/security/advisories/new), or
 - Contact the maintainer directly (`piero.dallepezze@gmail.com`) with reproduction steps and affected version details.

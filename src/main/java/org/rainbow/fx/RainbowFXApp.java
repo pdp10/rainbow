@@ -1,3 +1,12 @@
+/*
+ * Rainbow - A simulator for process scheduling algorithms
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ */
 package org.rainbow.fx;
 
 import java.io.File;
@@ -1558,7 +1567,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 			return;
 		}
 		for (Path p : recent) {
-			MenuItem item = new MenuItem(p.getFileName().toString());
+			Path fileName = p.getFileName();
+			MenuItem item = new MenuItem(fileName != null ? fileName.toString() : p.toString());
 			item.setOnAction(e -> loadExampleFile(p.toFile()));
 			recentMenu.getItems().add(item);
 		}

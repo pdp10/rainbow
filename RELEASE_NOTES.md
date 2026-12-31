@@ -4,12 +4,27 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.10] - 2026-12-31
+
+### Added
+
+- **Expanded pre-commit and CI quality gates**: Added SpotBugs (`spotbugs-maven-plugin:4.10.5.0`, `config/spotbugs-exclude.xml`) bound to Maven `verify` and pre-push, `gitleaks` secret detection, `mypy` static type checking (`[tool.mypy]` in `python/pyproject.toml`), `shellcheck`, `actionlint`, `markdownlint-cli2` (`.markdownlint.json`), and automated GPLv3 license header enforcement across all Java source and test files in `scripts/verify_repo.py`.
+
+### Fixed
+
+- **SpotBugs correctness and null-safety fixes**: Replaced boxed `Integer == Integer` reference comparisons with `Objects.equals` in `DiagnosticsAnalyzer` and `RunningGraphPane` (preventing broken ID matching above the `Integer` cache boundary of 127), removed dead `activeCore` state in `RainbowSmpScheduler`, replaced unsafe `Path.getParent()`/`Path.getFileName()` dereferences in `RainbowConfig`, `UiSettings`, `DockWorkspace`, `RainbowFXApp`, and `RainbowCli`, tightened CLI exception handlers to `IOException | RuntimeException`, and fixed `Resource` static ID allocation and `RunningGraphPane` odd-row parity check.
+- **Documentation & Markdown hygiene**: Added missing GPLv3 headers across 33 main and 8 test Java files and normalized Markdown heading/list spacing and link formatting across all documentation files.
+
+---
+
 ## [4.19.9] - 2026-12-31
 
 ### Added
+
 - **Java & Python static analysis and formatting in pre-commit and CI**: Added Spotless (`3.12.0`), Checkstyle (`3.6.0`, `config/checkstyle.xml`), and PMD (`3.28.0` / PMD 7.17, `config/pmd-ruleset.xml`) bound to Maven `verify` and wired into `.pre-commit-config.yaml`, `.githooks/pre-commit`, and `.github/workflows/ci.yml`, alongside Ruff (`python/pyproject.toml`) and `.editorconfig` formatting verification in `scripts/verify_repo.py`.
 
 ### Fixed
+
 - Resolved all static analysis findings reported by Checkstyle and PMD across the codebase (unused local variables in `SimulationYamlExporter` and `RainbowCli`, unused private fields in `ComparePoliciesDialog`, try-with-resources in `RainbowScheduler`/`RainbowSmpScheduler`, missing braces and enhanced `for` loops in `PCB`, and 75 missing `@Override` annotations).
 
 ---
@@ -17,6 +32,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.8] - 2026-12-30
 
 ### Changed
+
 - **Developer Manual architecture documentation**: Documented Rainbow's Open/Closed Principle and Dependency Inversion guarantees (polymorphic policy hooks, kernel blindness to concrete policy types, compile-time-safe registries vs. zero-recompilation Python extensibility, and the automated `scripts/verify_repo.py` DIP/DAG guard) in `doc/developer_manual/developer_manual.md`.
 
 ---
@@ -24,6 +40,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.7] - 2026-12-30
 
 ### Changed
+
 - **Eliminated concrete policy `instanceof` checks in scheduler kernels (strict DIP/OCP)**: Replaced concrete-class checks across `Scheduler`, `RainbowSmpScheduler`, and `RainbowSRPScheduler` with polymorphic default hooks on `SchedulingPolicy` (`preemptionLevel`, `onCoreTick`, `sliceFor`, `isHigherUrgency`) and `AssignmentPolicy` (`requiresSafetyCheck`, `usesWaitDieRollback`, `removeRequest`), and added an automated DIP guard in `scripts/verify_repo.py` enforced by both pre-commit and GitHub Actions CI.
 
 ---
@@ -31,6 +48,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.6] - 2026-12-30
 
 ### Changed
+
 - Removed the embedded package UML diagram image from `README.md` (diagrams remain linked under `doc/uml_class_diagrams/`).
 
 ---
@@ -38,11 +56,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.5] - 2026-12-30
 
 ### Changed
+
 - **Dead code & legacy cleanup**: Removed unused `Serializable` / `serialVersionUID` boilerplate across 74 Java files, retired superseded `RandomConfigurationGenerator`, `LinuxScheduling`, and `UNIXScheduling` (plus legacy `"Linux"`/`"UNIX"` schema entries), removed dead `Configuration.isICPP()`/`setICPP()`, `RainbowConfig` look-and-feel methods, `ConfigurationFileService.exportMarkdown()`, `Statistics.exportCsv()`, unused `FxIcons` raster helpers, `UiSettings.statsShowKpiStrip`, dead CSS rules, 8 unreferenced legacy manual images, 3 newly obsolete i18n keys (`accessParameters`, `processParameters`, `resourceParameters`), and all unused Java imports.
 - **Single source of truth for policy registries & UI refactoring**: Replaced duplicated hardcoded policy arrays in `RainbowConfig` with `SchedulingPolicyType.selectableDisplayNames()` / `icppDisplayNames()` / `isKnownDisplayName()` and `AssignmentPolicyType.displayNames()` / `isKnownDisplayName()`, extracted `WorkspaceMenuHelper` from `RainbowFXApp`, modernized 314 generic constructors with the diamond operator `<>`, and added debug logging for previously silent catch blocks.
 - **Consolidated pre-commit & GitHub Actions checks**: Added `scripts/verify_repo.py`, `.pre-commit-config.yaml`, and `.githooks/pre-commit` checking unused Java imports, 13-package acyclic DAG rules, locale-safe case conversions, Python 3.13+ syntax/typing, YAML schemas, and i18n key parity, and consolidated `.github/workflows/ci.yml` to run the exact same script.
 
 ### Fixed
+
 - **Stateful Python policy `peekReady()` caching**: Fixed `RainbowScheduler` calling `peekReady()` three times in one guard and cached `PythonScriptScheduling.peekReady()` selections (invalidated on queue/tick changes) so stateful Python policies (`Stride`, `UCB1`, `Lottery`) are not double-invoked; also guarded against Python `bool` being treated as an `int` index.
 - **SMP lock-protocol & locale edge cases**: Wired `WINDOWS_AUTOBOOST` into the SMP preemption-blocking branch and restored priority on Wait-Die lock rollback in `RainbowSmpScheduler`, verified SMP Banker's Algorithm and Wait-Die end-to-end with unit tests, and fixed 6 locale-sensitive `.toLowerCase()` calls to use `Locale.ROOT`.
 
@@ -51,6 +71,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.4] - 2026-12-30
 
 ### Changed
+
 - **Documentation formatting & accuracy**: Removed excessive inline bold emphasis across `README.md`, `CONTRIBUTING.md`, `doc/user_manual/user_manual.md`, and `doc/developer_manual/developer_manual.md` so bold is reserved for structural lead-in labels; fixed stale policy, locale, and example counts in the user and developer manuals.
 
 ---
@@ -58,6 +79,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.3] - 2026-12-30
 
 ### Changed
+
 - **Python 3.13+ SDK Modernization (`python/rainbow_sim`)**: Ported the Python SDK, custom scheduling policies, examples, and tests to Python 3.13+ (`requires-python = ">=3.13"`, PEP 639 SPDX `license`, `py.typed`, `collections.abc` types, `typing.Self`, PEP 695 `type` aliases, `zip(..., strict=True)`, updated optional `[data]` floors, and Python 3.13 CI test execution).
 - **Cleaned Up Obsolete i18n Keys Across All 27 Languages**: Removed 27 unused legacy keys from all 27 `language/*.yaml` bundles, `Language.java`, and `schemas/rainbow-language.schema.json` (183 active keys with 100% schema/code parity; added `freebsdExamples` and `minixExamples` to schema `required`).
 - **Refreshed `README.md` & Package Architecture Diagram**: Updated feature tables, 27-language / 8-view / export descriptions, Python 3.13+ and Headless CLI quick starts, and regenerated `doc/uml_class_diagrams/UML_Package_Architecture.png` for 4.19.3.
@@ -67,6 +89,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.2] - 2026-12-30
 
 ### Changed
+
 - **Repurposed `File → Save Workspace Screenshot (png)`**: Replaced the redundant single-plot `Save Gantt Snapshot (png)` menu item with a full-workspace 2× HiDPI lossless PNG capture (`rainbow-workspace.png`) covering the policy bar, all open docked views, and the live status bar — updated across all 27 languages.
 
 ---
@@ -74,6 +97,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.1] - 2026-12-30
 
 ### Changed
+
 - **Removed Redundant `Configuration Summary` Dialog & Toolbar Icon**: Deleted `SummaryDialog`, removed `File → Configuration Summary` and its top-toolbar button for a leaner UI, and moved its 1-click **`Copy YAML`** button directly into **`Simulation → Modify → YAML`** (which already displays Scenario Title, Description, Processes, Resources, Accesses, and live YAML).
 
 ---
@@ -81,6 +105,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.19.0] - 2026-12-30
 
 ### Added
+
 - **8 University CS Curriculum Scheduling & Concurrency Policies (45 Selectable CPU Policies + 15 Resource Assignment Policies)**:
   - **`Virtual Round Robin (VRR)`** *(Stallings)*: Tracks unused quantum when processes block on resources and routes wakeups through a high-priority auxiliary queue for leftover ticks.
   - **`Fair-Share Scheduling (Group-Fair)`** *(Tanenbaum / cgroup)*: Splits CPU equally per user/tenant group prefix (`UserA_*` vs. `UserB_*`) rather than per individual process.
@@ -98,6 +123,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.18.1] - 2026-12-30
 
 ### Fixed
+
 - **GitHub Actions CI (`Build & Test (Java 25)` strict Javadoc)**: Escaped HTML entity `&amp;` in `WorkloadGenerator.Preset.LOCK_CONTENTION` Javadoc (which caused `-Xdoclint:all` to fail with `error: bad HTML entity`), escaped `&gt;` in `SchedulingPolicyType.LINUX_UNIFIED`, and documented all 9 record components of `EventLogPane.EventRow`.
 - **GitHub Actions CI (`Validate YAML Configurations & Schemas`)**: Updated the expected language bundle count assertion in `.github/workflows/ci.yml` from `24` to `27` to match the newly added Hindi, Turkish, and Vietnamese locales.
 
@@ -106,6 +132,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.18.0] - 2026-12-30
 
 ### Added
+
 - **6 New Real-World CPU Scheduling Policies (38 Selectable CPU Policies + Custom Python)**:
   - **`FreeBSD ULE (Interactive)`**: Interactivity score (sleep/run ratio) preempting CPU-bound batch jobs + timeshare decay.
   - **`MINIX 3 Microkernel (16-Level)`**: Tanenbaum's 16-queue strict-priority round-robin scheduler with quantum demotion and periodic `sched` server balance boosts.
@@ -120,6 +147,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 - **6 New Curated Example Scenarios**: Added dedicated YAML examples for FreeBSD ULE, MINIX 3, Stride/Lottery/WFQ, Real-Time Deferrable Server, Banker's Deadlock-Free Dining Philosophers, and Aging Priority Lock.
 
 ### Changed
+
 - **Overhauled `Compare Policies` Visualization (`ComparePoliciesDialog`)**: Replaced the cramped vertical bar chart with 3 full-height tabs (**`Benchmark Table`**, **`Benchmark Chart`**, **`Visual Gantt Diff`**); the **`Benchmark Chart`** uses a scrollable horizontal `BarChart<Number, String>` with explicit axis category resets, **Metric selector**, **Suite filter**, **Sort Best-First** toggle, persistent hover tooltips, and **2× HiDPI PNG Export**.
 
 ---
@@ -127,12 +155,14 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.17.0] - 2026-12-30
 
 ### Added
+
 - **Performance & Stress Testing Example Suite (`examples/perf-*.yaml`, top-level submenu + Example Browser)**:
   - Added 5 high-load stress benchmarks (`perf-80_processes_rr_quantum1.yaml`, `perf-16_core_smp_100_tasks_eevdf.yaml`, `perf-high_contention_60_tasks_20_locks.yaml`, `perf-periodic_realtime_hyperperiod_240.yaml`, `perf-large_deadlock_cascade_50_tasks.yaml`) exercising maximum processes/cores, fine-grained time-sharing, heavy lock contention, periodic LCM expansion, and deep deadlock cycles.
   - Added top-level **`Performance & Stress Testing`** submenu localized across all 24 languages (`perfExamples`).
 - **General Random Workload Preset (`WorkloadGenerator.Preset.GENERAL_RANDOM`)**: Added a seeded general-purpose random workload option directly inside the Synthetic Workload Generator.
 
 ### Changed
+
 - **Redesigned Synthetic Workload Generator Dialog (`WorkloadGeneratorDialog`)**: Fixed missing `GridPane` `ColumnConstraints` that truncated left-column labels to `"..."`, added clear inline guidance hints next to every field, and increased comfortable layout sizing (`740 × 560`).
 - **Removed Redundant `Simulation → Random` Menu Item**: Consolidated random scenario generation into **`File → Generate Workload…`** (`Ctrl/Cmd+G`) and re-wired the toolbar dice button directly to the Synthetic Workload Generator.
 - **Curated Classic, Resource Assignment & ICPP Example Suites**: Replaced 45 redundant legacy 2006-era example files with 17 crisp, schema-validated, richly documented YAML v2.0 scenarios (8 Classic CPU Scheduling, 6 Resource Assignment & Deadlock including Dining Philosophers, and 3 ICPP scenarios including Ceiling Violation detection).
@@ -142,6 +172,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.16.0] - 2026-12-30
 
 ### Added
+
 - **Diagnostics & Edge-Case Example Suite (`examples/diagnostics-*.yaml`)**:
   - Added 11 documented, unit-test-verified YAML scenarios triggering every automated root-cause diagnostic in `Statistics → Insights`:
     - `diagnostics-deadlock_cycle.yaml` (`CRITICAL` Deadlock circular wait chain)
@@ -162,6 +193,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.15.0] - 2026-12-30
 
 ### Added
+
 - **Automatic LCM Hyperperiod Calculation (`PeriodicWorkloadExpander`, `ConfigurationDialog`, `RainbowCli`)**:
   - Added exact least-common-multiple hyperperiod computation (`PeriodicWorkloadExpander.computeHyperperiod`) with safe horizon capping (`DEFAULT_MAX_HYPERPERIOD = 240`).
   - Added a 1-click **`Auto LCM`** button beside `Periodic Horizon` in `ConfigurationDialog` (and synced Light/Dark theme stylesheet inheritance).
@@ -172,6 +204,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
   - Emits `contextSwitchCost`, `migrationCost`, `periodicHorizon`, and optional `diagnostics` root-cause findings in JSON output.
 
 ### Changed
+
 - **Updated User Manual & Developer Guide (`doc/user_manual/user_manual.md`, `doc/developer_manual/developer_manual.md`)**: Documented all 4.13–4.15 profiler, diagnostics, policy diff, workload generator, guided labs, overhead, and hyperperiod capabilities.
 
 ---
@@ -179,6 +212,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.14.0] - 2026-12-30
 
 ### Added
+
 - **Enhanced Side-by-Side Visual Policy Diff (`ComparePoliciesDialog`)**:
   - Added a live color-coded **KPI Delta Table** (`Metric | A | B | Delta (B − A)`) beside the synchronized dual Execution timelines showing green/red improvements across Ticks, CPU Util %, Throughput %, Avg/P95 Wait, Response, Turnaround, Slowdown, Jain's Fairness, Context Switches, Preemptions, Deadlines, and Deadlock status.
   - Synced cross-process highlighting between Variant A and Variant B timelines and added **Export Diff PNG…**.
@@ -192,6 +226,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.13.0] - 2026-12-30
 
 ### Added
+
 - **Automated Diagnostics & Root-Cause Analyzer (`DiagnosticsAnalyzer`, `StatisticsPane` → `Insights` tab)**:
   - Automatically detects and explains **Deadlock circular wait chains**, **Unbounded Priority Inversion windows** (and active PI/ICPP mitigation summaries), **Real-Time deadline misses & Liu–Layland RMS/EDF utilization bounds**, **Starvation & Convoy Effect outliers**, **Lock Contention hotspots**, and **SMP load imbalance / migration churn**.
   - Clicking any finding row with a `Tick` badge jumps the entire simulation workspace directly to that tick.
@@ -206,6 +241,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.12.1] - 2026-12-30
 
 ### Added
+
 - **Interactive Tooltips on `Time Breakdown` Stacked Bars (`StatisticsPane`)**: Hovering over any **CPU Executed**, **Ready Wait**, or **Blocked Wait** bar segment now displays a persistent (non-auto-hiding) tooltip highlighting that segment's exact tick count and share alongside the process's complete CPU / Ready / Blocked / Total time breakdown.
 
 ---
@@ -213,6 +249,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.12.0] - 2026-12-30
 
 ### Added
+
 - **Industry-Standard In-App Help Center (`UserManualDialog`, `RainbowFXApp`)**:
   - Tabbed Documentation Center providing direct in-app access to **User Manual**, **Developer Guide & Architecture**, and **Release Notes**.
   - Live full-text search with match counts, synchronized section Table of Contents, and **`← Previous` / `Next →`** section navigation.
@@ -223,6 +260,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
   - Updated the 13-package acyclic architecture diagram, extension recipes, and verification checklist for Rainbow 4.12.0.
 
 ### Changed
+
 - **Rewritten User Manual (`doc/user_manual/user_manual.md`)**: Comprehensive overhaul documenting the focused 3-view workspace (**`Execution timeline`**, **`Resource assignment`**, **`Statistics`**), Left Graphical Activity Rail, persistent `settings.json`, all 32 CPU scheduling policies, 12 resource assignment policies, 6 lock protocols, headless CLI & Python SDK, complete KPI reference, keyboard shortcuts, and glossary.
 
 ---
@@ -230,11 +268,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.11.0] - 2026-12-30
 
 ### Added
+
 - **Expanded KPI Analytics Suite (`Statistics`, `SimulationYamlExporter`, `RainbowCli`)**:
   - **CPU Idle %**, **SMP Core Load Balance %** (Jain's balance across per-core utilization), **P95 Waiting / Response / Turnaround Tail Latencies**, **Lock-Blocked Wait Share %**, and explicit **Completed Process / Simulated Tick counts**.
 - **`Time Breakdown` Stacked Bar Chart (`StatisticsPane`)**: Replaced the redundant grouped Waiting/Response/Turnaround bar chart with a color-coded **`StackedBarChart`** decomposing each process into **CPU Executed** (blue), **Ready Wait** (slate), and **Blocked Wait** (amber) to expose starvation vs. lock contention at a glance.
 
 ### Changed
+
 - **Redesigned Full-Height `Statistics` View**: Removed the top horizontal KPI card strip and moved all aggregate metrics into a clean, scalable **`Summary`** table tab (`Category | Metric | Value | Detail`, one row per KPI), leaving four crisp full-height tabs (**`Summary` | `Processes` | `Time Breakdown` | `Active Priority`**) with `⚙` options tucked neatly onto the tab bar.
 
 ---
@@ -242,6 +282,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.10.5] - 2026-12-30
 
 ### Changed
+
 - **OS-Native Neutral Charcoal Dark Theme**: Replaced the bluish slate/navy dark palette (`#0f172a` / `#1e293b`) in `rainbow-dark.css`, `RunningGraphPane`, and `ResourcesGraphPane` with a neutral charcoal palette (`#1e1e1e` / `#252526` / `#2a2a2c`, neutral `#38383a` dividers, crisp `#e5e5e7` text, and `#3584e4` native blue accents) that blends seamlessly with GNOME Adwaita Dark, Ubuntu Yaru Dark, macOS Dark Mode, and Windows 11 Dark.
 
 ---
@@ -249,6 +290,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.10.4] - 2026-12-30
 
 ### Changed
+
 - **Renamed Main Timeline View**: Renamed `"Running processes graph"` → **`"Execution timeline"`** in `Language.java` and `language/english.yaml`, giving the 3 default workspace views a cohesive profiler-style naming set (**`Execution timeline`**, **`Resource assignment`**, **`Statistics`**).
 
 ---
@@ -256,6 +298,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.10.3] - 2026-12-30
 
 ### Changed
+
 - **Consistent Empty State on Startup**: Replaced the empty grid/axes drawn in `RunningGraphPane` before a scenario is loaded with a clean centered **`"No content to display"`** placeholder matching `ResourcesGraphPane` (updated `noContentConfigured` in `Language.java` and `language/english.yaml`).
 
 ---
@@ -263,6 +306,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.10.2] - 2026-12-30
 
 ### Fixed
+
 - **Eliminated JavaFX `SVGPath` Warning on Gear Icon**: Replaced the arc-based `"gear"` icon path in `FxIcons.java` with a pure cubic-Bézier 24×24 Material Settings Gear path, fixing the JavaFX `createSVGPath2D: 0 <= tfrom <= tto <= 1 required` warning on startup.
 
 ---
@@ -270,6 +314,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.10.1] - 2026-12-30
 
 ### Changed
+
 - **Consistent `Resources` Table Column Labels**: Renamed `"Assignment"` → **`"Held"`** and `"Blocked processes"` → **`"Queue"`** in the `Resources` table (`Language.java` & `language/english.yaml`) to match the `Resource assignment` Lock Cards terminology.
 
 ---
@@ -277,6 +322,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.10.0] - 2026-12-30
 
 ### Changed
+
 - **Focused 3-View Default Workspace (`layout.version=3`)**: Streamlined the default workspace to show only **`Running processes graph`**, **`Resource assignment`** (renamed from *Resource assignment graph* so it stays consistent across `Cards` and `Graph` modes), and **`Statistics`**. Moved **`Processes`**, **`Event Log`**, and **`Resources`** alongside `Ready Queue` and `Terminated` as optional 1-click toggleable views on the Left Activity Rail and `Views` menu.
 - **`Hide Idle Items` Enabled by Default**: Enabled `Hide Idle Items` by default in both `Cards` and `Graph` modes of `Resource assignment` (with automatic `settings.json` `1.2` migration), collapsing free/idle resources behind a 1-click `"Show all"` pill.
 - **Renamed Export Menu**: Renamed `File → Export Data (YAML)...` to **`File → Export Simulation Data (YAML)...`**.
@@ -290,9 +336,11 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.9.2] - 2026-12-30
 
 ### Changed
+
 - **Lock Contention Cards Default in Resource Allocation Graph**: Made **`Cards`** the default presentation mode in `ResourcesGraphPane` (with a crisp segmented **`Cards` | `Graph`** toggle in the header and automatic `settings.json` migration from `1.0` → `1.1`). Lock Cards now sort resources by urgency (**`DEADLOCK` → `CONTENDED` → `HELD` → `FREE`**) and collapse excess free resources behind a 1-click pill on large scenarios.
 
 ### Fixed
+
 - **Fixed Freeze / Crash on Large Deadlock Scenarios (`examples/deadlock.yaml`, `maxi-simulation.yaml`)**:
   - **Step-Function RLE + Lazy Rendering in `StatisticsPane`**: Compressed `Active Priority Over Time` trajectories to emit points only on priority transitions instead of every tick (reducing 88 processes × ~4,000 ticks from ~352,000 JavaFX `XYChart.Data` nodes down to ~176 nodes), and deferred `BarChart`/`LineChart` rebuilds until their tab is selected.
   - **Eliminated Re-Entrant ScrollPane Layout Loop in `ResourcesGraphPane`**: Guarded `rebuild()` against re-entrancy, coalesced viewport resize rebuilds via `Platform.runLater(...)`, avoided redundant `scrollPane.setContent(...)` reassignments, and added null guards in deadlock cycle analysis.
@@ -303,6 +351,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.9.1] - 2026-12-30
 
 ### Changed
+
 - **Live Event Log in Bottom Status Bar**: Updated the bottom status bar in `RainbowFXApp` to display the current tick's concise Event Log entry (`[FLAGS] Running — Decision Reason`, with full hover tooltip if truncated) while stepping or running, while preserving `"Simulation at the initial state"`, `"Simulation completed"`, and deadlock termination messages. Also ensured `status-pill-warn` resets cleanly after priority-boost ticks.
 
 ---
@@ -310,6 +359,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.9.0] - 2026-12-30
 
 ### Changed
+
 - **Non-Auto-Hiding Tooltips Across the Entire GUI**: Configured all tooltips via `I18n.configureTooltip` with `Duration.INDEFINITE` (and explicit cursor-tracking non-auto-hiding telemetry popups in `RunningGraphPane`), so tooltips stay visible as long as the pointer remains hovered and hide only when the mouse moves away.
 - **Reclaimed Top Workspace Chrome**: Removed the redundant top tick-decision explainer strip and scenario description banner from `RainbowFXApp` and moved the active scheduling policy's algorithm description (`SchedulingPolicyType.getDescription()`), loaded scenario title/description, and current tick's scheduler decision into a persistent hover tooltip on the **Scheduling Policy** dropdown (including per-policy tooltips inside the dropdown list).
 - **Gantt Timeline X-Axis Anchoring (`RunningGraphPane`)**: Pinned the X-axis cleanly near the bottom of the viewport and anchored process/core lanes directly above it, eliminating dead empty space below the X-axis on scenarios with few processes while keeping click-to-seek and hover hit-testing precisely aligned.
@@ -322,6 +372,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.8.0] - 2026-12-30
 
 ### Added
+
 - **Left Graphical Activity Rail**: Added a slim 46 px VS Code / JetBrains-style left icon bar (`RainbowFXApp`) for one-click toggling of every dockable view (`Gantt`, `RAG`, `Processes`, `Statistics`, `Event Log`, `Resources`, `Ready Queue`, `Terminated`) with active-view indicator highlights, plus quick tools (`Toggle Quick Policy Bar`, `Browse Examples`, `Compare Policies`, `Python Policy`, `Keyboard Shortcuts`).
 - **Rich Per-Process Gantt Hover Telemetry**: Hovering over process labels or execution/wait bars in `RunningGraphPane` now shows live per-process metrics (response time, ready vs. blocked wait, turnaround & slowdown, CPU %, preemptions, SMP core migrations, signed deadline margin) alongside tick-level state, active vs. base priority, and scheduler `decisionReason`.
 - **Per-View Visualization Options (`⚙`) & Fit-to-Window**:
@@ -336,6 +387,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
   - Windows: `%APPDATA%\Rainbow\settings.json`
 
 ### Fixed
+
 - **UI Capitalization**: Updated `"Open example"` to `"Open Example"` in `Language.java` and `language/english.yaml`.
 
 ---
@@ -343,6 +395,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.7.0] - 2026-12-30
 
 ### Changed
+
 - **Uncluttered Industry-Standard Workspace Layout (Timeline + Full-Width Bottom Drawer)**:
   - Replaced the cramped equal 2×2 default grid with a profiler-style layout: **Hero Gantt Timeline (`66%`)** + **Resource Allocation Graph (`34%`)** on top, and a **full-width tabbed bottom drawer** (`Processes` | `Statistics` | `Event Log` | `Resources`).
   - **Smart Context-Aware Resource Views**: On pure CPU-scheduling scenarios with no shared resources, the Resource Allocation Graph and Resources table automatically collapse so the Gantt timeline spans 100% width; they reopen automatically whenever a scenario configures shared resources (and remain toggleable anytime under `Views`).
@@ -354,6 +407,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.6.0] - 2026-12-30
 
 ### Added
+
 - **AI & GPU Cluster Scheduling Suite (32 selectable CPU/accelerator policies, 12 resource assignment policies)**:
   - `AI Tiresias (Least-Attained Service)` (`TiresiasLASScheduling`): GPU training cluster scheduler prioritizing lowest attained service (`executedTime`) without requiring known remaining durations.
   - `AI LLM Continuous Batching (Chunked Prefill)` (`LLMContinuousBatchingScheduling`): vLLM / Sarathi-Serve style serving separating latency-sensitive `AI_DECODE` (TPOT) from chunked `AI_PREFILL` (TTFT) and background `AI_TRAIN`.
@@ -368,6 +422,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.5.2] - 2026-12-30
 
 ### Changed
+
 - **Direct Workspace Startup**: Removed the startup Welcome intro overlay so Rainbow launches directly into the dockable 4-quadrant workspace (while keeping `File → Browse Examples...` and `File → Open Recent`).
 
 ---
@@ -375,6 +430,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.5.1] - 2026-12-30
 
 ### Changed
+
 - **Consolidated `File → Export Data (YAML)...`**: Replaced the nested `Export` submenu and separate Markdown/CSV menu entries in the desktop GUI with a single unified **`File → Export Data (YAML)...`** (`Ctrl+Shift+E`, localized across all 24 languages) alongside **`Save Gantt Snapshot (png)`**, giving users one clean YAML v2.0 output file containing configuration, summary KPIs, per-process metrics, and full tick-by-tick timeline for external CLI/Python inspection.
 
 ---
@@ -382,6 +438,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.5.0] - 2026-12-30
 
 ### Added
+
 - **Modern OS, SMP & Real-Time Analytics Suite (`Statistics`, `ProcessStatistics`, `StatisticsPane`)**:
   - **Efficiency & Overhead**: Aggregate **CPU Utilization (%)**, per-core SMP utilization breakdown, **Context Switches**, **Involuntary Preemptions**, and **SMP Core Migrations**.
   - **Fairness & Tail Latency**: **Jain's Fairness Index (`0.0–1.0`)**, per-process & aggregate **Normalized Turnaround (Slowdown / Stretch = `Turnaround / ExecutionTime`)**, and **Max Waiting / Response Time**.
@@ -393,6 +450,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.4.0] - 2026-12-30
 
 ### Added
+
 - **Consolidated Full Simulation Output Export (YAML v2.0)**: Added `SimulationYamlExporter` (`File → Export → Simulation Results (YAML)...`, `Ctrl+Shift+E`, and CLI `--format yaml`) plus JSON Schema `schemas/rainbow-simulation-output.schema.json`, exporting the embedded input configuration, summary KPIs, per-process metrics, active priorities, and full tick-by-tick execution trace into a single interoperable YAML file.
 - **Searchable Example Browser, Welcome Screen & Open Recent**: Added `ExampleBrowserDialog` (`Ctrl+Shift+O`) with live search and suite filtering across all 72 YAML scenarios (displaying metadata titles, descriptions, policies, protocols, and core counts), a modern Welcome card with quick-launch featured scenarios when no file is open, and persisted `File → Open Recent` history.
 - **Dockable Event Trace (`EventLogPane`)**: Added a filterable, searchable tick-by-tick event log (`All`, `Switches`, `Boosts`, `Deadlines`, `Alerts`) docked in the workspace with click-to-seek navigation and active-tick synchronization.
@@ -401,6 +459,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 - **Quick Quantum & Context-Switch Controls, Keyboard Shortcuts & YAML Inspector**: Added live `Quantum` (auto-enabled for time-sharing/Python policies) and `Context Switch Cost` spinners to the Quick Policy toolbar, a `Help → Keyboard Shortcuts` (`F1`) reference dialog, and a read-only **YAML Source** tab with one-click *Copy YAML* in `SummaryDialog`.
 
 ### Changed
+
 - **Consolidated `File → Export` Submenu**: Grouped `Simulation Results (YAML)...` (primary), `Save Gantt Snapshot (png)`, `Export Statistics (csv)`, and `Export (md)` cleanly under `File → Export`, localized across all 24 languages.
 
 ---
@@ -408,6 +467,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.3.1] - 2026-12-30
 
 ### Added
+
 - **Comprehensive Unsuccessful-Path Unit Test Coverage (103 Java + 10 Python tests)**:
   - Added `PythonScriptSchedulingTest` covering syntax errors, missing `select_next`, runtime exceptions inside `select_next`/`should_preempt`/`time_slice`, out-of-bounds/negative/unknown-name/`None` return clamping, unexpected worker exit, and blank-script FIFO fallback.
   - Expanded `RainbowCliTest` with negative-path coverage for unknown CLI flags, missing flag values, invalid numeric arguments, missing/invalid YAML files, unsupported `--compare` modes and `--format` values, broken `--python-policy` scripts, and malformed/failing `--batch-stdin` JSONL items without aborting subsequent valid items.
@@ -415,6 +475,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
   - Expanded `python/tests/test_rainbow_sim.py` covering missing JAR (`FileNotFoundError`), invalid scenario types (`TypeError`), missing files, invalid compare modes, broken Python policy scripts, persistent client recovery after errors, and `ScenarioBuilder` invalid inputs.
 
 ### Changed
+
 - **`SchedulingPolicy` implements `AutoCloseable`**: Enables idiomatic `try-with-resources` lifecycle cleanup for external policy resources such as `PythonScriptScheduling`.
 - **`ScenarioBuilder.uunifast_periodic` input validation**: Fails fast with `ValueError` for empty periods, periods `< 2`, non-positive utilization, or non-positive horizon.
 
@@ -423,10 +484,12 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.3.0] - 2026-12-30
 
 ### Added
+
 - **Custom Python Scheduling Policy Engine (`PythonScriptScheduling` + `PythonPolicyDialog`)**: Author custom CPU scheduling policies in ~20 lines of Python (`select_next`, optional `should_preempt`, `time_slice`, `policy_name`) and run them live inside Rainbow's JavaFX workspace (**Simulation → Python Policy...** with built-in *Stride*, *Lottery*, and *Aging* templates, `.py` load/save, and live Decision Explainer notes), via the headless CLI (`--python-policy <file.py>`), or benchmarked directly against all 28 built-in OS/RTOS schedulers in **Compare Policies...**.
 - **Python `ScenarioBuilder` & Custom Policy Examples**: Added fluent `ScenarioBuilder` (`add_process`, `add_resource`, `add_access`, `save_yaml`, `uunifast_periodic`) to `python/rainbow_sim` plus 3 standalone custom policy examples (`stride_scheduling.py`, `lottery_scheduling.py`, `aging_priority.py`).
 
 ### Changed
+
 - **2026 Codebase Modernization**: Removed 285 unused legacy 2006 bitmap PNGs (249 country flags + 36 glossy KDE/Crystal icons), migrated `Calendar`/`SimpleDateFormat` to `java.time.ZonedDateTime`/`DateTimeFormatter`, migrated legacy stream wrappers to NIO.2 `java.nio.file.Files`, removed debug `System.out.println` leftovers, and routed config/language diagnostics through `java.lang.System.Logger` so headless CLI `stdout` stays strictly clean.
 
 ---
@@ -434,11 +497,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.2.0] - 2026-12-30
 
 ### Added
+
 - **Headless CLI & High-Throughput Batch Mode (`org.rainbow.main.RainbowCli`)**: Run simulations, policy benchmarks (`--compare cpu|assignment|protocols|smp`), JSON/CSV/Markdown exports, tick-by-tick timelines (`--timeline`), policy discovery (`--list-policies`), and persistent single-JVM JSONL streaming (`--batch-stdin`) without initializing JavaFX or a display server.
 - **Python SDK (`python/rainbow_sim`)**: Zero-dependency Python package (`RainbowClient`, `run_scenario`, `compare_policies`, `list_policies`, `batch_run`, optional `to_dataframe()`) with a runnable RMS/DMS/EDF/LLF schedulability sweep example (`python/examples/schedulability_sweep.py`) and automated Python test suite (`python/tests/test_rainbow_sim.py`).
 - **Categorized Example Submenus**: Split the 45-item `Classic & ICPP` submenu into **Classic CPU Scheduling**, **Resource Assignment & Deadlock**, and **ICPP (Priority Ceiling)** alongside **Linux**, **Windows**, **macOS**, and **Real-Time & Safety-Critical** across all 24 localized bundles.
 
 ### Changed
+
 - **Modern Vector UI Icons & Brand Identity**: Replaced legacy 2006 glossy bitmap icons across the toolbar, menus, and 7 dockable tabs with resolution-independent, CSS-themed JavaFX vector `SVGPath` icons; updated Play/Stop to proper **Play / Pause (`▶` / `⏸`)** semantics; renamed `Speed (s)` to **`Interval (s)`** across all 24 locales; replaced the legacy photographic logo with a square geometric Gantt-bars icon (`rainbow_logo.svg` / `rainbow_logo.png` / `logo2.png`); and removed unused `splash.png`.
 
 ---
@@ -446,6 +511,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.1.0] - 2026-12-30
 
 ### Added
+
 - **Windows 10/11 (NT Kernel) Policies & Synchronization**:
   - **Windows NT Priority (32-Level)**: Real-Time (`16..31`), Variable (`1..15` with `+2` wakeup boost & quantum-expiry decay), Idle (`0`), and **Balance Set Manager** anti-starvation rescue (`prio 15`, `2x` quantum).
   - **Windows 11 Foreground / EcoQoS**: Workstation `3x` Foreground quantum boost (`WIN_FOREGROUND`) and capped EcoQoS Efficiency Mode background throttling (`WIN_ECOQOS`).
@@ -465,6 +531,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 ## [4.0.0] - 2026-12-16
 
 ### Added
+
 - **Pure-JavaFX 27 Desktop UI (`org.rainbow.fx.*`)**: Complete replacement of the legacy Swing / InfoNode / Matisse interface with a hardware-accelerated JavaFX 27 UI, **Light / Dark / System** themes (`rainbow-light.css`, `rainbow-dark.css`), Okabe-Ito **Colorblind-Safe Palette**, interactive Gantt chart (zoom, **By Process / By Core** lanes, ready/blocked wait bands, deadline markers, click-to-seek, timeline scrubber, PNG snapshots), vector Resource Allocation Graph with crimson **deadlock cycle highlighting**, KPI cards, live **Scheduler Decision Explainer**, conditional **Next Event** stepping, CSV statistics export, drag-and-drop YAML opening, keyboard shortcuts, and scenario info banner.
 - **Pure-JavaFX Dockable Workspace (`org.rainbow.fx.dock`)**: Seven independent views (*Running Processes Graph*, *Resource Allocation Graph*, *Processes*, *Ready Queue*, *Resources*, *Terminated*, *Statistics*) supporting drag-and-drop between quadrants, persisted dock layout, uncluttered **A–G / H–P / R–Z** language menu + searchable picker across 24 locales, two-row quick toolbar with always-visible `CPU cores`, **Auto-Play / Stop** with configurable step interval (default `0.5s`), two-way **YAML** tab in `ConfigurationDialog`, and *Compare Policies...* benchmarking with grouped bar chart and CSV/Markdown exports.
 - **Real-World Linux & Multi-Core SMP Suite**: 19 CPU policies (including Linux CFS, EEVDF, `SCHED_FIFO`, `SCHED_RR`, `SCHED_DEADLINE` EDF, and Unified multi-class), 7 resource assignment policies (CFS Fair, SRTF, Reader/Writer locks), Linux `rt_mutex` Priority Inheritance alongside ICPP, `1..16` core SMP simulation, per-process `cpuAffinity` core pinning, configurable `contextSwitchCost` & `migrationCost` overheads, periodic workload expansion, YAML v2.0 schema (`schemas/rainbow-configuration.schema.json`), and 12 runnable real-world `linux-*.yaml` examples.
@@ -474,12 +541,14 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 - **Updated Documentation**: Rainbow 4.0.0 Markdown User Manual (`doc/user_manual/user_manual.md`) with built-in JavaFX reader dialog, `README.md`, `developer_manual.md`, and Markdown configuration summary export (`Export (md)`).
 
 ### Changed
+
 - **Modern Java Compatibility**: Targeted Java 25+ (`<source>25</source>`) with JavaFX 27.0.1.1, SnakeYAML 2.7, and JUnit 6.1.3, replacing deprecated APIs and removing unmaintained InfoNode/JGoodies/Swing-layout/JavaHelp JAR dependencies.
 - **Refactored Architecture**: Standardized packages and naming (`org.rainbow.config`, `org.rainbow.language`, `org.rainbow.scheduler.assignment`, camelCase methods across domain and scheduler classes) and decoupled `Simulation` from UI via `SimulationListener`.
 - **Language Support Fixes**: Migrated all 24 translations and language metadata to schema-validated YAML (`language/*.yaml`, `schemas/rainbow-language.schema.json`), corrected localization keys (`nederlands.yaml`, `chinese-simp.yaml`, `chinese-trad.yaml`, `id.png`), and implemented thread-safe fallback to English.
 - **License Upgrade (`GPLv3`)**: Upgraded project license from GPL v2 to **GNU General Public License v3 (`GPL-3.0-or-later`)** for Apache-2.0 (`SnakeYAML`) dependency compatibility (`LICENSE.txt`, `pom.xml`, `README.md`, documentation, and source headers).
 
 ### Fixed
+
 - **Scheduling & Resource Assignment Correctness**: Fixed ICPP blocking/waking on ceiling violations, elevated ceiling priority buckets in `HPF`/`PriorityRoundRobin`, `SRTF` sorted preemption ordering, `MF`/`PreemptiveMF` level promotion/demotion tracking, `HRRN` waiting-time calculation, and null/edge-case guards throughout `Scheduler`, `Evolution`, `Statistics`, and file I/O.
 
 ---

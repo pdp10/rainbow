@@ -1,3 +1,12 @@
+/*
+ * Rainbow - A simulator for process scheduling algorithms
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ */
 package org.rainbow.fx.dialogs;
 
 import java.io.IOException;
@@ -278,7 +287,7 @@ public class UserManualDialog extends Dialog<Void> {
 						.log(System.Logger.Level.DEBUG, "Unable to read manual {0}: {1}", tab.localPath, ex.getMessage());
 			}
 		}
-		return "# Rainbow 4.19.9 " + tab.label + "\n\nDocumentation file `" + tab.localPath
+		return "# Rainbow 4.19.10 " + tab.label + "\n\nDocumentation file `" + tab.localPath
 				+ "` is available online at:\n\n[" + tab.remoteUrl + "](" + tab.remoteUrl + ")\n";
 	}
 

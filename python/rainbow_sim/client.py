@@ -58,7 +58,7 @@ def _scenario_to_payload(scenario: ScenarioInput) -> dict[str, Any]:
 def to_dataframe(results: Sequence[Mapping[str, Any]] | Mapping[str, Any]) -> Any:
     """Convert comparison results or process stats to a pandas DataFrame (requires optional pandas)."""
     try:
-        import pandas as pd  # type: ignore[import-not-found]
+        import pandas as pd
     except ImportError as exc:
         raise ImportError("pandas is not installed; run 'pip install pandas' to use to_dataframe().") from exc
 

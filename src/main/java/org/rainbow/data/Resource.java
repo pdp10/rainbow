@@ -46,7 +46,11 @@ public abstract class Resource {
 	/**
 	 * The resource identification.
 	 */
-	private int id = counter;
+	private final int id = nextId();
+
+	private static int nextId() {
+		return counter++;
+	}
 
 	/**
 	 * The resource multiplicity. The number of shared access accepted.
@@ -67,7 +71,6 @@ public abstract class Resource {
 	 *            The resource multiplicity. It must be grater than 0.
 	 */
 	public Resource(String name, int multiplicity) {
-		counter++;
 		this.name = name;
 		if (multiplicity < 1) {
 			this.multiplicity = 1;

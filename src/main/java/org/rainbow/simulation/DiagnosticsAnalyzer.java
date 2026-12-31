@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.ResourceAttribution;
@@ -279,7 +280,8 @@ public final class DiagnosticsAnalyzer {
 						}
 						// Check if a medium-priority task is preempting the low-priority holder
 						for (SimulatedProcess med : running) {
-							if (med == null || med.getId() == low.getId() || med.getId() == high.getId()) {
+							if (med == null || Objects.equals(med.getId(), low.getId())
+									|| Objects.equals(med.getId(), high.getId())) {
 								continue;
 							}
 							if (med.getInitialPriority() > low.getInitialPriority()

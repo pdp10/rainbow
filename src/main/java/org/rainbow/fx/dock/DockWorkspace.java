@@ -594,11 +594,12 @@ public final class DockWorkspace extends BorderPane {
 		if (bottomPos.length == 1) {
 			props.setProperty("split.bottom", String.valueOf(bottomPos[0]));
 		}
-		if (layoutFile.getParent() != null) {
-			Files.createDirectories(layoutFile.getParent());
+		Path parent = layoutFile.getParent();
+		if (parent != null) {
+			Files.createDirectories(parent);
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 4.19.9 Workspace Layout");
+			props.store(out, "Rainbow 4.19.10 Workspace Layout");
 		}
 	}
 

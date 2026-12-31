@@ -1,4 +1,4 @@
-# Rainbow 4.19.9 — User Manual
+# Rainbow 4.19.10 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| Document Version | 4.19.9 |
-| Software Release | Rainbow 4.19.9 (JavaFX 27 Edition) |
+| Document Version | 4.19.10 |
+| Software Release | Rainbow 4.19.10 (JavaFX 27 Edition) |
 | Release Date | December 30, 2026 |
 | Primary Author | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | Repository | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-Rainbow 4.19.9 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+Rainbow 4.19.10 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on Linux, macOS, and Windows.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.9-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.10-jar-with-dependencies.jar
 ```
 
 ---
@@ -83,6 +83,7 @@ Rainbow uses a focused, profiler-style workspace designed to keep primary visual
 ### Left Graphical Activity Rail & Optional Views
 
 The slim left icon rail toggles every view with active highlights and provides quick access to tools:
+
 - **Default views (top group):** Execution timeline, Resource assignment, Statistics.
 - **Optional views (closed by default, 1 click to open):**
   - **Processes:** Live table showing activation time, execution duration, live Progress (`done / total (rem)`), base/active priority, class, and current state.
@@ -166,20 +167,20 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.9-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.10-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.9-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.10-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.9-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.10-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.9-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.10-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -187,6 +188,7 @@ java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.9-jar-with-depe
 ### Python SDK (`python/rainbow_sim`)
 
 Install locally (`pip install -e ./python`) or add `python/` to `PYTHONPATH`:
+
 - **`RainbowClient`:** Persistent `--batch-stdin` JSONL worker running thousands of randomized sweeps in seconds without JVM restart overhead.
 - **`ScenarioBuilder`:** Fluent builder (`add_process`, `add_resource`, `add_access`, `uunifast_periodic`) that validates and exports schema-compliant YAML v2.0 scenarios.
 - **Custom Policy Examples:** See `python/examples/custom_policies/` (`stride_scheduling.py`, `lottery_scheduling.py`, `aging_priority.py`, and `ucb_bandit_scheduler.py`).
@@ -264,7 +266,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.9`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.10`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

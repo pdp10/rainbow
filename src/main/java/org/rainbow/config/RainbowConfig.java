@@ -47,7 +47,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.19.9";
+	public static final String APPLICATION_VERSION = "4.19.10";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -85,7 +85,8 @@ public final class RainbowConfig {
 
 	private static Path resolveWritePath() {
 		Path local = Paths.get(RELATIVE_CONFIG_PATH);
-		if (Files.isWritable(local) || (local.getParent() != null && Files.isWritable(local.getParent()))) {
+		Path parent = local.getParent();
+		if (Files.isWritable(local) || (parent != null && Files.isWritable(parent))) {
 			return local;
 		}
 		return userConfigPath();
@@ -378,8 +379,9 @@ public final class RainbowConfig {
 		Yaml yaml = new Yaml(dumperOptions);
 
 		try {
-			if (targetPath.getParent() != null) {
-				Files.createDirectories(targetPath.getParent());
+			Path parent = targetPath.getParent();
+			if (parent != null) {
+				Files.createDirectories(parent);
 			}
 			try (Writer writer = Files.newBufferedWriter(targetPath, StandardCharsets.UTF_8)) {
 				writer.write("# yaml-language-server: $schema=../schemas/rainbow-system-config.schema.json\n");
@@ -622,7 +624,10 @@ public final class RainbowConfig {
 		}
 		Path store = getUserConfigDirectory().resolve("recent.txt");
 		try {
-			Files.createDirectories(store.getParent());
+			Path parent = store.getParent();
+			if (parent != null) {
+				Files.createDirectories(parent);
+			}
 			Files.write(store, updated, StandardCharsets.UTF_8);
 		} catch (IOException ex) {
 			LOG.log(System.Logger.Level.DEBUG, "Unable to save recent files list: {0}", ex.getMessage());

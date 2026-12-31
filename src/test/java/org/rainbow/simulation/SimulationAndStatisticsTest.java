@@ -1,3 +1,17 @@
+/*
+ * Rainbow - A simulator of processes and resources in a multitasking computer.
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
 package org.rainbow.simulation;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -669,5 +683,43 @@ class SimulationAndStatisticsTest {
 			assertTrue(matched,
 					"Expected [" + expectedSev + "] " + expectedCat + " for " + path + " but got: " + findings);
 		}
+	}
+
+	@Test
+	void diagnosticsHandlesHighProcessIdsAboveIntegerCacheAndNullInputs() {
+		assertTrue(DiagnosticsAnalyzer.analyze(null, null, null).isEmpty());
+
+		// Construct >130 processes first so IDs exceed Java's Integer cache (-128..127),
+		// verifying value equality (Objects.equals) in priority-inversion detection.
+		for (int i = 0; i < 140; i++) {
+			new SimulatedProcess("Pad" + i, 0, 1, 1);
+		}
+		SimulatedProcess low = new SimulatedProcess("LowHighId", 0, 6, 1);
+		SimulatedProcess med = new SimulatedProcess("MedHighId", 1, 4, 5);
+		SimulatedProcess high = new SimulatedProcess("HighHighId", 2, 2, 10);
+		assertTrue(low.getId() >= 128 && med.getId() >= 128 && high.getId() >= 128);
+
+		org.rainbow.data.NoPreemptiveResource lock = new org.rainbow.data.NoPreemptiveResource("Lock", 1, 10);
+		assertTrue(low.addNewAccessRequest(lock, 0, 5));
+		assertTrue(high.addNewAccessRequest(lock, 0, 1));
+
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		procs.add(low);
+		procs.add(med);
+		procs.add(high);
+		ArrayList<Resource> resources = new ArrayList<>();
+		resources.add(lock);
+
+		Configuration cfg = new Configuration(
+				"First In First Out", "Preemptive Highest Priority First", procs, resources, 1);
+		Simulation sim = new Simulation(cfg, null);
+		sim.end();
+
+		List<DiagnosticsAnalyzer.DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+				sim.getEffectiveConfiguration(), sim.getFullStateTrace(), sim.computeStatistics());
+		assertTrue(findings.stream().anyMatch(
+				f -> f.severity() == DiagnosticsAnalyzer.Severity.WARNING
+						&& "Priority Inversion".equals(f.category())),
+				"Expected Priority Inversion warning for process IDs >= 128, got: " + findings);
 	}
 }
