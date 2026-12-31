@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.8] - 2026-12-30
+
+### Changed
+- **Developer Manual architecture documentation**: Documented Rainbow's Open/Closed Principle and Dependency Inversion guarantees (polymorphic policy hooks, kernel blindness to concrete policy types, compile-time-safe registries vs. zero-recompilation Python extensibility, and the automated `scripts/verify_repo.py` DIP/DAG guard) in `doc/developer_manual/developer_manual.md`.
+
+---
+
 ## [4.19.7] - 2026-12-30
 
 ### Changed

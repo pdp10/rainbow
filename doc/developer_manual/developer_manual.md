@@ -1,4 +1,4 @@
-# Rainbow 4.19.7 — Developer Manual & Architecture Guide
+# Rainbow 4.19.8 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.7.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.8.
 
 ---
 
@@ -86,10 +86,11 @@ org.rainbow.main  (Entry point & Headless CLI)
 
 Rainbow's maintainability across 150+ source files relies on well-defined classical and modern design patterns. Every major subsystem maps cleanly to a specific pattern:
 
-### 5.1 Strategy Pattern (`SchedulingPolicy` & `AssignmentPolicy`)
+### 5.1 Strategy Pattern, Open/Closed Principle & Dependency Inversion (`SchedulingPolicy` & `AssignmentPolicy`)
 - **Where:** `org.rainbow.scheduler.SchedulingPolicy` (45 implementations + custom Python) and `org.rainbow.scheduler.assignment.AssignmentPolicy` (15 implementations).
 - **Why:** CPU scheduling algorithms (FIFO, EEVDF, Windows NT, macOS Clutch, RMS, Tiresias LAS, LLM Continuous Batching, Custom Python) and resource-wakeup algorithms (FIFO, HPF, SRW Lock, DRF, EDF, Banker's, Wait-Die) vary independently of the discrete-event clock and resource-lock mechanics.
-- **How:** `Scheduler` delegates ready-queue insertion/extraction to a `SchedulingPolicy` (`extends AutoCloseable`) and blocked-queue wakeup selection to an `AssignmentPolicy`. Policies can be swapped live from the GUI toolbar, `ComparePoliciesDialog`, or CLI flags without touching the kernel loop.
+- **How:** All scheduler kernels (`Scheduler`, `RainbowScheduler`, `RainbowSmpScheduler`, `RainbowSRPScheduler`, and the lock-protocol subclasses) depend exclusively on the `SchedulingPolicy` and `AssignmentPolicy` interfaces—never on concrete policy classes (`instanceof` checks against concrete policies are forbidden in kernel classes and automatically rejected by `scripts/verify_repo.py`). Specialized capabilities are delegated purely through polymorphic default hooks on the interfaces (`peekReady`, `preemptionLevel`, `onCoreTick`, `sliceFor`, `isHigherUrgency`, `onWakeup`, `getStatusNote` on `SchedulingPolicy`; `canAcquireShared`, `extractOnRelease`, `refreshPriority`, `requiresSafetyCheck`, `usesWaitDieRollback`, `removeRequest` on `AssignmentPolicy`), while policies call back into the kernel strictly through `ProcessDispatcherInterface`.
+- **Compile-time safety vs. zero-recompilation extensibility:** Built-in Java policies are registered through closed, compile-time-safe enums (`SchedulingPolicyType`, `AssignmentPolicyType`) rather than reflection-based JAR classloaders, preserving static type checking, strict YAML schema validation, and safe kernel refactoring. When runtime experimentation without recompiling Rainbow is needed, `PythonScriptScheduling` provides process-isolated custom CPU scheduling policies loaded directly at runtime in the GUI or CLI.
 
 ### 5.2 Type-Safe Registry & Factory Method Pattern (`SchedulingPolicyType`, `AssignmentPolicyType`, `PolicyFactory`)
 - **Where:** `org.rainbow.scheduler.SchedulingPolicyType`, `org.rainbow.scheduler.assignment.AssignmentPolicyType`, and `org.rainbow.scheduler.PolicyFactory`.
@@ -163,14 +164,14 @@ All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagram
 ## 7. Extension Recipes
 
 ### Adding a New CPU Scheduling Policy
-1. Implement `SchedulingPolicy` in `org.rainbow.scheduler` (provide `insert`, `extract`, `isEmpty`, `getReadyQueue`, and optionally override `onTick` / `getLastDecisionReason`).
-2. Register a new constant in `SchedulingPolicyType` with its display name, capabilities, `getDescription()` entry, and `create(...)` factory method.
+1. Implement `SchedulingPolicy` in `org.rainbow.scheduler` (provide `insert`, `extract`, `size`, `getReadyQueue`, `execute`, and optionally override polymorphic hooks such as `peekReady`, `preemptionLevel`, `onCoreTick`, `sliceFor`, `isHigherUrgency`, `onWakeup`, or `getStatusNote`—never add concrete-class `instanceof` branches in `Scheduler` or its subclasses).
+2. Register a new constant in `SchedulingPolicyType` with its display name, capabilities, `getDescription()` entry, and `create(...)` factory method, and add the canonical name to `schemas/rainbow-configuration.schema.json`.
 3. Add positive and edge-case unit tests in `SchedulingPoliciesTest` and verify schema/example round-trips in `ConfigurationAndValidationTest`.
 
 ### Adding a New Resource Assignment Policy
-1. Extend `AbstractOrderedAssign` (or implement `AssignmentPolicy`) in `org.rainbow.scheduler.assignment`.
-2. Register the new constant in `AssignmentPolicyType`.
-3. Add unit tests in `AssignmentPoliciesTest`.
+1. Extend `AbstractOrderedAssign` (or implement `AssignmentPolicy`) in `org.rainbow.scheduler.assignment`, overriding polymorphic capability hooks (`canAcquireShared`, `extractOnRelease`, `refreshPriority`, `requiresSafetyCheck`, `usesWaitDieRollback`, `removeRequest`) as needed.
+2. Register the new constant in `AssignmentPolicyType` and `schemas/rainbow-configuration.schema.json`.
+3. Add happy and error-path unit tests in `AssignmentPoliciesTest`.
 
 ### Adding a New Scenario Example
 1. Add a YAML v2.0 file under `examples/` conforming to `schemas/rainbow-configuration.schema.json` (prefix with `linux-`, `windows-`, `macos-`, `freebsd-`, `minix-`, `realtime-`, `ai-`, `diagnostics-`, `perf-`, `scheduler_icpp-`, or `scheduler_assign_` for automatic menu categorization).
@@ -180,12 +181,13 @@ All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagram
 
 ## 8. Continuous Integration, Testing & Contribution Workflow
 
-- **`.github/workflows/ci.yml`:** Validates JSON schemas across all 27 language bundles and examples, compiles on JDK 25, runs all JUnit 6 and Python 3.13+ SDK tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks via `xvfb-run`.
+- **Consolidated Pre-Commit & CI Checks (`scripts/verify_repo.py`):** Shared by `.pre-commit-config.yaml`, `.githooks/pre-commit`, and `.github/workflows/ci.yml` to verify unused Java imports, the 13-package acyclic DAG, the scheduler-kernel DIP guard (no concrete policy `instanceof`), locale-safe case conversions, Python 3.13+ syntax/typing, YAML JSON schemas across all 27 language bundles and examples, and `Language.java` key parity.
+- **`.github/workflows/ci.yml`:** Runs `scripts/verify_repo.py --all`, compiles on JDK 25, runs all JUnit 6 and Python 3.13+ SDK tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks via `xvfb-run`.
 - **`.github/workflows/release.yml`:** Automatically packages `.tar.gz` and `.zip` distributions on pushed `v*` tags and attaches them to GitHub Releases.
 - **Test Standards:** Every feature must cover both happy paths and unsuccessful/error paths (invalid inputs, corrupt files, null arguments, boundary clamping).
 
 ### Pull Request Checklist
 1. Branch off `main` (`feature/<topic>`, `bugfix/<topic>`).
-2. Preserve the acyclic 13-package DAG (never import `javafx.*` outside `org.rainbow.fx.*`).
+2. Preserve the acyclic 13-package DAG and scheduler-kernel DIP boundary (`python3 scripts/verify_repo.py --all`).
 3. Ensure `./mvnw -B clean verify`, `./mvnw javadoc:javadoc`, and `python3 -W error -m unittest discover -s python/tests -v` all pass cleanly.
 4. Keep `RELEASE_NOTES.md`, `doc/user_manual/user_manual.md`, and `doc/developer_manual/developer_manual.md` synchronized with behavioral changes.
