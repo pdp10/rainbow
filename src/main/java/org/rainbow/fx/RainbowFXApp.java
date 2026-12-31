@@ -565,8 +565,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				statisticsPane.bindSettings(uiSettings, this::saveUiSettingsQuietly);
 				eventLogPane.bindSettings(uiSettings, this::saveUiSettingsQuietly);
 				switchLanguage(RainbowConfig.getLanguage());
-				setStatus("Preferences saved to " + RainbowConfig.getUserConfigPath(),
+				String savedPath = RainbowConfig.getUserConfigPath().toString();
+				setStatus("Preferences saved to " + savedPath,
 						"status-pill-ok", Language.getStatusSaved());
+				Alert savedAlert = new Alert(Alert.AlertType.INFORMATION);
+				savedAlert.initOwner(primaryStage);
+				savedAlert.setTitle("Preferences");
+				savedAlert.setHeaderText("Preferences Saved");
+				savedAlert.setContentText("Configuration saved to:\n" + savedPath);
+				savedAlert.showAndWait();
 			}
 		});
 	}

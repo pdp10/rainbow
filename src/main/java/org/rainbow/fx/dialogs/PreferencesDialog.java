@@ -131,9 +131,9 @@ public class PreferencesDialog extends Dialog<Boolean> {
 			getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
 		}
 		setTitle("Preferences");
-		setHeaderText("All bounds and UI preferences are saved to " + RainbowConfig.getUserConfigPath());
+		setHeaderText(null);
 		setResizable(true);
-		getDialogPane().setPrefSize(780, 620);
+		getDialogPane().setPrefSize(780, 600);
 
 		SystemBounds bounds = RainbowConfig.getBounds();
 		workingUiSettings = RainbowConfig.getUiSettings();
@@ -294,8 +294,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 				+ "(blank defaults to your Home directory; bundled examples remain separate).");
 		form.add(dirHint, 1, 5);
 
-		Label configLoc = hintLabel("Unified config file: " + RainbowConfig.getUserConfigPath());
-		VBox box = new VBox(12, form, configLoc);
+		VBox box = new VBox(12, form);
 		box.setPadding(new Insets(14));
 		return box;
 	}

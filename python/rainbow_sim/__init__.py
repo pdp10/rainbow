@@ -23,4 +23,4 @@ __all__ = [
     "run_scenario",
     "to_dataframe",
 ]
-__version__ = "4.19.26"
+__version__ = "4.19.27"

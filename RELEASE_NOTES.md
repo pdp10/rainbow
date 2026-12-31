@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.27] - 2026-12-31
+
+### Improved
+
+- **Decluttered Preferences Dialog & Explicit Save Confirmation (`PreferencesDialog`, `RainbowFXApp`)**:
+  - Removed the redundant bottom `"Unified config file: ..."` footer and cluttered header text from `PreferencesDialog`.
+  - Added a clean confirmation popup (`"Configuration saved to: <path>"`) alongside the status bar update when pressing **Save & Apply**.
+
+---
+
 ## [4.19.26] - 2026-12-31
 
 ### Fixed
