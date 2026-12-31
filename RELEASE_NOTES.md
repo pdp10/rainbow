@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.5] - 2026-12-31
+
+### Fixed (Translations & Localization)
+
+- **Reviewed and fixed all 26 non-English language bundles** (`language/*.yaml`) against `language/english.yaml`:
+  - Replaced legacy machine-translated blocks (~lines 3–95) with accurate, idiomatic OS scheduling terminology consistent with the newer UI keys.
+  - Translated previously untranslated or stale entries across bundles (`ICPPTT`, `averageTurnAround`, `turnAround`, `ceilingPriority`, `preemptive`, `blockedProcesses`, `graphOfResourcesAssignment`, `graphOfRunningProcesses`, `noContentConfigured`) and fixed all `Troughput` typos.
+  - Added `*.yml` to `configurationFile` (`*.yaml, *.yml`) across all bundles and localized `ER001`–`ER010` error prefixes and messages (including critical errors in Ukrainian, Greek, Korean, German, French, Spanish, Indonesian, Danish, Norwegian, Swedish, Arabic, Persian, Polish, Hungarian, Finnish, Portuguese, Chinese, Japanese, and Esperanto).
+  - Normalized terminology, native sentence case, and whitespace (preserving the required trailing space on `about` while removing stray whitespace elsewhere).
+  - Harmonized `language/portuguese.yaml` to PT-BR.
+- **Updated `language/languageNames.yaml`**: fixed `chinese_simp` (`简体中文`) and `chinese_trad` (`繁體中文`).
+- Validated all 27 YAML files against JSON schemas (`python3 scripts/verify_repo.py`) and full key-parity/order checks (186 keys each).
+
+---
+
 ## [5.0.4] - 2026-12-31
 
 ### Changed (File Menu Cleanup)
