@@ -41,58 +41,14 @@ import org.rainbow.language.Language;
  */
 public class EventLogPane extends BorderPane {
 
-	/**
-	 * Immutable trace row representing a single simulation tick.
-	 *
-	 * @param tick          simulation time tick
-	 * @param running       running process label (or idle marker)
-	 * @param flags         formatted alert/event flag summary
-	 * @param reason        human-readable scheduler decision explanation
-	 * @param contextSwitch whether a context switch occurred on this tick
-	 * @param priorityBoost whether a priority inheritance/ceiling boost occurred
-	 * @param icppViolation whether an ICPP ceiling violation occurred
-	 * @param deadlineMiss  whether a real-time deadline miss occurred
-	 * @param deadlock      whether deadlock was detected on this tick
-	 */
-	public record EventRow(
-			int tick,
-			String running,
-			String flags,
-			String reason,
-			boolean contextSwitch,
-			boolean priorityBoost,
-			boolean icppViolation,
-			boolean deadlineMiss,
-			boolean deadlock) {
-	}
-
-	private enum TraceFilter {
-		ALL("All Ticks"),
-		SWITCHES("Dispatches & Switches"),
-		BOOSTS("Priority Boosts"),
-		DEADLINES("Deadline Misses"),
-		ALERTS("Alerts (ICPP / Deadlock)");
-
-		private final String label;
-
-		TraceFilter(String label) {
-			this.label = label;
-		}
-
-		@Override
-		public String toString() {
-			return label;
-		}
-	}
-
-	private final ComboBox<TraceFilter> filterCombo = new ComboBox<>();
+	private final ComboBox<EventLogFilter> filterCombo = new ComboBox<>();
 	private final TextField searchField = new TextField();
 	private final Label countLabel = new Label("0");
 	private final CheckMenuItem optHideIdle = new CheckMenuItem("Hide Idle Ticks");
 	private final CheckMenuItem optAutoFollow = new CheckMenuItem("Auto-Follow Playhead");
-	private final TableView<EventRow> table = new TableView<>();
+	private final TableView<EventLogRow> table = new TableView<>();
 
-	private final List<EventRow> allRows = new ArrayList<>();
+	private final List<EventLogRow> allRows = new ArrayList<>();
 	private IntConsumer onTickSelected;
 	private boolean syncingSelection = false;
 	private boolean syncingSettings = false;
@@ -106,8 +62,8 @@ public class EventLogPane extends BorderPane {
 	public EventLogPane() {
 		setPadding(new Insets(6));
 
-		filterCombo.getItems().setAll(TraceFilter.values());
-		filterCombo.setValue(TraceFilter.ALL);
+		filterCombo.getItems().setAll(EventLogFilter.values());
+		filterCombo.setValue(EventLogFilter.ALL);
 		filterCombo.setPrefWidth(175);
 		filterCombo.valueProperty().addListener((obs, o, n) -> applyFilter());
 
@@ -143,22 +99,22 @@ public class EventLogPane extends BorderPane {
 		toolbar.setPadding(new Insets(0, 0, 6, 0));
 		setTop(toolbar);
 
-		TableColumn<EventRow, String> cTick = new TableColumn<EventRow, String>();
+		TableColumn<EventLogRow, String> cTick = new TableColumn<EventLogRow, String>();
 		I18n.bind(cTick.textProperty(), Language::getTickWord);
 		cTick.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().tick())));
 		cTick.setPrefWidth(56);
 		cTick.setMaxWidth(72);
 
-		TableColumn<EventRow, String> cRunning = new TableColumn<EventRow, String>();
+		TableColumn<EventLogRow, String> cRunning = new TableColumn<EventLogRow, String>();
 		I18n.bind(cRunning.textProperty(), Language::getExecutingState);
 		cRunning.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().running()));
 		cRunning.setPrefWidth(135);
 
-		TableColumn<EventRow, String> cFlags = new TableColumn<EventRow, String>();
+		TableColumn<EventLogRow, String> cFlags = new TableColumn<EventLogRow, String>();
 		I18n.bind(cFlags.textProperty(), Language::getState);
 		cFlags.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().flags()));
 		cFlags.setPrefWidth(115);
-		cFlags.setCellFactory(col -> new TableCell<EventRow, String>() {
+		cFlags.setCellFactory(col -> new TableCell<EventLogRow, String>() {
 			@Override
 			protected void updateItem(String item, boolean empty) {
 				super.updateItem(item, empty);
@@ -184,7 +140,7 @@ public class EventLogPane extends BorderPane {
 			}
 		});
 
-		TableColumn<EventRow, String> cReason = new TableColumn<EventRow, String>();
+		TableColumn<EventLogRow, String> cReason = new TableColumn<EventLogRow, String>();
 		I18n.bind(cReason.textProperty(), Language::getEventLog);
 		cReason.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().reason()));
 
@@ -278,7 +234,7 @@ public class EventLogPane extends BorderPane {
 				String reason = s.getDecisionReason().isBlank()
 						? (sw ? "Dispatched " + running : "Continuing " + running)
 						: s.getDecisionReason();
-				allRows.add(new EventRow(
+				allRows.add(new EventLogRow(
 						i + 1,
 						running,
 						flags.toString(),
@@ -302,7 +258,7 @@ public class EventLogPane extends BorderPane {
 	 * @return single-line event summary string (never {@code null})
 	 */
 	public String getEventSummaryForTick(int tick, State state) {
-		for (EventRow row : allRows) {
+		for (EventLogRow row : allRows) {
 			if (row.tick() == tick) {
 				return formatEventLine(row.running(), row.flags(), row.reason());
 			}
@@ -356,7 +312,7 @@ public class EventLogPane extends BorderPane {
 		}
 		syncingSelection = true;
 		try {
-			List<EventRow> visible = table.getItems();
+			List<EventLogRow> visible = table.getItems();
 			for (int i = 0; i < visible.size(); i++) {
 				if (visible.get(i).tick() == tick) {
 					table.getSelectionModel().select(i);
@@ -371,10 +327,10 @@ public class EventLogPane extends BorderPane {
 	}
 
 	private void applyFilter() {
-		TraceFilter mode = (filterCombo.getValue() != null) ? filterCombo.getValue() : TraceFilter.ALL;
+		EventLogFilter mode = (filterCombo.getValue() != null) ? filterCombo.getValue() : EventLogFilter.ALL;
 		String query = (searchField.getText() != null) ? searchField.getText().trim().toLowerCase(Locale.ROOT) : "";
-		List<EventRow> filtered = new ArrayList<>();
-		for (EventRow row : allRows) {
+		List<EventLogRow> filtered = new ArrayList<>();
+		for (EventLogRow row : allRows) {
 			if (optHideIdle.isSelected() && "(idle)".equals(row.running())) {
 				continue;
 			}

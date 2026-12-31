@@ -3,7 +3,6 @@
 from .builder import ScenarioBuilder
 from .client import (
     RainbowClient,
-    RainbowCliError,
     batch_run,
     compare_policies,
     find_rainbow_jar,
@@ -11,6 +10,7 @@ from .client import (
     run_scenario,
     to_dataframe,
 )
+from .errors import RainbowCliError
 
 __all__ = [
     "RainbowClient",
@@ -23,4 +23,4 @@ __all__ = [
     "run_scenario",
     "to_dataframe",
 ]
-__version__ = "4.19.16"
+__version__ = "4.19.17"

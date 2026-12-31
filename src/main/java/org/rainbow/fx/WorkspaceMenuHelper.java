@@ -27,6 +27,7 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.fx.dialogs.LanguagePickerDialog;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
+import org.rainbow.language.LanguageItem;
 
 /**
  * Factory helper constructing reactive localized menus for {@link RainbowFXApp},
@@ -62,11 +63,11 @@ final class WorkspaceMenuHelper {
 		Menu groupHP = new Menu("H \u2013 P");
 		Menu groupRZ = new Menu("R \u2013 Z");
 
-		List<Language.LanguageItem> sorted = new ArrayList<>(Arrays.asList(Language.getLanguages()));
-		sorted.sort(Comparator.comparing(Language.LanguageItem::getName, String.CASE_INSENSITIVE_ORDER));
+		List<LanguageItem> sorted = new ArrayList<>(Arrays.asList(Language.getLanguages()));
+		sorted.sort(Comparator.comparing(LanguageItem::getName, String.CASE_INSENSITIVE_ORDER));
 
 		ToggleGroup langGroup = new ToggleGroup();
-		for (Language.LanguageItem item : sorted) {
+		for (LanguageItem item : sorted) {
 			RadioMenuItem rmi = new RadioMenuItem(item.getDisplayName());
 			rmi.setToggleGroup(langGroup);
 			rmi.setSelected(item.getName().equals(RainbowConfig.getLanguage()));

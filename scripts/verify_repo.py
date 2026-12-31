@@ -134,7 +134,19 @@ def check_java_hygiene() -> list[str]:
                         f"{rel}:{line_no}: DIP violation — scheduler kernel must not instanceof '{target}'"
                     )
 
-    # 6. GPLv3 license header enforcement across src/test/java
+    # 6. Single-type-per-file invariant (no top-level or nested sibling classes/enums/records)
+    java_type_re = re.compile(r"\b(?:class|interface|enum|record)\s+([A-Z]\w*)\b")
+    for java_file in sorted((REPO_ROOT / "src").rglob("*.java")):
+        rel = java_file.relative_to(REPO_ROOT)
+        clean_code = re.sub(r"\.class\b", "", _strip_java_non_code(java_file.read_text(encoding="utf-8")))
+        declared_types = java_type_re.findall(clean_code)
+        if len(declared_types) > 1:
+            errors.append(
+                f"{rel}: declares {len(declared_types)} types ({', '.join(declared_types)}); "
+                "each Java file must declare at most 1 class/interface/enum/record"
+            )
+
+    # 7. GPLv3 license header enforcement across src/test/java
     test_root = REPO_ROOT / "src" / "test" / "java"
     for java_file in sorted(test_root.rglob("*.java")):
         rel = java_file.relative_to(REPO_ROOT)
@@ -159,6 +171,7 @@ def check_python() -> list[str]:
         for p in sorted(root.rglob("*.py"))
         if "__pycache__" not in p.parts
     ]
+    py_class_re = re.compile(r"^\s*class\s+([A-Za-z_]\w*)\b", re.M)
     for py_file in py_files:
         rel = py_file.relative_to(REPO_ROOT)
         try:
@@ -169,6 +182,12 @@ def check_python() -> list[str]:
         text = py_file.read_text(encoding="utf-8")
         if deprecated_typing.search(text):
             errors.append(f"{rel}: import ABCs from collections.abc instead of typing")
+        declared_classes = py_class_re.findall(text)
+        if len(declared_classes) > 1:
+            errors.append(
+                f"{rel}: declares {len(declared_classes)} classes ({', '.join(declared_classes)}); "
+                "each Python file must declare at most 1 class"
+            )
     return errors
 
 

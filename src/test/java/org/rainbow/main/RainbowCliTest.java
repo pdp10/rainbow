@@ -27,9 +27,6 @@ import org.junit.jupiter.api.Test;
  */
 class RainbowCliTest {
 
-	private static record CliOutput(int exitCode, String stdout, String stderr) {
-	}
-
 	private static CliOutput invoke(String stdin, String... args) {
 		ByteArrayInputStream in = new ByteArrayInputStream(
 				(stdin != null ? stdin : "").getBytes(StandardCharsets.UTF_8));

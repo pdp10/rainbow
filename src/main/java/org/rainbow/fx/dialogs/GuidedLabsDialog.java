@@ -12,7 +12,6 @@ package org.rainbow.fx.dialogs;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -36,7 +35,7 @@ import org.rainbow.data.Resource;
 import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.simulation.WorkloadGenerator;
-import org.rainbow.simulation.WorkloadGenerator.Preset;
+import org.rainbow.simulation.WorkloadPreset;
 
 /**
  * Interactive Guided OS Labs companion window providing hands-on teaching case studies
@@ -47,20 +46,7 @@ import org.rainbow.simulation.WorkloadGenerator.Preset;
  */
 public class GuidedLabsDialog extends Stage {
 
-	private record LabLesson(
-			String title,
-			String subtitle,
-			String objective,
-			String predictionPrompt,
-			String answerExplanation,
-			String baselineLabel,
-			Supplier<Configuration> baselineFactory,
-			String remedyLabel,
-			Supplier<Configuration> remedyFactory,
-			String takeaway) {
-	}
-
-	private final List<LabLesson> lessons;
+	private final List<GuidedLabLesson> lessons;
 	private final Consumer<Configuration> loader;
 	private final Label titleLbl = new Label();
 	private final Label subtitleLbl = new Label();
@@ -71,7 +57,7 @@ public class GuidedLabsDialog extends Stage {
 	private final Button btnBaseline = new Button();
 	private final Button btnReveal = new Button("Reveal Answer");
 	private final Button btnRemedy = new Button();
-	private LabLesson activeLesson;
+	private GuidedLabLesson activeLesson;
 
 	/**
 	 * Opens a non-modal Guided OS Labs teaching window linked to the main Rainbow workspace.
@@ -88,11 +74,11 @@ public class GuidedLabsDialog extends Stage {
 		setMinWidth(780);
 		setMinHeight(540);
 
-		ListView<LabLesson> labList = new ListView<>();
+		ListView<GuidedLabLesson> labList = new ListView<>();
 		labList.getItems().setAll(lessons);
-		labList.setCellFactory(lv -> new ListCell<LabLesson>() {
+		labList.setCellFactory(lv -> new ListCell<GuidedLabLesson>() {
 			@Override
-			protected void updateItem(LabLesson item, boolean empty) {
+			protected void updateItem(GuidedLabLesson item, boolean empty) {
 				super.updateItem(item, empty);
 				if (empty || item == null) {
 					setText(null);
@@ -190,7 +176,7 @@ public class GuidedLabsDialog extends Stage {
 		return lbl;
 	}
 
-	private void selectLesson(LabLesson lesson) {
+	private void selectLesson(GuidedLabLesson lesson) {
 		if (lesson == null) {
 			return;
 		}
@@ -208,21 +194,21 @@ public class GuidedLabsDialog extends Stage {
 		takeawayLbl.setText(lesson.takeaway());
 	}
 
-	private static List<LabLesson> buildLessons() {
-		List<LabLesson> list = new ArrayList<>();
+	private static List<GuidedLabLesson> buildLessons() {
+		List<GuidedLabLesson> list = new ArrayList<>();
 
 		// Lab 1: FCFS Convoy Effect
-		list.add(new LabLesson(
+		list.add(new GuidedLabLesson(
 				"Lab 1: The FCFS Convoy Effect",
 				"Classic OS Scheduling  •  Non-preemptive vs. Fair / Preemptive",
 				"Observe how a single long CPU-bound job at t=0 stalls short interactive requests behind it under non-preemptive FCFS, inflating average waiting time and P95 slowdown.",
 				"Prediction: Load the baseline FCFS workload and run to completion. Open Statistics -> Time Breakdown and Insights. Which processes suffer the highest Ready Wait slowdown, and why?",
 				"Under FCFS, Batch1 holds the CPU uninterrupted until completion while short interactive UI tasks pile up in the Ready Queue (gray bands on the Execution timeline). Statistics -> Insights flags a Convoy Effect warning with >5x stretch.",
 				"Load Baseline (FCFS Convoy)",
-				() -> WorkloadGenerator.generate(Preset.MIXED_INTERACTIVE_BATCH, 42, 6, 1, 0.8),
+				() -> WorkloadGenerator.generate(WorkloadPreset.MIXED_INTERACTIVE_BATCH, 42, 6, 1, 0.8),
 				"Apply Fix (Switch to Linux EEVDF)",
 				() -> {
-					Configuration cfg = WorkloadGenerator.generate(Preset.MIXED_INTERACTIVE_BATCH, 42, 6, 1, 0.8);
+					Configuration cfg = WorkloadGenerator.generate(WorkloadPreset.MIXED_INTERACTIVE_BATCH, 42, 6, 1, 0.8);
 					cfg.setSchedulingPolicy("Linux EEVDF");
 					cfg.setTitle("Lab 1 Remedy: Linux EEVDF");
 					return cfg;
@@ -230,17 +216,17 @@ public class GuidedLabsDialog extends Stage {
 				"Preemptive fair schedulers (Linux EEVDF, Round Robin, SRTF) bound tail response latency by slicing long CPU bursts before short interactive tasks starve."));
 
 		// Lab 2: Mars Pathfinder Priority Inversion
-		list.add(new LabLesson(
+		list.add(new GuidedLabLesson(
 				"Lab 2: Mars Pathfinder Priority Inversion",
 				"Concurrency & Lock Protocols  •  None vs. ICPP",
 				"Reproduce the classic 1997 Mars Pathfinder bug where a low-priority mutex holder is preempted by medium-priority CPU work while a high-priority real-time task blocks — then eliminate it using Immediate Ceiling Priority Protocol (ICPP).",
 				"Prediction: Load the Priority Inversion baseline (Lock Protocol = None) and run to completion. Check Statistics -> Insights and watch HighTask's amber Blocked Wait band. Why does MedCPU run ahead of HighTask?",
 				"LowTask acquires SharedBus at t=0, then MedCPU preempts LowTask because MedCPU has higher base priority than LowTask. HighTask cannot acquire SharedBus until LowTask finishes, causing unbounded priority inversion and a deadline miss on HighTask.",
 				"Load Baseline (No Lock Protocol)",
-				() -> WorkloadGenerator.generate(Preset.PRIORITY_INVERSION, 7, 4, 1, 0.8),
+				() -> WorkloadGenerator.generate(WorkloadPreset.PRIORITY_INVERSION, 7, 4, 1, 0.8),
 				"Apply Fix (Enable ICPP Ceiling Protocol)",
 				() -> {
-					Configuration cfg = WorkloadGenerator.generate(Preset.PRIORITY_INVERSION, 7, 4, 1, 0.8);
+					Configuration cfg = WorkloadGenerator.generate(WorkloadPreset.PRIORITY_INVERSION, 7, 4, 1, 0.8);
 					cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 					cfg.setTitle("Lab 2 Remedy: ICPP Priority Ceiling");
 					return cfg;
@@ -248,7 +234,7 @@ public class GuidedLabsDialog extends Stage {
 				"ICPP immediately elevates a lock holder to the resource's ceiling priority, preventing medium-priority preemption and guaranteeing bounded blocking without deadlock."));
 
 		// Lab 3: Breaking Liu-Layland RMS with EDF
-		list.add(new LabLesson(
+		list.add(new GuidedLabLesson(
 				"Lab 3: Breaking RMS with EDF",
 				"Real-Time Systems  •  Liu-Layland Bound (0.78) vs. Dynamic EDF (1.00)",
 				"Construct a 3-task real-time workload whose CPU utilization (~0.88) exceeds the Liu-Layland Rate Monotonic bound (~0.78) yet remains below 1.00, demonstrating EDF's optimality on a single core.",
@@ -261,20 +247,20 @@ public class GuidedLabsDialog extends Stage {
 				"On a single processor, EDF is optimal among preemptive schedulers: if any feasible schedule exists (U <= 1.0), EDF finds it."));
 
 		// Lab 4: Circular Resource Deadlock
-		list.add(new LabLesson(
+		list.add(new GuidedLabLesson(
 				"Lab 4: Diagnosing a Resource Deadlock",
 				"Deadlock Detection  •  Wait-For Cycle vs. Lock Ordering",
 				"Trigger a 3-process circular wait deadlock, trace the exact wait-for cycle in Resource assignment Cards and Insights, and then eliminate the deadlock by enforcing a global lock acquisition order.",
 				"Prediction: Run the circular deadlock baseline to completion. Open Resource assignment (Cards) and Statistics -> Insights. What is the exact circular wait chain?",
 				"Worker1 holds Lock1 waiting for Lock2 -> Worker2 holds Lock2 waiting for Lock3 -> Worker3 holds Lock3 waiting for Lock1. Because Coffman's 4th condition (Circular Wait) holds, all three freeze permanently.",
 				"Load Baseline (3-Way Circular Deadlock)",
-				() -> WorkloadGenerator.generate(Preset.DEADLOCK_CYCLE, 11, 3, 1, 0.8),
+				() -> WorkloadGenerator.generate(WorkloadPreset.DEADLOCK_CYCLE, 11, 3, 1, 0.8),
 				"Apply Fix (Enforce Strict Lock Ordering)",
 				GuidedLabsDialog::buildOrderedLocksFix,
 				"Breaking Circular Wait via a strict global lock hierarchy (always acquire Lock1 before Lock2 before Lock3) provably prevents deadlock without runtime rollback."));
 
 		// Lab 5: AI Serving Prefill vs Decode
-		list.add(new LabLesson(
+		list.add(new GuidedLabLesson(
 				"Lab 5: AI Serving — Prefill vs. Decode",
 				"AI / GPU Cluster Scheduling  •  FCFS vs. AI Prefill-Decode",
 				"Compare naive FCFS against disaggregated AI Prefill-Decode scheduling when heavy LLM prompt Prefill jobs arrive alongside latency-sensitive autoregressive Decode token steps.",
@@ -282,13 +268,13 @@ public class GuidedLabsDialog extends Stage {
 				"Under FCFS, long Prefill jobs monopolize GPU slots and cause head-of-line blocking for Decode steps. AI Prefill-Decode prioritizes latency-critical Decode phases so Time-Between-Tokens stays crisp while Prefill fills remaining capacity.",
 				"Load Baseline (FCFS on AI Serving)",
 				() -> {
-					Configuration cfg = WorkloadGenerator.generate(Preset.AI_PREFILL_DECODE, 99, 7, 2, 0.8);
+					Configuration cfg = WorkloadGenerator.generate(WorkloadPreset.AI_PREFILL_DECODE, 99, 7, 2, 0.8);
 					cfg.setSchedulingPolicy("First Come First Served");
 					cfg.setTitle("Lab 5 Baseline: FCFS on AI Prefill+Decode");
 					return cfg;
 				},
 				"Apply Fix (Switch to AI Prefill-Decode)",
-				() -> WorkloadGenerator.generate(Preset.AI_PREFILL_DECODE, 99, 7, 2, 0.8),
+				() -> WorkloadGenerator.generate(WorkloadPreset.AI_PREFILL_DECODE, 99, 7, 2, 0.8),
 				"Separating compute-bound Prefill from memory/latency-bound Decode dramatically lowers tail token latency (P95) in modern LLM serving stacks."));
 
 		return list;

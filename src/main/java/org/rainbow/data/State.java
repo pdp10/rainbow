@@ -49,7 +49,7 @@ public final class State {
 	private final List<ResourceAttribution> blockedQueues;
 	private final List<SimulatedProcess> terminatedProcesses;
 
-	private State(Builder builder) {
+	State(StateBuilder builder) {
 		this.duration = builder.duration;
 		this.deadlock = builder.deadlock;
 		this.attributedResources = (builder.attributedResources != null && !builder.attributedResources.isEmpty())
@@ -81,10 +81,10 @@ public final class State {
 	 * Creates a new builder for a state interval clamped to a minimum duration of 1 tick.
 	 *
 	 * @param duration duration of this state in ticks
-	 * @return mutable {@link Builder} instance
+	 * @return mutable {@link StateBuilder} instance
 	 */
-	public static Builder builder(int duration) {
-		return new Builder(duration);
+	public static StateBuilder builder(int duration) {
+		return new StateBuilder(duration);
 	}
 
 	/**
@@ -94,26 +94,26 @@ public final class State {
 	 * @return immutable empty {@link State}
 	 */
 	public static State ofDuration(int duration) {
-		return new Builder(duration).build();
+		return new StateBuilder(duration).build();
 	}
 
 	/**
-	 * Creates a pre-populated {@link Builder} initialized from this snapshot's fields and duration.
+	 * Creates a pre-populated {@link StateBuilder} initialized from this snapshot's fields and duration.
 	 *
 	 * @return builder initialized with this state's fields
 	 */
-	public Builder toBuilder() {
+	public StateBuilder toBuilder() {
 		return toBuilder(this.duration);
 	}
 
 	/**
-	 * Creates a pre-populated {@link Builder} initialized from this snapshot's fields with a new duration.
+	 * Creates a pre-populated {@link StateBuilder} initialized from this snapshot's fields with a new duration.
 	 *
 	 * @param newDuration replacement duration in ticks (clamped to at least 1)
 	 * @return builder initialized with this state's fields and {@code newDuration}
 	 */
-	public Builder toBuilder(int newDuration) {
-		Builder b = new Builder(newDuration);
+	public StateBuilder toBuilder(int newDuration) {
+		StateBuilder b = new StateBuilder(newDuration);
 		b.deadlock = this.deadlock;
 		b.attributedResources = this.attributedResources;
 		b.running = this.running;
@@ -298,198 +298,5 @@ public final class State {
 	 */
 	public int getDuration() {
 		return duration;
-	}
-
-	private static <T> List<T> copyUnmodifiableList(List<T> source) {
-		return (source != null && !source.isEmpty())
-				? Collections.unmodifiableList(new ArrayList<>(source))
-				: Collections.emptyList();
-	}
-
-	private static Map<Integer, Integer> copyUnmodifiableMap(Map<Integer, Integer> source) {
-		return (source != null && !source.isEmpty())
-				? Collections.unmodifiableMap(new HashMap<>(source))
-				: Collections.emptyMap();
-	}
-
-	/**
-	 * Fluent builder constructing immutable {@link State} snapshots.
-	 */
-	public static final class Builder {
-
-		private final int duration;
-		private boolean deadlock;
-		private List<ResourceAttribution> attributedResources = Collections.emptyList();
-		private SimulatedProcess running;
-		private List<SimulatedProcess> runningProcesses = Collections.emptyList();
-		private Map<Integer, Integer> activePriorities = Collections.emptyMap();
-		private boolean priorityInversion;
-		private boolean ceilingPriority;
-		private boolean deadlineMissed;
-		private String decisionReason = "";
-		private List<SimulatedProcess> readyQueue = Collections.emptyList();
-		private List<ResourceAttribution> blockedQueues = Collections.emptyList();
-		private List<SimulatedProcess> terminatedProcesses = Collections.emptyList();
-
-		private Builder(int duration) {
-			this.duration = Math.max(1, duration);
-		}
-
-		/**
-		 * Sets whether this state represents a deadlock.
-		 *
-		 * @param deadlock {@code true} if deadlock occurred
-		 * @return this builder
-		 */
-		public Builder deadlock(boolean deadlock) {
-			this.deadlock = deadlock;
-			return this;
-		}
-
-		/**
-		 * Sets whether a ceiling priority violation occurred under ICPP.
-		 *
-		 * @param ceilingPriorityViolation {@code true} if a violation was detected
-		 * @return this builder
-		 */
-		public Builder ceilingPriorityViolation(boolean ceilingPriorityViolation) {
-			this.ceilingPriority = ceilingPriorityViolation;
-			return this;
-		}
-
-		/**
-		 * Sets whether priority inversion prevention triggered in this state.
-		 *
-		 * @param priorityInversion {@code true} if priority inversion occurred
-		 * @return this builder
-		 */
-		public Builder priorityInversion(boolean priorityInversion) {
-			this.priorityInversion = priorityInversion;
-			return this;
-		}
-
-		/**
-		 * Sets whether a deadline miss occurred in this state snapshot.
-		 *
-		 * @param deadlineMissed {@code true} if a deadline miss is active
-		 * @return this builder
-		 */
-		public Builder deadlineMissed(boolean deadlineMissed) {
-			this.deadlineMissed = deadlineMissed;
-			return this;
-		}
-
-		/**
-		 * Sets a concise human-readable explanation of the scheduler decision for this state.
-		 *
-		 * @param decisionReason decision explanation text
-		 * @return this builder
-		 */
-		public Builder decisionReason(String decisionReason) {
-			this.decisionReason = (decisionReason != null) ? decisionReason : "";
-			return this;
-		}
-
-		/**
-		 * Sets the single-core running process during this state interval.
-		 *
-		 * @param running running process, or {@code null} when CPU is idle
-		 * @return this builder
-		 */
-		public Builder running(SimulatedProcess running) {
-			this.running = running;
-			this.runningProcesses = (running != null)
-					? Collections.singletonList(running)
-					: Collections.emptyList();
-			return this;
-		}
-
-		/**
-		 * Sets per-core executing processes for SMP intervals while maintaining {@link State#getRunning()}.
-		 *
-		 * @param runningProcesses per-core executing process list (may contain {@code null} idle cores)
-		 * @return this builder
-		 */
-		public Builder runningProcesses(List<SimulatedProcess> runningProcesses) {
-			if (runningProcesses == null || runningProcesses.isEmpty()) {
-				this.runningProcesses = Collections.emptyList();
-				this.running = null;
-				return this;
-			}
-			this.runningProcesses = copyUnmodifiableList(runningProcesses);
-			SimulatedProcess firstActive = null;
-			for (SimulatedProcess p : this.runningProcesses) {
-				if (p != null) {
-					firstActive = p;
-					break;
-				}
-			}
-			this.running = firstActive;
-			return this;
-		}
-
-		/**
-		 * Sets the ready queue snapshot.
-		 *
-		 * @param readyQueue list of ready processes
-		 * @return this builder
-		 */
-		public Builder ready(List<SimulatedProcess> readyQueue) {
-			this.readyQueue = copyUnmodifiableList(readyQueue);
-			return this;
-		}
-
-		/**
-		 * Sets current resource attributions.
-		 *
-		 * @param attributedResources list of attributed resource pairs
-		 * @return this builder
-		 */
-		public Builder attributedResources(List<ResourceAttribution> attributedResources) {
-			this.attributedResources = copyUnmodifiableList(attributedResources);
-			return this;
-		}
-
-		/**
-		 * Sets blocked queues per resource.
-		 *
-		 * @param blockedQueues list of blocked process queues by resource
-		 * @return this builder
-		 */
-		public Builder blocked(List<ResourceAttribution> blockedQueues) {
-			this.blockedQueues = copyUnmodifiableList(blockedQueues);
-			return this;
-		}
-
-		/**
-		 * Sets terminated processes.
-		 *
-		 * @param terminatedProcesses list of completed processes
-		 * @return this builder
-		 */
-		public Builder terminated(List<SimulatedProcess> terminatedProcesses) {
-			this.terminatedProcesses = copyUnmodifiableList(terminatedProcesses);
-			return this;
-		}
-
-		/**
-		 * Sets live active priorities per process ID.
-		 *
-		 * @param activePriorities process ID to active priority mapping
-		 * @return this builder
-		 */
-		public Builder activePriorities(Map<Integer, Integer> activePriorities) {
-			this.activePriorities = copyUnmodifiableMap(activePriorities);
-			return this;
-		}
-
-		/**
-		 * Builds the immutable {@link State} snapshot.
-		 *
-		 * @return immutable {@link State} instance
-		 */
-		public State build() {
-			return new State(this);
-		}
 	}
 }

@@ -35,28 +35,12 @@ final class GanttOverlayRenderer {
 
 	private static final DecimalFormat FMT = new DecimalFormat("0.0");
 
-	record Viewport(
-			double leftMargin,
-			double topMargin,
-			double rowHeight,
-			double tickWidth,
-			double scrollX,
-			double scrollY,
-			double contentTop,
-			double plotRight,
-			double plotBottom,
-			int rows,
-			int firstTick,
-			int lastTick,
-			boolean darkMode) {
-	}
-
 	private GanttOverlayRenderer() {
 	}
 
 	static void drawExecutionBlock(
 			GraphicsContext gc,
-			Viewport vp,
+			GanttViewport vp,
 			int row,
 			int start,
 			int end,
@@ -90,7 +74,7 @@ final class GanttOverlayRenderer {
 
 	static void drawWaitOverlays(
 			GraphicsContext gc,
-			Viewport vp,
+			GanttViewport vp,
 			List<State> stateTimeline,
 			List<SimulatedProcess> processModels,
 			boolean showReady,
@@ -132,7 +116,7 @@ final class GanttOverlayRenderer {
 
 	static void drawPreemptionMarkers(
 			GraphicsContext gc,
-			Viewport vp,
+			GanttViewport vp,
 			List<State> stateTimeline,
 			List<SimulatedProcess> processModels,
 			int configuredCores,
@@ -179,7 +163,7 @@ final class GanttOverlayRenderer {
 
 	static void drawLockHandoffArrows(
 			GraphicsContext gc,
-			Viewport vp,
+			GanttViewport vp,
 			List<State> stateTimeline,
 			List<String> processNames,
 			Map<Integer, Integer> idToRow,
@@ -268,7 +252,7 @@ final class GanttOverlayRenderer {
 
 	static void drawDeadlineMarkers(
 			GraphicsContext gc,
-			Viewport vp,
+			GanttViewport vp,
 			List<SimulatedProcess> processModels,
 			int currentTick,
 			int configuredCores,
@@ -314,7 +298,7 @@ final class GanttOverlayRenderer {
 
 	static void drawSelectionWindow(
 			GraphicsContext gc,
-			Viewport vp,
+			GanttViewport vp,
 			int selectionStartTick,
 			int selectionEndTick,
 			int configuredCores,
@@ -332,7 +316,7 @@ final class GanttOverlayRenderer {
 		gc.strokeLine(x1, vp.topMargin(), x1, vp.plotBottom());
 		gc.strokeLine(x2, vp.topMargin(), x2, vp.plotBottom());
 
-		GanttTimelineModel.SelectionSummary summary = GanttTimelineModel.computeSelectionMetrics(
+		GanttSelectionSummary summary = GanttTimelineModel.computeSelectionMetrics(
 				selectionStartTick, selectionEndTick, configuredCores, timeline, multiCoreRows);
 		String label = "[" + summary.startTick() + ".." + summary.endTick() + "] (\u0394" + summary.duration()
 				+ "t)  \u00B7  CPU " + FMT.format(summary.cpuBusyPercent()) + "%  \u00B7  "

@@ -30,6 +30,7 @@ import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.simulation.Evolution;
 import org.rainbow.language.Language;
+import org.rainbow.language.LanguageItem;
 import org.rainbow.scheduler.*;
 import org.rainbow.scheduler.assignment.*;
 
@@ -236,10 +237,10 @@ class ConfigurationAndValidationTest {
 
 	@Test
 	void languageLoadsAll27TranslationsAndFallsBackGracefully() {
-		Language.LanguageItem[] languages = Language.getLanguages();
+		LanguageItem[] languages = Language.getLanguages();
 		assertEquals(27, languages.length);
 
-		for (Language.LanguageItem item : languages) {
+		for (LanguageItem item : languages) {
 			assertTrue(Language.setLanguage(item.getName()),
 					"Failed to load language: " + item.getName() + " -> " + item.getFileName());
 			assertNotNull(Language.getFile());
@@ -544,18 +545,18 @@ class ConfigurationAndValidationTest {
 
 		var smpRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml")),
-				org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING);
+				org.rainbow.simulation.ComparisonMode.SMP_SCALING);
 		assertEquals(4, smpRows.size());
 		String csvReport = org.rainbow.simulation.PolicyComparator.toCsv(
-				org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING, smpRows);
+				org.rainbow.simulation.ComparisonMode.SMP_SCALING, smpRows);
 		assertTrue(csvReport.contains("Variant,Ticks,Deadlock"));
 		String mdReport = org.rainbow.simulation.PolicyComparator.toMarkdown(
-				org.rainbow.simulation.PolicyComparator.ComparisonMode.SMP_SCALING, smpRows);
+				org.rainbow.simulation.ComparisonMode.SMP_SCALING, smpRows);
 		assertTrue(mdReport.contains("| Variant | Ticks |"));
 
 		var protoRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				svc.loadYaml(new java.io.File(examplesDir, "linux-rt_mutex_priority_inversion_pi.yaml")),
-				org.rainbow.simulation.PolicyComparator.ComparisonMode.LOCK_PROTOCOLS);
+				org.rainbow.simulation.ComparisonMode.LOCK_PROTOCOLS);
 		assertEquals(6, protoRows.size());
 	}
 
@@ -606,14 +607,14 @@ class ConfigurationAndValidationTest {
 		Configuration benchBase = svc.loadYaml(
 				new java.io.File(examplesDir, "realtime-satellite_edf_srp_attitude.yaml"));
 		var cpuRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
-				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.CPU_POLICIES);
+				benchBase, org.rainbow.simulation.ComparisonMode.CPU_POLICIES);
 		assertEquals(48, cpuRows.size());
 		for (var row : cpuRows) {
 			assertFalse(row.deadlock(), "Unexpected deadlock in CPU comparison for " + row.variant());
 			assertTrue(row.ticks() > 0, "Expected positive ticks for " + row.variant());
 		}
 		var assignRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
-				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.ASSIGNMENT_POLICIES);
+				benchBase, org.rainbow.simulation.ComparisonMode.ASSIGNMENT_POLICIES);
 		assertEquals(17, assignRows.size());
 		for (var row : assignRows) {
 			assertFalse(row.deadlock(), "Unexpected deadlock in assignment comparison for " + row.variant());
@@ -648,14 +649,14 @@ class ConfigurationAndValidationTest {
 			custom.setGanttShowTickCursor(false);
 			custom.setGanttShowGridLines(false);
 			custom.setGanttShowBlockLabels(false);
-			custom.setGanttRowDensity(UiSettings.RowDensity.SPACIOUS);
+			custom.setGanttRowDensity(RowDensity.SPACIOUS);
 			custom.setGanttZoom(1.75);
-			custom.setRagViewMode(UiSettings.RagViewMode.GRAPH);
+			custom.setRagViewMode(RagViewMode.GRAPH);
 			custom.setRagHideUninvolvedProcesses(false);
 			custom.setRagShowPriorityBadges(false);
 			custom.setRagShowAccessModes(false);
 			custom.setRagShowResourceMeta(false);
-			custom.setStatsColumnPreset(UiSettings.StatsColumnPreset.REALTIME);
+			custom.setStatsColumnPreset(StatsColumnPreset.REALTIME);
 			custom.setStatsShowWaitSeries(false);
 			custom.setStatsShowResponseSeries(true);
 			custom.setStatsShowTurnaroundSeries(false);
@@ -673,14 +674,14 @@ class ConfigurationAndValidationTest {
 			assertFalse(loaded.isGanttShowTickCursor());
 			assertFalse(loaded.isGanttShowGridLines());
 			assertFalse(loaded.isGanttShowBlockLabels());
-			assertEquals(UiSettings.RowDensity.SPACIOUS, loaded.getGanttRowDensity());
+			assertEquals(RowDensity.SPACIOUS, loaded.getGanttRowDensity());
 			assertEquals(1.75, loaded.getGanttZoom(), 0.01);
-			assertEquals(UiSettings.RagViewMode.GRAPH, loaded.getRagViewMode());
+			assertEquals(RagViewMode.GRAPH, loaded.getRagViewMode());
 			assertFalse(loaded.isRagHideUninvolvedProcesses());
 			assertFalse(loaded.isRagShowPriorityBadges());
 			assertFalse(loaded.isRagShowAccessModes());
 			assertFalse(loaded.isRagShowResourceMeta());
-			assertEquals(UiSettings.StatsColumnPreset.REALTIME, loaded.getStatsColumnPreset());
+			assertEquals(StatsColumnPreset.REALTIME, loaded.getStatsColumnPreset());
 			assertFalse(loaded.isStatsShowWaitSeries());
 			assertTrue(loaded.isStatsShowResponseSeries());
 			assertFalse(loaded.isStatsShowTurnaroundSeries());
@@ -691,12 +692,12 @@ class ConfigurationAndValidationTest {
 			java.nio.file.Files.writeString(tmpSettings, "{ broken json !!!");
 			UiSettings fallback = UiSettings.load(tmpSettings);
 			assertTrue(fallback.isPolicyBarVisible());
-			assertEquals(UiSettings.RowDensity.NORMAL, fallback.getGanttRowDensity());
+			assertEquals(RowDensity.NORMAL, fallback.getGanttRowDensity());
 
 			java.nio.file.Files.writeString(tmpSettings,
 					"{\"version\": \"1.0\", \"ragViewMode\": \"GRAPH\", \"ragHideUninvolvedProcesses\": false}");
 			UiSettings migrated = UiSettings.load(tmpSettings);
-			assertEquals(UiSettings.RagViewMode.CARDS, migrated.getRagViewMode());
+			assertEquals(RagViewMode.CARDS, migrated.getRagViewMode());
 			assertTrue(migrated.isRagHideUninvolvedProcesses());
 
 			java.nio.file.Files.writeString(tmpSettings,
@@ -704,9 +705,9 @@ class ConfigurationAndValidationTest {
 			UiSettings clamped = UiSettings.load(tmpSettings);
 			assertEquals(2.5, clamped.getGanttZoom(), 0.001);
 			assertEquals(960.0, clamped.getWindowWidth(), 0.001);
-			assertEquals(UiSettings.RowDensity.NORMAL, clamped.getGanttRowDensity());
-			assertEquals(UiSettings.RagViewMode.CARDS, clamped.getRagViewMode());
-			assertEquals(UiSettings.StatsColumnPreset.FULL, clamped.getStatsColumnPreset());
+			assertEquals(RowDensity.NORMAL, clamped.getGanttRowDensity());
+			assertEquals(RagViewMode.CARDS, clamped.getRagViewMode());
+			assertEquals(StatsColumnPreset.FULL, clamped.getStatsColumnPreset());
 		} finally {
 			java.nio.file.Files.deleteIfExists(tmpSettings);
 		}
@@ -715,5 +716,20 @@ class ConfigurationAndValidationTest {
 		UiSettings missing = UiSettings.load(java.nio.file.Paths.get("/nonexistent/rainbow/settings.json"));
 		assertTrue(missing.isGanttShowDeadlines());
 		assertThrows(IllegalArgumentException.class, () -> missing.save(null));
+
+		// Top-level UI preference enum parsers cover valid, blank, null, and unknown inputs
+		assertEquals(RowDensity.COMPACT, RowDensity.fromName("compact"));
+		assertEquals(20.0, RowDensity.COMPACT.rowHeight(), 0.001);
+		assertEquals(RowDensity.NORMAL, RowDensity.fromName(null));
+		assertEquals(RowDensity.NORMAL, RowDensity.fromName("   "));
+		assertEquals(RowDensity.NORMAL, RowDensity.fromName("invalid"));
+
+		assertEquals(StatsColumnPreset.BASIC, StatsColumnPreset.fromName("basic"));
+		assertEquals(StatsColumnPreset.FULL, StatsColumnPreset.fromName(null));
+		assertEquals(StatsColumnPreset.FULL, StatsColumnPreset.fromName("invalid"));
+
+		assertEquals(RagViewMode.GRAPH, RagViewMode.fromName("graph"));
+		assertEquals(RagViewMode.CARDS, RagViewMode.fromName(null));
+		assertEquals(RagViewMode.CARDS, RagViewMode.fromName("invalid"));
 	}
 }

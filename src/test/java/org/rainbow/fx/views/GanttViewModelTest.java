@@ -73,7 +73,7 @@ class GanttViewModelTest {
 	@Test
 	void selectionMetricsAndExecutionLookupsSupportSingleCoreSmpAndBoundaryCases() {
 		int[] timeline = { 0, 0, 1, 1, -1, 0 };
-		GanttTimelineModel.SelectionSummary single = GanttTimelineModel.computeSelectionMetrics(
+		GanttSelectionSummary single = GanttTimelineModel.computeSelectionMetrics(
 				0, 6, 1, timeline, Collections.emptyList());
 		assertEquals(0, single.startTick());
 		assertEquals(6, single.endTick());
@@ -94,7 +94,7 @@ class GanttViewModelTest {
 				new int[] { 0, 2 },
 				new int[] { 1, -1 },
 				new int[] { -1, -1 });
-		GanttTimelineModel.SelectionSummary multi = GanttTimelineModel.computeSelectionMetrics(
+		GanttSelectionSummary multi = GanttTimelineModel.computeSelectionMetrics(
 				0, 4, 2, timeline, smp);
 		assertEquals(4, multi.duration());
 		assertEquals(62.5, multi.cpuBusyPercent(), 0.001); // 5 busy core-ticks out of 8
@@ -105,7 +105,7 @@ class GanttViewModelTest {
 		assertEquals(-1, GanttTimelineModel.procForCoreAtTick(5, 1, 2, timeline, smp));
 
 		// Empty / inverted / null edge cases
-		GanttTimelineModel.SelectionSummary empty = GanttTimelineModel.computeSelectionMetrics(
+		GanttSelectionSummary empty = GanttTimelineModel.computeSelectionMetrics(
 				5, 2, 0, null, null);
 		assertEquals(0, empty.duration());
 		assertEquals(0.0, empty.cpuBusyPercent(), 0.001);

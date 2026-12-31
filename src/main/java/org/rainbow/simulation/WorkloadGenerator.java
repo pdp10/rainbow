@@ -28,69 +28,6 @@ public final class WorkloadGenerator {
 
 	private static final DecimalFormat FMT = new DecimalFormat("0.00");
 
-	/** Curated synthetic workload archetypes. */
-	public enum Preset {
-		/** Long CPU-bound batch jobs interleaved with short interactive arrivals (exposes FCFS convoy). */
-		MIXED_INTERACTIVE_BATCH(
-				"CPU-Bound vs. Interactive Mix",
-				"Long compute batch jobs combined with short interactive bursts — exposes FCFS convoy effect vs. RR / EEVDF / MLFQ."),
-		/** Real-time deadline task set calibrated to a target CPU utilization U. */
-		REALTIME_HARMONIC(
-				"Real-Time Deadline Suite (Target Utilization U)",
-				"Explicit-deadline real-time task set scaled to target utilization U (test Liu-Layland RMS bound vs. EDF/LLF)."),
-		/** Classic low/medium/high priority tasks competing over a shared non-preemptive mutex. */
-		PRIORITY_INVERSION(
-				"Priority Inversion Stress Test",
-				"Low-priority lock holder preempted by medium-priority CPU jobs while high-priority tasks wait — compares None vs. ICPP / PI."),
-		/** N processes acquiring N non-preemptive locks in a guaranteed circular wait cycle. */
-		DEADLOCK_CYCLE(
-				"Circular Resource Deadlock",
-				"Cyclic lock acquisition across N processes and N exclusive resources — guaranteed deadlock for RAG & Diagnostics inspection."),
-		/** Multiple concurrent workers contending heavily on shared locks (R/W &amp; Exclusive). */
-		LOCK_CONTENTION(
-				"Heavy Lock Contention (Reader-Writer / Mutex)",
-				"High-contention shared resources with mixed read/write accesses — exposes lock bottlenecks and Reader-Writer benefits."),
-		/** Heavy GPU Prefill jobs competing with latency-sensitive autoregressive Decode steps. */
-		AI_PREFILL_DECODE(
-				"AI Serving: Prefill + Decode Burst",
-				"Long compute-heavy Prefill requests mixed with short deadline-sensitive Decode steps across GPU/SMP cores."),
-		/** Seeded general-purpose random workload with mixed priorities, arrivals, and shared locks. */
-		GENERAL_RANDOM(
-				"General Random Workload (Seeded)",
-				"Reproducible general-purpose scenario with randomized arrivals, bursts, priorities, and optional shared resources.");
-
-		private final String displayName;
-		private final String description;
-
-		Preset(String displayName, String description) {
-			this.displayName = displayName;
-			this.description = description;
-		}
-
-		/**
-		 * Returns human-readable preset name.
-		 *
-		 * @return display name
-		 */
-		public String getDisplayName() {
-			return displayName;
-		}
-
-		/**
-		 * Returns concise explanation of what this preset benchmarks.
-		 *
-		 * @return description
-		 */
-		public String getDescription() {
-			return description;
-		}
-
-		@Override
-		public String toString() {
-			return displayName;
-		}
-	}
-
 	private WorkloadGenerator() {
 	}
 
@@ -101,12 +38,12 @@ public final class WorkloadGenerator {
 	 * @param seed              random seed for deterministic generation
 	 * @param processCount      desired number of processes (clamped to {@code [3, 24]})
 	 * @param cpuCores          number of SMP cores (clamped to {@code [1, 16]})
-	 * @param targetUtilization target real-time utilization {@code U} (used by {@link Preset#REALTIME_HARMONIC}, clamped to {@code [0.35, 1.35]})
+	 * @param targetUtilization target real-time utilization {@code U} (used by {@link WorkloadPreset#REALTIME_HARMONIC}, clamped to {@code [0.35, 1.35]})
 	 * @return generated ready-to-simulate {@link Configuration}
 	 * @throws IllegalArgumentException if {@code preset} is {@code null}
 	 */
 	public static Configuration generate(
-			Preset preset, long seed, int processCount, int cpuCores, double targetUtilization) {
+			WorkloadPreset preset, long seed, int processCount, int cpuCores, double targetUtilization) {
 		if (preset == null) {
 			throw new IllegalArgumentException("preset must not be null");
 		}

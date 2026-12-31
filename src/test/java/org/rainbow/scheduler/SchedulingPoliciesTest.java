@@ -189,7 +189,7 @@ class SchedulingPoliciesTest {
 
 		MFDQ mfdq = new MFDQ(2, 4);
 		HashMap<Integer, PCB> table = new HashMap<>();
-		StubDispatcher stub = new StubDispatcher(table);
+		StubProcessDispatcher stub = new StubProcessDispatcher(table);
 		mfdq.setProcessDispatcherInterface(stub);
 		PCB pcb = new PCB(new SimulatedProcess("Probe", 0, 10, 1));
 		table.put(pcb.getSimulatedProcess().getId(), pcb);
@@ -234,7 +234,7 @@ class SchedulingPoliciesTest {
 	void srtfKeepsReadyQueueSortedWhenPreemptingWithNonEmptyQueue() {
 		SRTF srtf = new SRTF();
 		HashMap<Integer, PCB> table = new HashMap<>();
-		StubDispatcher stub = new StubDispatcher(table);
+		StubProcessDispatcher stub = new StubProcessDispatcher(table);
 		srtf.setProcessDispatcherInterface(stub);
 
 		PCB runningLong = new PCB(new SimulatedProcess("Long", 0, 8, 1));
@@ -275,7 +275,7 @@ class SchedulingPoliciesTest {
 	void preemptiveMfDoesNotDemotePreemptedProcessMidQuantum() {
 		PreemptiveMF pmf = new PreemptiveMF(2, 4);
 		HashMap<Integer, PCB> table = new HashMap<>();
-		StubDispatcher stub = new StubDispatcher(table);
+		StubProcessDispatcher stub = new StubProcessDispatcher(table);
 		pmf.setProcessDispatcherInterface(stub);
 
 		PCB p1 = new PCB(new SimulatedProcess("P1", 0, 6, 1));
@@ -306,7 +306,7 @@ class SchedulingPoliciesTest {
 	void hrrnUsesTrueWaitingTimeExcludingExecutedTime() {
 		HRRN hrrn = new HRRN();
 		HashMap<Integer, PCB> table = new HashMap<>();
-		StubDispatcher stub = new StubDispatcher(table);
+		StubProcessDispatcher stub = new StubProcessDispatcher(table);
 		stub.time = 6;
 		hrrn.setProcessDispatcherInterface(stub);
 
@@ -755,47 +755,6 @@ class SchedulingPoliciesTest {
 				cbsSim.getFullStateTrace());
 		assertEquals(cbsStats.getDeadlinesTotal(), cbsStats.getDeadlinesMet(),
 				"EDF-CBS must isolate well-behaved FlightControl/Telemetry with 100% deadlines met");
-	}
-
-	private static final class StubDispatcher implements ProcessDispatcherInterface {
-		private final HashMap<Integer, PCB> table;
-		private PCB current;
-		private int time;
-
-		StubDispatcher(HashMap<Integer, PCB> table) {
-			this.table = table;
-		}
-
-		@Override
-		public State increaseSchedulerTime(int t) {
-			time += t;
-			return State.ofDuration(t);
-		}
-
-		@Override
-		public PCB getCurrentPcb() {
-			return current;
-		}
-
-		@Override
-		public int getCurrentTime() {
-			return time;
-		}
-
-		@Override
-		public HashMap<Integer, PCB> getPcbTable() {
-			return table;
-		}
-
-		@Override
-		public void preemptCurrentPcb() {
-			current = null;
-		}
-
-		@Override
-		public void removeCurrentPcb() {
-			current = null;
-		}
 	}
 
 	@Test

@@ -8,12 +8,10 @@ from pathlib import Path
 from types import TracebackType
 from typing import Any, Self
 
+from .errors import RainbowCliError
+
 type PathInput = str | os.PathLike[str]
 type ScenarioInput = PathInput | Mapping[str, Any]
-
-
-class RainbowCliError(RuntimeError):
-    """Raised when the underlying Rainbow headless JVM reports an error."""
 
 
 def find_rainbow_jar(jar_path: PathInput | None = None) -> Path:

@@ -31,7 +31,6 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
-import org.rainbow.fx.SimulationEventMatcher.EventFilter;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 
@@ -61,30 +60,30 @@ class SimulationEventMatcherTest {
 		State sDeadlock = State.builder(1).deadlock(true).build();
 
 		// Null guards
-		assertFalse(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, null));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, null));
 		assertFalse(SimulationEventMatcher.matches(null, sNormal, sSwitch));
 
 		// ANY matches context switch, rising boost, rising deadline miss, ICPP violation, deadlock
-		assertTrue(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, sSwitch));
-		assertFalse(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, sNormal));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, sBoost));
-		assertFalse(SimulationEventMatcher.matches(EventFilter.ANY, sBoost, sBoostContinued));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, sDeadline));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, sIcpp));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, sDeadlock));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, sSwitch));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, sNormal));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, sBoost));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sBoost, sBoostContinued));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, sDeadline));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, sIcpp));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.ANY, sNormal, sDeadlock));
 
 		// Specific filters match only their targeted event categories
-		assertTrue(SimulationEventMatcher.matches(EventFilter.PRIORITY_BOOST, sNormal, sBoost));
-		assertFalse(SimulationEventMatcher.matches(EventFilter.PRIORITY_BOOST, sBoost, sBoostContinued));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.DEADLINE_MISS, sNormal, sDeadline));
-		assertFalse(SimulationEventMatcher.matches(EventFilter.DEADLINE_MISS, sDeadline, sDeadline));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.ICPP_VIOLATION, sNormal, sIcpp));
-		assertFalse(SimulationEventMatcher.matches(EventFilter.ICPP_VIOLATION, sNormal, sBoost));
-		assertTrue(SimulationEventMatcher.matches(EventFilter.DEADLOCK, sNormal, sDeadlock));
-		assertFalse(SimulationEventMatcher.matches(EventFilter.DEADLOCK, sNormal, sSwitch));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.PRIORITY_BOOST, sNormal, sBoost));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.PRIORITY_BOOST, sBoost, sBoostContinued));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.DEADLINE_MISS, sNormal, sDeadline));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.DEADLINE_MISS, sDeadline, sDeadline));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.ICPP_VIOLATION, sNormal, sIcpp));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.ICPP_VIOLATION, sNormal, sBoost));
+		assertTrue(SimulationEventMatcher.matches(SimulationEventFilter.DEADLOCK, sNormal, sDeadlock));
+		assertFalse(SimulationEventMatcher.matches(SimulationEventFilter.DEADLOCK, sNormal, sSwitch));
 
-		// Every EventFilter has a non-blank localized label
-		for (EventFilter filter : EventFilter.values()) {
+		// Every SimulationEventFilter has a non-blank localized label
+		for (SimulationEventFilter filter : SimulationEventFilter.values()) {
 			assertFalse(filter.toString().isBlank());
 		}
 	}

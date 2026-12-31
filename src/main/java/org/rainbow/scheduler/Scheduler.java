@@ -242,7 +242,7 @@ public abstract class Scheduler {
 		SimulatedProcess runningProcess = (currentPcb != null)
 				? currentPcb.getSimulatedProcess()
 				: null;
-		State.Builder builder = State.builder(duration)
+		StateBuilder builder = State.builder(duration)
 				.running(runningProcess)
 				.ready(schedulingPolicy.getReadyQueue())
 				.terminated(new ArrayList<>(terminatedProcesses));

@@ -10,7 +10,6 @@
 package org.rainbow.scheduler;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import org.rainbow.config.RainbowConfig;
@@ -20,6 +19,7 @@ import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
+import org.rainbow.data.StateBuilder;
 
 /**
  * Multi-core Symmetric Multiprocessing (SMP) discrete-event scheduler supporting
@@ -38,57 +38,36 @@ public class RainbowSmpScheduler extends Scheduler {
 	private final List<String> stepNotes = new ArrayList<>();
 	private int lastVictimCore = -1;
 
-	private final class SmpDispatcher implements ProcessDispatcherInterface {
-		@Override
-		public State increaseSchedulerTime(int time) {
-			currentTime += time;
-			return computeSmpState(time);
-		}
+	State advanceSmpTime(int time) {
+		currentTime += time;
+		return computeSmpState(time);
+	}
 
-		@Override
-		public PCB getCurrentPcb() {
-			for (int c = 0; c < coreCount; c++) {
-				if (cores[c] == null) {
-					return null;
-				}
-			}
-			int victim = selectVictimCore();
-			lastVictimCore = victim;
-			return (victim >= 0 && victim < cores.length) ? cores[victim] : null;
-		}
-
-		@Override
-		public int getCurrentTime() {
-			return currentTime;
-		}
-
-		@Override
-		public HashMap<Integer, PCB> getPcbTable() {
-			return pcbTable;
-		}
-
-		@Override
-		public void preemptCurrentPcb() {
-			int idx = lastVictimCore;
-			if (idx >= 0 && idx < coreCount) {
-				cores[idx] = null;
-				coreSliceTicks[idx] = 0;
+	PCB selectCurrentVictimPcb() {
+		for (int c = 0; c < coreCount; c++) {
+			if (cores[c] == null) {
+				return null;
 			}
 		}
+		int victim = selectVictimCore();
+		lastVictimCore = victim;
+		return (victim >= 0 && victim < cores.length) ? cores[victim] : null;
+	}
 
-		@Override
-		public void removeCurrentPcb() {
-			preemptCurrentPcb();
+	void preemptLastVictimCore() {
+		int idx = lastVictimCore;
+		if (idx >= 0 && idx < coreCount) {
+			cores[idx] = null;
+			coreSliceTicks[idx] = 0;
 		}
+	}
 
-		@Override
-		public boolean canPreemptCurrent(PCB candidate) {
-			int idx = lastVictimCore;
-			if (idx < 0 || idx >= coreCount || cores[idx] == null) {
-				return true;
-			}
-			return protocolController.isCorePreemptionPermitted(candidate, cores[idx]);
+	boolean canPreemptLastVictimCore(PCB candidate) {
+		int idx = lastVictimCore;
+		if (idx < 0 || idx >= coreCount || cores[idx] == null) {
+			return true;
 		}
+		return protocolController.isCorePreemptionPermitted(candidate, cores[idx]);
 	}
 
 	/**
@@ -111,7 +90,7 @@ public class RainbowSmpScheduler extends Scheduler {
 				assignment,
 				currentAttribution,
 				pcbTable);
-		setProcessDispatcherInterface(new SmpDispatcher());
+		setProcessDispatcherInterface(new SmpProcessDispatcher(this));
 	}
 
 	private int selectVictimCoreFor(PCB candidate) {
@@ -180,7 +159,7 @@ public class RainbowSmpScheduler extends Scheduler {
 
 			boolean cappedWithPendingWork = currentTime >= maxTicks
 					&& (!createdProcesses.isEmpty() || schedulingPolicy.size() > 0 || hasActiveOrSwitchingCore());
-			State.Builder finalBuilder = computeSmpState(1).toBuilder();
+			StateBuilder finalBuilder = computeSmpState(1).toBuilder();
 			if (cappedWithPendingWork) {
 				finalBuilder.decisionReason("Simulation tick cap reached (" + maxTicks + " ticks)");
 			} else if (!pcbTable.isEmpty()) {

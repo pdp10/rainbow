@@ -59,9 +59,9 @@ import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.language.Language;
+import org.rainbow.simulation.ComparisonMode;
+import org.rainbow.simulation.ComparisonResult;
 import org.rainbow.simulation.PolicyComparator;
-import org.rainbow.simulation.PolicyComparator.ComparisonMode;
-import org.rainbow.simulation.PolicyComparator.ComparisonResult;
 import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationListener;
 import org.rainbow.simulation.Statistics;
@@ -80,38 +80,11 @@ import org.rainbow.simulation.Statistics;
  */
 public class ComparePoliciesDialog extends Dialog<Configuration> {
 
-	private enum ChartMetric {
-		AVG_WAIT("Average Waiting Time (ticks)", "Ticks"),
-		AVG_RESPONSE("Average Response Time (ticks)", "Ticks"),
-		AVG_TURNAROUND("Average Turnaround Time (ticks)", "Ticks"),
-		THROUGHPUT("Throughput (%)", "Throughput (%)"),
-		ALL_LATENCY("All 3 Latency Metrics (Wait / Resp / Turn)", "Ticks");
-
-		private final String label;
-		private final String axisUnit;
-
-		ChartMetric(String label, String axisUnit) {
-			this.label = label;
-			this.axisUnit = axisUnit;
-		}
-
-		@Override
-		public String toString() {
-			return label;
-		}
-	}
-
-	private record DeltaRow(String metric, String valA, String valB, String delta, int polarity) {
-	}
-
-	private record DiffRun(int duration, Statistics stats, boolean deadlock) {
-	}
-
 	private final TableView<ComparisonResult> table = new TableView<>();
 	private final NumberAxis chartValueAxis = new NumberAxis();
 	private final CategoryAxis chartPolicyAxis = new CategoryAxis();
 	private final BarChart<Number, String> horizontalChart = new BarChart<Number, String>(chartValueAxis, chartPolicyAxis);
-	private final ComboBox<ChartMetric> metricCombo = new ComboBox<>();
+	private final ComboBox<BenchmarkChartMetric> metricCombo = new ComboBox<>();
 	private final ComboBox<String> suiteFilterCombo = new ComboBox<>();
 	private final Label suiteFilterLabel = new Label("Suite:");
 	private final CheckBox sortBestCheck = new CheckBox("Sort Best First");
@@ -124,7 +97,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	private final ComboBox<String> variantBCombo = new ComboBox<>();
 	private final RunningGraphPane ganttA = new RunningGraphPane();
 	private final RunningGraphPane ganttB = new RunningGraphPane();
-	private final TableView<DeltaRow> deltaTable = new TableView<>();
+	private final TableView<PolicyDeltaRow> deltaTable = new TableView<>();
 	private final Label diffSummaryLabel = new Label();
 	private final Slider syncTickSlider = new Slider(0, 1, 0);
 	private final Label syncTickLabel = new Label("Tick 0");
@@ -223,8 +196,8 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		});
 
 		// Tab 2: Scrollable Horizontal Benchmark Chart (never rotates or clips policy names!)
-		metricCombo.getItems().setAll(ChartMetric.values());
-		metricCombo.setValue(ChartMetric.AVG_WAIT);
+		metricCombo.getItems().setAll(BenchmarkChartMetric.values());
+		metricCombo.setValue(BenchmarkChartMetric.AVG_WAIT);
 		metricCombo.setPrefWidth(260);
 		metricCombo.valueProperty().addListener((obs, o, n) -> rebuildHorizontalChart());
 
@@ -449,7 +422,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 
 	@SuppressWarnings("unchecked")
 	private void rebuildHorizontalChart() {
-		ChartMetric metric = metricCombo.getValue() != null ? metricCombo.getValue() : ChartMetric.AVG_WAIT;
+		BenchmarkChartMetric metric = metricCombo.getValue() != null ? metricCombo.getValue() : BenchmarkChartMetric.AVG_WAIT;
 		String suite = (modeCombo.getValue() == ComparisonMode.CPU_POLICIES && suiteFilterCombo.getValue() != null)
 				? suiteFilterCombo.getValue()
 				: "All Suites";
@@ -482,12 +455,12 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		chartPolicyAxis.getCategories().setAll(categoriesBottomToTop);
 		chartValueAxis.setLabel(metric.axisUnit);
 
-		int perRowPx = (metric == ChartMetric.ALL_LATENCY) ? 46 : 28;
+		int perRowPx = (metric == BenchmarkChartMetric.ALL_LATENCY) ? 46 : 28;
 		double desiredH = Math.max(380.0, filtered.size() * perRowPx + 95.0);
 		horizontalChart.setMinHeight(desiredH);
 		horizontalChart.setPrefHeight(desiredH);
 
-		if (metric == ChartMetric.ALL_LATENCY) {
+		if (metric == BenchmarkChartMetric.ALL_LATENCY) {
 			horizontalChart.setLegendVisible(true);
 			XYChart.Series<Number, String> sWait = new XYChart.Series<Number, String>();
 			sWait.setName(Language.getAverageWaitingTime());
@@ -506,7 +479,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			horizontalChart.setLegendVisible(false);
 			XYChart.Series<Number, String> series = new XYChart.Series<Number, String>();
 			series.setName(metric.label);
-			String unit = metric == ChartMetric.THROUGHPUT ? "%" : "t";
+			String unit = metric == BenchmarkChartMetric.THROUGHPUT ? "%" : "t";
 			for (ComparisonResult r : filtered) {
 				double val = switch (metric) {
 				case AVG_WAIT -> Math.max(0.0, r.averageWaitingTime());
@@ -603,8 +576,8 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		if (cfgA == null || cfgB == null) {
 			return;
 		}
-		DiffRun runA = populateGantt(ganttA, cfgA);
-		DiffRun runB = populateGantt(ganttB, cfgB);
+		PolicyDiffRun runA = populateGantt(ganttA, cfgA);
+		PolicyDiffRun runB = populateGantt(ganttB, cfgB);
 		int maxDur = Math.max(1, Math.max(runA.duration(), runB.duration()));
 		syncTickSlider.setMax(maxDur);
 		syncTickSlider.setValue(maxDur);
@@ -635,22 +608,22 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 
 	@SuppressWarnings("unchecked")
 	private void setupDeltaTable() {
-		TableColumn<DeltaRow, String> cMetric = new TableColumn<DeltaRow, String>("Metric");
+		TableColumn<PolicyDeltaRow, String> cMetric = new TableColumn<PolicyDeltaRow, String>("Metric");
 		cMetric.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().metric()));
 		cMetric.setPrefWidth(120);
 
-		TableColumn<DeltaRow, String> cA = new TableColumn<DeltaRow, String>("A");
+		TableColumn<PolicyDeltaRow, String> cA = new TableColumn<PolicyDeltaRow, String>("A");
 		cA.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().valA()));
 		cA.setPrefWidth(68);
 
-		TableColumn<DeltaRow, String> cB = new TableColumn<DeltaRow, String>("B");
+		TableColumn<PolicyDeltaRow, String> cB = new TableColumn<PolicyDeltaRow, String>("B");
 		cB.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().valB()));
 		cB.setPrefWidth(68);
 
-		TableColumn<DeltaRow, String> cDelta = new TableColumn<DeltaRow, String>("Delta (B - A)");
+		TableColumn<PolicyDeltaRow, String> cDelta = new TableColumn<PolicyDeltaRow, String>("Delta (B - A)");
 		cDelta.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().delta()));
 		cDelta.setPrefWidth(92);
-		cDelta.setCellFactory(col -> new TableCell<DeltaRow, String>() {
+		cDelta.setCellFactory(col -> new TableCell<PolicyDeltaRow, String>() {
 			@Override
 			protected void updateItem(String item, boolean empty) {
 				super.updateItem(item, empty);
@@ -675,14 +648,14 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		deltaTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 	}
 
-	private void populateDeltaTable(DiffRun a, DiffRun b) {
+	private void populateDeltaTable(PolicyDiffRun a, PolicyDiffRun b) {
 		if (a == null || b == null || a.stats() == null || b.stats() == null) {
 			deltaTable.getItems().clear();
 			return;
 		}
 		Statistics sa = a.stats();
 		Statistics sb = b.stats();
-		List<DeltaRow> rows = new ArrayList<>();
+		List<PolicyDeltaRow> rows = new ArrayList<>();
 		rows.add(intDelta("Total Ticks", a.duration(), b.duration(), false));
 		rows.add(dblDelta("CPU Util %", sa.getCpuUtilizationPercent(), sb.getCpuUtilizationPercent(), "%", true));
 		rows.add(dblDelta("Throughput %", sa.getThroughput(), sb.getThroughput(), "%", true));
@@ -696,14 +669,14 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		rows.add(intDelta("Preemptions", sa.getTotalPreemptions(), sb.getTotalPreemptions(), false));
 		if (sa.getDeadlinesTotal() > 0 || sb.getDeadlinesTotal() > 0) {
 			int dMet = sb.getDeadlinesMet() - sa.getDeadlinesMet();
-			rows.add(new DeltaRow("Deadlines Met",
+			rows.add(new PolicyDeltaRow("Deadlines Met",
 					sa.getDeadlinesMet() + "/" + sa.getDeadlinesTotal(),
 					sb.getDeadlinesMet() + "/" + sb.getDeadlinesTotal(),
 					dMet == 0 ? "0" : String.format("%+d", dMet),
 					Integer.compare(dMet, 0)));
 		}
 		int dlPol = (a.deadlock() == b.deadlock()) ? 0 : (a.deadlock() ? 1 : -1);
-		rows.add(new DeltaRow("Deadlock",
+		rows.add(new PolicyDeltaRow("Deadlock",
 				a.deadlock() ? "YES" : "No",
 				b.deadlock() ? "YES" : "No",
 				a.deadlock() == b.deadlock() ? "Same" : (b.deadlock() ? "Regressed" : "Fixed"),
@@ -711,17 +684,17 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		deltaTable.setItems(FXCollections.observableArrayList(rows));
 	}
 
-	private static DeltaRow intDelta(String metric, int va, int vb, boolean higherIsBetter) {
+	private static PolicyDeltaRow intDelta(String metric, int va, int vb, boolean higherIsBetter) {
 		int diff = vb - va;
 		int pol = (diff == 0) ? 0 : ((diff > 0) == higherIsBetter ? 1 : -1);
-		return new DeltaRow(metric, String.valueOf(va), String.valueOf(vb),
+		return new PolicyDeltaRow(metric, String.valueOf(va), String.valueOf(vb),
 				diff == 0 ? "0" : String.format("%+d", diff), pol);
 	}
 
-	private static DeltaRow dblDelta(String metric, double va, double vb, String suffix, boolean higherIsBetter) {
+	private static PolicyDeltaRow dblDelta(String metric, double va, double vb, String suffix, boolean higherIsBetter) {
 		double diff = vb - va;
 		int pol = (Math.abs(diff) < 0.005) ? 0 : ((diff > 0) == higherIsBetter ? 1 : -1);
-		return new DeltaRow(metric,
+		return new PolicyDeltaRow(metric,
 				String.format("%.2f%s", va, suffix),
 				String.format("%.2f%s", vb, suffix),
 				Math.abs(diff) < 0.005 ? "0.00" + suffix : String.format("%+.2f%s", diff, suffix),
@@ -737,7 +710,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		return null;
 	}
 
-	private static DiffRun populateGantt(RunningGraphPane pane, Configuration cfg) {
+	private static PolicyDiffRun populateGantt(RunningGraphPane pane, Configuration cfg) {
 		final List<SimulatedProcess> singleTrace = new ArrayList<>();
 		final List<List<SimulatedProcess>> multiTrace = new ArrayList<List<SimulatedProcess>>();
 		final List<State> states = new ArrayList<>();
@@ -790,7 +763,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			pane.updateTimeline(singleTrace);
 		}
 		pane.setCurrentTick(sim.getDuration());
-		return new DiffRun(sim.getDuration(), stats, last != null && last.isDeadlock());
+		return new PolicyDiffRun(sim.getDuration(), stats, last != null && last.isDeadlock());
 	}
 
 	private void exportReport(boolean csv) {

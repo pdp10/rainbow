@@ -29,23 +29,10 @@ import org.rainbow.data.State;
  */
 public class SporadicServerScheduling extends TimeSharing implements Interactive, Preemptive {
 
-	/** Pending POSIX sporadic replenishment event. */
-	private static final class Replenishment {
-		/** Simulation tick at which budget becomes available again. */
-		final int releaseTick;
-		/** Number of capacity ticks to restore. */
-		final int amount;
-
-		Replenishment(int releaseTick, int amount) {
-			this.releaseTick = releaseTick;
-			this.amount = amount;
-		}
-	}
-
 	/** Ready queue containing both hard real-time and aperiodic tasks. */
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Queue of future per-consumption replenishment events. */
-	private final List<Replenishment> pendingReplenishments = new ArrayList<>();
+	private final List<SporadicReplenishment> pendingReplenishments = new ArrayList<>();
 	/** Maximum Sporadic Server capacity C_s. */
 	private final int serverCapacity;
 	/** Sporadic Server replenishment period T_s. */
@@ -85,9 +72,9 @@ public class SporadicServerScheduling extends TimeSharing implements Interactive
 
 	private void applyDueReplenishments() {
 		int t = now();
-		Iterator<Replenishment> it = pendingReplenishments.iterator();
+		Iterator<SporadicReplenishment> it = pendingReplenishments.iterator();
 		while (it.hasNext()) {
-			Replenishment r = it.next();
+			SporadicReplenishment r = it.next();
 			if (r.releaseTick <= t) {
 				serverRemaining = Math.min(serverCapacity, serverRemaining + r.amount);
 				it.remove();
@@ -97,7 +84,7 @@ public class SporadicServerScheduling extends TimeSharing implements Interactive
 
 	private int nextReplenishmentTick() {
 		int best = Integer.MAX_VALUE;
-		for (Replenishment r : pendingReplenishments) {
+		for (SporadicReplenishment r : pendingReplenishments) {
 			if (r.releaseTick < best) {
 				best = r.releaseTick;
 			}
@@ -210,7 +197,7 @@ public class SporadicServerScheduling extends TimeSharing implements Interactive
 		if (aperiodic && serverRemaining > 0) {
 			int consumed = Math.min(serverRemaining, executionTime);
 			serverRemaining -= consumed;
-			pendingReplenishments.add(new Replenishment(startTick + serverPeriod, consumed));
+			pendingReplenishments.add(new SporadicReplenishment(startTick + serverPeriod, consumed));
 		}
 		State state = dispatcher.increaseSchedulerTime(executionTime);
 		applyDueReplenishments();

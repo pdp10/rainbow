@@ -33,7 +33,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.simulation.WorkloadGenerator;
-import org.rainbow.simulation.WorkloadGenerator.Preset;
+import org.rainbow.simulation.WorkloadPreset;
 
 /**
  * Interactive wizard for generating reproducible, seed-based synthetic workloads
@@ -42,7 +42,7 @@ import org.rainbow.simulation.WorkloadGenerator.Preset;
  */
 public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
-	private final ComboBox<Preset> presetCombo = new ComboBox<>();
+	private final ComboBox<WorkloadPreset> presetCombo = new ComboBox<>();
 	private final Label presetDescLabel = new Label();
 	private final Spinner<Integer> seedSpinner = new Spinner<>(1, 999999, 42, 1);
 	private final Spinner<Integer> procsSpinner = new Spinner<>(3, 24, 6, 1);
@@ -83,8 +83,8 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		ButtonType generateBtn = new ButtonType("Generate & Load", ButtonBar.ButtonData.OK_DONE);
 		getDialogPane().getButtonTypes().setAll(generateBtn, ButtonType.CANCEL);
 
-		presetCombo.getItems().setAll(Preset.values());
-		presetCombo.setValue(Preset.MIXED_INTERACTIVE_BATCH);
+		presetCombo.getItems().setAll(WorkloadPreset.values());
+		presetCombo.setValue(WorkloadPreset.MIXED_INTERACTIVE_BATCH);
 		presetCombo.setMaxWidth(Double.MAX_VALUE);
 
 		presetDescLabel.setWrapText(true);
@@ -162,7 +162,7 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
 		Runnable refresh = this::refreshPreview;
 		presetCombo.valueProperty().addListener((obs, o, n) -> {
-			if (n == Preset.AI_PREFILL_DECODE && coresSpinner.getValue() < 2) {
+			if (n == WorkloadPreset.AI_PREFILL_DECODE && coresSpinner.getValue() < 2) {
 				coresSpinner.getValueFactory().setValue(2);
 			}
 			refresh.run();
@@ -194,12 +194,12 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 	}
 
 	private void refreshPreview() {
-		Preset preset = presetCombo.getValue();
+		WorkloadPreset preset = presetCombo.getValue();
 		if (preset == null) {
 			return;
 		}
 		presetDescLabel.setText(preset.getDescription());
-		boolean showUtil = (preset == Preset.REALTIME_HARMONIC);
+		boolean showUtil = (preset == WorkloadPreset.REALTIME_HARMONIC);
 		utilRowLabel.setVisible(showUtil);
 		utilRowLabel.setManaged(showUtil);
 		utilBox.setVisible(showUtil);

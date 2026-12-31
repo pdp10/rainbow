@@ -17,7 +17,6 @@ package org.rainbow.fx;
 import java.io.File;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.Supplier;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -30,33 +29,6 @@ import org.rainbow.scheduler.SchedulingPolicyType;
  */
 public final class SimulationEventMatcher {
 
-	/**
-	 * Filter categories used by conditional "Step to Next Event" navigation.
-	 */
-	public enum EventFilter {
-		/** Matches any context switch, boost, violation, deadline miss, or deadlock. */
-		ANY(Language::getEventAny),
-		/** Matches the rising edge of priority inheritance / ceiling / AutoBoost elevation. */
-		PRIORITY_BOOST(Language::getEventPriorityBoost),
-		/** Matches an ICPP ceiling priority violation. */
-		ICPP_VIOLATION(Language::getEventIcppViolation),
-		/** Matches the rising edge of an explicit real-time deadline miss. */
-		DEADLINE_MISS(Language::getEventDeadlineMiss),
-		/** Matches a deadlock state. */
-		DEADLOCK(Language::getEventDeadlock);
-
-		private final Supplier<String> labelSupplier;
-
-		EventFilter(Supplier<String> labelSupplier) {
-			this.labelSupplier = labelSupplier;
-		}
-
-		@Override
-		public String toString() {
-			return labelSupplier.get();
-		}
-	}
-
 	private SimulationEventMatcher() {
 	}
 
@@ -68,7 +40,7 @@ public final class SimulationEventMatcher {
 	 * @param curr   current state snapshot
 	 * @return {@code true} if the event matches {@code filter}
 	 */
-	public static boolean matches(EventFilter filter, State prev, State curr) {
+	public static boolean matches(SimulationEventFilter filter, State prev, State curr) {
 		if (curr == null || filter == null) {
 			return false;
 		}

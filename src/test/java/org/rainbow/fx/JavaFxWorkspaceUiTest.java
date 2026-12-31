@@ -43,7 +43,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.dock.DockWorkspace;
-import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
+import org.rainbow.fx.dock.DockZoneSlot;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.fx.views.EventLogPane;
@@ -115,13 +115,13 @@ class JavaFxWorkspaceUiTest {
 			runOnFxThread(() -> {
 				DockWorkspace ws = new DockWorkspace();
 				ws.registerView("running", Language::getGraphOfRunningProcesses,
-						() -> FxIcons.vector("gantt", 15), new Label("Gantt"), ZoneSlot.TOP_LEFT, true);
+						() -> FxIcons.vector("gantt", 15), new Label("Gantt"), DockZoneSlot.TOP_LEFT, true);
 				ws.registerView("rag", Language::getGraphOfResourcesAssignment,
-						() -> FxIcons.vector("graph", 15), new Label("RAG"), ZoneSlot.TOP_RIGHT, true);
+						() -> FxIcons.vector("graph", 15), new Label("RAG"), DockZoneSlot.TOP_RIGHT, true);
 				ws.registerView("stats", Language::getStatistics,
-						() -> FxIcons.vector("stats", 15), new Label("Stats"), ZoneSlot.BOTTOM_LEFT, true);
+						() -> FxIcons.vector("stats", 15), new Label("Stats"), DockZoneSlot.BOTTOM_LEFT, true);
 				ws.registerView("log", Language::getEventLog,
-						() -> FxIcons.vector("log", 15), new Label("Log"), ZoneSlot.BOTTOM_RIGHT, false);
+						() -> FxIcons.vector("log", 15), new Label("Log"), DockZoneSlot.BOTTOM_RIGHT, false);
 
 				assertTrue(ws.isViewOpen("running"));
 				assertFalse(ws.isViewOpen("log"));
@@ -141,13 +141,13 @@ class JavaFxWorkspaceUiTest {
 				// Restore into fresh workspace
 				DockWorkspace restored = new DockWorkspace();
 				restored.registerView("running", Language::getGraphOfRunningProcesses,
-						() -> FxIcons.vector("gantt", 15), new Label("Gantt"), ZoneSlot.TOP_LEFT, true);
+						() -> FxIcons.vector("gantt", 15), new Label("Gantt"), DockZoneSlot.TOP_LEFT, true);
 				restored.registerView("rag", Language::getGraphOfResourcesAssignment,
-						() -> FxIcons.vector("graph", 15), new Label("RAG"), ZoneSlot.TOP_RIGHT, true);
+						() -> FxIcons.vector("graph", 15), new Label("RAG"), DockZoneSlot.TOP_RIGHT, true);
 				restored.registerView("stats", Language::getStatistics,
-						() -> FxIcons.vector("stats", 15), new Label("Stats"), ZoneSlot.BOTTOM_LEFT, true);
+						() -> FxIcons.vector("stats", 15), new Label("Stats"), DockZoneSlot.BOTTOM_LEFT, true);
 				restored.registerView("log", Language::getEventLog,
-						() -> FxIcons.vector("log", 15), new Label("Log"), ZoneSlot.BOTTOM_RIGHT, false);
+						() -> FxIcons.vector("log", 15), new Label("Log"), DockZoneSlot.BOTTOM_RIGHT, false);
 
 				assertTrue(restored.loadLayout(layoutFile));
 				assertTrue(restored.isViewOpen("log"));
@@ -193,7 +193,7 @@ class JavaFxWorkspaceUiTest {
 			// ActivityRailBuilder + QuickPolicyBar wiring
 			Map<String, Button> viewButtons = new HashMap<>();
 			List<String> toggled = new ArrayList<>();
-			ActivityRailBuilder.RailNodes rail = ActivityRailBuilder.build(
+			ActivityRailNodes rail = ActivityRailBuilder.build(
 					viewButtons,
 					toggled::add,
 					() -> { },

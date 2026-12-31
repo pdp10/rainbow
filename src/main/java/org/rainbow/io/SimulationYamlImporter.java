@@ -43,6 +43,7 @@ import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
+import org.rainbow.data.StateBuilder;
 import org.rainbow.scheduler.SchedulerInvariants;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -231,7 +232,7 @@ public final class SimulationYamlImporter {
 				boolean deadlock = requireBoolean(entry, "deadlock", ctx);
 				String decisionReason = optionalString(entry, "decisionReason", ctx);
 
-				State.Builder builder = State.builder(1)
+				StateBuilder builder = State.builder(1)
 						.ready(ready)
 						.attributedResources(attributed)
 						.blocked(blocked)

@@ -47,8 +47,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.CubicCurve;
 import javafx.scene.shape.Polygon;
+import org.rainbow.config.RagViewMode;
 import org.rainbow.config.UiSettings;
-import org.rainbow.config.UiSettings.RagViewMode;
 import org.rainbow.data.AccessMode;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
@@ -342,9 +342,9 @@ public class ResourcesGraphPane extends BorderPane {
 		}
 		rebuilding = true;
 		try {
-			CycleAnalysis cycles = (currentState != null && currentState.isDeadlock())
+			ResourceCycleAnalysis cycles = (currentState != null && currentState.isDeadlock())
 					? analyzeDeadlockCycles(currentState)
-					: CycleAnalysis.EMPTY;
+					: ResourceCycleAnalysis.EMPTY;
 			boolean showCycle = !cycles.cycleNodes().isEmpty();
 			legendCycle.setVisible(showCycle);
 			legendCycle.setManaged(showCycle);
@@ -379,7 +379,7 @@ public class ResourcesGraphPane extends BorderPane {
 		}
 	}
 
-	private void rebuildLockCards(CycleAnalysis cycles) {
+	private void rebuildLockCards(ResourceCycleAnalysis cycles) {
 		cardsBox.getChildren().clear();
 		Map<String, ResourceAttribution> heldByRes = indexByResourceName(
 				currentState != null ? currentState.getAttributedResources() : null);
@@ -432,7 +432,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private static int resourcePriorityRank(Resource r, Map<String, ResourceAttribution> heldByRes,
-			Map<String, ResourceAttribution> waitByRes, CycleAnalysis cycles) {
+			Map<String, ResourceAttribution> waitByRes, ResourceCycleAnalysis cycles) {
 		if (cycles.cycleNodes().contains("R:" + r.getName())) {
 			return 0; // Deadlocked first
 		}
@@ -448,7 +448,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private VBox buildLockCard(Resource r, ResourceAttribution heldAttr, ResourceAttribution waitAttr,
-			CycleAnalysis cycles) {
+			ResourceCycleAnalysis cycles) {
 		List<SimulatedProcess> holders = (heldAttr != null && heldAttr.getProcessList() != null)
 				? heldAttr.getProcessList() : List.of();
 		List<SimulatedProcess> waiters = (waitAttr != null && waitAttr.getProcessList() != null)
@@ -582,7 +582,7 @@ public class ResourcesGraphPane extends BorderPane {
 		return chip;
 	}
 
-	private void rebuildAdaptiveGraph(CycleAnalysis cycles) {
+	private void rebuildAdaptiveGraph(ResourceCycleAnalysis cycles) {
 		graphCanvas.getChildren().clear();
 
 		Bounds vb = scrollPane.getViewportBounds();
@@ -850,7 +850,7 @@ public class ResourcesGraphPane extends BorderPane {
 	}
 
 	private VBox buildGraphResourceNode(Resource r, ResourceAttribution heldAttr, ResourceAttribution waitAttr,
-			CycleAnalysis cycles, double width, double height) {
+			ResourceCycleAnalysis cycles, double width, double height) {
 		int heldCount = (heldAttr != null && heldAttr.getProcessList() != null) ? heldAttr.getProcessList().size() : 0;
 		int waitCount = (waitAttr != null && waitAttr.getProcessList() != null) ? waitAttr.getProcessList().size() : 0;
 		boolean inCycle = cycles.cycleNodes().contains("R:" + r.getName());
@@ -888,7 +888,7 @@ public class ResourcesGraphPane extends BorderPane {
 		return card;
 	}
 
-	private VBox buildGraphProcessNode(SimulatedProcess p, CycleAnalysis cycles, double width, double height) {
+	private VBox buildGraphProcessNode(SimulatedProcess p, ResourceCycleAnalysis cycles, double width, double height) {
 		Color pColor = colorForProcess(p);
 		Circle dot = new Circle(4.5, pColor);
 		Label title = new Label(p.getName());
@@ -1024,11 +1024,7 @@ public class ResourcesGraphPane extends BorderPane {
 		return ids;
 	}
 
-	private record CycleAnalysis(Set<String> cycleNodes, Set<String> cycleEdges, List<String> cycleTrail) {
-		static final CycleAnalysis EMPTY = new CycleAnalysis(Set.of(), Set.of(), List.of());
-	}
-
-	private static CycleAnalysis analyzeDeadlockCycles(State state) {
+	private static ResourceCycleAnalysis analyzeDeadlockCycles(State state) {
 		Map<String, List<String>> adj = new LinkedHashMap<String, List<String>>();
 		if (state.getAttributedResources() != null) {
 			for (ResourceAttribution ra : state.getAttributedResources()) {
@@ -1069,7 +1065,7 @@ public class ResourcesGraphPane extends BorderPane {
 			}
 		}
 		List<String> trail = extractReadableCycleTrail(adj, cycleNodes, cycleEdges);
-		return new CycleAnalysis(cycleNodes, cycleEdges, trail);
+		return new ResourceCycleAnalysis(cycleNodes, cycleEdges, trail);
 	}
 
 	private static List<String> extractReadableCycleTrail(Map<String, List<String>> adj,

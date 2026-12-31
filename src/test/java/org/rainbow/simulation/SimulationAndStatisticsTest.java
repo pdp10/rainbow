@@ -399,24 +399,24 @@ class SimulationAndStatisticsTest {
 				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 2);
 
 		Configuration edf = PolicyComparator.buildVariantConfiguration(
-				base, PolicyComparator.ComparisonMode.CPU_POLICIES, "Linux SCHED_DEADLINE (EDF)");
+				base, ComparisonMode.CPU_POLICIES, "Linux SCHED_DEADLINE (EDF)");
 		assertNotNull(edf);
 		assertEquals("Linux SCHED_DEADLINE (EDF)", edf.getSchedulingPolicy());
 
 		Configuration smp4 = PolicyComparator.buildVariantConfiguration(
-				base, PolicyComparator.ComparisonMode.SMP_SCALING, "4 Cores");
+				base, ComparisonMode.SMP_SCALING, "4 Cores");
 		assertNotNull(smp4);
 		assertEquals(4, smp4.getCpuCores());
 
 		Configuration srp = PolicyComparator.buildVariantConfiguration(
-				base, PolicyComparator.ComparisonMode.LOCK_PROTOCOLS, "Stack Resource Policy (SRP)");
+				base, ComparisonMode.LOCK_PROTOCOLS, "Stack Resource Policy (SRP)");
 		assertNotNull(srp);
 		assertEquals(org.rainbow.data.ConcurrencyProtocol.SRP, srp.getConcurrencyProtocol());
 
 		assertNull(PolicyComparator.buildVariantConfiguration(
-				base, PolicyComparator.ComparisonMode.CPU_POLICIES, "NonExistentPolicy"));
+				base, ComparisonMode.CPU_POLICIES, "NonExistentPolicy"));
 		assertNull(PolicyComparator.buildVariantConfiguration(
-				null, PolicyComparator.ComparisonMode.CPU_POLICIES, "Round Robin"));
+				null, ComparisonMode.CPU_POLICIES, "Round Robin"));
 	}
 
 	@Test
@@ -550,7 +550,7 @@ class SimulationAndStatisticsTest {
 			sim.end();
 			Statistics stats = sim.computeStatistics();
 			assertTrue(stats.getProcessesStatistics().size() >= cfg.getProcesses().size());
-			List<DiagnosticsAnalyzer.DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+			List<DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
 					sim.getEffectiveConfiguration(), sim.getFullStateTrace(), stats);
 			assertFalse(findings.isEmpty(), "Diagnostics should emit findings for " + f.getName());
 		}
@@ -567,10 +567,10 @@ class SimulationAndStatisticsTest {
 		Configuration dlCfg = svc.loadYaml(new java.io.File("examples/scheduler_assign_deadlock_dining_philosophers.yaml"));
 		Simulation dlSim = new Simulation(dlCfg, null);
 		dlSim.end();
-		List<DiagnosticsAnalyzer.DiagnosticFinding> dlFindings = DiagnosticsAnalyzer.analyze(
+		List<DiagnosticFinding> dlFindings = DiagnosticsAnalyzer.analyze(
 				dlSim.getEffectiveConfiguration(), dlSim.getFullStateTrace(), dlSim.computeStatistics());
 		assertTrue(dlFindings.stream().anyMatch(f ->
-				f.severity() == DiagnosticsAnalyzer.Severity.CRITICAL
+				f.severity() == DiagnosticSeverity.CRITICAL
 						&& "Deadlock".equals(f.category())
 						&& f.jumpTick() >= 0));
 
@@ -592,10 +592,10 @@ class SimulationAndStatisticsTest {
 		piCfg.setConcurrencyProtocol(org.rainbow.data.ConcurrencyProtocol.NONE);
 		Simulation piSim = new Simulation(piCfg, null);
 		piSim.end();
-		List<DiagnosticsAnalyzer.DiagnosticFinding> piFindings = DiagnosticsAnalyzer.analyze(
+		List<DiagnosticFinding> piFindings = DiagnosticsAnalyzer.analyze(
 				piSim.getEffectiveConfiguration(), piSim.getFullStateTrace(), piSim.computeStatistics());
 		assertTrue(piFindings.stream().anyMatch(f ->
-				f.severity() == DiagnosticsAnalyzer.Severity.WARNING
+				f.severity() == DiagnosticSeverity.WARNING
 						&& "Priority Inversion".equals(f.category())
 						&& f.jumpTick() >= 0));
 
@@ -611,9 +611,9 @@ class SimulationAndStatisticsTest {
 				"First In First Out", "Rate Monotonic (RMS)", rtProcs, new ArrayList<Resource>(), 1);
 		Simulation rtSim = new Simulation(rtCfg, null);
 		rtSim.end();
-		List<DiagnosticsAnalyzer.DiagnosticFinding> rtFindings = DiagnosticsAnalyzer.analyze(
+		List<DiagnosticFinding> rtFindings = DiagnosticsAnalyzer.analyze(
 				rtSim.getEffectiveConfiguration(), rtSim.getFullStateTrace(), rtSim.computeStatistics());
-		assertTrue(rtFindings.stream().anyMatch(f -> f.severity() == DiagnosticsAnalyzer.Severity.CRITICAL));
+		assertTrue(rtFindings.stream().anyMatch(f -> f.severity() == DiagnosticSeverity.CRITICAL));
 
 		// 4. Clean healthy workload emits OK finding
 		ArrayList<SimulatedProcess> okProcs = new ArrayList<>();
@@ -623,10 +623,10 @@ class SimulationAndStatisticsTest {
 				"First In First Out", "First Come First Served", okProcs, new ArrayList<Resource>(), 1);
 		Simulation okSim = new Simulation(okCfg, null);
 		okSim.end();
-		List<DiagnosticsAnalyzer.DiagnosticFinding> okFindings = DiagnosticsAnalyzer.analyze(
+		List<DiagnosticFinding> okFindings = DiagnosticsAnalyzer.analyze(
 				okSim.getEffectiveConfiguration(), okSim.getFullStateTrace(), okSim.computeStatistics());
 		assertEquals(1, okFindings.size());
-		assertEquals(DiagnosticsAnalyzer.Severity.OK, okFindings.get(0).severity());
+		assertEquals(DiagnosticSeverity.OK, okFindings.get(0).severity());
 	}
 
 	@Test
@@ -634,7 +634,7 @@ class SimulationAndStatisticsTest {
 		assertThrows(IllegalArgumentException.class,
 				() -> WorkloadGenerator.generate(null, 1L, 5, 1, 0.8));
 
-		for (WorkloadGenerator.Preset preset : WorkloadGenerator.Preset.values()) {
+		for (WorkloadPreset preset : WorkloadPreset.values()) {
 			Configuration c1 = WorkloadGenerator.generate(preset, 42L, 6, 2, 0.85);
 			Configuration c2 = WorkloadGenerator.generate(preset, 42L, 6, 2, 0.85);
 			assertEquals(c1.getProcesses().size(), c2.getProcesses().size());
@@ -644,7 +644,7 @@ class SimulationAndStatisticsTest {
 			Simulation sim = new Simulation(c1, null);
 			sim.end();
 			assertTrue(sim.getDuration() > 0);
-			if (preset == WorkloadGenerator.Preset.DEADLOCK_CYCLE) {
+			if (preset == WorkloadPreset.DEADLOCK_CYCLE) {
 				assertTrue(sim.getCurrentState().isDeadlock(), "Deadlock preset must trigger deadlock");
 			}
 		}
@@ -654,30 +654,30 @@ class SimulationAndStatisticsTest {
 	void everyDiagnosticsEdgeCaseExampleTriggersExpectedRootCauseFinding() throws Exception {
 		org.rainbow.io.ConfigurationFileService svc = new org.rainbow.io.ConfigurationFileService();
 		Object[][] expectations = {
-				{ "examples/diagnostics-deadlock_cycle.yaml", DiagnosticsAnalyzer.Severity.CRITICAL, "Deadlock", true },
-				{ "examples/diagnostics-priority_inversion_unbounded.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Priority Inversion", true },
-				{ "examples/diagnostics-priority_inversion_mitigated.yaml", DiagnosticsAnalyzer.Severity.INFO, "Priority Inversion", true },
-				{ "examples/diagnostics-realtime_rms_bound_exceeded.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Schedulability", false },
-				{ "examples/diagnostics-realtime_overload.yaml", DiagnosticsAnalyzer.Severity.CRITICAL, "Real-Time SLO", true },
-				{ "examples/diagnostics-realtime_overload.yaml", DiagnosticsAnalyzer.Severity.CRITICAL, "Schedulability", false },
-				{ "examples/diagnostics-convoy_effect_fcfs.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Convoy Effect", true },
-				{ "examples/diagnostics-starvation_ready_queue.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Starvation", true },
-				{ "examples/diagnostics-lock_contention_hotspot.yaml", DiagnosticsAnalyzer.Severity.WARNING, "Lock Contention", true },
-				{ "examples/diagnostics-smp_imbalance.yaml", DiagnosticsAnalyzer.Severity.WARNING, "SMP Balance", false },
-				{ "examples/diagnostics-smp_frequent_migrations.yaml", DiagnosticsAnalyzer.Severity.INFO, "SMP Migrations", false },
-				{ "examples/diagnostics-healthy_balanced_baseline.yaml", DiagnosticsAnalyzer.Severity.OK, "Health", false }
+				{ "examples/diagnostics-deadlock_cycle.yaml", DiagnosticSeverity.CRITICAL, "Deadlock", true },
+				{ "examples/diagnostics-priority_inversion_unbounded.yaml", DiagnosticSeverity.WARNING, "Priority Inversion", true },
+				{ "examples/diagnostics-priority_inversion_mitigated.yaml", DiagnosticSeverity.INFO, "Priority Inversion", true },
+				{ "examples/diagnostics-realtime_rms_bound_exceeded.yaml", DiagnosticSeverity.WARNING, "Schedulability", false },
+				{ "examples/diagnostics-realtime_overload.yaml", DiagnosticSeverity.CRITICAL, "Real-Time SLO", true },
+				{ "examples/diagnostics-realtime_overload.yaml", DiagnosticSeverity.CRITICAL, "Schedulability", false },
+				{ "examples/diagnostics-convoy_effect_fcfs.yaml", DiagnosticSeverity.WARNING, "Convoy Effect", true },
+				{ "examples/diagnostics-starvation_ready_queue.yaml", DiagnosticSeverity.WARNING, "Starvation", true },
+				{ "examples/diagnostics-lock_contention_hotspot.yaml", DiagnosticSeverity.WARNING, "Lock Contention", true },
+				{ "examples/diagnostics-smp_imbalance.yaml", DiagnosticSeverity.WARNING, "SMP Balance", false },
+				{ "examples/diagnostics-smp_frequent_migrations.yaml", DiagnosticSeverity.INFO, "SMP Migrations", false },
+				{ "examples/diagnostics-healthy_balanced_baseline.yaml", DiagnosticSeverity.OK, "Health", false }
 		};
 
 		for (Object[] row : expectations) {
 			String path = (String) row[0];
-			DiagnosticsAnalyzer.Severity expectedSev = (DiagnosticsAnalyzer.Severity) row[1];
+			DiagnosticSeverity expectedSev = (DiagnosticSeverity) row[1];
 			String expectedCat = (String) row[2];
 			boolean requireJumpTick = (Boolean) row[3];
 
 			Configuration cfg = svc.loadYaml(new java.io.File(path));
 			Simulation sim = new Simulation(cfg, null);
 			sim.end();
-			List<DiagnosticsAnalyzer.DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+			List<DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
 					sim.getEffectiveConfiguration(), sim.getFullStateTrace(), sim.computeStatistics());
 			boolean matched = findings.stream().anyMatch(f ->
 					f.severity() == expectedSev
@@ -718,10 +718,10 @@ class SimulationAndStatisticsTest {
 		Simulation sim = new Simulation(cfg, null);
 		sim.end();
 
-		List<DiagnosticsAnalyzer.DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
+		List<DiagnosticFinding> findings = DiagnosticsAnalyzer.analyze(
 				sim.getEffectiveConfiguration(), sim.getFullStateTrace(), sim.computeStatistics());
 		assertTrue(findings.stream().anyMatch(
-				f -> f.severity() == DiagnosticsAnalyzer.Severity.WARNING
+				f -> f.severity() == DiagnosticSeverity.WARNING
 						&& "Priority Inversion".equals(f.category())),
 				"Expected Priority Inversion warning for process IDs >= 128, got: " + findings);
 	}

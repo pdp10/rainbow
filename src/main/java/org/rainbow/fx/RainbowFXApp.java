@@ -79,10 +79,11 @@ import org.rainbow.data.SimulationTrace;
 import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
 import org.rainbow.fx.dialogs.GuidedLabsDialog;
+import org.rainbow.fx.dialogs.ManualDocTab;
 import org.rainbow.fx.dialogs.UserManualDialog;
 import org.rainbow.fx.dialogs.WorkloadGeneratorDialog;
 import org.rainbow.fx.dock.DockWorkspace;
-import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
+import org.rainbow.fx.dock.DockZoneSlot;
 import org.rainbow.fx.views.EventLogPane;
 import org.rainbow.fx.views.ResourcesGraphPane;
 import org.rainbow.fx.views.RunningGraphPane;
@@ -97,6 +98,7 @@ import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationEngine;
 import org.rainbow.simulation.SimulationListener;
 import org.rainbow.simulation.WorkloadGenerator;
+import org.rainbow.simulation.WorkloadPreset;
 import org.rainbow.data.State;
 import org.rainbow.simulation.Statistics;
 
@@ -145,7 +147,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private boolean updatingScrubber = false;
 	private Spinner<Integer> stepSpinner;
 	private Spinner<Double> speedSpinner;
-	private ComboBox<SimulationEventMatcher.EventFilter> nextEventCombo;
+	private ComboBox<SimulationEventFilter> nextEventCombo;
 	private Button btnNextEvent;
 
 	private Button btnSave;
@@ -278,27 +280,27 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		// Optional views (Processes, Event Log, Resources, Ready Queue, Terminated) are 1-click
 		// toggleable from the Left Activity Rail or Views menu.
 		dockWorkspace.registerView(VIEW_RUNNING, Language::getGraphOfRunningProcesses,
-				() -> FxIcons.vector("gantt", 15), runningGraphPane, ZoneSlot.TOP_LEFT, true);
+				() -> FxIcons.vector("gantt", 15), runningGraphPane, DockZoneSlot.TOP_LEFT, true);
 		dockWorkspace.registerView(VIEW_RAG, Language::getGraphOfResourcesAssignment,
-				() -> FxIcons.vector("graph", 15), resourcesGraphPane, ZoneSlot.TOP_RIGHT, true);
+				() -> FxIcons.vector("graph", 15), resourcesGraphPane, DockZoneSlot.TOP_RIGHT, true);
 		dockWorkspace.registerView(VIEW_STATISTICS, Language::getStatistics,
-				() -> FxIcons.vector("stats", 15), statisticsPane, ZoneSlot.BOTTOM_LEFT, true);
+				() -> FxIcons.vector("stats", 15), statisticsPane, DockZoneSlot.BOTTOM_LEFT, true);
 		dockWorkspace.registerView(VIEW_PROCESSES, Language::getProcesses,
-				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), ZoneSlot.BOTTOM_LEFT, false);
+				() -> FxIcons.vector("table", 15), simulationTables.getProcessesTable(), DockZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_EVENT_LOG, Language::getEventLog,
-				() -> FxIcons.vector("log", 15), eventLogPane, ZoneSlot.BOTTOM_LEFT, false);
+				() -> FxIcons.vector("log", 15), eventLogPane, DockZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_RESOURCES, Language::getResources,
-				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), ZoneSlot.BOTTOM_LEFT, false);
+				() -> FxIcons.vector("table", 15), simulationTables.getResourcesTable(), DockZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_READY, Language::getReadyQueue,
-				() -> FxIcons.vector("table", 15), simulationTables.getReadyTable(), ZoneSlot.BOTTOM_LEFT, false);
+				() -> FxIcons.vector("table", 15), simulationTables.getReadyTable(), DockZoneSlot.BOTTOM_LEFT, false);
 		dockWorkspace.registerView(VIEW_TERMINATED, Language::getTerminated,
-				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), ZoneSlot.BOTTOM_LEFT, false);
+				() -> FxIcons.vector("table", 15), simulationTables.getTerminatedTable(), DockZoneSlot.BOTTOM_LEFT, false);
 
 		quickPolicyBar = new QuickPolicyBar(() -> configuration, updated -> loadSimulation(updated, false));
 		policyToolBar = quickPolicyBar.getToolBar();
 		applyPolicyBarVisibility(uiSettings.isPolicyBarVisible(), false);
 		VBox topChrome = new VBox(buildMenuBar(), buildToolBar(), policyToolBar);
-		ActivityRailBuilder.RailNodes railNodes = ActivityRailBuilder.build(
+		ActivityRailNodes railNodes = ActivityRailBuilder.build(
 				activityViewButtons,
 				viewId -> {
 					if (dockWorkspace != null) {
@@ -436,11 +438,11 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		Menu helpMenu = boundMenu(Language::getHelp);
 		MenuItem mniDocs = boundMenuItem(Language::getUserManual, FxIcons.vector("help", 15),
-				e -> openHelp(UserManualDialog.DocTab.USER_MANUAL));
+				e -> openHelp(ManualDocTab.USER_MANUAL));
 		MenuItem mniDevGuide = new MenuItem("Developer Guide & Architecture", FxIcons.vector("code", 15));
-		mniDevGuide.setOnAction(e -> openHelp(UserManualDialog.DocTab.DEVELOPER_MANUAL));
+		mniDevGuide.setOnAction(e -> openHelp(ManualDocTab.DEVELOPER_MANUAL));
 		MenuItem mniReleaseNotes = new MenuItem("Release Notes", FxIcons.vector("summary", 15));
-		mniReleaseNotes.setOnAction(e -> openHelp(UserManualDialog.DocTab.RELEASE_NOTES));
+		mniReleaseNotes.setOnAction(e -> openHelp(ManualDocTab.RELEASE_NOTES));
 		MenuItem mniGuidedLabs = new MenuItem("Guided OS Labs...", FxIcons.vector("play", 15));
 		mniGuidedLabs.setOnAction(e -> openGuidedLabs());
 		MenuItem mniShortcuts = boundMenuItem(Language::getKeyboardShortcuts, FxIcons.vector("keyboard", 15), e -> showKeyboardShortcuts());
@@ -490,8 +492,8 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		I18n.bind(speedLbl.textProperty(), () -> Language.getPlaySpeed() + ":");
 
 		nextEventCombo = new ComboBox<>();
-		nextEventCombo.getItems().setAll(SimulationEventMatcher.EventFilter.values());
-		nextEventCombo.setValue(SimulationEventMatcher.EventFilter.ANY);
+		nextEventCombo.getItems().setAll(SimulationEventFilter.values());
+		nextEventCombo.setValue(SimulationEventFilter.ANY);
 		nextEventCombo.setPrefWidth(135);
 		btnNextEvent = new Button();
 		I18n.bind(btnNextEvent.textProperty(), Language::getNextEvent);
@@ -578,7 +580,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private void showPythonPolicyDialog() {
 		if (configuration == null) {
 			Configuration generated = WorkloadGenerator.generate(
-					WorkloadGenerator.Preset.MIXED_INTERACTIVE_BATCH, 42L, 6, 1, 0.8);
+					WorkloadPreset.MIXED_INTERACTIVE_BATCH, 42L, 6, 1, 0.8);
 			loadSimulation(generated, false);
 		}
 		if (configuration == null) {
@@ -902,9 +904,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (simulation == null || simulation.getCurrentTick() >= simulation.getDuration()) {
 			return;
 		}
-		SimulationEventMatcher.EventFilter filter = (nextEventCombo != null && nextEventCombo.getValue() != null)
+		SimulationEventFilter filter = (nextEventCombo != null && nextEventCombo.getValue() != null)
 				? nextEventCombo.getValue()
-				: SimulationEventMatcher.EventFilter.ANY;
+				: SimulationEventFilter.ANY;
 		int savedStep = simulation.getStepSize();
 		try {
 			simulation.setStepSize(1);
@@ -1189,9 +1191,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		I18n.refresh();
 		if (nextEventCombo != null) {
-			SimulationEventMatcher.EventFilter prevFilter = nextEventCombo.getValue();
-			nextEventCombo.getItems().setAll(SimulationEventMatcher.EventFilter.values());
-			nextEventCombo.setValue(prevFilter != null ? prevFilter : SimulationEventMatcher.EventFilter.ANY);
+			SimulationEventFilter prevFilter = nextEventCombo.getValue();
+			nextEventCombo.getItems().setAll(SimulationEventFilter.values());
+			nextEventCombo.setValue(prevFilter != null ? prevFilter : SimulationEventFilter.ANY);
 		}
 		updateTickLabel();
 		if (simulation != null) {
@@ -1497,7 +1499,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		return true;
 	}
 
-	private void openHelp(UserManualDialog.DocTab tab) {
+	private void openHelp(ManualDocTab tab) {
 		new UserManualDialog(primaryStage, uri -> getHostServices().showDocument(uri), tab).showAndWait();
 	}
 

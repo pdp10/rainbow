@@ -42,18 +42,6 @@ import org.rainbow.fx.util.I18n;
  */
 public final class DockWorkspace extends BorderPane {
 
-	/** Default quadrant slot where a {@link DockableView} is initially docked. */
-	public enum ZoneSlot {
-		/** Top-left dock quadrant. */
-		TOP_LEFT,
-		/** Top-right dock quadrant. */
-		TOP_RIGHT,
-		/** Bottom-left dock quadrant. */
-		BOTTOM_LEFT,
-		/** Bottom-right dock quadrant. */
-		BOTTOM_RIGHT
-	}
-
 	private static final String LAYOUT_SCHEMA_VERSION = "3";
 	private static final double DEFAULT_TOP_DIVIDER = 0.66;
 	private static final double DEFAULT_MAIN_DIVIDER = 0.54;
@@ -116,7 +104,7 @@ public final class DockWorkspace extends BorderPane {
 	 * @return the registered {@link DockableView}
 	 */
 	public DockableView registerView(String id, String title, ImageView icon,
-			Node content, ZoneSlot defaultSlot) {
+			Node content, DockZoneSlot defaultSlot) {
 		return registerView(id, () -> title, icon, content, defaultSlot);
 	}
 
@@ -131,7 +119,7 @@ public final class DockWorkspace extends BorderPane {
 	 * @return the registered {@link DockableView}
 	 */
 	public DockableView registerView(String id, Supplier<String> titleSupplier, ImageView icon,
-			Node content, ZoneSlot defaultSlot) {
+			Node content, DockZoneSlot defaultSlot) {
 		DockZone zone = zoneFor(defaultSlot);
 		DockableView view = new DockableView(id, titleSupplier, icon, content, this, zone);
 		views.put(id, view);
@@ -151,7 +139,7 @@ public final class DockWorkspace extends BorderPane {
 	 * @return the registered {@link DockableView}
 	 */
 	public DockableView registerView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory,
-			Node content, ZoneSlot defaultSlot) {
+			Node content, DockZoneSlot defaultSlot) {
 		return registerView(id, titleSupplier, iconFactory, content, defaultSlot, true);
 	}
 
@@ -168,7 +156,7 @@ public final class DockWorkspace extends BorderPane {
 	 * @return the registered {@link DockableView}
 	 */
 	public DockableView registerView(String id, Supplier<String> titleSupplier, Supplier<Node> iconFactory,
-			Node content, ZoneSlot defaultSlot, boolean defaultOpen) {
+			Node content, DockZoneSlot defaultSlot, boolean defaultOpen) {
 		DockZone zone = zoneFor(defaultSlot);
 		DockableView view = new DockableView(id, titleSupplier, iconFactory, content, this, zone, defaultOpen);
 		views.put(id, view);
@@ -181,20 +169,20 @@ public final class DockWorkspace extends BorderPane {
 		return view;
 	}
 
-	private ZoneSlot slotFor(DockZone zone) {
+	private DockZoneSlot slotFor(DockZone zone) {
 		if (zone == topLeft) {
-			return ZoneSlot.TOP_LEFT;
+			return DockZoneSlot.TOP_LEFT;
 		}
 		if (zone == topRight) {
-			return ZoneSlot.TOP_RIGHT;
+			return DockZoneSlot.TOP_RIGHT;
 		}
 		if (zone == bottomLeft) {
-			return ZoneSlot.BOTTOM_LEFT;
+			return DockZoneSlot.BOTTOM_LEFT;
 		}
-		return ZoneSlot.BOTTOM_RIGHT;
+		return DockZoneSlot.BOTTOM_RIGHT;
 	}
 
-	private DockZone zoneFor(ZoneSlot slot) {
+	private DockZone zoneFor(DockZoneSlot slot) {
 		return switch (slot) {
 		case TOP_LEFT -> topLeft;
 		case TOP_RIGHT -> topRight;
@@ -487,7 +475,7 @@ public final class DockWorkspace extends BorderPane {
 	 * Arranges all views in a classic 2x2 four-quadrant layout, placing {@code bottomRightViewId}
 	 * (for example Statistics) in the bottom-right quadrant for wide displays.
 	 *
-	 * @param bottomRightViewId view ID to dock in {@link ZoneSlot#BOTTOM_RIGHT}
+	 * @param bottomRightViewId view ID to dock in {@link DockZoneSlot#BOTTOM_RIGHT}
 	 */
 	public void applyFourQuadrantLayout(String bottomRightViewId) {
 		if (maximizedView != null) {
@@ -599,7 +587,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(parent);
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 4.19.16 Workspace Layout");
+			props.store(out, "Rainbow 4.19.17 Workspace Layout");
 		}
 	}
 
@@ -638,7 +626,7 @@ public final class DockWorkspace extends BorderPane {
 			String slotName = props.getProperty(p + ".slot");
 			if (slotName != null) {
 				try {
-					targetZone = zoneFor(ZoneSlot.valueOf(slotName));
+					targetZone = zoneFor(DockZoneSlot.valueOf(slotName));
 				} catch (IllegalArgumentException ignored) {
 				}
 			}

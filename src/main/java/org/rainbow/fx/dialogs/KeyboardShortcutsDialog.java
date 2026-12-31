@@ -27,9 +27,6 @@ import org.rainbow.language.Language;
  */
 public class KeyboardShortcutsDialog extends Dialog<Void> {
 
-	private record ShortcutRow(String keys, String action) {
-	}
-
 	/**
 	 * Creates the Keyboard Shortcuts reference dialog.
 	 *
@@ -43,30 +40,30 @@ public class KeyboardShortcutsDialog extends Dialog<Void> {
 		getDialogPane().setPrefSize(540, 420);
 		getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
 
-		TableView<ShortcutRow> table = new TableView<>(FXCollections.observableArrayList(List.of(
-				new ShortcutRow("Space", Language.getPlayAutomaticAdvancementTT() + " / " + Language.getStopAutomaticAdvancementTT()),
-				new ShortcutRow("Right Arrow", Language.getMoveForwardStepTT()),
-				new ShortcutRow("Left Arrow", Language.getMoveBackwardStepTT()),
-				new ShortcutRow("Home", Language.getMoveToInitialStateTT()),
-				new ShortcutRow("End", Language.getMoveToFinalStateTT()),
-				new ShortcutRow("Esc", "Clear process highlight across Gantt, RAG, and tables"),
-				new ShortcutRow("Ctrl/Cmd + N", Language.getNewConfiguration()),
-				new ShortcutRow("Ctrl/Cmd + O", Language.getOpenConfiguration()),
-				new ShortcutRow("Ctrl/Cmd + Shift + O", Language.getBrowseExamples()),
-				new ShortcutRow("Ctrl/Cmd + Shift + L", Language.getLoadYamlOutput()),
-				new ShortcutRow("Ctrl/Cmd + S", Language.getSave()),
-				new ShortcutRow("Ctrl/Cmd + Shift + E", Language.getExportYamlOutput()),
-				new ShortcutRow("Ctrl/Cmd + E", Language.getComparePolicies()),
-				new ShortcutRow("F1", Language.getKeyboardShortcuts()),
-				new ShortcutRow("Click Gantt Timeline", "Seek simulation directly to clicked tick"),
-				new ShortcutRow("Click Process Label / RAG / Row", "Toggle cross-view process highlight"),
-				new ShortcutRow("Drag & Drop .yaml", "Load configuration or exported simulation data directly"))));
+		TableView<KeyboardShortcutRow> table = new TableView<>(FXCollections.observableArrayList(List.of(
+				new KeyboardShortcutRow("Space", Language.getPlayAutomaticAdvancementTT() + " / " + Language.getStopAutomaticAdvancementTT()),
+				new KeyboardShortcutRow("Right Arrow", Language.getMoveForwardStepTT()),
+				new KeyboardShortcutRow("Left Arrow", Language.getMoveBackwardStepTT()),
+				new KeyboardShortcutRow("Home", Language.getMoveToInitialStateTT()),
+				new KeyboardShortcutRow("End", Language.getMoveToFinalStateTT()),
+				new KeyboardShortcutRow("Esc", "Clear process highlight across Gantt, RAG, and tables"),
+				new KeyboardShortcutRow("Ctrl/Cmd + N", Language.getNewConfiguration()),
+				new KeyboardShortcutRow("Ctrl/Cmd + O", Language.getOpenConfiguration()),
+				new KeyboardShortcutRow("Ctrl/Cmd + Shift + O", Language.getBrowseExamples()),
+				new KeyboardShortcutRow("Ctrl/Cmd + Shift + L", Language.getLoadYamlOutput()),
+				new KeyboardShortcutRow("Ctrl/Cmd + S", Language.getSave()),
+				new KeyboardShortcutRow("Ctrl/Cmd + Shift + E", Language.getExportYamlOutput()),
+				new KeyboardShortcutRow("Ctrl/Cmd + E", Language.getComparePolicies()),
+				new KeyboardShortcutRow("F1", Language.getKeyboardShortcuts()),
+				new KeyboardShortcutRow("Click Gantt Timeline", "Seek simulation directly to clicked tick"),
+				new KeyboardShortcutRow("Click Process Label / RAG / Row", "Toggle cross-view process highlight"),
+				new KeyboardShortcutRow("Drag & Drop .yaml", "Load configuration or exported simulation data directly"))));
 
-		TableColumn<ShortcutRow, String> cKeys = new TableColumn<ShortcutRow, String>("Shortcut");
+		TableColumn<KeyboardShortcutRow, String> cKeys = new TableColumn<KeyboardShortcutRow, String>("Shortcut");
 		cKeys.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().keys()));
 		cKeys.setPrefWidth(190);
 
-		TableColumn<ShortcutRow, String> cAct = new TableColumn<ShortcutRow, String>("Action");
+		TableColumn<KeyboardShortcutRow, String> cAct = new TableColumn<KeyboardShortcutRow, String>("Action");
 		cAct.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().action()));
 
 		table.getColumns().addAll(cKeys, cAct);

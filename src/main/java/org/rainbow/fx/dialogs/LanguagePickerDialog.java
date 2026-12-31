@@ -33,7 +33,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import org.rainbow.language.Language;
-import org.rainbow.language.Language.LanguageItem;
+import org.rainbow.language.LanguageItem;
 
 /**
  * Searchable, endonym-first language selection dialog following modern

@@ -58,66 +58,40 @@ public class RainbowScheduler extends Scheduler {
 	/** Active simulation tick cap enforced by {@link #run()}. */
 	protected int maxSimulationTicks = SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION;
 
-	class ProcessDispatcher implements ProcessDispatcherInterface {
-
-		@Override
-		public State increaseSchedulerTime(int time) {
-			if (time < 1 || time > nextEventTime) {
-				time = 1;
+	State advanceActiveProcess(int time) {
+		if (time < 1 || time > nextEventTime) {
+			time = 1;
+		}
+		currentPcb.increaseExecutedTime(time);
+		enforceLockPriorityFloors();
+		State state = computeState(time);
+		currentTime += time;
+		for (int i = 0; i < eventTable.length; i++) {
+			if (eventTable[i] > 0) {
+				eventTable[i] -= time;
 			}
-			currentPcb.increaseExecutedTime(time);
-			enforceLockPriorityFloors();
-			State state = computeState(time);
-			currentTime += time;
-			for (int i = 0; i < eventTable.length; i++) {
-				if (eventTable[i] > 0) {
-					eventTable[i] -= time;
-				}
+		}
+		return state;
+	}
+
+	void preemptRunningProcess() {
+		resetProcessEvents();
+		currentPcb = null;
+	}
+
+	void removeRunningProcess() {
+		removingCurrentPcb = true;
+		try {
+			if (eventTable[EVENT_TERMINATE_PROCESS] == 0) {
+				handleProcessTerminationEvent();
 			}
-			return state;
-		}
-
-		@Override
-		public PCB getCurrentPcb() {
-			return currentPcb;
-		}
-
-		@Override
-		public int getCurrentTime() {
-			return currentTime;
-		}
-
-		@Override
-		public HashMap<Integer, PCB> getPcbTable() {
-			return pcbTable;
-		}
-
-		@Override
-		public void preemptCurrentPcb() {
+			if (eventTable[EVENT_RELEASE_RESOURCE] == 0) {
+				releaseResource(currentPcb);
+			}
 			resetProcessEvents();
 			currentPcb = null;
-		}
-
-		@Override
-		public void removeCurrentPcb() {
-			removingCurrentPcb = true;
-			try {
-				if (eventTable[EVENT_TERMINATE_PROCESS] == 0) {
-					handleProcessTerminationEvent();
-				}
-				if (eventTable[EVENT_RELEASE_RESOURCE] == 0) {
-					releaseResource(currentPcb);
-				}
-				resetProcessEvents();
-				currentPcb = null;
-			} finally {
-				removingCurrentPcb = false;
-			}
-		}
-
-		@Override
-		public boolean canPreemptCurrent(PCB candidate) {
-			return isPreemptionPermitted(candidate);
+		} finally {
+			removingCurrentPcb = false;
 		}
 	}
 
@@ -145,7 +119,7 @@ public class RainbowScheduler extends Scheduler {
 		} else {
 			eventTable[EVENT_ACTIVATE_PROCESS] = -1;
 		}
-		setProcessDispatcherInterface(new ProcessDispatcher());
+		setProcessDispatcherInterface(new SingleCoreProcessDispatcher(this));
 	}
 
 	/** Resets process-scoped event countdowns to inactive ({@code -1}). */
@@ -385,7 +359,7 @@ public class RainbowScheduler extends Scheduler {
 			boolean cappedWithPendingWork = currentTime >= maxSimulationTicks
 					&& (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
 							|| currentPcb != null);
-			State.Builder finalBuilder = computeState(1).toBuilder();
+			StateBuilder finalBuilder = computeState(1).toBuilder();
 			if (cappedWithPendingWork) {
 				finalBuilder.decisionReason("Simulation tick cap reached (" + maxSimulationTicks + " ticks)");
 			} else if (!pcbTable.isEmpty()) {

@@ -18,13 +18,9 @@
  */
 package org.rainbow.data;
 
-import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Iterator;
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.RandomAccess;
 
 /**
  * Immutable, run-length-compressed simulation trace serving as Rainbow's read-only MVC
@@ -337,50 +333,5 @@ public final class SimulationTrace {
 	 */
 	public List<State> expandAllTicks() {
 		return new ExpandedTickList(this);
-	}
-
-	private static final class ExpandedTickList extends AbstractList<State> implements RandomAccess {
-
-		private final SimulationTrace trace;
-
-		private ExpandedTickList(SimulationTrace trace) {
-			this.trace = trace;
-		}
-
-		@Override
-		public State get(int index) {
-			return trace.getStateAtTick(index);
-		}
-
-		@Override
-		public int size() {
-			return trace.totalDuration;
-		}
-
-		@Override
-		public Iterator<State> iterator() {
-			return new Iterator<State>() {
-				private int tick = 0;
-				private int intervalIdx = 0;
-
-				@Override
-				public boolean hasNext() {
-					return tick < trace.totalDuration;
-				}
-
-				@Override
-				public State next() {
-					if (tick >= trace.totalDuration) {
-						throw new NoSuchElementException();
-					}
-					while (intervalIdx < trace.intervalEndTicks.length - 1
-							&& tick >= trace.intervalEndTicks[intervalIdx]) {
-						intervalIdx++;
-					}
-					tick++;
-					return trace.intervals.get(intervalIdx);
-				}
-			};
-		}
 	}
 }

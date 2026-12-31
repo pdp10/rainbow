@@ -50,23 +50,10 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
  */
 public class ExampleBrowserDialog extends Dialog<File> {
 
-	/** Lightweight metadata preview record parsed from an example YAML file. */
-	private record ExampleEntry(
-			File file,
-			String suite,
-			String title,
-			String category,
-			String schedulingPolicy,
-			String assignmentPolicy,
-			String protocol,
-			int cores,
-			String description) {
-	}
-
-	private final List<ExampleEntry> allEntries = new ArrayList<>();
+	private final List<ConfigurationCatalogEntry> allEntries = new ArrayList<>();
 	private final TextField searchField = new TextField();
 	private final ComboBox<String> suiteCombo = new ComboBox<>();
-	private final TableView<ExampleEntry> table = new TableView<>();
+	private final TableView<ConfigurationCatalogEntry> table = new TableView<>();
 	private final Label countLabel = new Label();
 	private final Label previewTitle = new Label();
 	private final Label previewMeta = new Label();
@@ -130,19 +117,19 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		HBox filterBar = new HBox(10, searchField, suiteCombo, countLabel);
 		filterBar.setAlignment(Pos.CENTER_LEFT);
 
-		TableColumn<ExampleEntry, String> cSuite = new TableColumn<ExampleEntry, String>("Suite");
+		TableColumn<ConfigurationCatalogEntry, String> cSuite = new TableColumn<ConfigurationCatalogEntry, String>("Suite");
 		cSuite.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().suite()));
 		cSuite.setPrefWidth(135);
 
-		TableColumn<ExampleEntry, String> cTitle = new TableColumn<ExampleEntry, String>(Language.getName());
+		TableColumn<ConfigurationCatalogEntry, String> cTitle = new TableColumn<ConfigurationCatalogEntry, String>(Language.getName());
 		cTitle.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().title()));
 		cTitle.setPrefWidth(245);
 
-		TableColumn<ExampleEntry, String> cPolicy = new TableColumn<ExampleEntry, String>(Language.getSchedulingPolicy());
+		TableColumn<ConfigurationCatalogEntry, String> cPolicy = new TableColumn<ConfigurationCatalogEntry, String>(Language.getSchedulingPolicy());
 		cPolicy.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().schedulingPolicy()));
 		cPolicy.setPrefWidth(200);
 
-		TableColumn<ExampleEntry, String> cFile = new TableColumn<ExampleEntry, String>(Language.getFile());
+		TableColumn<ConfigurationCatalogEntry, String> cFile = new TableColumn<ConfigurationCatalogEntry, String>(Language.getFile());
 		cFile.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().file().getName()));
 		cFile.setPrefWidth(190);
 
@@ -150,7 +137,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 		table.getSelectionModel().selectedItemProperty().addListener((obs, o, entry) -> updatePreview(entry));
 		table.setRowFactory(tv -> {
-			TableRow<ExampleEntry> row = new TableRow<ExampleEntry>();
+			TableRow<ConfigurationCatalogEntry> row = new TableRow<ConfigurationCatalogEntry>();
 			row.setOnMouseClicked(ev -> {
 				if (ev.getClickCount() == 2 && !row.isEmpty()) {
 					setResult(row.getItem().file());
@@ -183,7 +170,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 
 		setResultConverter(btn -> {
 			if (btn == openBtnType) {
-				ExampleEntry sel = table.getSelectionModel().getSelectedItem();
+				ConfigurationCatalogEntry sel = table.getSelectionModel().getSelectedItem();
 				return (sel != null) ? sel.file() : null;
 			}
 			return null;
@@ -207,8 +194,8 @@ public class ExampleBrowserDialog extends Dialog<File> {
 	private void applyFilter() {
 		String query = (searchField.getText() != null) ? searchField.getText().trim().toLowerCase(Locale.ROOT) : "";
 		String suite = (suiteCombo.getValue() != null) ? suiteCombo.getValue() : "All Suites";
-		List<ExampleEntry> matched = new ArrayList<>();
-		for (ExampleEntry e : allEntries) {
+		List<ConfigurationCatalogEntry> matched = new ArrayList<>();
+		for (ConfigurationCatalogEntry e : allEntries) {
 			if (!"All Suites".equals(suite) && !e.suite().equals(suite)) {
 				continue;
 			}
@@ -231,7 +218,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 		}
 	}
 
-	private void updatePreview(ExampleEntry entry) {
+	private void updatePreview(ConfigurationCatalogEntry entry) {
 		if (entry == null) {
 			previewTitle.setText("");
 			previewMeta.setText("");
@@ -306,7 +293,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 				System.getLogger(ExampleBrowserDialog.class.getName())
 						.log(System.Logger.Level.DEBUG, "Skipping example metadata for {0}: {1}", f.getName(), ex.getMessage());
 			}
-			allEntries.add(new ExampleEntry(f, suite, title, category, sched, assign, proto, cores, desc));
+			allEntries.add(new ConfigurationCatalogEntry(f, suite, title, category, sched, assign, proto, cores, desc));
 		}
 	}
 

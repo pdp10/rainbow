@@ -35,8 +35,10 @@ import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
+import org.rainbow.simulation.ComparisonMode;
+import org.rainbow.simulation.ComparisonResult;
+import org.rainbow.simulation.DiagnosticFinding;
 import org.rainbow.simulation.DiagnosticsAnalyzer;
-import org.rainbow.simulation.DiagnosticsAnalyzer.DiagnosticFinding;
 import org.rainbow.simulation.PolicyComparator;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Simulation;
@@ -179,8 +181,8 @@ public final class RainbowCli {
 					seedOverride, horizonOverride, pythonPolicyPath, null);
 
 			if (compareMode != null) {
-				PolicyComparator.ComparisonMode mode = parseComparisonMode(compareMode);
-				List<PolicyComparator.ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
+				ComparisonMode mode = parseComparisonMode(compareMode);
+				List<ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
 				switch (format) {
 				case "json" -> out.println(comparisonToJson(mode, rows));
 				case "csv" -> out.print(PolicyComparator.toCsv(mode, rows));
@@ -281,12 +283,12 @@ public final class RainbowCli {
 		return copy;
 	}
 
-	private static PolicyComparator.ComparisonMode parseComparisonMode(String raw) {
+	private static ComparisonMode parseComparisonMode(String raw) {
 		return switch (raw.trim().toLowerCase(Locale.ROOT)) {
-		case "cpu", "cpu_policies", "scheduling" -> PolicyComparator.ComparisonMode.CPU_POLICIES;
-		case "assignment", "assignment_policies", "assign" -> PolicyComparator.ComparisonMode.ASSIGNMENT_POLICIES;
-		case "protocols", "protocol", "lock_protocols", "locks" -> PolicyComparator.ComparisonMode.LOCK_PROTOCOLS;
-		case "smp", "smp_scaling", "cores" -> PolicyComparator.ComparisonMode.SMP_SCALING;
+		case "cpu", "cpu_policies", "scheduling" -> ComparisonMode.CPU_POLICIES;
+		case "assignment", "assignment_policies", "assign" -> ComparisonMode.ASSIGNMENT_POLICIES;
+		case "protocols", "protocol", "lock_protocols", "locks" -> ComparisonMode.LOCK_PROTOCOLS;
+		case "smp", "smp_scaling", "cores" -> ComparisonMode.SMP_SCALING;
 		default -> throw new IllegalArgumentException(
 				"Unsupported --compare mode: " + raw + " (expected cpu, assignment, protocols, or smp)");
 		};
@@ -343,8 +345,8 @@ public final class RainbowCli {
 					cfg = applyOverrides(cfg, sched, assign, proto, cores, ts,
 							ctxCost, migCost, seed, horizonStr, pyPath, pySource);
 					if (compare != null && !compare.isBlank()) {
-						PolicyComparator.ComparisonMode mode = parseComparisonMode(compare);
-						List<PolicyComparator.ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
+						ComparisonMode mode = parseComparisonMode(compare);
+						List<ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
 						out.println(comparisonToJson(mode, rows));
 					} else {
 						out.println(runSingleSimulation(cfg, "json", timeline, diagnostics));
@@ -575,14 +577,14 @@ public final class RainbowCli {
 	}
 
 	private static String comparisonToJson(
-			PolicyComparator.ComparisonMode mode,
-			List<PolicyComparator.ComparisonResult> rows) {
+			ComparisonMode mode,
+			List<ComparisonResult> rows) {
 		StringBuilder sb = new StringBuilder(512);
 		sb.append("{\"ok\":true,\"mode\":").append(jsonString(mode.name()));
 		sb.append(",\"label\":").append(jsonString(mode.toString()));
 		sb.append(",\"results\":[");
 		for (int i = 0; i < rows.size(); i++) {
-			PolicyComparator.ComparisonResult r = rows.get(i);
+			ComparisonResult r = rows.get(i);
 			if (i > 0) {
 				sb.append(',');
 			}

@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.17] - 2026-12-31
+
+### Refactored
+
+- **Strict One-Class-Per-File Codebase Hygiene (Java & Python)**:
+  - Extracted every nested and inner class, enum, and record across 28 Java files (main and test) into dedicated top-level source files (`StateBuilder`, `ExpandedTickList`, `RowDensity`, `StatsColumnPreset`, `RagViewMode`, `LanguageItem`, `SingleCoreProcessDispatcher`, `SmpProcessDispatcher`, `SporadicReplenishment`, `DiagnosticSeverity`, `DiagnosticFinding`, `ComparisonMode`, `ComparisonResult`, `WorkloadPreset`, `ActivityRailNodes`, `SimulationEventFilter`, `DockZoneSlot`, `EventLogRow`, `EventLogFilter`, `GanttViewport`, `GanttSelectionSummary`, `ResourceCycleAnalysis`, `ProcessTableRow`, `ResourceTableRow`, `StatisticsKpiRow`, `BenchmarkChartMetric`, `PolicyDeltaRow`, `PolicyDiffRun`, `ConfigurationAccessEntry`, `ConfigurationCatalogEntry`, `GuidedLabLesson`, `KeyboardShortcutRow`, `PythonPolicySpec`, `ManualDocTab`, `ManualSection`, `CliOutput`, `StubProcessDispatcher`).
+  - Extracted `RainbowCliError` from `python/rainbow_sim/client.py` into `python/rainbow_sim/errors.py` (re-exported for full backward compatibility).
+  - Added an automated single-type-per-file verification guard in `scripts/verify_repo.py` covering both Java (`src/`) and Python (`python/`, `scripts/`), expanded enum parser unit tests, and refreshed UML diagrams and Developer Manual documentation.
+
+---
+
 ## [4.19.16] - 2026-12-31
 
 ### Added & Changed

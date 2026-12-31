@@ -63,29 +63,9 @@ import org.rainbow.scheduler.assignment.AssignmentPolicyType;
  */
 public class ConfigurationDialog extends Dialog<Configuration> {
 
-	/**
-	 * Mutable row model pairing a {@link SimulatedProcess} with one {@link Resource}
-	 * access request inside {@link ConfigurationDialog}.
-	 */
-	public static final class AccessEntry {
-		SimulatedProcess process;
-		Resource resource;
-		int requestTime;
-		int duration;
-		AccessMode mode;
-
-		AccessEntry(SimulatedProcess process, Resource resource, int requestTime, int duration, AccessMode mode) {
-			this.process = process;
-			this.resource = resource;
-			this.requestTime = requestTime;
-			this.duration = duration;
-			this.mode = (mode != null) ? mode : AccessMode.EXCLUSIVE;
-		}
-	}
-
 	private final ObservableList<SimulatedProcess> processList = FXCollections.observableArrayList();
 	private final ObservableList<Resource> resourceList = FXCollections.observableArrayList();
-	private final ObservableList<AccessEntry> accessList = FXCollections.observableArrayList();
+	private final ObservableList<ConfigurationAccessEntry> accessList = FXCollections.observableArrayList();
 
 	private final ComboBox<String> schedCombo = new ComboBox<>();
 	private final ComboBox<String> assignCombo = new ComboBox<>();
@@ -225,7 +205,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			for (Access a : orig.getAccessesList()) {
 				Resource copyRes = findResourceByName(copiedRes, a.getResource().getName());
 				if (copyRes != null) {
-					accessList.add(new AccessEntry(copyProc, copyRes, a.getRequestTime(), a.getDuration(), a.getMode()));
+					accessList.add(new ConfigurationAccessEntry(copyProc, copyRes, a.getRequestTime(), a.getDuration(), a.getMode()));
 				}
 			}
 		}
@@ -496,7 +476,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				return;
 			}
 			resourceList.set(idx, replacement);
-			for (AccessEntry entry : accessList) {
+			for (ConfigurationAccessEntry entry : accessList) {
 				if (entry.resource == sel) {
 					entry.resource = replacement;
 				}
@@ -528,16 +508,16 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 
 	@SuppressWarnings("unchecked")
 	private Node buildAccessesTab() {
-		TableView<AccessEntry> table = new TableView<>(accessList);
-		TableColumn<AccessEntry, String> cProc = new TableColumn<AccessEntry, String>(Language.getProcess());
+		TableView<ConfigurationAccessEntry> table = new TableView<>(accessList);
+		TableColumn<ConfigurationAccessEntry, String> cProc = new TableColumn<ConfigurationAccessEntry, String>(Language.getProcess());
 		cProc.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().process.getName()));
-		TableColumn<AccessEntry, String> cRes = new TableColumn<AccessEntry, String>(Language.getResource());
+		TableColumn<ConfigurationAccessEntry, String> cRes = new TableColumn<ConfigurationAccessEntry, String>(Language.getResource());
 		cRes.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().resource.getName()));
-		TableColumn<AccessEntry, String> cReq = new TableColumn<AccessEntry, String>(Language.getRequestTime());
+		TableColumn<ConfigurationAccessEntry, String> cReq = new TableColumn<ConfigurationAccessEntry, String>(Language.getRequestTime());
 		cReq.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().requestTime)));
-		TableColumn<AccessEntry, String> cDur = new TableColumn<AccessEntry, String>(Language.getRequestDuration());
+		TableColumn<ConfigurationAccessEntry, String> cDur = new TableColumn<ConfigurationAccessEntry, String>(Language.getRequestDuration());
 		cDur.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().duration)));
-		TableColumn<AccessEntry, String> cMode = new TableColumn<AccessEntry, String>(Language.getAccessMode());
+		TableColumn<ConfigurationAccessEntry, String> cMode = new TableColumn<ConfigurationAccessEntry, String>(Language.getAccessMode());
 		cMode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().mode.getToken()));
 		table.getColumns().addAll(cProc, cRes, cReq, cDur, cMode);
 		table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -565,7 +545,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		});
 
 		addBtn.setOnAction(e -> {
-			AccessEntry entry = validateAccessEntry(null, procCombo.getValue(), resCombo.getValue(),
+			ConfigurationAccessEntry entry = validateConfigurationAccessEntry(null, procCombo.getValue(), resCombo.getValue(),
 					reqField.getText().trim(), durField.getText().trim(), modeCombo.getValue());
 			if (entry == null) {
 				return;
@@ -579,8 +559,8 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			if (idx < 0) {
 				return;
 			}
-			AccessEntry sel = accessList.get(idx);
-			AccessEntry updated = validateAccessEntry(sel, procCombo.getValue(), resCombo.getValue(),
+			ConfigurationAccessEntry sel = accessList.get(idx);
+			ConfigurationAccessEntry updated = validateConfigurationAccessEntry(sel, procCombo.getValue(), resCombo.getValue(),
 					reqField.getText().trim(), durField.getText().trim(), modeCombo.getValue());
 			if (updated == null) {
 				return;
@@ -590,7 +570,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		});
 
 		removeBtn.setOnAction(e -> {
-			AccessEntry sel = table.getSelectionModel().getSelectedItem();
+			ConfigurationAccessEntry sel = table.getSelectionModel().getSelectedItem();
 			if (sel != null) {
 				accessList.remove(sel);
 				errorLabel.setText("");
@@ -658,7 +638,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		for (SimulatedProcess p : finalProcs) {
 			p.getAccessesList().clear();
 		}
-		for (AccessEntry entry : accessList) {
+		for (ConfigurationAccessEntry entry : accessList) {
 			entry.process.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration, entry.mode);
 		}
 		ArrayList<Resource> finalRes = new ArrayList<>(resourceList);
@@ -781,7 +761,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 				Integer.parseInt(ceilField.getText().trim()));
 	}
 
-	private AccessEntry validateAccessEntry(AccessEntry ignoreSelf, SimulatedProcess proc, Resource res,
+	private ConfigurationAccessEntry validateConfigurationAccessEntry(ConfigurationAccessEntry ignoreSelf, SimulatedProcess proc, Resource res,
 			String reqText, String durText, AccessMode mode) {
 		if (proc == null || res == null) {
 			errorLabel.setText("Select both a process and a resource.");
@@ -798,7 +778,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 		int dur = Integer.parseInt(durText);
 		SimulatedProcess probe = new SimulatedProcess(
 				proc.getName(), proc.getActivationTime(), proc.getExecutionTime(), proc.getInitialPriority());
-		for (AccessEntry entry : accessList) {
+		for (ConfigurationAccessEntry entry : accessList) {
 			if (entry != ignoreSelf && entry.process == proc) {
 				probe.addNewAccessRequest(entry.resource, entry.requestTime, entry.duration, entry.mode);
 			}
@@ -807,7 +787,7 @@ public class ConfigurationDialog extends Dialog<Configuration> {
 			errorLabel.setText(Language.getER010());
 			return null;
 		}
-		return new AccessEntry(proc, res, rt, dur, mode);
+		return new ConfigurationAccessEntry(proc, res, rt, dur, mode);
 	}
 
 	private static Integer parseNonNegative(String text) {

@@ -12,8 +12,6 @@ package org.rainbow.fx.dialogs;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -58,38 +56,9 @@ import org.rainbow.language.Language;
  */
 public class UserManualDialog extends Dialog<Void> {
 
-	/** Documentation tabs available inside the Help Center. */
-	public enum DocTab {
-		/** End-user operational manual ({@code doc/user_manual/user_manual.md}). */
-		USER_MANUAL("User Manual",
-				Paths.get("doc", "user_manual", "user_manual.md"),
-				"https://github.com/pdp10/rainbow/blob/main/doc/user_manual/user_manual.md"),
-		/** Developer architecture &amp; design-patterns guide ({@code doc/developer_manual/developer_manual.md}). */
-		DEVELOPER_MANUAL("Developer Guide & Architecture",
-				Paths.get("doc", "developer_manual", "developer_manual.md"),
-				"https://github.com/pdp10/rainbow/blob/main/doc/developer_manual/developer_manual.md"),
-		/** Release changelog ({@code RELEASE_NOTES.md}). */
-		RELEASE_NOTES("Release Notes",
-				Paths.get("RELEASE_NOTES.md"),
-				"https://github.com/pdp10/rainbow/blob/main/RELEASE_NOTES.md");
-
-		private final String label;
-		private final Path localPath;
-		private final String remoteUrl;
-
-		DocTab(String label, Path localPath, String remoteUrl) {
-			this.label = label;
-			this.localPath = localPath;
-			this.remoteUrl = remoteUrl;
-		}
-	}
-
 	private static final String ISSUES_URL = "https://github.com/pdp10/rainbow/issues";
 	private static final Pattern INLINE_TOKEN = Pattern.compile(
 			"(\\*\\*([^*]+)\\*\\*)|(`([^`]+)`)|(\\[([^\\]]+)\\]\\(([^)]+)\\))|(\\*([^*]+)\\*)");
-
-	private record Section(String title, List<String> lines, String searchBlob) {
-	}
 
 	private final Consumer<String> uriDispatcher;
 
@@ -100,17 +69,17 @@ public class UserManualDialog extends Dialog<Void> {
 	 * @param uriDispatcher optional callback for opening documentation or issue URLs externally
 	 */
 	public UserManualDialog(Window owner, Consumer<String> uriDispatcher) {
-		this(owner, uriDispatcher, DocTab.USER_MANUAL);
+		this(owner, uriDispatcher, ManualDocTab.USER_MANUAL);
 	}
 
 	/**
-	 * Creates the Help Center dialog opening on the requested {@link DocTab}.
+	 * Creates the Help Center dialog opening on the requested {@link ManualDocTab}.
 	 *
 	 * @param owner         parent window for modality, or {@code null} if standalone
 	 * @param uriDispatcher optional callback for opening documentation or issue URLs externally
-	 * @param initialTab    tab to select initially (defaults to {@link DocTab#USER_MANUAL} if {@code null})
+	 * @param initialTab    tab to select initially (defaults to {@link ManualDocTab#USER_MANUAL} if {@code null})
 	 */
-	public UserManualDialog(Window owner, Consumer<String> uriDispatcher, DocTab initialTab) {
+	public UserManualDialog(Window owner, Consumer<String> uriDispatcher, ManualDocTab initialTab) {
 		this.uriDispatcher = uriDispatcher;
 		initOwner(owner);
 		if (owner != null && owner.getScene() != null) {
@@ -123,12 +92,12 @@ public class UserManualDialog extends Dialog<Void> {
 
 		TabPane docTabs = new TabPane();
 		docTabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
-		Tab userTab = new Tab(DocTab.USER_MANUAL.label, buildDocPane(DocTab.USER_MANUAL));
-		Tab devTab = new Tab(DocTab.DEVELOPER_MANUAL.label, buildDocPane(DocTab.DEVELOPER_MANUAL));
-		Tab relTab = new Tab(DocTab.RELEASE_NOTES.label, buildDocPane(DocTab.RELEASE_NOTES));
+		Tab userTab = new Tab(ManualDocTab.USER_MANUAL.label, buildDocPane(ManualDocTab.USER_MANUAL));
+		Tab devTab = new Tab(ManualDocTab.DEVELOPER_MANUAL.label, buildDocPane(ManualDocTab.DEVELOPER_MANUAL));
+		Tab relTab = new Tab(ManualDocTab.RELEASE_NOTES.label, buildDocPane(ManualDocTab.RELEASE_NOTES));
 		docTabs.getTabs().addAll(userTab, devTab, relTab);
 
-		DocTab target = (initialTab != null) ? initialTab : DocTab.USER_MANUAL;
+		ManualDocTab target = (initialTab != null) ? initialTab : ManualDocTab.USER_MANUAL;
 		switch (target) {
 		case DEVELOPER_MANUAL -> docTabs.getSelectionModel().select(devTab);
 		case RELEASE_NOTES -> docTabs.getSelectionModel().select(relTab);
@@ -141,7 +110,7 @@ public class UserManualDialog extends Dialog<Void> {
 		btnOpenExternal.setTooltip(I18n.tooltip("Open the active Markdown document in your default viewer or browser"));
 		btnOpenExternal.setOnAction(e -> {
 			int idx = docTabs.getSelectionModel().getSelectedIndex();
-			DocTab active = (idx >= 0 && idx < DocTab.values().length) ? DocTab.values()[idx] : DocTab.USER_MANUAL;
+			ManualDocTab active = (idx >= 0 && idx < ManualDocTab.values().length) ? ManualDocTab.values()[idx] : ManualDocTab.USER_MANUAL;
 			dispatchUri(Files.isRegularFile(active.localPath) ? active.localPath.toUri().toString() : active.remoteUrl);
 		});
 
@@ -160,19 +129,19 @@ public class UserManualDialog extends Dialog<Void> {
 		getDialogPane().setContent(root);
 	}
 
-	private Node buildDocPane(DocTab docTab) {
-		List<Section> allSections = parseSections(loadDocText(docTab));
+	private Node buildDocPane(ManualDocTab docTab) {
+		List<ManualSection> allManualSections = parseManualSections(loadDocText(docTab));
 
 		TextField searchField = new TextField();
 		searchField.setPromptText("Search " + docTab.label.toLowerCase(Locale.ROOT) + "...");
-		Label matchCount = new Label(allSections.size() + " sections");
+		Label matchCount = new Label(allManualSections.size() + " sections");
 		matchCount.setStyle("-fx-font-size: 11px; -fx-opacity: 0.72;");
 
-		ListView<Section> toc = new ListView<>();
-		toc.getItems().setAll(allSections);
-		toc.setCellFactory(lv -> new ListCell<Section>() {
+		ListView<ManualSection> toc = new ListView<>();
+		toc.getItems().setAll(allManualSections);
+		toc.setCellFactory(lv -> new ListCell<ManualSection>() {
 			@Override
-			protected void updateItem(Section item, boolean empty) {
+			protected void updateItem(ManualSection item, boolean empty) {
 				super.updateItem(item, empty);
 				if (empty || item == null) {
 					setText(null);
@@ -233,7 +202,7 @@ public class UserManualDialog extends Dialog<Void> {
 
 		toc.getSelectionModel().selectedItemProperty().addListener((obs, oldSec, newSec) -> {
 			if (newSec != null) {
-				renderSection(contentBox, newSec);
+				renderManualSection(contentBox, newSec);
 				readerScroll.setVvalue(0.0);
 			} else {
 				contentBox.getChildren().clear();
@@ -243,15 +212,15 @@ public class UserManualDialog extends Dialog<Void> {
 
 		searchField.textProperty().addListener((obs, oldQ, newQ) -> {
 			String q = (newQ == null) ? "" : newQ.trim().toLowerCase(Locale.ROOT);
-			List<Section> filtered = new ArrayList<>();
-			for (Section s : allSections) {
+			List<ManualSection> filtered = new ArrayList<>();
+			for (ManualSection s : allManualSections) {
 				if (q.isEmpty() || s.searchBlob().contains(q)) {
 					filtered.add(s);
 				}
 			}
 			toc.getItems().setAll(filtered);
 			matchCount.setText(q.isEmpty()
-					? allSections.size() + " sections"
+					? allManualSections.size() + " sections"
 					: filtered.size() + " matching section" + (filtered.size() == 1 ? "" : "s"));
 			if (!filtered.isEmpty()) {
 				toc.getSelectionModel().select(0);
@@ -261,7 +230,7 @@ public class UserManualDialog extends Dialog<Void> {
 			}
 		});
 
-		if (!allSections.isEmpty()) {
+		if (!allManualSections.isEmpty()) {
 			toc.getSelectionModel().select(0);
 		}
 		updateNavButtons.run();
@@ -278,7 +247,7 @@ public class UserManualDialog extends Dialog<Void> {
 		}
 	}
 
-	private static String loadDocText(DocTab tab) {
+	private static String loadDocText(ManualDocTab tab) {
 		if (Files.isRegularFile(tab.localPath)) {
 			try {
 				return Files.readString(tab.localPath, StandardCharsets.UTF_8);
@@ -287,12 +256,12 @@ public class UserManualDialog extends Dialog<Void> {
 						.log(System.Logger.Level.DEBUG, "Unable to read manual {0}: {1}", tab.localPath, ex.getMessage());
 			}
 		}
-		return "# Rainbow 4.19.16 " + tab.label + "\n\nDocumentation file `" + tab.localPath
+		return "# Rainbow 4.19.17 " + tab.label + "\n\nDocumentation file `" + tab.localPath
 				+ "` is available online at:\n\n[" + tab.remoteUrl + "](" + tab.remoteUrl + ")\n";
 	}
 
-	private static List<Section> parseSections(String markdown) {
-		List<Section> sections = new ArrayList<>();
+	private static List<ManualSection> parseManualSections(String markdown) {
+		List<ManualSection> sections = new ArrayList<>();
 		String currentTitle = "Overview";
 		List<String> currentLines = new ArrayList<>();
 		boolean inFence = false;
@@ -304,7 +273,7 @@ public class UserManualDialog extends Dialog<Void> {
 			}
 			if (!inFence && (line.startsWith("## ") || line.startsWith("# "))) {
 				if (!currentLines.isEmpty() || !sections.isEmpty()) {
-					sections.add(createSection(currentTitle, currentLines));
+					sections.add(createManualSection(currentTitle, currentLines));
 					currentLines = new ArrayList<>();
 				}
 				currentTitle = line.replaceFirst("^#+\\s*", "").trim();
@@ -313,20 +282,20 @@ public class UserManualDialog extends Dialog<Void> {
 			}
 		}
 		if (!currentLines.isEmpty() || sections.isEmpty()) {
-			sections.add(createSection(currentTitle, currentLines));
+			sections.add(createManualSection(currentTitle, currentLines));
 		}
 		return sections;
 	}
 
-	private static Section createSection(String title, List<String> lines) {
+	private static ManualSection createManualSection(String title, List<String> lines) {
 		StringBuilder blob = new StringBuilder(title.toLowerCase(Locale.ROOT));
 		for (String l : lines) {
 			blob.append(' ').append(l.toLowerCase(Locale.ROOT));
 		}
-		return new Section(title, List.copyOf(lines), blob.toString());
+		return new ManualSection(title, List.copyOf(lines), blob.toString());
 	}
 
-	private void renderSection(VBox container, Section section) {
+	private void renderManualSection(VBox container, ManualSection section) {
 		container.getChildren().clear();
 
 		Label header = new Label(section.title());

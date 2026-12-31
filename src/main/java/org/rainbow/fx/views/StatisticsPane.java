@@ -44,16 +44,16 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
+import org.rainbow.config.StatsColumnPreset;
 import org.rainbow.config.UiSettings;
-import org.rainbow.config.UiSettings.StatsColumnPreset;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.FxSnapshot;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
-import org.rainbow.simulation.DiagnosticsAnalyzer.DiagnosticFinding;
-import org.rainbow.simulation.DiagnosticsAnalyzer.Severity;
+import org.rainbow.simulation.DiagnosticFinding;
+import org.rainbow.simulation.DiagnosticSeverity;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Statistics;
 
@@ -72,11 +72,7 @@ public class StatisticsPane extends BorderPane {
 
 	private static final DecimalFormat FMT = new DecimalFormat("0.00");
 
-	/** Immutable row displayed in the KPI Summary table. */
-	private record KpiRow(String category, String metric, String value, String detail) {
-	}
-
-	private final TableView<KpiRow> summaryTable = new TableView<>();
+	private final TableView<StatisticsKpiRow> summaryTable = new TableView<>();
 	private final TableView<ProcessStatistics> processTable = new TableView<>();
 	private final TableView<DiagnosticFinding> insightsTable = new TableView<>();
 
@@ -228,11 +224,11 @@ public class StatisticsPane extends BorderPane {
 
 	@SuppressWarnings("unchecked")
 	private void setupSummaryTable() {
-		TableColumn<KpiRow, String> cCat = new TableColumn<KpiRow, String>("Category");
+		TableColumn<StatisticsKpiRow, String> cCat = new TableColumn<StatisticsKpiRow, String>("Category");
 		cCat.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().category()));
 		cCat.setPrefWidth(105);
 		cCat.setMaxWidth(135);
-		cCat.setCellFactory(col -> new TableCell<KpiRow, String>() {
+		cCat.setCellFactory(col -> new TableCell<StatisticsKpiRow, String>() {
 			@Override
 			protected void updateItem(String item, boolean empty) {
 				super.updateItem(item, empty);
@@ -246,14 +242,14 @@ public class StatisticsPane extends BorderPane {
 			}
 		});
 
-		TableColumn<KpiRow, String> cMetric = new TableColumn<KpiRow, String>("Metric");
+		TableColumn<StatisticsKpiRow, String> cMetric = new TableColumn<StatisticsKpiRow, String>("Metric");
 		cMetric.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().metric()));
 		cMetric.setPrefWidth(195);
 
-		TableColumn<KpiRow, String> cValue = new TableColumn<KpiRow, String>("Value");
+		TableColumn<StatisticsKpiRow, String> cValue = new TableColumn<StatisticsKpiRow, String>("Value");
 		cValue.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().value()));
 		cValue.setPrefWidth(135);
-		cValue.setCellFactory(col -> new TableCell<KpiRow, String>() {
+		cValue.setCellFactory(col -> new TableCell<StatisticsKpiRow, String>() {
 			@Override
 			protected void updateItem(String item, boolean empty) {
 				super.updateItem(item, empty);
@@ -267,7 +263,7 @@ public class StatisticsPane extends BorderPane {
 			}
 		});
 
-		TableColumn<KpiRow, String> cDetail = new TableColumn<KpiRow, String>("Detail");
+		TableColumn<StatisticsKpiRow, String> cDetail = new TableColumn<StatisticsKpiRow, String>("Detail");
 		cDetail.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().detail()));
 		cDetail.setPrefWidth(320);
 
@@ -365,13 +361,13 @@ public class StatisticsPane extends BorderPane {
 	private void setupInsightsTable() {
 		insightsTable.setPlaceholder(new javafx.scene.control.Label("Run a simulation to inspect automated diagnostics."));
 
-		TableColumn<DiagnosticFinding, Severity> cSev = new TableColumn<DiagnosticFinding, Severity>("Severity");
-		cSev.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<Severity>(c.getValue().severity()));
+		TableColumn<DiagnosticFinding, DiagnosticSeverity> cSev = new TableColumn<DiagnosticFinding, DiagnosticSeverity>("Severity");
+		cSev.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<DiagnosticSeverity>(c.getValue().severity()));
 		cSev.setPrefWidth(88);
 		cSev.setMaxWidth(100);
-		cSev.setCellFactory(col -> new TableCell<DiagnosticFinding, Severity>() {
+		cSev.setCellFactory(col -> new TableCell<DiagnosticFinding, DiagnosticSeverity>() {
 			@Override
-			protected void updateItem(Severity item, boolean empty) {
+			protected void updateItem(DiagnosticSeverity item, boolean empty) {
 				super.updateItem(item, empty);
 				if (empty || item == null) {
 					setText(null);
@@ -498,7 +494,7 @@ public class StatisticsPane extends BorderPane {
 		insightsTable.setItems(FXCollections.observableArrayList(findings));
 		int alerts = 0;
 		for (DiagnosticFinding f : findings) {
-			if (f.severity() == Severity.CRITICAL || f.severity() == Severity.WARNING) {
+			if (f.severity() == DiagnosticSeverity.CRITICAL || f.severity() == DiagnosticSeverity.WARNING) {
 				alerts++;
 			}
 		}
@@ -710,7 +706,7 @@ public class StatisticsPane extends BorderPane {
 			clear();
 			return;
 		}
-		summaryTable.setItems(FXCollections.observableArrayList(buildKpiRows(stats)));
+		summaryTable.setItems(FXCollections.observableArrayList(buildStatisticsKpiRows(stats)));
 		processTable.setItems(FXCollections.observableArrayList(stats.getProcessesStatistics()));
 		breakdownDirty = true;
 		if (tabs != null && tabs.getSelectionModel().getSelectedItem() == breakdownTab) {
@@ -718,8 +714,8 @@ public class StatisticsPane extends BorderPane {
 		}
 	}
 
-	private static List<KpiRow> buildKpiRows(Statistics stats) {
-		List<KpiRow> rows = new ArrayList<>(14);
+	private static List<StatisticsKpiRow> buildStatisticsKpiRows(Statistics stats) {
+		List<StatisticsKpiRow> rows = new ArrayList<>(14);
 		List<Double> cores = stats.getPerCoreUtilizationPercent();
 
 		// Efficiency
@@ -734,71 +730,71 @@ public class StatisticsPane extends BorderPane {
 			}
 			coreDetail = cb.toString();
 		}
-		rows.add(new KpiRow("Efficiency", Language.getCpuUtilization(),
+		rows.add(new StatisticsKpiRow("Efficiency", Language.getCpuUtilization(),
 				FMT.format(stats.getCpuUtilizationPercent()) + "%", coreDetail));
 		if (cores.size() > 1) {
-			rows.add(new KpiRow("Efficiency", "SMP Core Load Balance",
+			rows.add(new StatisticsKpiRow("Efficiency", "SMP Core Load Balance",
 					FMT.format(stats.getCoreLoadBalancePercent()) + "%",
 					"Jain's balance across " + cores.size() + " cores (100% = perfectly balanced)"));
 		}
-		rows.add(new KpiRow("Efficiency", Language.getThroughput(),
+		rows.add(new StatisticsKpiRow("Efficiency", Language.getThroughput(),
 				FMT.format(stats.getThroughput()) + "%",
 				"Completed " + stats.getCompletedProcesses() + " / " + stats.getProcessesStatistics().size()
 						+ " processes in " + stats.getTotalSimulatedTicks() + " ticks"));
 
 		// Latency & Tail Latency
-		rows.add(new KpiRow("Latency", Language.getWaitingTime(),
+		rows.add(new StatisticsKpiRow("Latency", Language.getWaitingTime(),
 				"Avg " + FMT.format(stats.getAverageWaitingTime()) + "t",
 				"P95: " + stats.getP95WaitingTime() + "t  \u00B7  Max: " + stats.getMaxWaitingTime() + "t"));
 		String p95Resp = stats.getP95ResponseTime() >= 0 ? stats.getP95ResponseTime() + "t" : "--";
 		String maxResp = stats.getMaxResponseTime() >= 0 ? stats.getMaxResponseTime() + "t" : "--";
-		rows.add(new KpiRow("Latency", Language.getResponseTime(),
+		rows.add(new StatisticsKpiRow("Latency", Language.getResponseTime(),
 				"Avg " + FMT.format(stats.getAverageResponseTime()) + "t",
 				"P95: " + p95Resp + "  \u00B7  Max: " + maxResp));
 		String p95Turn = stats.getP95TurnAround() >= 0 ? stats.getP95TurnAround() + "t" : "--";
-		rows.add(new KpiRow("Latency", Language.getTurnAround(),
+		rows.add(new StatisticsKpiRow("Latency", Language.getTurnAround(),
 				"Avg " + FMT.format(stats.getAverageTurnAround()) + "t",
 				"P95: " + p95Turn));
-		rows.add(new KpiRow("Latency", "Slowdown (Stretch)",
+		rows.add(new StatisticsKpiRow("Latency", "Slowdown (Stretch)",
 				FMT.format(stats.getAverageSlowdown()) + "x",
 				"Max: " + FMT.format(stats.getMaxSlowdown()) + "x  (Turnaround / Execution time)"));
 
 		// Lock Contention
 		int totalSplitWait = stats.getTotalReadyWaitTime() + stats.getTotalBlockedWaitTime();
-		rows.add(new KpiRow("Contention", "Ready vs. Blocked Wait",
+		rows.add(new StatisticsKpiRow("Contention", "Ready vs. Blocked Wait",
 				stats.getTotalReadyWaitTime() + "t / " + stats.getTotalBlockedWaitTime() + "t",
 				totalSplitWait > 0
 						? FMT.format(stats.getBlockedWaitRatioPercent()) + "% of total wait spent blocked on locks"
 						: "No waiting recorded"));
 
 		// Fairness
-		rows.add(new KpiRow("Fairness", Language.getJainsFairness(),
+		rows.add(new StatisticsKpiRow("Fairness", Language.getJainsFairness(),
 				FMT.format(stats.getJainsFairnessIndex()),
 				"Scale 0.00 (unfair) \u2013 1.00 (perfectly fair CPU progress share)"));
 
 		// Overhead
-		rows.add(new KpiRow("Overhead", Language.getContextSwitches(),
+		rows.add(new StatisticsKpiRow("Overhead", Language.getContextSwitches(),
 				String.valueOf(stats.getContextSwitches()),
 				"Involuntary preemptions: " + stats.getTotalPreemptions()));
 		if (cores.size() > 1 || stats.getTotalMigrations() > 0) {
-			rows.add(new KpiRow("Overhead", "SMP Core Migrations",
+			rows.add(new StatisticsKpiRow("Overhead", "SMP Core Migrations",
 					String.valueOf(stats.getTotalMigrations()),
 					"Cross-core dispatches"));
 		}
-		rows.add(new KpiRow("Overhead", "Priority-Boost Ticks",
+		rows.add(new StatisticsKpiRow("Overhead", "Priority-Boost Ticks",
 				stats.getPriorityBoostTicks() + "t",
 				"Ticks with active priority elevation (PI / ICPP / AutoBoost)"));
 
 		// Real-Time / SLO
 		if (stats.getDeadlinesTotal() > 0) {
-			rows.add(new KpiRow("Real-Time", "Deadlines Met (SLO)",
+			rows.add(new StatisticsKpiRow("Real-Time", "Deadlines Met (SLO)",
 					stats.getDeadlinesMet() + " / " + stats.getDeadlinesTotal()
 							+ " (" + FMT.format(stats.getDeadlineHitRatePercent()) + "%)",
 					stats.getMaxDeadlineTardiness() > 0
 							? "Max tardiness: +" + stats.getMaxDeadlineTardiness() + "t"
 							: "All deadlines met within budget"));
 		} else {
-			rows.add(new KpiRow("Real-Time", "Deadlines Met (SLO)", "--",
+			rows.add(new StatisticsKpiRow("Real-Time", "Deadlines Met (SLO)", "--",
 					"No explicit deadlines configured"));
 		}
 		return rows;

@@ -30,23 +30,6 @@ import org.rainbow.data.State;
  */
 public final class GanttTimelineModel {
 
-	/**
-	 * Summary metrics computed over a selected Gantt timeline window {@code [startTick..endTick)}.
-	 *
-	 * @param startTick       inclusive start tick of the selection
-	 * @param endTick         exclusive end tick of the selection
-	 * @param duration        span in ticks ({@code endTick - startTick})
-	 * @param cpuBusyPercent  average CPU utilization percentage across configured cores in the window
-	 * @param contextSwitches number of per-core process switches observed within the window
-	 */
-	public record SelectionSummary(
-			int startTick,
-			int endTick,
-			int duration,
-			double cpuBusyPercent,
-			int contextSwitches) {
-	}
-
 	private GanttTimelineModel() {
 	}
 
@@ -115,7 +98,7 @@ public final class GanttTimelineModel {
 	 * @param multiCoreRows   SMP per-tick core-to-process row table
 	 * @return computed selection metrics summary
 	 */
-	public static SelectionSummary computeSelectionMetrics(
+	public static GanttSelectionSummary computeSelectionMetrics(
 			int startTick,
 			int endTick,
 			int configuredCores,
@@ -144,7 +127,7 @@ public final class GanttTimelineModel {
 			}
 		}
 		double utilPct = (span > 0) ? (100.0 * busy / (span * cores)) : 0.0;
-		return new SelectionSummary(start, end, span, utilPct, switches);
+		return new GanttSelectionSummary(start, end, span, utilPct, switches);
 	}
 
 	/**

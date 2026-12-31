@@ -43,8 +43,8 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.Text;
+import org.rainbow.config.RowDensity;
 import org.rainbow.config.UiSettings;
-import org.rainbow.config.UiSettings.RowDensity;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.fx.util.FxIcons;
@@ -793,7 +793,7 @@ public class RunningGraphPane extends BorderPane {
 			}
 		}
 
-		GanttOverlayRenderer.Viewport vp = new GanttOverlayRenderer.Viewport(
+		GanttViewport vp = new GanttViewport(
 				leftMargin, TOP_MARGIN, rowHeight, tickWidth, scrollX, scrollY,
 				contentTop, plotRight, plotBottom, rows, firstTick, lastTick, darkMode);
 
@@ -881,7 +881,7 @@ public class RunningGraphPane extends BorderPane {
 		gc.strokeLine(leftMargin, plotBottom, plotRight, plotBottom);
 	}
 
-	private void drawProcessLanes(GraphicsContext gc, GanttOverlayRenderer.Viewport vp) {
+	private void drawProcessLanes(GraphicsContext gc, GanttViewport vp) {
 		if (configuredCores > 1 && !multiCoreRows.isEmpty()) {
 			for (int r = 0; r < processNames.size(); r++) {
 				int i = 0;
@@ -925,7 +925,7 @@ public class RunningGraphPane extends BorderPane {
 		}
 	}
 
-	private void drawCoreLanes(GraphicsContext gc, GanttOverlayRenderer.Viewport vp, int coreCount) {
+	private void drawCoreLanes(GraphicsContext gc, GanttViewport vp, int coreCount) {
 		int traceLen = maxExecutedTicks();
 		for (int c = 0; c < coreCount; c++) {
 			int rowIdx = coreCount - 1 - c;

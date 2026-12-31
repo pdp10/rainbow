@@ -1,4 +1,4 @@
-# Rainbow 4.19.16 — Developer Manual & Architecture Guide
+# Rainbow 4.19.17 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.16.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.17.
 
 ---
 
@@ -67,8 +67,8 @@ org.rainbow.main  (Entry point & Headless CLI)
 | Package | Responsibility |
 | --- | --- |
 | `org.rainbow.main` | Entry point (`Rainbow`) dispatching GUI launch to `RainbowFXApp` or headless/batch JSON/YAML execution to `RainbowCli`. |
-| `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` system settings, `UiSettings` cross-platform JSON preferences (`~/.local/rainbow/settings.json`), and `InputControl` validation. |
-| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, immutable `State` with `State.Builder`, immutable run-length-compressed `SimulationTrace`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
+| `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` system settings, `UiSettings` cross-platform JSON preferences (`~/.local/rainbow/settings.json`) with standalone `RowDensity`, `StatsColumnPreset`, and `RagViewMode` enums, and `InputControl` validation. |
+| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, immutable `State` with top-level `StateBuilder`, immutable run-length-compressed `SimulationTrace` backed by `ExpandedTickList`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
 | `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`) returning immutable `SimulationTrace` instances (capped at 1,000,000 ticks), `SchedulingPolicyType`, `PolicyFactory`, and 48 CPU/accelerator scheduling policies (including stochastic policies and `PythonScriptScheduling`). |
 | `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 17 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, `WaitDieAssign`, `LotteryAssign`, and `PowerOfTwoChoicesAssign`). |
 | `org.rainbow.simulation` | UI-independent execution facade (`SimulationEngine`), trace playback controller (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), automated diagnostics (`DiagnosticsAnalyzer`), and side-by-side policy benchmarking (`PolicyComparator`). |
@@ -137,8 +137,8 @@ Rainbow's maintainability across 150+ source files relies on well-defined classi
 
 ### 5.9 Value Object, Defensive Bounds & Versioned Settings Migration
 
-- **Where:** `org.rainbow.config.SystemBounds` (Java `record`), `org.rainbow.config.UiSettings` (cross-platform JSON persistence with versioned defaults migration `1.0 → 1.1 → 1.2`), and `org.rainbow.fx.views.StatisticsPane.KpiRow` (`record`).
-- **Why:** Guarantees thread-safe immutability for system bounds, safe clamping/fallbacks against malformed user JSON, and seamless upgrades when new UI defaults are introduced.
+- **Where:** `org.rainbow.config.SystemBounds` (Java `record`), `org.rainbow.config.UiSettings` (cross-platform JSON persistence with versioned defaults migration `1.0 → 1.1 → 1.2`), and `org.rainbow.fx.views.StatisticsKpiRow` (`record`).
+- **Why:** Guarantees thread-safe immutability for system bounds, safe clamping/fallbacks against malformed user JSON, and seamless upgrades when new UI defaults are introduced. Every Java and Python source file strictly declares at most one top-level class/interface/enum/record (enforced automatically by `scripts/verify_repo.py`).
 
 ### 5.10 Fluent Builder Pattern (`ScenarioBuilder`)
 

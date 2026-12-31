@@ -49,56 +49,8 @@ public final class Language {
 		setEnglishDefaults();
 	}
 
-	/** Represents a supported language entry. */
-	public static final class LanguageItem {
-		private final String name;
-		private final String iconID;
-		private final String fileName;
-		private final String languageNamesKey;
-
-		private LanguageItem(String name, String iconID, String fileName, String languageNamesKey) {
-			this.name = name;
-			this.iconID = iconID;
-			this.fileName = fileName;
-			this.languageNamesKey = languageNamesKey;
-		}
-
-		/**
-		 * Returns the English identifier name of this language entry.
-		 *
-		 * @return canonical language name
-		 */
-		public String getName() {
-			return name;
-		}
-
-		/**
-		 * Returns the flag icon resource identifier associated with this language.
-		 *
-		 * @return flag icon code (for example {@code "gb"} or {@code "it"})
-		 */
-		public String getIconID() {
-			return iconID;
-		}
-
-		/**
-		 * Returns the YAML translation filename under {@code language/}.
-		 *
-		 * @return translation YAML filename
-		 */
-		public String getFileName() {
-			return fileName;
-		}
-
-		/**
-		 * Returns the localized native language display name if available.
-		 *
-		 * @return native language display name, falling back to {@link #getName()}
-		 */
-		public String getDisplayName() {
-			String nativeName = nativeNames.get(languageNamesKey);
-			return (nativeName != null && !nativeName.isEmpty()) ? nativeName : name;
-		}
+	static String resolveNativeName(String languageNamesKey) {
+		return nativeNames.get(languageNamesKey);
 	}
 
 	private static final LanguageItem[] languageContainer = {

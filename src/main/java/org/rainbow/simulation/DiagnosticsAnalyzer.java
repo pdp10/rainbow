@@ -41,52 +41,6 @@ public final class DiagnosticsAnalyzer {
 
 	private static final DecimalFormat FMT = new DecimalFormat("0.00");
 
-	/** Severity level for a diagnostic finding. */
-	public enum Severity {
-		/** Severe failure such as deadlock, overload, or missed real-time deadlines. */
-		CRITICAL("CRITICAL"),
-		/** Performance or predictability hazard such as priority inversion, convoy, or contention. */
-		WARNING("WARNING"),
-		/** Helpful informational observation (e.g., active priority inheritance mitigation). */
-		INFO("INFO"),
-		/** Positive confirmation when no hazards were detected. */
-		OK("OK");
-
-		private final String badge;
-
-		Severity(String badge) {
-			this.badge = badge;
-		}
-
-		/**
-		 * Returns the concise uppercase severity badge.
-		 *
-		 * @return badge string
-		 */
-		public String getBadge() {
-			return badge;
-		}
-	}
-
-	/**
-	 * Immutable diagnostic finding produced by {@link #analyze(Configuration, List, Statistics)}.
-	 *
-	 * @param severity       finding severity level
-	 * @param category       short domain category (e.g., {@code Deadlock}, {@code Priority Inversion})
-	 * @param title          concise finding summary
-	 * @param explanation    detailed root-cause description with actors and tick intervals
-	 * @param recommendation actionable next step (e.g., switching to ICPP or EDF)
-	 * @param jumpTick       relevant simulation tick to jump to, or {@code -1} if aggregate
-	 */
-	public record DiagnosticFinding(
-			Severity severity,
-			String category,
-			String title,
-			String explanation,
-			String recommendation,
-			int jumpTick) {
-	}
-
 	private DiagnosticsAnalyzer() {
 	}
 
@@ -116,14 +70,14 @@ public final class DiagnosticsAnalyzer {
 
 		boolean hasAlert = false;
 		for (DiagnosticFinding f : findings) {
-			if (f.severity() == Severity.CRITICAL || f.severity() == Severity.WARNING) {
+			if (f.severity() == DiagnosticSeverity.CRITICAL || f.severity() == DiagnosticSeverity.WARNING) {
 				hasAlert = true;
 				break;
 			}
 		}
 		if (!hasAlert && stats != null && stats.getTotalSimulatedTicks() > 0) {
 			findings.add(new DiagnosticFinding(
-					Severity.OK,
+					DiagnosticSeverity.OK,
 					"Health",
 					"No scheduling or concurrency hazards detected",
 					"0 deadlocks, 0 deadline misses, CPU utilization "
@@ -146,7 +100,7 @@ public final class DiagnosticsAnalyzer {
 						? "Circular resource wait detected among blocked processes."
 						: "Circular wait chain: " + String.join(" \u2192 ", trail);
 				out.add(new DiagnosticFinding(
-						Severity.CRITICAL,
+						DiagnosticSeverity.CRITICAL,
 						"Deadlock",
 						"Resource deadlock at tick " + t,
 						chain,
@@ -323,7 +277,7 @@ public final class DiagnosticsAnalyzer {
 					? "tick " + firstUnboundedTick
 					: "ticks " + firstUnboundedTick + "\u2013" + lastUnboundedTick;
 			out.add(new DiagnosticFinding(
-					Severity.WARNING,
+					DiagnosticSeverity.WARNING,
 					"Priority Inversion",
 					"Unbounded priority inversion (" + unboundedTicks + " ticks, " + window + ")",
 					sampleActors + ".",
@@ -341,7 +295,7 @@ public final class DiagnosticsAnalyzer {
 				}
 			}
 			out.add(new DiagnosticFinding(
-					Severity.INFO,
+					DiagnosticSeverity.INFO,
 					"Priority Inversion",
 					"Priority inversion mitigated (" + stats.getPriorityBoostTicks() + " boosted ticks)",
 					proto + " temporarily elevated lock holders to prevent medium-priority preemption.",
@@ -362,7 +316,7 @@ public final class DiagnosticsAnalyzer {
 				}
 			}
 			out.add(new DiagnosticFinding(
-					Severity.CRITICAL,
+					DiagnosticSeverity.CRITICAL,
 					"Real-Time SLO",
 					missed + " of " + stats.getDeadlinesTotal() + " deadlines missed",
 					"Deadline hit rate: " + FMT.format(stats.getDeadlineHitRatePercent())
@@ -390,7 +344,7 @@ public final class DiagnosticsAnalyzer {
 			double rmsBound = cores * rtCount * (Math.pow(2.0, 1.0 / rtCount) - 1.0);
 			if (utilization > cores + 1e-6) {
 				out.add(new DiagnosticFinding(
-						Severity.CRITICAL,
+						DiagnosticSeverity.CRITICAL,
 						"Schedulability",
 						"Real-time task set overloaded (U = " + FMT.format(utilization) + " > " + cores + ".00)",
 						"Total demand across " + rtCount + " deadline-constrained tasks exceeds " + cores
@@ -399,7 +353,7 @@ public final class DiagnosticsAnalyzer {
 						-1));
 			} else if (utilization > rmsBound + 1e-6 && isStaticRealTimePolicy(config.getSchedulingPolicy())) {
 				out.add(new DiagnosticFinding(
-						Severity.WARNING,
+						DiagnosticSeverity.WARNING,
 						"Schedulability",
 						"Utilization exceeds Liu\u2013Layland RMS bound (U = " + FMT.format(utilization)
 								+ " > " + FMT.format(rmsBound) + ")",
@@ -455,7 +409,7 @@ public final class DiagnosticsAnalyzer {
 					: "High latency stretch on " + worstSlowdown.getProcess().getName()
 							+ " (" + FMT.format(worstSlowdown.getNormalizedTurnAround()) + "x)";
 			out.add(new DiagnosticFinding(
-					Severity.WARNING,
+					DiagnosticSeverity.WARNING,
 					isFcfs ? "Convoy Effect" : "Starvation",
 					title,
 					worstSlowdown.getProcess().getName() + " executed for "
@@ -467,7 +421,7 @@ public final class DiagnosticsAnalyzer {
 					worstSlowdown.getProcess().getActivationTime()));
 		} else if (worstReadyStarve != null) {
 			out.add(new DiagnosticFinding(
-					Severity.WARNING,
+					DiagnosticSeverity.WARNING,
 					"Starvation",
 					"Ready-queue starvation on " + worstReadyStarve.getProcess().getName()
 							+ " (" + worstReadyStarve.getReadyWaitTime() + "t waiting)",
@@ -518,7 +472,7 @@ public final class DiagnosticsAnalyzer {
 			int peakTick = peakTickByResource.getOrDefault(hotspot, -1);
 			int peakWaiters = peakCountByResource.getOrDefault(hotspot, 1);
 			out.add(new DiagnosticFinding(
-					Severity.WARNING,
+					DiagnosticSeverity.WARNING,
 					"Lock Contention",
 					"Lock bottleneck on " + hotspot + " (" + FMT.format(stats.getBlockedWaitRatioPercent()) + "% of wait)",
 					hotspot + " accumulated " + hotspotTicks + " blocked process-ticks (peak "
@@ -535,7 +489,7 @@ public final class DiagnosticsAnalyzer {
 		int cores = stats.getPerCoreUtilizationPercent().size();
 		if (stats.getCoreLoadBalancePercent() < 75.0 && stats.getCpuUtilizationPercent() > 10.0) {
 			out.add(new DiagnosticFinding(
-					Severity.WARNING,
+					DiagnosticSeverity.WARNING,
 					"SMP Balance",
 					"Uneven multi-core load balance (" + FMT.format(stats.getCoreLoadBalancePercent()) + "%)",
 					"Work was unevenly distributed across " + cores + " cores (aggregate CPU utilization "
@@ -548,7 +502,7 @@ public final class DiagnosticsAnalyzer {
 				: Math.max(1, stats.getProcessesStatistics().size());
 		if (stats.getTotalMigrations() >= procCount * 3 && stats.getTotalMigrations() >= 6) {
 			out.add(new DiagnosticFinding(
-					Severity.INFO,
+					DiagnosticSeverity.INFO,
 					"SMP Migrations",
 					"Frequent cross-core migrations (" + stats.getTotalMigrations() + " migrations)",
 					"Processes frequently migrated between CPU cores, which can hurt L1/L2 cache locality in real kernels.",

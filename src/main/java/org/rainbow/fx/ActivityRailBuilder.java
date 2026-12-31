@@ -36,13 +36,10 @@ import org.rainbow.language.Language;
  */
 final class ActivityRailBuilder {
 
-	record RailNodes(VBox rail, Button policyBarButton, Button compareButton) {
-	}
-
 	private ActivityRailBuilder() {
 	}
 
-	static RailNodes build(
+	static ActivityRailNodes build(
 			Map<String, Button> viewButtonsOut,
 			Consumer<String> onToggleView,
 			Runnable onTogglePolicyBar,
@@ -103,7 +100,7 @@ final class ActivityRailBuilder {
 				spacer,
 				sepBot,
 				btnPolicyBar, bBrowse, btnCompare, bPython, bKeys);
-		return new RailNodes(rail, btnPolicyBar, btnCompare);
+		return new ActivityRailNodes(rail, btnPolicyBar, btnCompare);
 	}
 
 	private static Button activityViewButton(

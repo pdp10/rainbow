@@ -37,16 +37,7 @@ import org.rainbow.language.Language;
  * Interactive editor dialog allowing users to author, load, save, and apply custom
  * Python 3 CPU scheduling policies directly inside Rainbow's desktop workspace.
  */
-public final class PythonPolicyDialog extends Dialog<PythonPolicyDialog.PythonPolicySpec> {
-
-	/**
-	 * Immutable specification returned when the user applies a custom Python policy.
-	 *
-	 * @param label  friendly policy name or filename
-	 * @param source Python 3 policy source code
-	 */
-	public record PythonPolicySpec(String label, String source) {
-	}
+public final class PythonPolicyDialog extends Dialog<PythonPolicySpec> {
 
 	private static final Map<String, String> TEMPLATES = buildTemplates();
 

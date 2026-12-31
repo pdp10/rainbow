@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import org.rainbow.language.Language;
+import org.rainbow.language.LanguageItem;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -47,7 +48,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.19.16";
+	public static final String APPLICATION_VERSION = "4.19.17";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -277,8 +278,8 @@ public final class RainbowConfig {
 	}
 
 	private static boolean validateLanguage() {
-		final Language.LanguageItem[] languages = Language.getLanguages();
-		for (Language.LanguageItem lang : languages) {
+		final LanguageItem[] languages = Language.getLanguages();
+		for (LanguageItem lang : languages) {
 			if (language.equals(lang.getName())) {
 				return true;
 			}
@@ -317,10 +318,10 @@ public final class RainbowConfig {
 	 * @return {@code true} if saved successfully, {@code false} otherwise
 	 */
 	public static boolean saveLanguage(String newLanguage) {
-		final Language.LanguageItem[] languages = Language.getLanguages();
+		final LanguageItem[] languages = Language.getLanguages();
 		boolean found = false;
 		if (newLanguage != null) {
-			for (Language.LanguageItem lang : languages) {
+			for (LanguageItem lang : languages) {
 				if (newLanguage.equals(lang.getName())) {
 					language = newLanguage;
 					found = true;

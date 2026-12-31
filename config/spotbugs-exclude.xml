@@ -27,10 +27,6 @@
         <Method name="getRunning"/>
       </And>
       <And>
-        <Class name="org.rainbow.data.State$Builder"/>
-        <Method name="running"/>
-      </And>
-      <And>
         <Class name="org.rainbow.data.ResourceAttribution"/>
         <Or>
           <Method name="getResource"/>
