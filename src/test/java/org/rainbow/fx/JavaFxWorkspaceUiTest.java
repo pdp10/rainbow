@@ -445,6 +445,13 @@ class JavaFxWorkspaceUiTest {
 			gantt.scrollTickIntoView(Math.min(100, rwSim.getDuration() - 1));
 			assertTrue(gantt.getHorizontalScrollValue() > 0.0,
 					"Drilling/scrolling to tick 100 must advance the X-axis scroll offset");
+			RunningGraphPane paired = new RunningGraphPane();
+			paired.initialize(rwSim.getEffectiveConfiguration().getProcesses());
+			paired.setTotalDuration(rwSim.getDuration());
+			paired.updateStateTimeline(rwSim.getFullStateTrace());
+			paired.setViewMode(TimelineViewMode.CORE_LANES);
+			paired.setHorizontalScrollValue(gantt.getHorizontalScrollValue());
+			assertEquals(gantt.getHorizontalScrollValue(), paired.getHorizontalScrollValue(), 1.0);
 			gantt.setViewMode(TimelineViewMode.PROCESS_LANES);
 			assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
 

@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.28] - 2026-12-31
+
+### Fixed & Improved
+
+- **Synchronized Visual Gantt Diff Scrolling (`ComparePoliciesDialog`, `RunningGraphPane`)**:
+  - Moving the tick slider in **Compare Policies → Visual Gantt Diff** now automatically pans the horizontal X-axis of both Variant A and Variant B together via `RunningGraphPane.scrollTickIntoView(int)` so the active tick cursor stays visible in both plots.
+  - Linked Variant A and Variant B horizontal scrollbars bidirectionally (`setOnHorizontalScrollChanged` / `setHorizontalScrollValue`) so manually panning or scrolling either plot moves both timelines in lockstep.
+
+---
+
 ## [4.19.27] - 2026-12-31
 
 ### Improved

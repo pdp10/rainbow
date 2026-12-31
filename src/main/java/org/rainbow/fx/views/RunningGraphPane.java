@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
 import java.util.function.IntConsumer;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -117,6 +118,7 @@ public class RunningGraphPane extends BorderPane {
 	private UiSettings uiSettings = new UiSettings();
 	private Runnable onSettingsChanged;
 	private IntConsumer onTickClicked;
+	private DoubleConsumer onHorizontalScrollChanged;
 	private Consumer<String> onProcessSelected;
 	private Consumer<String> onStatusMessage;
 	private String highlightedProcessName = null;
@@ -276,6 +278,9 @@ public class RunningGraphPane extends BorderPane {
 		hScroll.valueProperty().addListener((obs, o, n) -> {
 			if (!updatingScrollBars) {
 				redraw();
+				if (onHorizontalScrollChanged != null && n != null) {
+					onHorizontalScrollChanged.accept(n.doubleValue());
+				}
 			}
 		});
 		vScroll.valueProperty().addListener((obs, o, n) -> {
@@ -533,6 +538,37 @@ public class RunningGraphPane extends BorderPane {
 	 */
 	public double getHorizontalScrollValue() {
 		return hScroll.getValue();
+	}
+
+	/**
+	 * Registers a listener notified whenever the user scrolls this timeline horizontally.
+	 *
+	 * @param listener scroll offset callback (pixels)
+	 */
+	public void setOnHorizontalScrollChanged(DoubleConsumer listener) {
+		this.onHorizontalScrollChanged = listener;
+	}
+
+	/**
+	 * Sets the horizontal scroll offset programmatically without firing {@link #onHorizontalScrollChanged}.
+	 *
+	 * @param value target scroll offset in pixels
+	 */
+	public void setHorizontalScrollValue(double value) {
+		if (!hScroll.isVisible() || hScroll.getMax() <= hScroll.getMin()) {
+			return;
+		}
+		double clamped = Math.max(hScroll.getMin(), Math.min(hScroll.getMax(), value));
+		if (Math.abs(hScroll.getValue() - clamped) < 0.5) {
+			return;
+		}
+		updatingScrollBars = true;
+		try {
+			hScroll.setValue(clamped);
+		} finally {
+			updatingScrollBars = false;
+		}
+		redraw();
 	}
 
 	private List<State> activeHeatmapTrace() {

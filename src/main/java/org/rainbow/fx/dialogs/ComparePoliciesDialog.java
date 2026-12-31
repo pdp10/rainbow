@@ -265,6 +265,8 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		ganttB.setCompactMode(true);
 		ganttA.setOnTickClicked(tick -> syncTickSlider.setValue(tick));
 		ganttB.setOnTickClicked(tick -> syncTickSlider.setValue(tick));
+		ganttA.setOnHorizontalScrollChanged(ganttB::setHorizontalScrollValue);
+		ganttB.setOnHorizontalScrollChanged(ganttA::setHorizontalScrollValue);
 		ganttA.setOnProcessSelected(this::toggleDiffHighlight);
 		ganttB.setOnProcessSelected(this::toggleDiffHighlight);
 
@@ -288,6 +290,8 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 			int t = (int) Math.round(n.doubleValue());
 			ganttA.setCurrentTick(t);
 			ganttB.setCurrentTick(t);
+			ganttA.scrollTickIntoView(t);
+			ganttB.scrollTickIntoView(t);
 			syncTickLabel.setText(Language.getTickWord() + " " + t);
 		});
 
