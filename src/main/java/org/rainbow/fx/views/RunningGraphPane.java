@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
@@ -100,6 +101,7 @@ public class RunningGraphPane extends BorderPane {
 	private int[] timeline = new int[0];
 	private List<int[]> multiCoreRows = new ArrayList<>();
 	private List<State> stateTimeline = new ArrayList<>();
+	private List<State> fullStateTrace = List.of();
 	private int configuredCores = 1;
 	private int totalDuration = 0;
 	private int currentTick = 0;
@@ -472,18 +474,69 @@ public class RunningGraphPane extends BorderPane {
 			return;
 		}
 		GanttHeatmapBucket bucket = cachedHeatmapBuckets.get(idx);
-		int targetTick = Math.max(0, Math.min(Math.max(0, totalDuration), bucket.startTick()));
-		if (onTickClicked != null) {
-			onTickClicked.accept(targetTick);
-		}
+		int traceLimit = Math.max(totalDuration, activeHeatmapTrace().size());
+		int targetTick = Math.max(0, Math.min(Math.max(0, traceLimit), bucket.startTick()));
 		if (drillDown) {
 			userManuallyOverrodeMode = true;
 			setViewMode(configuredCores > 1 ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES);
-			double targetScrollX = Math.max(0.0, targetTick * tickWidth - 40.0);
-			if (hScroll.isVisible()) {
-				hScroll.setValue(Math.max(hScroll.getMin(), Math.min(hScroll.getMax(), targetScrollX)));
+			if (onTickClicked != null) {
+				onTickClicked.accept(targetTick);
 			}
+			scrollTickIntoView(targetTick);
+			Platform.runLater(() -> scrollTickIntoView(targetTick));
+		} else if (onTickClicked != null) {
+			onTickClicked.accept(targetTick);
 		}
+	}
+
+	/**
+	 * Scrolls the horizontal X-axis viewport in Process/Core lanes mode so {@code tick}
+	 * is clearly visible near the leading quarter of the viewport.
+	 *
+	 * @param tick target simulation tick
+	 */
+	public void scrollTickIntoView(int tick) {
+		if (getViewMode() == TimelineViewMode.HEATMAP) {
+			return;
+		}
+		double viewW = canvasHolder.getWidth() > 1 ? canvasHolder.getWidth() : 600.0;
+		double plotW = Math.max(40.0, Math.min(MAX_CANVAS_DIM, viewW) - leftMargin);
+		int executedTicks = maxExecutedTicks();
+		int maxTicksVisible = Math.max(totalDuration, executedTicks);
+		int ticks = Math.max(12, maxTicksVisible + 2);
+		double contentW = ticks * tickWidth + 32.0;
+		double maxX = Math.max(0.0, contentW - plotW);
+		if (maxX <= 0.0) {
+			hScroll.setValue(0.0);
+			redraw();
+			return;
+		}
+		double targetScrollX = Math.max(0.0, tick * tickWidth - plotW * 0.25);
+		double clamped = Math.max(0.0, Math.min(maxX, targetScrollX));
+		updatingScrollBars = true;
+		try {
+			hScroll.setMin(0.0);
+			hScroll.setMax(maxX);
+			hScroll.setVisible(true);
+			hScroll.setManaged(true);
+			hScroll.setValue(clamped);
+		} finally {
+			updatingScrollBars = false;
+		}
+		redraw();
+	}
+
+	/**
+	 * Returns the current horizontal scroll offset in pixels (used for synchronization and tests).
+	 *
+	 * @return horizontal scroll offset
+	 */
+	public double getHorizontalScrollValue() {
+		return hScroll.getValue();
+	}
+
+	private List<State> activeHeatmapTrace() {
+		return !fullStateTrace.isEmpty() ? fullStateTrace : stateTimeline;
 	}
 
 	private void handleCanvasClick(double mx, double my) {
@@ -690,6 +743,7 @@ public class RunningGraphPane extends BorderPane {
 		timeline = new int[0];
 		multiCoreRows = new ArrayList<>();
 		stateTimeline = new ArrayList<>();
+		fullStateTrace = List.of();
 		configuredCores = 1;
 		currentTick = 0;
 		selectionStartTick = -1;
@@ -776,6 +830,30 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	/**
+	 * Supplies the full immutable simulation state trace for Heatmap aggregation so seeking the
+	 * playhead backward never truncates or rescales the Heatmap X-axis.
+	 *
+	 * @param fullTrace complete simulation trace states
+	 */
+	public void setFullStateTrace(List<State> fullTrace) {
+		this.fullStateTrace = (fullTrace == null) ? List.of() : fullTrace;
+		cachedHeatmapBuckets = List.of();
+		cachedHeatmapBucketCount = -1;
+		hoveredHeatmapBucket = -1;
+		if (!userManuallyOverrodeMode && !this.fullStateTrace.isEmpty()
+				&& GanttHeatmapModel.shouldAutoEnableHeatmap(
+						processNames.size(), Math.max(totalDuration, this.fullStateTrace.size()))) {
+			programmaticModeChange = true;
+			try {
+				heatmapToggle.setSelected(true);
+			} finally {
+				programmaticModeChange = false;
+			}
+		}
+		redraw();
+	}
+
+	/**
 	 * Updates tick-level state history used for ready and blocked resource-wait overlays.
 	 *
 	 * @param states tick-ordered list of discrete scheduler states
@@ -784,17 +862,19 @@ public class RunningGraphPane extends BorderPane {
 		this.stateTimeline = (states == null)
 				? new ArrayList<State>()
 				: new ArrayList<State>(states);
-		cachedHeatmapBuckets = List.of();
-		cachedHeatmapBucketCount = -1;
-		hoveredHeatmapBucket = -1;
-		if (!userManuallyOverrodeMode && !this.stateTimeline.isEmpty()
-				&& GanttHeatmapModel.shouldAutoEnableHeatmap(
-						processNames.size(), Math.max(totalDuration, this.stateTimeline.size()))) {
-			programmaticModeChange = true;
-			try {
-				heatmapToggle.setSelected(true);
-			} finally {
-				programmaticModeChange = false;
+		if (fullStateTrace.isEmpty()) {
+			cachedHeatmapBuckets = List.of();
+			cachedHeatmapBucketCount = -1;
+			hoveredHeatmapBucket = -1;
+			if (!userManuallyOverrodeMode && !this.stateTimeline.isEmpty()
+					&& GanttHeatmapModel.shouldAutoEnableHeatmap(
+							processNames.size(), Math.max(totalDuration, this.stateTimeline.size()))) {
+				programmaticModeChange = true;
+				try {
+					heatmapToggle.setSelected(true);
+				} finally {
+					programmaticModeChange = false;
+				}
 			}
 		}
 		redraw();
@@ -881,16 +961,17 @@ public class RunningGraphPane extends BorderPane {
 			lastPlotBottom = Math.max(lastContentTop + 40.0, canvasH - GanttHeatmapRenderer.AXIS_HEIGHT);
 			updateScrollBarRanges(hmPlotW, 0, plotH, 0);
 			int targetBuckets = Math.max(24, Math.min(240, (int) Math.floor(hmPlotW / 3.0)));
+			List<State> hmTrace = activeHeatmapTrace();
 			if (cachedHeatmapBucketCount != targetBuckets || cachedHeatmapBuckets.isEmpty()) {
 				cachedHeatmapBuckets = GanttHeatmapModel.buildBuckets(
-						stateTimeline, Math.max(1, configuredCores), targetBuckets);
+						hmTrace, Math.max(1, configuredCores), targetBuckets);
 				cachedHeatmapBucketCount = targetBuckets;
 			}
 			GanttHeatmapRenderer.render(
 					gc,
 					cachedHeatmapBuckets,
 					Math.max(1, configuredCores),
-					Math.max(totalDuration, stateTimeline.size()),
+					Math.max(totalDuration, hmTrace.size()),
 					currentTick,
 					hoveredHeatmapBucket,
 					leftMargin,
@@ -1226,7 +1307,7 @@ public class RunningGraphPane extends BorderPane {
 					GanttHeatmapModel.formatBucketTooltip(
 							cachedHeatmapBuckets.get(idx),
 							cachedHeatmapBuckets.size(),
-							Math.max(totalDuration, stateTimeline.size())),
+							Math.max(totalDuration, activeHeatmapTrace().size())),
 					screenX, screenY);
 			return;
 		}

@@ -908,6 +908,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (eventLogPane != null) {
 			eventLogPane.setFullTrace(fullTrace);
 		}
+		if (runningGraphPane != null) {
+			runningGraphPane.setFullStateTrace(fullTrace);
+		}
 		if (resourcesGraphPane != null) {
 			resourcesGraphPane.updateStateTimeline(fullTrace);
 		}

@@ -442,6 +442,9 @@ class JavaFxWorkspaceUiTest {
 			gantt.setDarkMode(false);
 			gantt.setViewMode(TimelineViewMode.CORE_LANES);
 			assertEquals(TimelineViewMode.CORE_LANES, gantt.getViewMode());
+			gantt.scrollTickIntoView(Math.min(100, rwSim.getDuration() - 1));
+			assertTrue(gantt.getHorizontalScrollValue() > 0.0,
+					"Drilling/scrolling to tick 100 must advance the X-axis scroll offset");
 			gantt.setViewMode(TimelineViewMode.PROCESS_LANES);
 			assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
 

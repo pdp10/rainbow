@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.26] - 2026-12-31
+
+### Fixed
+
+- **Execution Timeline Heatmap Drill-Down X-Axis Scroll & Full-Trace Stability (`RunningGraphPane`)**:
+  - Preserved the complete simulation trace via `RunningGraphPane.setFullStateTrace(...)` so seeking the playhead inside Heatmap mode never truncates or rescales the Heatmap X-axis between clicks.
+  - Added `RunningGraphPane.scrollTickIntoView(int)` invoked on Heatmap double-click drill-down (both synchronously and after scrollbar layout) so switching from Heatmap to `By Core` / `By Process` lands squarely on the clicked bucket's tick along the X-axis.
+
+---
+
 ## [4.19.25] - 2026-12-31
 
 ### Added
