@@ -64,6 +64,7 @@ public final class UiSettings {
 
 	// Statistics pane options
 	private StatsColumnPreset statsColumnPreset = StatsColumnPreset.FULL;
+	private StatsDefaultTab statsDefaultTab = StatsDefaultTab.AUTO_ON_ALERTS;
 	private boolean statsShowWaitSeries = true;
 	private boolean statsShowResponseSeries = true;
 	private boolean statsShowTurnaroundSeries = true;
@@ -103,6 +104,7 @@ public final class UiSettings {
 		c.ragShowAccessModes = this.ragShowAccessModes;
 		c.ragShowResourceMeta = this.ragShowResourceMeta;
 		c.statsColumnPreset = this.statsColumnPreset;
+		c.statsDefaultTab = this.statsDefaultTab;
 		c.statsShowWaitSeries = this.statsShowWaitSeries;
 		c.statsShowResponseSeries = this.statsShowResponseSeries;
 		c.statsShowTurnaroundSeries = this.statsShowTurnaroundSeries;
@@ -245,6 +247,10 @@ public final class UiSettings {
 			if (preset != null) {
 				s.setStatsColumnPreset(StatsColumnPreset.fromName(preset));
 			}
+			String defaultTab = strVal(st, "default_tab");
+			if (defaultTab != null) {
+				s.setStatsDefaultTab(StatsDefaultTab.fromName(defaultTab));
+			}
 			s.setStatsShowWaitSeries(boolVal(st, "show_wait_series", s.statsShowWaitSeries));
 			s.setStatsShowResponseSeries(boolVal(st, "show_response_series", s.statsShowResponseSeries));
 			s.setStatsShowTurnaroundSeries(boolVal(st, "show_turnaround_series", s.statsShowTurnaroundSeries));
@@ -297,6 +303,7 @@ public final class UiSettings {
 
 		Map<String, Object> stats = new LinkedHashMap<>();
 		stats.put("column_preset", statsColumnPreset.name());
+		stats.put("default_tab", statsDefaultTab.name());
 		stats.put("show_wait_series", Boolean.valueOf(statsShowWaitSeries));
 		stats.put("show_response_series", Boolean.valueOf(statsShowResponseSeries));
 		stats.put("show_turnaround_series", Boolean.valueOf(statsShowTurnaroundSeries));
@@ -346,6 +353,7 @@ public final class UiSettings {
 		s.setRagShowResourceMeta(boolVal(root, "ragShowResourceMeta", s.ragShowResourceMeta));
 
 		s.setStatsColumnPreset(StatsColumnPreset.fromName(strVal(root, "statsColumnPreset")));
+		s.setStatsDefaultTab(StatsDefaultTab.fromName(strVal(root, "statsDefaultTab")));
 		s.setStatsShowWaitSeries(boolVal(root, "statsShowWaitSeries", s.statsShowWaitSeries));
 		s.setStatsShowResponseSeries(boolVal(root, "statsShowResponseSeries", s.statsShowResponseSeries));
 		s.setStatsShowTurnaroundSeries(boolVal(root, "statsShowTurnaroundSeries", s.statsShowTurnaroundSeries));
@@ -412,6 +420,7 @@ public final class UiSettings {
 		sb.append("  \"ragShowAccessModes\": ").append(ragShowAccessModes).append(",\n");
 		sb.append("  \"ragShowResourceMeta\": ").append(ragShowResourceMeta).append(",\n");
 		sb.append("  \"statsColumnPreset\": \"").append(statsColumnPreset.name()).append("\",\n");
+		sb.append("  \"statsDefaultTab\": \"").append(statsDefaultTab.name()).append("\",\n");
 		sb.append("  \"statsShowWaitSeries\": ").append(statsShowWaitSeries).append(",\n");
 		sb.append("  \"statsShowResponseSeries\": ").append(statsShowResponseSeries).append(",\n");
 		sb.append("  \"statsShowTurnaroundSeries\": ").append(statsShowTurnaroundSeries).append(",\n");
@@ -620,6 +629,16 @@ public final class UiSettings {
 	/** Sets active Statistics table column preset.
 	 * @param p column preset */
 	public void setStatsColumnPreset(StatsColumnPreset p) { this.statsColumnPreset = (p != null) ? p : StatsColumnPreset.FULL; }
+
+	/** Returns default Statistics tab strategy on simulation load/completion.
+	 * @return {@link StatsDefaultTab} */
+	public StatsDefaultTab getStatsDefaultTab() { return statsDefaultTab; }
+
+	/** Sets default Statistics tab strategy on simulation load/completion.
+	 * @param t tab strategy */
+	public void setStatsDefaultTab(StatsDefaultTab t) {
+		this.statsDefaultTab = (t != null) ? t : StatsDefaultTab.AUTO_ON_ALERTS;
+	}
 
 	/** Returns whether Waiting Time bars are displayed in the Statistics chart.
 	 * @return {@code true} if enabled */

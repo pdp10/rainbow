@@ -65,7 +65,9 @@ public class RunningGraphPane extends BorderPane {
 	private static final double MAX_CANVAS_DIM = 4096.0;
 
 	private final Label statusBanner = new Label();
-	private final ToggleButton coreViewToggle = new ToggleButton();
+	private final ToggleGroup viewModeGroup = new ToggleGroup();
+	private final ToggleButton processLanesToggle = new ToggleButton();
+	private final ToggleButton coreLanesToggle = new ToggleButton();
 	private final ToggleButton heatmapToggle = new ToggleButton("Heatmap");
 	private final Button fitZoomBtn = new Button();
 	private final Slider zoomSlider = new Slider(0.6, 2.5, 1.0);
@@ -142,26 +144,30 @@ public class RunningGraphPane extends BorderPane {
 		getStyleClass().add("card-pane");
 		statusBanner.setStyle("-fx-font-weight: bold;");
 
-		coreViewToggle.setFocusTraversable(false);
-		I18n.bind(coreViewToggle.textProperty(),
-				() -> coreViewToggle.isSelected() ? Language.getProcessLanes() : Language.getCoreLanes(),
-				coreViewToggle.selectedProperty());
-		coreViewToggle.selectedProperty().addListener((obs, o, n) -> {
-			if (!programmaticModeChange) {
-				userManuallyOverrodeMode = true;
-				if (heatmapToggle.isSelected()) {
-					programmaticModeChange = true;
-					heatmapToggle.setSelected(false);
-					programmaticModeChange = false;
-				}
-			}
-			redraw();
-		});
+		processLanesToggle.setToggleGroup(viewModeGroup);
+		processLanesToggle.setFocusTraversable(false);
+		I18n.bind(processLanesToggle.textProperty(), Language::getProcessLanes);
+		processLanesToggle.setTooltip(I18n.tooltip("One horizontal lane per process with wait, handoff, preemption, and deadline overlays"));
+		processLanesToggle.setStyle("-fx-background-radius: 5 0 0 5; -fx-border-radius: 5 0 0 5;");
 
+		coreLanesToggle.setToggleGroup(viewModeGroup);
+		coreLanesToggle.setFocusTraversable(false);
+		I18n.bind(coreLanesToggle.textProperty(), Language::getCoreLanes);
+		coreLanesToggle.setTooltip(I18n.tooltip("One horizontal lane per CPU core showing active process placement"));
+		coreLanesToggle.setStyle("-fx-background-radius: 0; -fx-border-radius: 0;");
+
+		heatmapToggle.setToggleGroup(viewModeGroup);
 		heatmapToggle.setFocusTraversable(false);
 		heatmapToggle.setTooltip(I18n.tooltip(
 				"Time-bucketed density heatmap (auto-enabled for >100 processes or >10,000 ticks; click to seek, double-click to drill down)"));
-		heatmapToggle.selectedProperty().addListener((obs, o, n) -> {
+		heatmapToggle.setStyle("-fx-background-radius: 0 5 5 0; -fx-border-radius: 0 5 5 0;");
+
+		processLanesToggle.setSelected(true);
+		viewModeGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+			if (newToggle == null && oldToggle != null) {
+				oldToggle.setSelected(true);
+				return;
+			}
 			if (!programmaticModeChange) {
 				userManuallyOverrodeMode = true;
 			}
@@ -169,6 +175,8 @@ public class RunningGraphPane extends BorderPane {
 			hoverTooltip.hide();
 			redraw();
 		});
+		HBox modeSegmentBar = new HBox(0, processLanesToggle, coreLanesToggle, heatmapToggle);
+		modeSegmentBar.setAlignment(Pos.CENTER_LEFT);
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -255,7 +263,7 @@ public class RunningGraphPane extends BorderPane {
 
 		Label zoomTitle = new Label();
 		I18n.bind(zoomTitle.textProperty(), Language::getZoom);
-		HBox header = new HBox(8, statusBanner, spacer, coreViewToggle, heatmapToggle, zoomTitle, zoomSlider, zoomLabel, fitZoomBtn, optionsMenuBtn);
+		HBox header = new HBox(8, statusBanner, spacer, modeSegmentBar, zoomTitle, zoomSlider, zoomLabel, fitZoomBtn, optionsMenuBtn);
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.setPadding(new Insets(0, 0, 6, 0));
 		this.headerBar = header;
@@ -431,7 +439,7 @@ public class RunningGraphPane extends BorderPane {
 		if (heatmapToggle.isSelected()) {
 			return TimelineViewMode.HEATMAP;
 		}
-		return coreViewToggle.isSelected() ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES;
+		return coreLanesToggle.isSelected() ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES;
 	}
 
 	/**
@@ -447,14 +455,8 @@ public class RunningGraphPane extends BorderPane {
 		try {
 			switch (mode) {
 			case HEATMAP -> heatmapToggle.setSelected(true);
-			case CORE_LANES -> {
-				heatmapToggle.setSelected(false);
-				coreViewToggle.setSelected(true);
-			}
-			case PROCESS_LANES -> {
-				heatmapToggle.setSelected(false);
-				coreViewToggle.setSelected(false);
-			}
+			case CORE_LANES -> coreLanesToggle.setSelected(true);
+			case PROCESS_LANES -> processLanesToggle.setSelected(true);
 			}
 		} finally {
 			programmaticModeChange = false;
@@ -486,7 +488,7 @@ public class RunningGraphPane extends BorderPane {
 
 	private void handleCanvasClick(double mx, double my) {
 		if (mx < leftMargin && my >= lastContentTop && my <= lastPlotBottom) {
-			if (onProcessSelected != null && !coreViewToggle.isSelected() && !processNames.isEmpty()) {
+			if (onProcessSelected != null && getViewMode() == TimelineViewMode.PROCESS_LANES && !processNames.isEmpty()) {
 				double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
 				int procIdx = GanttTimelineModel.processRowFromY(
 						my, lastContentTop, scrollY, rowHeight, processNames.size());
@@ -698,7 +700,7 @@ public class RunningGraphPane extends BorderPane {
 		hoveredHeatmapBucket = -1;
 		if (heatmapToggle.isSelected()) {
 			programmaticModeChange = true;
-			heatmapToggle.setSelected(false);
+			processLanesToggle.setSelected(true);
 			programmaticModeChange = false;
 		}
 		updatingScrollBars = true;
@@ -799,7 +801,7 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private boolean isCoreLanesMode() {
-		return coreViewToggle.isSelected();
+		return coreLanesToggle.isSelected();
 	}
 
 	private void redraw() {

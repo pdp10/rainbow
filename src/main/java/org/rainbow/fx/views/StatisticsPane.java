@@ -45,6 +45,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import org.rainbow.config.StatsColumnPreset;
+import org.rainbow.config.StatsDefaultTab;
 import org.rainbow.config.UiSettings;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -87,6 +88,9 @@ public class StatisticsPane extends BorderPane {
 	private final RadioMenuItem optColsFull = new RadioMenuItem("Processes: Full Analytics");
 	private final RadioMenuItem optColsBasic = new RadioMenuItem("Processes: Basic OS");
 	private final RadioMenuItem optColsRealtime = new RadioMenuItem("Processes: Real-Time / SLO");
+	private final RadioMenuItem optTabAuto = new RadioMenuItem("Default Tab: Auto (Insights on Alerts)");
+	private final RadioMenuItem optTabSummary = new RadioMenuItem("Default Tab: Always Summary");
+	private final RadioMenuItem optTabInsights = new RadioMenuItem("Default Tab: Always Insights");
 	private final CheckMenuItem optSeriesCpu = new CheckMenuItem("Breakdown: CPU Executed");
 	private final CheckMenuItem optSeriesReady = new CheckMenuItem("Breakdown: Ready Wait");
 	private final CheckMenuItem optSeriesBlocked = new CheckMenuItem("Breakdown: Blocked Wait");
@@ -104,6 +108,7 @@ public class StatisticsPane extends BorderPane {
 	private List<State> lastPriorityStates = List.of();
 	private boolean breakdownDirty = false;
 	private boolean priorityChartDirty = false;
+	private Tab summaryTab;
 	private Tab breakdownTab;
 	private Tab priorityTab;
 	private Tab insightsTab;
@@ -115,6 +120,8 @@ public class StatisticsPane extends BorderPane {
 	private Consumer<String> onStatusMessage;
 	private String highlightedProcessName = null;
 	private boolean syncingSettings = false;
+	private boolean programmaticTabChange = false;
+	private boolean userSelectedTabManually = false;
 
 	/**
 	 * Creates the full-height Statistics panel with Summary KPI table, Processes table,
@@ -129,6 +136,13 @@ public class StatisticsPane extends BorderPane {
 		optColsBasic.setToggleGroup(colGroup);
 		optColsRealtime.setToggleGroup(colGroup);
 		optColsFull.setSelected(true);
+
+		ToggleGroup defaultTabGroup = new ToggleGroup();
+		optTabAuto.setToggleGroup(defaultTabGroup);
+		optTabSummary.setToggleGroup(defaultTabGroup);
+		optTabInsights.setToggleGroup(defaultTabGroup);
+		optTabAuto.setSelected(true);
+
 		optSeriesCpu.setSelected(true);
 		optSeriesReady.setSelected(true);
 		optSeriesBlocked.setSelected(true);
@@ -144,6 +158,13 @@ public class StatisticsPane extends BorderPane {
 			} else {
 				uiSettings.setStatsColumnPreset(StatsColumnPreset.FULL);
 			}
+			if (optTabSummary.isSelected()) {
+				uiSettings.setStatsDefaultTab(StatsDefaultTab.SUMMARY);
+			} else if (optTabInsights.isSelected()) {
+				uiSettings.setStatsDefaultTab(StatsDefaultTab.INSIGHTS);
+			} else {
+				uiSettings.setStatsDefaultTab(StatsDefaultTab.AUTO_ON_ALERTS);
+			}
 			uiSettings.setStatsShowTurnaroundSeries(optSeriesCpu.isSelected());
 			uiSettings.setStatsShowWaitSeries(optSeriesReady.isSelected());
 			uiSettings.setStatsShowResponseSeries(optSeriesBlocked.isSelected());
@@ -155,6 +176,9 @@ public class StatisticsPane extends BorderPane {
 		optColsFull.setOnAction(e -> syncOpts.run());
 		optColsBasic.setOnAction(e -> syncOpts.run());
 		optColsRealtime.setOnAction(e -> syncOpts.run());
+		optTabAuto.setOnAction(e -> syncOpts.run());
+		optTabSummary.setOnAction(e -> syncOpts.run());
+		optTabInsights.setOnAction(e -> syncOpts.run());
 		optSeriesCpu.setOnAction(e -> syncOpts.run());
 		optSeriesReady.setOnAction(e -> syncOpts.run());
 		optSeriesBlocked.setOnAction(e -> syncOpts.run());
@@ -169,6 +193,8 @@ public class StatisticsPane extends BorderPane {
 		optsBtn.setTooltip(I18n.tooltip("Statistics view options"));
 		optsBtn.getItems().addAll(
 				optColsFull, optColsBasic, optColsRealtime,
+				new SeparatorMenuItem(),
+				optTabAuto, optTabSummary, optTabInsights,
 				new SeparatorMenuItem(),
 				optSeriesCpu, optSeriesReady, optSeriesBlocked,
 				new SeparatorMenuItem(),
@@ -192,7 +218,7 @@ public class StatisticsPane extends BorderPane {
 		I18n.bind(prioXAxis.labelProperty(), Language::getTickWord);
 		I18n.bind(prioYAxis.labelProperty(), Language::getBasePriority);
 
-		Tab summaryTab = new Tab("Summary", summaryTable);
+		summaryTab = new Tab("Summary", summaryTable);
 
 		Tab procsTab = new Tab();
 		I18n.bind(procsTab.textProperty(), Language::getProcesses);
@@ -209,6 +235,9 @@ public class StatisticsPane extends BorderPane {
 		tabs = new TabPane(summaryTab, procsTab, breakdownTab, priorityTab, insightsTab);
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
 		tabs.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> {
+			if (!programmaticTabChange && oldTab != null && newTab != null) {
+				userSelectedTabManually = true;
+			}
 			if (newTab == breakdownTab && breakdownDirty) {
 				rebuildBreakdownChart(lastStats);
 			} else if (newTab == priorityTab && priorityChartDirty) {
@@ -501,6 +530,31 @@ public class StatisticsPane extends BorderPane {
 		if (insightsTab != null) {
 			insightsTab.setText(alerts > 0 ? "Insights (" + alerts + ")" : "Insights");
 		}
+		if (!userSelectedTabManually && tabs != null) {
+			StatsDefaultTab strategy = uiSettings.getStatsDefaultTab();
+			Tab target = switch (strategy) {
+			case INSIGHTS -> insightsTab;
+			case SUMMARY -> summaryTab;
+			case AUTO_ON_ALERTS -> (alerts > 0) ? insightsTab : summaryTab;
+			};
+			if (target != null && tabs.getSelectionModel().getSelectedItem() != target) {
+				programmaticTabChange = true;
+				try {
+					tabs.getSelectionModel().select(target);
+				} finally {
+					programmaticTabChange = false;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Returns whether the Insights diagnostics tab is currently selected.
+	 *
+	 * @return {@code true} if Insights is active
+	 */
+	public boolean isInsightsTabSelected() {
+		return tabs != null && tabs.getSelectionModel().getSelectedItem() == insightsTab;
 	}
 
 	private Node getActiveTabContent() {
@@ -552,6 +606,11 @@ public class StatisticsPane extends BorderPane {
 			case REALTIME -> optColsRealtime.setSelected(true);
 			default -> optColsFull.setSelected(true);
 			}
+			switch (uiSettings.getStatsDefaultTab()) {
+			case SUMMARY -> optTabSummary.setSelected(true);
+			case INSIGHTS -> optTabInsights.setSelected(true);
+			default -> optTabAuto.setSelected(true);
+			}
 			optSeriesCpu.setSelected(uiSettings.isStatsShowTurnaroundSeries());
 			optSeriesReady.setSelected(uiSettings.isStatsShowWaitSeries());
 			optSeriesBlocked.setSelected(uiSettings.isStatsShowResponseSeries());
@@ -588,6 +647,7 @@ public class StatisticsPane extends BorderPane {
 		lastPriorityStates = List.of();
 		breakdownDirty = false;
 		priorityChartDirty = false;
+		userSelectedTabManually = false;
 		summaryTable.getItems().clear();
 		processTable.getItems().clear();
 		insightsTable.getItems().clear();

@@ -587,7 +587,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(parent);
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 4.19.23 Workspace Layout");
+			props.store(out, "Rainbow 4.19.24 Workspace Layout");
 		}
 	}
 

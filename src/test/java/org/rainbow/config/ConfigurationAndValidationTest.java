@@ -733,6 +733,13 @@ class ConfigurationAndValidationTest {
 		assertEquals(RagViewMode.GRAPH, RagViewMode.fromName("graph"));
 		assertEquals(RagViewMode.CARDS, RagViewMode.fromName(null));
 		assertEquals(RagViewMode.CARDS, RagViewMode.fromName("invalid"));
+
+		assertEquals(StatsDefaultTab.SUMMARY, StatsDefaultTab.fromName("summary"));
+		assertEquals(StatsDefaultTab.INSIGHTS, StatsDefaultTab.fromName("INSIGHTS"));
+		assertEquals(StatsDefaultTab.AUTO_ON_ALERTS, StatsDefaultTab.fromName(null));
+		assertEquals(StatsDefaultTab.AUTO_ON_ALERTS, StatsDefaultTab.fromName(" "));
+		assertEquals(StatsDefaultTab.AUTO_ON_ALERTS, StatsDefaultTab.fromName("unknown"));
+		assertFalse(StatsDefaultTab.AUTO_ON_ALERTS.toString().isBlank());
 	}
 
 	@Test
@@ -771,6 +778,7 @@ class ConfigurationAndValidationTest {
 			customUi.setGanttRowDensity(RowDensity.SPACIOUS);
 			customUi.setRagViewMode(RagViewMode.GRAPH);
 			customUi.setStatsColumnPreset(StatsColumnPreset.REALTIME);
+			customUi.setStatsDefaultTab(StatsDefaultTab.INSIGHTS);
 			customUi.setEventLogAutoFollow(false);
 
 			assertNull(RainbowConfig.saveAllPreferences(customBounds, "Italian", "Dark", true, customUi));
@@ -792,6 +800,7 @@ class ConfigurationAndValidationTest {
 			assertEquals(RowDensity.SPACIOUS, reloadedUi.getGanttRowDensity());
 			assertEquals(RagViewMode.GRAPH, reloadedUi.getRagViewMode());
 			assertEquals(StatsColumnPreset.REALTIME, reloadedUi.getStatsColumnPreset());
+			assertEquals(StatsDefaultTab.INSIGHTS, reloadedUi.getStatsDefaultTab());
 			assertFalse(reloadedUi.isEventLogAutoFollow());
 
 			// UiSettings.load(Path) also parses the unified config.yaml directly

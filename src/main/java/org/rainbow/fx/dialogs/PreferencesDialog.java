@@ -46,6 +46,7 @@ import org.rainbow.config.RagViewMode;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.RowDensity;
 import org.rainbow.config.StatsColumnPreset;
+import org.rainbow.config.StatsDefaultTab;
 import org.rainbow.config.SystemBounds;
 import org.rainbow.config.UiSettings;
 import org.rainbow.language.Language;
@@ -99,6 +100,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 	private final CheckBox cbRagResMeta = new CheckBox("Show Resource Multiplicity & Ceiling");
 
 	private final ComboBox<StatsColumnPreset> statsPresetCombo = new ComboBox<>();
+	private final ComboBox<StatsDefaultTab> statsDefaultTabCombo = new ComboBox<>();
 	private final CheckBox cbStatsWait = new CheckBox("Show Wait Series");
 	private final CheckBox cbStatsResp = new CheckBox("Show Response Series");
 	private final CheckBox cbStatsTurn = new CheckBox("Show Turnaround Series");
@@ -228,6 +230,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		nextUi.setRagShowResourceMeta(cbRagResMeta.isSelected());
 
 		nextUi.setStatsColumnPreset(statsPresetCombo.getValue());
+		nextUi.setStatsDefaultTab(statsDefaultTabCombo.getValue());
 		nextUi.setStatsShowWaitSeries(cbStatsWait.isSelected());
 		nextUi.setStatsShowResponseSeries(cbStatsResp.isSelected());
 		nextUi.setStatsShowTurnaroundSeries(cbStatsTurn.isSelected());
@@ -338,6 +341,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		densityCombo.getItems().setAll(RowDensity.values());
 		ragModeCombo.getItems().setAll(RagViewMode.values());
 		statsPresetCombo.getItems().setAll(StatsColumnPreset.values());
+		statsDefaultTabCombo.getItems().setAll(StatsDefaultTab.values());
 
 		zoomSlider.setPrefWidth(190);
 		zoomValLabel.setMinWidth(42);
@@ -371,7 +375,9 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		ragGrid.add(cbRagAccessModes, 0, 2);
 		ragGrid.add(cbRagResMeta, 1, 2);
 
-		HBox statsRow1 = new HBox(12, boldLabel("Statistics Columns:"), statsPresetCombo);
+		HBox statsRow1 = new HBox(12,
+				boldLabel("Statistics Columns:"), statsPresetCombo,
+				boldLabel("Default Tab:"), statsDefaultTabCombo);
 		statsRow1.setAlignment(Pos.CENTER_LEFT);
 		HBox statsRow2 = new HBox(16, cbStatsWait, cbStatsResp, cbStatsTurn);
 		statsRow2.setAlignment(Pos.CENTER_LEFT);
@@ -448,6 +454,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		cbRagResMeta.setSelected(ui.isRagShowResourceMeta());
 
 		statsPresetCombo.setValue(ui.getStatsColumnPreset());
+		statsDefaultTabCombo.setValue(ui.getStatsDefaultTab());
 		cbStatsWait.setSelected(ui.isStatsShowWaitSeries());
 		cbStatsResp.setSelected(ui.isStatsShowResponseSeries());
 		cbStatsTurn.setSelected(ui.isStatsShowTurnaroundSeries());

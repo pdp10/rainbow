@@ -39,6 +39,7 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.rainbow.config.RainbowConfig;
+import org.rainbow.config.StatsDefaultTab;
 import org.rainbow.config.UiSettings;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
@@ -297,20 +298,36 @@ class JavaFxWorkspaceUiTest {
 				I18n.bind(null, Language::getCoreLanes, new ToggleButton().selectedProperty());
 
 				RunningGraphPane gantt = new RunningGraphPane();
-				ToggleButton coreToggle = findFirstToggleButton(gantt);
-				assertNotNull(coreToggle, "RunningGraphPane must expose By Core toggle button");
+				List<ToggleButton> modeButtons = findAllToggleButtons(gantt);
+				assertEquals(3, modeButtons.size(),
+						"RunningGraphPane must expose 3 explicit mode buttons (By Process, By Core, Heatmap)");
+				ToggleButton procBtn = modeButtons.get(0);
+				ToggleButton coreBtn = modeButtons.get(1);
+				ToggleButton heatmapBtn = modeButtons.get(2);
 
-				// Empty state: toggling By Core <-> By Process must never throw
-				assertFalse(coreToggle.isSelected());
-				assertEquals(Language.getCoreLanes(), coreToggle.getText());
-				assertDoesNotThrow(coreToggle::fire);
-				assertTrue(coreToggle.isSelected());
-				assertEquals(Language.getProcessLanes(), coreToggle.getText());
-				assertDoesNotThrow(coreToggle::fire);
-				assertFalse(coreToggle.isSelected());
-				assertEquals(Language.getCoreLanes(), coreToggle.getText());
+				// Empty state: By Process is active by default; clicking active button keeps it selected
+				assertTrue(procBtn.isSelected());
+				assertFalse(coreBtn.isSelected());
+				assertFalse(heatmapBtn.isSelected());
+				assertEquals(Language.getProcessLanes(), procBtn.getText());
+				assertEquals(Language.getCoreLanes(), coreBtn.getText());
+				assertEquals("Heatmap", heatmapBtn.getText());
+				assertDoesNotThrow(procBtn::fire);
+				assertTrue(procBtn.isSelected(), "Active segmented mode button must stay selected on repeat click");
 
-				// Single-core simulation: toggle to By Core and back
+				assertDoesNotThrow(coreBtn::fire);
+				assertEquals(TimelineViewMode.CORE_LANES, gantt.getViewMode());
+				assertTrue(coreBtn.isSelected());
+				assertFalse(procBtn.isSelected());
+
+				assertDoesNotThrow(heatmapBtn::fire);
+				assertEquals(TimelineViewMode.HEATMAP, gantt.getViewMode());
+				assertTrue(heatmapBtn.isSelected());
+
+				assertDoesNotThrow(procBtn::fire);
+				assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
+
+				// Single-core simulation: switch across all 3 segmented modes cleanly
 				Simulation singleSim = new Simulation(singleCfg, null);
 				singleSim.end();
 				List<State> singleStates = singleSim.getFullStateTrace();
@@ -322,13 +339,14 @@ class JavaFxWorkspaceUiTest {
 				gantt.setTotalDuration(singleSim.getDuration());
 				gantt.updateTimeline(singleRunning);
 				gantt.updateStateTimeline(singleStates);
-				assertDoesNotThrow(coreToggle::fire);
-				assertTrue(coreToggle.isSelected());
-				assertEquals(Language.getProcessLanes(), coreToggle.getText());
-				assertDoesNotThrow(coreToggle::fire);
-				assertFalse(coreToggle.isSelected());
+				assertDoesNotThrow(coreBtn::fire);
+				assertTrue(coreBtn.isSelected());
+				assertDoesNotThrow(heatmapBtn::fire);
+				assertTrue(heatmapBtn.isSelected());
+				assertDoesNotThrow(procBtn::fire);
+				assertTrue(procBtn.isSelected());
 
-				// SMP multi-core simulation: toggle to By Core, switch language live, toggle back
+				// SMP multi-core simulation: switch modes and verify live Italian localization
 				Simulation smpSim = new Simulation(smpCfg, null);
 				smpSim.end();
 				List<State> smpStates = smpSim.getFullStateTrace();
@@ -340,18 +358,45 @@ class JavaFxWorkspaceUiTest {
 				gantt.setTotalDuration(smpSim.getDuration());
 				gantt.updateMultiCoreTimeline(perTick);
 				gantt.updateStateTimeline(smpStates);
-				assertDoesNotThrow(coreToggle::fire);
-				assertTrue(coreToggle.isSelected());
-				String enProcessLanes = Language.getProcessLanes();
-				assertEquals(enProcessLanes, coreToggle.getText());
+				assertDoesNotThrow(coreBtn::fire);
+				assertTrue(coreBtn.isSelected());
+				assertEquals(Language.getProcessLanes(), procBtn.getText());
+				assertEquals(Language.getCoreLanes(), coreBtn.getText());
 
 				Language.setLanguage("Italian");
 				I18n.refresh();
-				assertEquals(Language.getProcessLanes(), coreToggle.getText());
+				assertEquals(Language.getProcessLanes(), procBtn.getText());
+				assertEquals(Language.getCoreLanes(), coreBtn.getText());
 
-				assertDoesNotThrow(coreToggle::fire);
-				assertFalse(coreToggle.isSelected());
-				assertEquals(Language.getCoreLanes(), coreToggle.getText());
+				assertDoesNotThrow(procBtn::fire);
+				assertTrue(procBtn.isSelected());
+				assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
+
+				// StatisticsPane default tab behavior: Auto (Insights on Alerts), Summary, Insights
+				StatisticsPane sp = new StatisticsPane();
+				UiSettings spSettings = new UiSettings();
+				spSettings.setStatsDefaultTab(StatsDefaultTab.AUTO_ON_ALERTS);
+				sp.bindSettings(spSettings, () -> { });
+				sp.updateDiagnostics(List.of(new org.rainbow.simulation.DiagnosticFinding(
+						org.rainbow.simulation.DiagnosticSeverity.INFO, "OK", "Clean", "All clear", "None", 0)));
+				assertFalse(sp.isInsightsTabSelected(), "Clean run under AUTO_ON_ALERTS must show Summary");
+				sp.updateDiagnostics(List.of(new org.rainbow.simulation.DiagnosticFinding(
+						org.rainbow.simulation.DiagnosticSeverity.CRITICAL, "DLK", "Deadlock", "Cycle", "Fix", 5)));
+				assertTrue(sp.isInsightsTabSelected(), "Warning/Critical run under AUTO_ON_ALERTS must show Insights");
+
+				sp.clear();
+				spSettings.setStatsDefaultTab(StatsDefaultTab.SUMMARY);
+				sp.bindSettings(spSettings, () -> { });
+				sp.updateDiagnostics(List.of(new org.rainbow.simulation.DiagnosticFinding(
+						org.rainbow.simulation.DiagnosticSeverity.CRITICAL, "DLK", "Deadlock", "Cycle", "Fix", 5)));
+				assertFalse(sp.isInsightsTabSelected(), "SUMMARY strategy must stay on Summary even with alerts");
+
+				sp.clear();
+				spSettings.setStatsDefaultTab(StatsDefaultTab.INSIGHTS);
+				sp.bindSettings(spSettings, () -> { });
+				sp.updateDiagnostics(List.of(new org.rainbow.simulation.DiagnosticFinding(
+						org.rainbow.simulation.DiagnosticSeverity.INFO, "OK", "Clean", "All clear", "None", 0)));
+				assertTrue(sp.isInsightsTabSelected(), "INSIGHTS strategy must open Insights even on clean runs");
 			} finally {
 				Language.setLanguage("English");
 				I18n.refresh();
@@ -435,18 +480,20 @@ class JavaFxWorkspaceUiTest {
 		});
 	}
 
-	private static ToggleButton findFirstToggleButton(Node root) {
+	private static List<ToggleButton> findAllToggleButtons(Node root) {
+		List<ToggleButton> found = new ArrayList<>();
+		collectToggleButtons(root, found);
+		return found;
+	}
+
+	private static void collectToggleButtons(Node root, List<ToggleButton> out) {
 		if (root instanceof ToggleButton tb) {
-			return tb;
+			out.add(tb);
 		}
 		if (root instanceof Pane pane) {
 			for (Node child : pane.getChildren()) {
-				ToggleButton found = findFirstToggleButton(child);
-				if (found != null) {
-					return found;
-				}
+				collectToggleButtons(child, out);
 			}
 		}
-		return null;
 	}
 }

@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.24] - 2026-12-31
+
+### Improved
+
+- **3-Button Segmented Execution Timeline Mode Selector (`RunningGraphPane`)**:
+  - Replaced the flipping `By Core`/`By Process` toggle + separate `Heatmap` button with a permanent 3-button segmented `ToggleGroup` (**By Process** | **By Core** | **Heatmap**) so every mode label stays static, localized, and unambiguously highlighted with 1-click switching.
+- **Smart Statistics Default Tab (`StatsDefaultTab`)**:
+  - Added `org.rainbow.config.StatsDefaultTab` (`AUTO_ON_ALERTS`, `SUMMARY`, `INSIGHTS`), persisted under `ui.statistics.default_tab` in `~/.local/rainbow/config.yaml` and configurable from both the Statistics `⚙` menu and **File → Preferences…**.
+  - Defaults to **Auto (Insights on Alerts)**: displays quantitative **Summary** KPIs on clean runs while automatically surfacing the **Insights** diagnostics tab (with live `Insights (N)` alert badge) whenever Warning or Critical anomalies are detected.
+
+---
+
 ## [4.19.23] - 2026-12-31
 
 ### Added & Improved

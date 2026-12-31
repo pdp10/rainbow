@@ -1,4 +1,4 @@
-# Rainbow 4.19.23 — Developer Manual & Architecture Guide
+# Rainbow 4.19.24 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.23.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.24.
 
 ---
 
@@ -67,7 +67,7 @@ org.rainbow.main  (Entry point & Headless CLI)
 | Package | Responsibility |
 | --- | --- |
 | `org.rainbow.main` | Entry point (`Rainbow`) dispatching GUI launch to `RainbowFXApp` or headless/batch JSON/YAML execution to `RainbowCli`. |
-| `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` unified user-scoped YAML settings (`~/.local/rainbow/config.yaml` on Linux, `~/Library/Application Support/Rainbow/config.yaml` on macOS, `%APPDATA%\Rainbow\config.yaml` on Windows; read-only bundled `config/config.yaml` template; Home/last-directory resolution), `UiSettings` (with legacy `settings.json` auto-migration and standalone `RowDensity`, `StatsColumnPreset`, `RagViewMode` enums), and `InputControl` validation. |
+| `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` unified user-scoped YAML settings (`~/.local/rainbow/config.yaml` on Linux, `~/Library/Application Support/Rainbow/config.yaml` on macOS, `%APPDATA%\Rainbow\config.yaml` on Windows; read-only bundled `config/config.yaml` template; Home/last-directory resolution), `UiSettings` (with legacy `settings.json` auto-migration and standalone `RowDensity`, `StatsColumnPreset`, `StatsDefaultTab`, and `RagViewMode` enums), and `InputControl` validation. |
 | `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, immutable `State` with top-level `StateBuilder`, immutable run-length-compressed `SimulationTrace` backed by `ExpandedTickList`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
 | `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`) returning immutable `SimulationTrace` instances (capped at 1,000,000 ticks), `SchedulingPolicyType`, `PolicyFactory`, and 48 CPU/accelerator scheduling policies (including stochastic policies and `PythonScriptScheduling`). |
 | `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 17 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, `WaitDieAssign`, `LotteryAssign`, and `PowerOfTwoChoicesAssign`). |
