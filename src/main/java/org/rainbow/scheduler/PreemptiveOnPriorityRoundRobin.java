@@ -22,7 +22,7 @@
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/04/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v1.2 (04/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
  * v1.1 (30/01/2006): Class codify.
@@ -35,7 +35,7 @@ import org.rainbow.data.*;
 /**
  * This class implements a round robin scheduling policy which is preemptive on
  * the priority of processes.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.2
@@ -118,6 +118,7 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Preemptive on Priority Round Robin";
 	}

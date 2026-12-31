@@ -278,7 +278,7 @@ public class UserManualDialog extends Dialog<Void> {
 						.log(System.Logger.Level.DEBUG, "Unable to read manual {0}: {1}", tab.localPath, ex.getMessage());
 			}
 		}
-		return "# Rainbow 4.19.8 " + tab.label + "\n\nDocumentation file `" + tab.localPath
+		return "# Rainbow 4.19.9 " + tab.label + "\n\nDocumentation file `" + tab.localPath
 				+ "` is available online at:\n\n[" + tab.remoteUrl + "](" + tab.remoteUrl + ")\n";
 	}
 

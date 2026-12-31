@@ -22,17 +22,17 @@
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v1.2 (31/01/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze 
+ * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze
  * v1.0 (04/02/2006): Class documentation. Piero Dalle Pezze
  */
 package org.rainbow.data;
 
 /**
  * This class represents a preemptive resource.
- * 
+ *
  * @author Piero Dalle Pezze
  * @version 1.2
  */

@@ -22,7 +22,7 @@
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
@@ -36,7 +36,7 @@ import org.rainbow.data.*;
  * of the ArrayList represents the priority. This policy extracts the process
  * with the highest priority (the queue with the highest index). This variant is
  * preemptive.
- * 
+ *
  * @author Dalle Pezze Piero
  * @version 1.1
  */
@@ -44,7 +44,7 @@ public class PreemptiveHPF extends HPF implements Preemptive {
 
 	/**
 	 * It creates the Highest Priority First scheduling policy with preemption.
-	 * 
+	 *
 	 * @param minPriority
 	 *            The minimum priority.
 	 * @param maxPriority
@@ -85,6 +85,7 @@ public class PreemptiveHPF extends HPF implements Preemptive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Preemptive Highest Priority First";
 	}

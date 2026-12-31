@@ -22,9 +22,9 @@
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.    
+ *  - v.1.2 (13/11/2014): Added iterators.
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
  */
@@ -63,6 +63,7 @@ public class HRRN implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public void setProcessDispatcherInterface(
 			ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
@@ -71,6 +72,7 @@ public class HRRN implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public State execute(int time) {
 		return dispatcher.increaseSchedulerTime(time);
 	}
@@ -78,10 +80,11 @@ public class HRRN implements Interactive {
 	/**
 	 * It inserts the process in tail of the queue. Note: it is irrelevant the
 	 * insertion position.
-	 * 
+	 *
 	 * @param ready
 	 *            The process just activated.
 	 */
+	@Override
 	public void insert(PCB ready) {
 		readyQueue.add(ready);
 	}
@@ -92,6 +95,7 @@ public class HRRN implements Interactive {
 	 *
 	 * @return the process with the highest response ratio, or {@code null} if empty
 	 */
+	@Override
 	public PCB extract() {
 		if (readyQueue.size() > 0) {
 			float maxResponseRatio = -1.0f;
@@ -117,6 +121,7 @@ public class HRRN implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		return readyQueue.size();
 	}
@@ -124,6 +129,7 @@ public class HRRN implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		ArrayList<SimulatedProcess> sp = new ArrayList<>(
 				readyQueue.size());
@@ -137,6 +143,7 @@ public class HRRN implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Highest Remaining Ratio Next";
 	}

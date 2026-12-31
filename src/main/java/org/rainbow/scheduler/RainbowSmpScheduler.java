@@ -213,7 +213,7 @@ public class RainbowSmpScheduler extends Scheduler {
 		LinkedList<State> history = new LinkedList<>();
 		int maxTicks = Math.max(100, RainbowConfig.getMaxLengthSimulation());
 
-		try {
+		try (SchedulingPolicy _ = schedulingPolicy) {
 			while (currentTime < maxTicks && (!createdProcesses.isEmpty()
 					|| schedulingPolicy.size() > 0 || hasActiveOrSwitchingCore())) {
 				if (!hasActiveOrSwitchingCore() && schedulingPolicy.size() == 0 && !createdProcesses.isEmpty()) {
@@ -252,8 +252,6 @@ public class RainbowSmpScheduler extends Scheduler {
 			}
 			history.add(finalState);
 			return history;
-		} finally {
-			schedulingPolicy.close();
 		}
 	}
 

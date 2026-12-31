@@ -338,6 +338,7 @@ public class SimulatedProcess {
 	 *            The second process.
 	 * @return true if they are the same id, false otherwise.
 	 */
+	@Override
 	public boolean equals(Object process) {
 		if (process instanceof SimulatedProcess) {
 			SimulatedProcess proc = (SimulatedProcess) process;
@@ -356,6 +357,7 @@ public class SimulatedProcess {
 	 *
 	 * @return the process name.
 	 */
+	@Override
 	public String toString() {
 		return name;
 	}

@@ -1,4 +1,4 @@
-# Rainbow 4.19.8 — Developer Manual & Architecture Guide
+# Rainbow 4.19.9 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.8.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.9.
 
 ---
 
@@ -181,8 +181,8 @@ All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagram
 
 ## 8. Continuous Integration, Testing & Contribution Workflow
 
-- **Consolidated Pre-Commit & CI Checks (`scripts/verify_repo.py`):** Shared by `.pre-commit-config.yaml`, `.githooks/pre-commit`, and `.github/workflows/ci.yml` to verify unused Java imports, the 13-package acyclic DAG, the scheduler-kernel DIP guard (no concrete policy `instanceof`), locale-safe case conversions, Python 3.13+ syntax/typing, YAML JSON schemas across all 27 language bundles and examples, and `Language.java` key parity.
-- **`.github/workflows/ci.yml`:** Runs `scripts/verify_repo.py --all`, compiles on JDK 25, runs all JUnit 6 and Python 3.13+ SDK tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks via `xvfb-run`.
+- **Consolidated Pre-Commit, Formatting & Static Analysis (`scripts/verify_repo.py`, Spotless, Checkstyle, PMD, Ruff):** Shared across `.pre-commit-config.yaml`, `.githooks/pre-commit`, `pom.xml`, and `.github/workflows/ci.yml`. Java formatting (`spotless:check` / `spotless:apply`) and static analysis (`checkstyle:check` via `config/checkstyle.xml`, `pmd:check` via `config/pmd-ruleset.xml`) run during `./mvnw -B verify` and pre-commit; Python formatting/linting runs via Ruff (`python/pyproject.toml`); `scripts/verify_repo.py` enforces unused Java imports, the 13-package acyclic DAG, the scheduler-kernel DIP guard, `.editorconfig` formatting, YAML JSON schemas across all 27 language bundles and examples, and `Language.java` key parity.
+- **`.github/workflows/ci.yml`:** Runs `scripts/verify_repo.py --all` and Ruff static analysis, compiles on JDK 25, runs `./mvnw -B verify` (JUnit 6 + Spotless + Checkstyle + PMD + JaCoCo) and Python 3.13+ SDK tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks via `xvfb-run`.
 - **`.github/workflows/release.yml`:** Automatically packages `.tar.gz` and `.zip` distributions on pushed `v*` tags and attaches them to GitHub Releases.
 - **Test Standards:** Every feature must cover both happy paths and unsuccessful/error paths (invalid inputs, corrupt files, null arguments, boundary clamping).
 

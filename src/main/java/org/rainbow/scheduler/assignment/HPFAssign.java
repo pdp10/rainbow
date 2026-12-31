@@ -22,9 +22,9 @@
  * Author: Dalle Pezze Piero
  * Date: 31/01/2007
  * Version: 1.1
- * 
+ *
  * Modifies:
- *  - v.1.1 (13/11/2014): Added iterators.    
+ *  - v.1.1 (13/11/2014): Added iterators.
  *  - v.1.0 (05/03/2007): Codify and documentation.
  */
 package org.rainbow.scheduler.assignment;
@@ -35,7 +35,7 @@ import org.rainbow.data.*;
 /**
  * This class implements the Highest Priority First assignment policy. This
  * policy always extracts the request with the highest priority.
- * 
+ *
  * @author Dalle Pezze Piero
  * @version 1.1
  */
@@ -56,10 +56,11 @@ public class HPFAssign implements AssignmentPolicy {
 	/**
 	 * It inserts the request of the process in the queue. The order depends on
 	 * the priority of the request.
-	 * 
+	 *
 	 * @param request
 	 *            the request to add.
 	 */
+	@Override
 	public void insert(Request request) {
 		if (request == null) {
 			return;
@@ -79,9 +80,10 @@ public class HPFAssign implements AssignmentPolicy {
 
 	/**
 	 * It extracts the request from the head of the queue.
-	 * 
+	 *
 	 * @return the request.
 	 */
+	@Override
 	public Request extract() {
 		if (requestsQueue.size() > 0) {
 			return requestsQueue.removeFirst();
@@ -92,6 +94,7 @@ public class HPFAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		return requestsQueue.size();
 	}
@@ -99,6 +102,7 @@ public class HPFAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<Request> getRequestsQueue() {
 		ArrayList<Request> requests = new ArrayList<>(requestsQueue.size());
 		Iterator<Request> itRequestsQueue = requestsQueue.iterator();
@@ -130,6 +134,7 @@ public class HPFAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Highest Priority First";
 	}

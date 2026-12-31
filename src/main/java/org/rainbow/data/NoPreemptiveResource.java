@@ -22,17 +22,17 @@
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v1.2 (31/01/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze 
+ * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze
  * v1.0 (04/02/2006): Class documentation. Piero Dalle Pezze
  */
 package org.rainbow.data;
 
 /**
  * This class represents a non preemptive resource.
- * 
+ *
  * @author Piero Dalle Pezze
  * @version 1.2
  */
@@ -45,7 +45,7 @@ public class NoPreemptiveResource extends Resource {
 
 	/**
 	 * It creates a non preemptive resource instance.
-	 * 
+	 *
 	 * @param name
 	 *            The name of the resource.
 	 * @param multiplicity
@@ -61,7 +61,7 @@ public class NoPreemptiveResource extends Resource {
 
 	/**
 	 * It returns the ceiling priority of the resource.
-	 * 
+	 *
 	 * @return the ceiling priority of the resource.
 	 */
 	public int getCeilingPriority() {
@@ -70,7 +70,7 @@ public class NoPreemptiveResource extends Resource {
 
 	/**
 	 * It sets the ceiling priority of the resource.
-	 * 
+	 *
 	 * @param ceilingPriority
 	 *            the ceiling priority of the resource.
 	 */

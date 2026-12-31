@@ -80,8 +80,20 @@ class RainbowSimTest(unittest.TestCase):
             "timeSlice": 2,
             "concurrencyProtocol": "WINDOWS_AUTOBOOST",
             "processes": [
-                {"name": "Fg", "activationTime": 0, "executionTime": 4, "basePriority": 10, "schedulingClass": "WIN_FOREGROUND"},
-                {"name": "Bg", "activationTime": 0, "executionTime": 4, "basePriority": 4, "schedulingClass": "WIN_ECOQOS"},
+                {
+                    "name": "Fg",
+                    "activationTime": 0,
+                    "executionTime": 4,
+                    "basePriority": 10,
+                    "schedulingClass": "WIN_FOREGROUND",
+                },
+                {
+                    "name": "Bg",
+                    "activationTime": 0,
+                    "executionTime": 4,
+                    "basePriority": 4,
+                    "schedulingClass": "WIN_ECOQOS",
+                },
             ],
             "resources": [],
             "accesses": [],

@@ -22,9 +22,9 @@
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
- * v1.3 (13/11/2014): Added iterators.  
+ * v1.3 (13/11/2014): Added iterators.
  * v1.2 (04/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
  * v1.1 (30/01/2006): Class codify.
  * v1.0 (29/01/2006): Class documentation.
@@ -39,7 +39,7 @@ import org.rainbow.data.*;
  * This class represents the round robin scheduling algorithm. The ready queue
  * is a circular list and the preemption acts on ready processes every a fixed
  * portion of time (called time slice or quantum).
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.3
@@ -63,7 +63,7 @@ public class RoundRobin extends TimeSharing implements Interactive {
 
 	/**
 	 * It creates a round robin object with the selected time slice.
-	 * 
+	 *
 	 * @param timeSlice
 	 *            The value of the time slice.
 	 */
@@ -74,6 +74,7 @@ public class RoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public void setProcessDispatcherInterface(
 			ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
@@ -81,10 +82,11 @@ public class RoundRobin extends TimeSharing implements Interactive {
 
 	/**
 	 * It inserts the process in tail of the queue.
-	 * 
+	 *
 	 * @param ready
 	 *            The process just activated.
 	 */
+	@Override
 	public void insert(PCB ready) {
 		readyQueue.add(ready);
 	}
@@ -96,12 +98,13 @@ public class RoundRobin extends TimeSharing implements Interactive {
 	 * quantum is elapsed, the policy removes the running process from the cpu
 	 * and inserts it on the bottom of the ready queue. This operation is called
 	 * context switch.
-	 * 
+	 *
 	 * @param time
 	 *            The maximum time that the process can run.
-	 * 
+	 *
 	 * @return the state of the dispatcher after having executed the process.
 	 */
+	@Override
 	public State execute(int time) {
 		State state;
 		PCB running = dispatcher.getCurrentPcb();
@@ -129,9 +132,10 @@ public class RoundRobin extends TimeSharing implements Interactive {
 
 	/**
 	 * Extract the process from the head of the queue.
-	 * 
+	 *
 	 * @return the process that must execute.
 	 */
+	@Override
 	public PCB extract() {
 		if (readyQueue.size() > 0) {
 			return readyQueue.removeFirst();
@@ -142,6 +146,7 @@ public class RoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		return readyQueue.size();
 	}
@@ -149,6 +154,7 @@ public class RoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		ArrayList<SimulatedProcess> sp = new ArrayList<>(
 				readyQueue.size());
@@ -162,6 +168,7 @@ public class RoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Round Robin";
 	}

@@ -1,3 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec python3 "$(git rev-parse --show-toplevel)/scripts/verify_repo.py" --all
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "${ROOT}"
+
+# 1. Consolidated Python, schema, i18n, formatting, DAG & DIP checks
+python3 scripts/verify_repo.py --all
+
+# 2. Python static analysis & formatting via Ruff (when installed locally)
+if command -v ruff >/dev/null 2>&1; then
+  ruff check --config python/pyproject.toml python scripts
+  ruff format --config python/pyproject.toml --check python scripts
+fi
+
+# 3. Java formatting & static analysis (Spotless + Checkstyle + PMD)
+./mvnw -B -q spotless:check checkstyle:check pmd:check

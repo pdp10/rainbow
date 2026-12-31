@@ -22,9 +22,9 @@
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.   
+ *  - v.1.2 (13/11/2014): Added iterators.
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
  */
@@ -36,7 +36,7 @@ import org.rainbow.data.*;
 
 /**
  * This class implements a Random assignment policy.
- * 
+ *
  * @author Dalle Pezze Piero
  * @version 1.2
  */
@@ -61,10 +61,11 @@ public class RandomAssign implements AssignmentPolicy {
 
 	/**
 	 * It inserts the request of the process in tail of the queue.
-	 * 
+	 *
 	 * @param request
 	 *            The request of the process.
 	 */
+	@Override
 	public void insert(Request request) {
 		if (request != null) {
 			requestQueue.addLast(request);
@@ -73,9 +74,10 @@ public class RandomAssign implements AssignmentPolicy {
 
 	/**
 	 * It extracts in a random way a request of resource.
-	 * 
+	 *
 	 * @return a process.
 	 */
+	@Override
 	public Request extract() {
 		if (size() > 0) {
 			return requestQueue.remove(random.nextInt(size()));
@@ -86,6 +88,7 @@ public class RandomAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		return requestQueue.size();
 	}
@@ -93,6 +96,7 @@ public class RandomAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<Request> getRequestsQueue() {
 		ArrayList<Request> requests = new ArrayList<>(requestQueue.size());
 		Iterator<Request> itRequestQueue = requestQueue.iterator();
@@ -105,6 +109,7 @@ public class RandomAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Random";
 	}

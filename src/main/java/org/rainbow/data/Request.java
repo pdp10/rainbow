@@ -22,16 +22,16 @@
  * Author: Piero Dalle Pezze
  * Date: 04/02/2007
  * Version: 1.1
- * 
+ *
  * Modifies:
- * v1.1 (04/02/2007): Class codify. Piero Dalle Pezze 
+ * v1.1 (04/02/2007): Class codify. Piero Dalle Pezze
  * v1.0 (04/02/2007): Class documentation. Piero Dalle Pezze
  */
 package org.rainbow.data;
 
 /**
  * This class represents a generic request of a process to a resource.
- * 
+ *
  * @author Piero Dalle Pezze
  * @version 1.2
  */
@@ -67,7 +67,7 @@ public class Request {
 
 	/**
 	 * It creates a request of a process.
-	 * 
+	 *
 	 * @param process
 	 *            the process that requests the resource.
 	 */
@@ -85,7 +85,7 @@ public class Request {
 
 	/**
 	 * It returns the id of the request.
-	 * 
+	 *
 	 * @return the id of the request.
 	 */
 	public Integer getId() {
@@ -94,7 +94,7 @@ public class Request {
 
 	/**
 	 * It returns the priority of the request.
-	 * 
+	 *
 	 * @return the priority of the request.
 	 */
 	public Integer getPriority() {

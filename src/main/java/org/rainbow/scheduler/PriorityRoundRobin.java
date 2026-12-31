@@ -22,9 +22,9 @@
  * Author: Marin Pier Giorgio, Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
- * v1.3 (13/11/2014): Added iterators.    
+ * v1.3 (13/11/2014): Added iterators.
  * v1.2 (04/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
  * v1.1 (30/01/2006): Class codify.
  * v1.0 (29/01/2006): Class documentation.
@@ -40,8 +40,8 @@ import org.rainbow.data.*;
  * queues sorted by priority. Every queue is sorted using the round robin
  * algorithm. Different queues are sorted with priority decreasing. This version
  * is not preemptive.
- * 
- * 
+ *
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.3
@@ -71,6 +71,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public void setProcessDispatcherInterface(
 			ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
@@ -119,19 +120,21 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 
 	/**
 	 * It adds a ready process in the queue of its priority.
-	 * 
+	 *
 	 * @param ready
 	 *            The ready process to add to the ready queue.
 	 */
+	@Override
 	public void insert(PCB ready) {
 		queueForPriority(ready.getActivePriority()).add(ready);
 	}
 
 	/**
 	 * Extract the process from the head of the queue.
-	 * 
+	 *
 	 * @return the process that must execute.
 	 */
+	@Override
 	public PCB extract() {
 		for (int key = maxPriority; key >= minPriority; key--) {
 			LinkedList<PCB> queue = readyQueue.get(key);
@@ -171,12 +174,13 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	 * quantum is elapsed, the policy removes the running process from the cpu
 	 * and inserts it on the bottom of the ready queue. This operation is called
 	 * context switch.
-	 * 
+	 *
 	 * @param time
 	 *            The maximum time that the process can run.
-	 * 
+	 *
 	 * @return the state of the dispatcher after having executed the process.
 	 */
+	@Override
 	public State execute(int time) {
 		State state;
 		PCB running = dispatcher.getCurrentPcb();
@@ -205,6 +209,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		int size = 0;
 		for (LinkedList<PCB> queue : readyQueue.values()) {
@@ -216,6 +221,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		ArrayList<SimulatedProcess> ready = new ArrayList<>(
 				size() + readyQueue.size());
@@ -245,6 +251,7 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Priority Round Robin";
 	}

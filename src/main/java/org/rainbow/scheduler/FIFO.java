@@ -22,9 +22,9 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.    
+ *  - v.1.2 (13/11/2014): Added iterators.
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
  */
@@ -36,7 +36,7 @@ import org.rainbow.data.*;
 
 /**
  * This class implements a First In First Out policy.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.2
@@ -63,6 +63,7 @@ public class FIFO implements Batch {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public void setProcessDispatcherInterface(
 			ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
@@ -71,25 +72,28 @@ public class FIFO implements Batch {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public State execute(int time) {
 		return dispatcher.increaseSchedulerTime(time);
 	}
 
 	/**
 	 * It inserts the process in tail of the queue.
-	 * 
+	 *
 	 * @param ready
 	 *            The process just activated.
 	 */
+	@Override
 	public void insert(PCB ready) {
 		readyQueue.add(ready);
 	}
 
 	/**
 	 * Extract the process from the head of the queue.
-	 * 
+	 *
 	 * @return the process that must execute.
 	 */
+	@Override
 	public PCB extract() {
 		if (readyQueue.size() > 0) {
 			return readyQueue.removeFirst();
@@ -100,6 +104,7 @@ public class FIFO implements Batch {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		return readyQueue.size();
 	}
@@ -107,6 +112,7 @@ public class FIFO implements Batch {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		ArrayList<SimulatedProcess> sp = new ArrayList<>(
 				readyQueue.size());
@@ -120,6 +126,7 @@ public class FIFO implements Batch {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "First In First Out";
 	}

@@ -66,22 +66,6 @@ public final class SimulationYamlExporter {
 		boolean deadlock = (lastState != null && lastState.isDeadlock());
 		int ticks = Math.max(0, sim.getDuration() - 1);
 
-		int deadlinesMet = 0;
-		int deadlinesTotal = 0;
-		int totalCpuBusy = 0;
-		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
-			totalCpuBusy += ps.getCPUUsage();
-			if (ps.isDeadlineConfigured()) {
-				deadlinesTotal++;
-				if (ps.isDeadlineMet()) {
-					deadlinesMet++;
-				}
-			}
-		}
-		double cpuUsagePercent = (ticks > 0)
-				? (100.0 * totalCpuBusy) / (ticks * Math.max(1, effectiveCfg.getCpuCores()))
-				: 0.0;
-
 		Map<Integer, String> idToName = new LinkedHashMap<>();
 		for (SimulatedProcess p : effectiveCfg.getProcesses()) {
 			idToName.put(p.getId(), p.getName());

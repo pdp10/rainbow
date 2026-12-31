@@ -22,7 +22,7 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 31/01/2007
  * Version: 1.1
- * 
+ *
  * Modifies:
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
@@ -31,7 +31,7 @@ package org.rainbow.scheduler;
 
 /**
  * This is a generic scheduling policy dedicated to batch systems.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.1

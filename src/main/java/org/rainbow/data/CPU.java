@@ -22,15 +22,15 @@
  * Author: Piero Dalle Pezze
  * Date: 27/11/2014
  * Version: 1.0
- * 
+ *
  * Modifies:
- * v1.0 (27/11/2014): Class documentation. Class codify. Piero Dalle Pezze 
+ * v1.0 (27/11/2014): Class documentation. Class codify. Piero Dalle Pezze
  */
 package org.rainbow.data;
 
 /**
  * This class represents a CPU
- * 
+ *
  * @author Piero Dalle Pezze
  * @version 1.0
  */
@@ -38,7 +38,7 @@ public class CPU extends PreemptiveResource {
 
 	/**
 	 * It creates a CPU
-	 * 
+	 *
 	 * @param core
 	 *            The number of cores for this CPU. It must be grater than 0.
 	 */

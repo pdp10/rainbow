@@ -22,7 +22,7 @@
  * Author: Michele Perin, Dalle Pezze Piero
  * Date: 31/01/2006
  * Version: 1.5
- * 
+ *
  * Modifies:
  * v.1.5 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  * v.1.4 (11/02/2006): Method accessRequest() and documentation modified.
@@ -37,7 +37,7 @@ package org.rainbow.data;
 /**
  * Instances represents a process request to access to a resource. These are
  * created by the resource to whom the process want to access.
- * 
+ *
  * @author Michele Perin
  * @author Dalle Pezze Piero
  * @version 1.5
@@ -51,7 +51,7 @@ public class Access {
 
 	/**
 	 * It returns the process request time.
-	 * 
+	 *
 	 * @return the process request time
 	 */
 	public int getRequestTime() {
@@ -65,7 +65,7 @@ public class Access {
 
 	/**
 	 * It returns the duration of the process request.
-	 * 
+	 *
 	 * @return the duration of the process request.
 	 */
 	public int getDuration() {
@@ -84,7 +84,7 @@ public class Access {
 
 	/**
 	 * It returns the resource that the process want to access.
-	 * 
+	 *
 	 * @return the resource that the process want to access.
 	 */
 	public Resource getResource() {
@@ -103,7 +103,7 @@ public class Access {
 	/**
 	 * It creates an instance that collects all informations about the process
 	 * request to a resource.
-	 * 
+	 *
 	 * @param resource
 	 *            The resource that the process want to access.
 	 * @param requestTime

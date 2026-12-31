@@ -22,7 +22,7 @@
  * Author: Michele Perin, Piero Dalle Pezze
  * Date: 31/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v.1.2 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  * v.1.1 (01/02/2006): Class codify.
@@ -36,7 +36,7 @@ import java.util.*;
 /**
  * This class represents a process control block (PCB), that stores all dynamic
  * data of a process.
- * 
+ *
  * @author Michele Perin
  * @author Piero Dalle Pezze
  * @version 1.2
@@ -50,7 +50,7 @@ public class PCB {
 
 	/**
 	 * It returns the process associated to this PCB.
-	 * 
+	 *
 	 * @return the process associated to this PCB.
 	 */
 	public SimulatedProcess getSimulatedProcess() {
@@ -64,7 +64,7 @@ public class PCB {
 
 	/**
 	 * It returns the executed time of the process.
-	 * 
+	 *
 	 * @return the executed time of the process.
 	 */
 	public int getExecutedTime() {
@@ -78,7 +78,7 @@ public class PCB {
 
 	/**
 	 * It returns the execution remaining time of the process.
-	 * 
+	 *
 	 * @return the execution remainig time of the process. If the process has
 	 *         finished its execution, it returns 0.
 	 */
@@ -89,7 +89,7 @@ public class PCB {
 	/**
 	 * It increases the time executed by the process of a value specified in
 	 * time variable.
-	 * 
+	 *
 	 * @param time
 	 *            the value to increase.
 	 */
@@ -100,14 +100,14 @@ public class PCB {
 		 * It decreases the remaining time of the access to the resources used
 		 * by the process.
 		 */
-		for (int i = 0; i < usedResources.size(); i++) {
-			(usedResources.get(i)).decreaseRemainingTime(time);
+		for (UseResource use : usedResources) {
+			use.decreaseRemainingTime(time);
 		}
 	}
 
 	/**
 	 * It creates an instance of PCB.
-	 * 
+	 *
 	 * @param process
 	 *            The process associates to this PCB.
 	 */
@@ -147,7 +147,7 @@ public class PCB {
 
 	/**
 	 * It returns the list of the resource actually used by the process.
-	 * 
+	 *
 	 * @return a stack of resources currently used by the process.
 	 */
 	public LinkedList<Resource> getUsedResources() {
@@ -155,8 +155,8 @@ public class PCB {
 		/*
 		 * Extract and add only the Resource.
 		 */
-		for (int i = 0; i < usedResources.size(); i++) {
-			resourcesStack.push(usedResources.get(i).getResource());
+		for (UseResource use : usedResources) {
+			resourcesStack.push(use.getResource());
 		}
 		return resourcesStack;
 	}
@@ -169,7 +169,7 @@ public class PCB {
 	/**
 	 * It returns the reference to the next resource at a point of the process
 	 * execution. If there is not any resource, it returns null.
-	 * 
+	 *
 	 * @return the next resource if it exists. null otherwise.
 	 */
 	public Resource getResource() {
@@ -278,7 +278,7 @@ public class PCB {
 
 	/**
 	 * It returns the resources that is released.
-	 * 
+	 *
 	 * @return a stack of resources.
 	 */
 	public Resource getReleasedResource() {
@@ -296,15 +296,14 @@ public class PCB {
 
 	/**
 	 * It returns the stack of the preemptive resources.
-	 * 
+	 *
 	 * @return a stack of resources.
 	 */
 	public LinkedList<Resource> getPreemptiveResources() {
 		LinkedList<Resource> preemptiveResourcesStack = new LinkedList<>();
-		for (int i = 0; i < usedResources.size(); i++) {
-			if (usedResources.get(i).getResource() instanceof PreemptiveResource) {
-				preemptiveResourcesStack.push(usedResources.get(i)
-						.getResource());
+		for (UseResource use : usedResources) {
+			if (use.getResource() instanceof PreemptiveResource) {
+				preemptiveResourcesStack.push(use.getResource());
 			}
 		}
 		return preemptiveResourcesStack;
@@ -313,12 +312,13 @@ public class PCB {
 	/**
 	 * It returns true if they are associated to processes having the same id,
 	 * false otherwise.
-	 * 
+	 *
 	 * @param pcb
 	 *            the second pcb.
 	 * @return true if they are associated to processes having the same id,
 	 *         false otherwise.
 	 */
+	@Override
 	public boolean equals(Object pcb) {
 		if (pcb instanceof PCB) {
 			PCB pcb1 = (PCB) pcb;
@@ -334,7 +334,7 @@ public class PCB {
 
 	/**
 	 * It returns the time of the next access request.
-	 * 
+	 *
 	 * @return the time of the next access request. -1 if there are no requests.
 	 */
 	public int nextRequestTime() {
@@ -348,7 +348,7 @@ public class PCB {
 
 	/**
 	 * It returns the time of the first resource release.
-	 * 
+	 *
 	 * @return the time of the first resource release, if exists. -1 otherwise.
 	 */
 	public int firstReleaseTime() {
@@ -361,11 +361,13 @@ public class PCB {
 			// searching
 			for (int i = 1; i < this.usedResources.size(); i++) {
 				int temp = usedResources.get(i).getRemainingTime();
-				if (temp < tr)
+				if (temp < tr) {
 					tr = temp;
+				}
 			}
-		} else
-			tr = -1; // no attribuited resource
+		} else {
+			tr = -1; // no attributed resource
+		}
 		return tr;
 	}
 
@@ -376,7 +378,7 @@ public class PCB {
 
 	/**
 	 * It returns the active priority of the process.
-	 * 
+	 *
 	 * @return The active priority of the process.
 	 */
 	public int getActivePriority() {
@@ -386,7 +388,7 @@ public class PCB {
 	/**
 	 * It sets a new priority to the process. This is the method to invoke when
 	 * you want to change the priority of the process.
-	 * 
+	 *
 	 * @param priority
 	 *            The new priority of the process.
 	 */

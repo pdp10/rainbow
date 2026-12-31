@@ -22,7 +22,7 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
@@ -35,7 +35,7 @@ import org.rainbow.data.*;
 
 /**
  * This is a generic scheduling policy.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Piero Dalle Pezze
  * @version 1.1
@@ -47,7 +47,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 
 	/**
 	 * It executes the process in execution for a time passed as parameter.
-	 * 
+	 *
 	 * @param time
 	 *            the time to execute.
 	 * @return It return the state of the scheduler.
@@ -56,14 +56,14 @@ public interface SchedulingPolicy extends AutoCloseable {
 
 	/**
 	 * It returns the ready queue.
-	 * 
+	 *
 	 * @return the ready queue.
 	 */
 	public ArrayList<SimulatedProcess> getReadyQueue();
 
 	/**
 	 * It sets the refered process dispatcher interface of the scheduler.
-	 * 
+	 *
 	 * @param dispatcher
 	 *            the referenced dispatcher.
 	 */
@@ -72,7 +72,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 
 	/**
 	 * It adds a new PCB in the queue.
-	 * 
+	 *
 	 * @param pcb
 	 *            the object to add.
 	 */
@@ -80,14 +80,14 @@ public interface SchedulingPolicy extends AutoCloseable {
 
 	/**
 	 * It extract a PCB from the queue.
-	 * 
+	 *
 	 * @return the pcb extracted.
 	 */
 	public PCB extract();
 
 	/**
 	 * It returns the number of elements in the structure.
-	 * 
+	 *
 	 * @return the size of the structure.
 	 */
 	public int size();

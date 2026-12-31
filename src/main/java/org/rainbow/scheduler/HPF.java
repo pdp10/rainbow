@@ -22,9 +22,9 @@
  * Author: Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.    
+ *  - v.1.2 (13/11/2014): Added iterators.
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
  */
@@ -39,7 +39,7 @@ import org.rainbow.data.*;
  * of the ArrayList represents the priority. This policy extracts the process
  * with the highest priority (the queue with the highest index). This variant is
  * not preemptive.
- * 
+ *
  * @author Dalle Pezze Piero
  * @version 1.2
  */
@@ -64,7 +64,7 @@ public class HPF implements Interactive {
 
 	/**
 	 * It creates the Highest Priority First scheduling policy.
-	 * 
+	 *
 	 * @param minPriority
 	 *            The minimum priority.
 	 * @param maxPriority
@@ -83,6 +83,7 @@ public class HPF implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public void setProcessDispatcherInterface(
 			ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
@@ -91,6 +92,7 @@ public class HPF implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public State execute(int time) {
 		return dispatcher.increaseSchedulerTime(time);
 	}
@@ -98,10 +100,11 @@ public class HPF implements Interactive {
 	/**
 	 * It inserts the yield the queue sorted by priority decreasing. So more
 	 * high is the priority, more important is the process.
-	 * 
+	 *
 	 * @param ready
 	 *            The process just activated.
 	 */
+	@Override
 	public void insert(PCB ready) {
 		int prio = ready.getActivePriority();
 		queueForPriority(prio).addLast(ready);
@@ -131,9 +134,10 @@ public class HPF implements Interactive {
 
 	/**
 	 * Extract the process from the head of the queue.
-	 * 
+	 *
 	 * @return the process that must execute.
 	 */
+	@Override
 	public PCB extract() {
 		for (int key = maxPriority; key >= minPriority; key--) {
 			LinkedList<PCB> queue = readyQueue.get(key);
@@ -169,6 +173,7 @@ public class HPF implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		int size = 0;
 		for (LinkedList<PCB> queue : readyQueue.values()) {
@@ -180,6 +185,7 @@ public class HPF implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
 		ArrayList<SimulatedProcess> ready = new ArrayList<>(
 				size() + readyQueue.size());
@@ -209,6 +215,7 @@ public class HPF implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Highest Priority First";
 	}

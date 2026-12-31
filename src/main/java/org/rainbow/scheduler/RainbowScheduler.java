@@ -339,7 +339,7 @@ public class RainbowScheduler extends Scheduler {
 	@Override
 	public LinkedList<State> run() {
 		LinkedList<State> history = new LinkedList<>();
-		try {
+		try (SchedulingPolicy _ = schedulingPolicy) {
 			while (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
 					|| currentPcb != null) {
 				handleProcessActivationEvent(history);
@@ -357,8 +357,6 @@ public class RainbowScheduler extends Scheduler {
 			}
 			history.add(finalState);
 			return history;
-		} finally {
-			schedulingPolicy.close();
 		}
 	}
 }

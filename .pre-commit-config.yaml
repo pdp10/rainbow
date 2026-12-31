@@ -6,10 +6,38 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
+      - id: check-xml
       - id: check-merge-conflict
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: \.(bat|cmd)$
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.2
+    hooks:
+      - id: ruff
+        name: Python static analysis (Ruff)
+        args: [--config, python/pyproject.toml, --fix]
+      - id: ruff-format
+        name: Python formatting (Ruff)
+        args: [--config, python/pyproject.toml]
 
   - repo: local
     hooks:
+      - id: rainbow-java-format
+        name: Java formatting check (Spotless)
+        entry: ./mvnw -B -q spotless:check
+        language: system
+        files: ^(src/.*\.java|pom\.xml)$
+        pass_filenames: false
+
+      - id: rainbow-java-static-analysis
+        name: Java static analysis (Checkstyle + PMD)
+        entry: ./mvnw -B -q checkstyle:check pmd:check
+        language: system
+        files: ^(src/.*\.java|pom\.xml|config/(checkstyle|pmd-ruleset)\.xml)$
+        pass_filenames: false
+
       - id: rainbow-java-imports
         name: Check unused Java imports
         entry: python3 scripts/verify_repo.py --java-imports
@@ -18,7 +46,7 @@ repos:
         pass_filenames: false
 
       - id: rainbow-java-hygiene
-        name: Check Java DAG & hygiene rules
+        name: Check Java DAG, DIP & hygiene rules
         entry: python3 scripts/verify_repo.py --java-hygiene
         language: system
         files: ^src/main/java/.*\.java$
@@ -29,6 +57,12 @@ repos:
         entry: python3 scripts/verify_repo.py --python
         language: system
         files: ^(python|scripts)/.*\.py$
+        pass_filenames: false
+
+      - id: rainbow-format-check
+        name: Check .editorconfig formatting rules
+        entry: python3 scripts/verify_repo.py --format
+        language: system
         pass_filenames: false
 
       - id: rainbow-schemas-i18n

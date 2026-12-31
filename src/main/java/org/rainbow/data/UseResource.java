@@ -33,7 +33,7 @@ package org.rainbow.data;
 
 /**
  * It represents the dynamic context of use of a resource by a process.
- * 
+ *
  * @author Michele Perin
  * @author Piero Dalle Pezze
  * @version 1.2
@@ -56,7 +56,7 @@ public class UseResource {
 
 	/**
 	 * It returns the resource.
-	 * 
+	 *
 	 * @return the resource.
 	 */
 	public Resource getResource() {
@@ -65,7 +65,7 @@ public class UseResource {
 
 	/**
 	 * It returns the remaining time that the process neet to use the resource
-	 * 
+	 *
 	 * @return the remaining time of access to the resource.
 	 */
 	public int getRemainingTime() {
@@ -74,7 +74,7 @@ public class UseResource {
 
 	/**
 	 * It decreases the access remaining time of the value time.
-	 * 
+	 *
 	 * @param time
 	 *            The time value to decrease in the remaining time.
 	 * @return true if the remaining time is equal to 0, false otherwise.
@@ -100,7 +100,7 @@ public class UseResource {
 	/**
 	 * It creates an instance that mantains all values about the dynamic use of
 	 * a resource by a process.
-	 * 
+	 *
 	 * @param resource
 	 *            The resource to use.
 	 * @param duration

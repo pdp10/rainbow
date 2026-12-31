@@ -22,17 +22,17 @@
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v1.2 (31/01/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze 
+ * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze
  * v1.0 (04/02/2006): Class documentation. Piero Dalle Pezze
  */
 package org.rainbow.data;
 
 /**
  * This class represents a generic resource.
- * 
+ *
  * @author Piero Dalle Pezze
  * @version 1.2
  */
@@ -60,7 +60,7 @@ public abstract class Resource {
 
 	/**
 	 * It creates a resource instance.
-	 * 
+	 *
 	 * @param name
 	 *            The resource name.
 	 * @param multiplicity
@@ -78,11 +78,12 @@ public abstract class Resource {
 
 	/**
 	 * It returns true if both resources have the same id, false otherwise.
-	 * 
+	 *
 	 * @param resource
 	 *            The second resource.
 	 * @return true if they have the same id, false otherwise.
 	 */
+	@Override
 	public boolean equals(Object resource) {
 		if (resource instanceof Resource) {
 			Resource res = (Resource) resource;
@@ -93,7 +94,7 @@ public abstract class Resource {
 
 	/**
 	 * It returns the resource multiplicity.
-	 * 
+	 *
 	 * @return the resource multiplicity.
 	 */
 	public int getMultiplicity() {
@@ -102,7 +103,7 @@ public abstract class Resource {
 
 	/**
 	 * It returns the resource name.
-	 * 
+	 *
 	 * @return the resource name.
 	 */
 	public String getName() {
@@ -113,25 +114,27 @@ public abstract class Resource {
 
 	/**
 	 * It return the hashcode of the resource.
-	 * 
+	 *
 	 * @return the resource identification.
 	 */
+	@Override
 	public int hashCode() {
 		return id;
 	}
 
 	/**
 	 * It converces the resource to a string.
-	 * 
+	 *
 	 * @return the resource name.
 	 */
+	@Override
 	public String toString() {
 		return name;
 	}
 
 	/**
 	 * It sets the multiplicity of the resource.
-	 * 
+	 *
 	 * @param multiplicity
 	 *            the multiplicity of the resource.
 	 */
@@ -141,7 +144,7 @@ public abstract class Resource {
 
 	/**
 	 * It sets the name of the resource.
-	 * 
+	 *
 	 * @param name
 	 *            the name of the resource.
 	 */

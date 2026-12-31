@@ -22,7 +22,7 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
@@ -35,7 +35,7 @@ import org.rainbow.data.*;
  * This class implemets the Shortest Remaining Time First scheduling policy. It
  * choose the process with the minimum execution time. This variant is
  * preemptive.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.1
@@ -82,6 +82,7 @@ public class SRTF extends SJF implements Preemptive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Shortest Remaining Time First";
 	}

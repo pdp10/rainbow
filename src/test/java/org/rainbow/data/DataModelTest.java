@@ -149,7 +149,7 @@ class DataModelTest {
 		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 5, 1);
 		assertEquals(proc, proc);
 		assertNotEquals(proc, p2);
-		assertFalse(proc.equals(null));
+		assertNotEquals(null, proc);
 	}
 
 	@Test

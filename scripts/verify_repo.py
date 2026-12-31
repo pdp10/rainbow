@@ -3,7 +3,7 @@
 
 Usage:
     python3 scripts/verify_repo.py --all
-    python3 scripts/verify_repo.py --java-imports --java-hygiene --python --schemas
+    python3 scripts/verify_repo.py --java-imports --java-hygiene --python --format --schemas
 """
 
 import argparse
@@ -74,11 +74,25 @@ def check_java_hygiene() -> list[str]:
                 if re.search(rf"^import\s+{re.escape(forbidden)}\b", text, re.M):
                     errors.append(f"{rel}: DAG violation (simulation must not import {forbidden})")
         if "/org/rainbow/data/" in rel_str:
-            for forbidden in ("org.rainbow.scheduler", "org.rainbow.simulation", "org.rainbow.io", "org.rainbow.fx", "org.rainbow.language"):
+            forbidden_data = (
+                "org.rainbow.scheduler",
+                "org.rainbow.simulation",
+                "org.rainbow.io",
+                "org.rainbow.fx",
+                "org.rainbow.language",
+            )
+            for forbidden in forbidden_data:
                 if re.search(rf"^import\s+{re.escape(forbidden)}\b", text, re.M):
                     errors.append(f"{rel}: DAG violation (data must not import {forbidden})")
         if "/org/rainbow/config/" in rel_str:
-            for forbidden in ("org.rainbow.scheduler", "org.rainbow.simulation", "org.rainbow.io", "org.rainbow.fx", "org.rainbow.data"):
+            forbidden_config = (
+                "org.rainbow.scheduler",
+                "org.rainbow.simulation",
+                "org.rainbow.io",
+                "org.rainbow.fx",
+                "org.rainbow.data",
+            )
+            for forbidden in forbidden_config:
                 if re.search(rf"^import\s+{re.escape(forbidden)}\b", text, re.M):
                     errors.append(f"{rel}: DAG violation (config must not import {forbidden})")
 
@@ -111,7 +125,7 @@ def check_java_hygiene() -> list[str]:
                 if target not in allowed_instanceof:
                     line_no = code[: match.start()].count("\n") + 1
                     errors.append(
-                        f"{rel}:{line_no}: DIP violation — scheduler kernel must not instanceof concrete type '{target}'"
+                        f"{rel}:{line_no}: DIP violation — scheduler kernel must not instanceof '{target}'"
                     )
 
     return errors
@@ -141,6 +155,34 @@ def check_python() -> list[str]:
         text = py_file.read_text(encoding="utf-8")
         if deprecated_typing.search(text):
             errors.append(f"{rel}: import ABCs from collections.abc instead of typing")
+    return errors
+
+
+def check_formatting() -> list[str]:
+    """Check core .editorconfig formatting rules (LF endings, final newline, no trailing spaces)."""
+    errors: list[str] = []
+    scan_exts = {".java", ".py", ".yaml", ".yml", ".json", ".xml", ".css", ".sh"}
+    skip_dirs = {".git", "target", "__pycache__", ".mvn"}
+    for path in sorted(REPO_ROOT.rglob("*")):
+        if not path.is_file() or any(part in skip_dirs for part in path.parts):
+            continue
+        if path.suffix not in scan_exts:
+            continue
+        rel = path.relative_to(REPO_ROOT)
+        raw = path.read_bytes()
+        if b"\r\n" in raw:
+            errors.append(f"{rel}: uses CRLF line endings (expected LF)")
+        if raw and not raw.endswith(b"\n"):
+            errors.append(f"{rel}: missing trailing newline at EOF")
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"{rel}: invalid UTF-8: {exc}")
+            continue
+        for idx, line in enumerate(text.splitlines(), 1):
+            if line.endswith((" ", "\t")):
+                errors.append(f"{rel}:{idx}: trailing whitespace")
+                break
     return errors
 
 
@@ -227,10 +269,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--java-imports", action="store_true", help="Check unused Java imports")
     parser.add_argument("--java-hygiene", action="store_true", help="Check Java DAG and hygiene rules")
     parser.add_argument("--python", action="store_true", help="Check Python 3.13+ syntax and typing")
+    parser.add_argument("--format", action="store_true", help="Check .editorconfig formatting rules")
     parser.add_argument("--schemas", action="store_true", help="Validate YAML schemas and i18n key parity")
     args = parser.parse_args(argv)
 
-    run_all = args.all or not any((args.java_imports, args.java_hygiene, args.python, args.schemas))
+    run_all = args.all or not any((args.java_imports, args.java_hygiene, args.python, args.format, args.schemas))
     checks: list[tuple[str, list[str]]] = []
     if run_all or args.java_imports:
         checks.append(("java-imports", check_java_imports()))
@@ -238,6 +281,8 @@ def main(argv: list[str] | None = None) -> int:
         checks.append(("java-hygiene", check_java_hygiene()))
     if run_all or args.python:
         checks.append(("python", check_python()))
+    if run_all or args.format:
+        checks.append(("format", check_formatting()))
     if run_all or args.schemas:
         checks.append(("schemas", check_schemas()))
 

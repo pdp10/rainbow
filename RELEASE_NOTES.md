@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.9] - 2026-12-31
+
+### Added
+- **Java & Python static analysis and formatting in pre-commit and CI**: Added Spotless (`3.12.0`), Checkstyle (`3.6.0`, `config/checkstyle.xml`), and PMD (`3.28.0` / PMD 7.17, `config/pmd-ruleset.xml`) bound to Maven `verify` and wired into `.pre-commit-config.yaml`, `.githooks/pre-commit`, and `.github/workflows/ci.yml`, alongside Ruff (`python/pyproject.toml`) and `.editorconfig` formatting verification in `scripts/verify_repo.py`.
+
+### Fixed
+- Resolved all static analysis findings reported by Checkstyle and PMD across the codebase (unused local variables in `SimulationYamlExporter` and `RainbowCli`, unused private fields in `ComparePoliciesDialog`, try-with-resources in `RainbowScheduler`/`RainbowSmpScheduler`, missing braces and enhanced `for` loops in `PCB`, and 75 missing `@Override` annotations).
+
+---
+
 ## [4.19.8] - 2026-12-30
 
 ### Changed

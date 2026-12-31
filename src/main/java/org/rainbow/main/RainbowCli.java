@@ -371,9 +371,7 @@ public final class RainbowCli {
 
 		int deadlinesMet = 0;
 		int deadlinesTotal = 0;
-		int totalCpuBusy = 0;
 		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
-			totalCpuBusy += ps.getCPUUsage();
 			if (ps.isDeadlineConfigured()) {
 				deadlinesTotal++;
 				if (ps.isDeadlineMet()) {
@@ -381,9 +379,6 @@ public final class RainbowCli {
 				}
 			}
 		}
-		double aggregateCpuUsagePercent = (ticks > 0)
-				? (100.0 * totalCpuBusy) / (ticks * Math.max(1, cfg.getCpuCores()))
-				: 0.0;
 
 		if ("yaml".equals(format) || "yml".equals(format)) {
 			return SimulationYamlExporter.toYamlString(cfg);

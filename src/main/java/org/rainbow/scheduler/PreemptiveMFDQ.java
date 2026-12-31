@@ -22,7 +22,7 @@
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v1.2 (20/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
  * v1.1 (30/01/2006): Class codify.
@@ -41,7 +41,7 @@ import org.rainbow.data.*;
  * <li>queue of level 0 : dynamic_time_slice = time_slice</li>
  * <li>queue of level i-th: dynamic_time_slice(i) = 2 * dynamic_time_slice(i-1)</li>
  * </ul>
- * 
+ *
  * @author Dalle Pezze Piero
  * @version 1.2
  */
@@ -54,7 +54,7 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 
 	/**
 	 * It creates a multilevel feedback with dynamic quantum policy.
-	 * 
+	 *
 	 * @param timeSlice
 	 *            The time slice value.
 	 * @param level
@@ -68,12 +68,13 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 	/**
 	 * It executes the process for a time which is equal to the dynamic quantum,
 	 * instead of the ordinary quantum
-	 * 
+	 *
 	 * @param time
 	 *            the time at most to execute.
-	 * 
+	 *
 	 * @return the state of the process.
 	 */
+	@Override
 	public State execute(int time) {
 		preemption = false;
 		State state;
@@ -108,9 +109,10 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 	/**
 	 * It always extracts the process in the queue with minor index if it
 	 * exists.
-	 * 
+	 *
 	 * @return the process to run.
 	 */
+	@Override
 	public PCB extract() {
 		PCB extract = super.extract();
 		if (extract != null) {
@@ -127,7 +129,7 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 	 * <li>queue of level i-th: dynamic_time_slice(i) = 2 *
 	 * dynamic_time_slice(i-1)</li>
 	 * </ul>
-	 * 
+	 *
 	 * @param pcb
 	 *            The pcb whom to compute the dynamic quantum.
 	 */
@@ -147,7 +149,7 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 
 	/**
 	 * It returns the dynamic time slice of the extracted process.
-	 * 
+	 *
 	 * @return the dynamic time slice of the extracted process.
 	 */
 	protected int getDynamicTimeSlice() {
@@ -157,6 +159,7 @@ public class PreemptiveMFDQ extends PreemptiveMF {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Preemptive Multilevel Feedback Dynamic Quantum";
 	}

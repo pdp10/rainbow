@@ -22,7 +22,7 @@
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v1.2 (31/01/2007): English translation. Java6 compatible.
  * v1.1 (30/01/2006): Class codify.
@@ -32,7 +32,7 @@ package org.rainbow.scheduler;
 
 /**
  * It provides a generic time sharing scheduling algorithm.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze PIero
  * @version 1.2
@@ -41,7 +41,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 
 	/**
 	 * It creates a generic time sharing scheduling policy.
-	 * 
+	 *
 	 * @param timeSlice
 	 *            The time slice of the time sharing policy.
 	 */
@@ -68,7 +68,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 
 	/**
 	 * It returns the value of the time slice.
-	 * 
+	 *
 	 * @return the value of the time slice.
 	 */
 	public int getTimeSlice() {
@@ -77,7 +77,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 
 	/**
 	 * It sets the value of the time slice.
-	 * 
+	 *
 	 * @param timeSlice
 	 *            the value of the time slice.
 	 */
@@ -87,7 +87,7 @@ public abstract class TimeSharing implements SchedulingPolicy {
 
 	/**
 	 * It returns the number of tick executed.
-	 * 
+	 *
 	 * @return The number of tick executed.
 	 */
 	public int getTick() {

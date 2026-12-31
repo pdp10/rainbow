@@ -72,20 +72,18 @@ import org.rainbow.simulation.Statistics;
 public class ComparePoliciesDialog extends Dialog<Configuration> {
 
 	private enum ChartMetric {
-		AVG_WAIT("Average Waiting Time (ticks)", "Ticks", false),
-		AVG_RESPONSE("Average Response Time (ticks)", "Ticks", false),
-		AVG_TURNAROUND("Average Turnaround Time (ticks)", "Ticks", false),
-		THROUGHPUT("Throughput (%)", "Throughput (%)", true),
-		ALL_LATENCY("All 3 Latency Metrics (Wait / Resp / Turn)", "Ticks", false);
+		AVG_WAIT("Average Waiting Time (ticks)", "Ticks"),
+		AVG_RESPONSE("Average Response Time (ticks)", "Ticks"),
+		AVG_TURNAROUND("Average Turnaround Time (ticks)", "Ticks"),
+		THROUGHPUT("Throughput (%)", "Throughput (%)"),
+		ALL_LATENCY("All 3 Latency Metrics (Wait / Resp / Turn)", "Ticks");
 
 		private final String label;
 		private final String axisUnit;
-		private final boolean higherIsBetter;
 
-		ChartMetric(String label, String axisUnit, boolean higherIsBetter) {
+		ChartMetric(String label, String axisUnit) {
 			this.label = label;
 			this.axisUnit = axisUnit;
-			this.higherIsBetter = higherIsBetter;
 		}
 
 		@Override
@@ -111,7 +109,6 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 
 	private final ComboBox<ComparisonMode> modeCombo = new ComboBox<>();
 	private final Configuration baseConfig;
-	private final boolean darkMode;
 	private List<ComparisonResult> currentResults = List.of();
 
 	private final ComboBox<String> variantACombo = new ComboBox<>();
@@ -160,7 +157,6 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 	@SuppressWarnings("unchecked")
 	public ComparePoliciesDialog(Window owner, Configuration baseConfig, boolean darkMode) {
 		this.baseConfig = baseConfig;
-		this.darkMode = darkMode;
 		if (owner != null && owner.getScene() != null) {
 			getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
 		}

@@ -22,9 +22,9 @@
  * Author: Piero Dalle Pezze
  * Date: 29/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
- * v1.3 (13/11/2014): Added iterators.    
+ * v1.3 (13/11/2014): Added iterators.
  * v1.2 (04/02/2007): English translation. Java6 compatible.
  * v1.1 (30/01/2006): Class codify.
  * v1.0 (29/01/2006): Class documentation.
@@ -41,7 +41,7 @@ import org.rainbow.data.*;
  * round robin scheduling. After it is executed (after the quantum is elapsed),
  * it is put in the second queue (C1), and so on. The process that is extracted,
  * is the first of the queue with the lower index, if it exists.
- * 
+ *
  * @author Dalle Pezze Piero
  * @version 1.3
  */
@@ -74,7 +74,7 @@ public class MF extends TimeSharing implements Interactive {
 
 	/**
 	 * It creates a multilevel feedback policy.
-	 * 
+	 *
 	 * @param timeSlice
 	 *            The time slice value.
 	 * @param level
@@ -91,6 +91,7 @@ public class MF extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public void setProcessDispatcherInterface(
 			ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
@@ -99,10 +100,11 @@ public class MF extends TimeSharing implements Interactive {
 	/**
 	 * It inserts the process in tail of the queue i-th if before it was ready
 	 * in the queue (i-1)-th, for i=1..levels
-	 * 
+	 *
 	 * @param ready
 	 *            The process just activated.
 	 */
+	@Override
 	public void insert(PCB ready) {
 		Integer readyId = ready.getSimulatedProcess().getId();
 		if (!processLevelMap.containsKey(readyId)) {
@@ -187,6 +189,7 @@ public class MF extends TimeSharing implements Interactive {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "Multilevel Feedback";
 	}

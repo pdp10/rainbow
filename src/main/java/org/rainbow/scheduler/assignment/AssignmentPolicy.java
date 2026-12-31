@@ -22,7 +22,7 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
@@ -36,7 +36,7 @@ import org.rainbow.data.*;
 
 /**
  * This is the interface of a generic assignment policy.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.1
@@ -45,14 +45,14 @@ public interface AssignmentPolicy  {
 
 	/**
 	 * It returns the blocked queue.
-	 * 
+	 *
 	 * @return the blocked queue.
 	 */
 	public ArrayList<Request> getRequestsQueue();
 
 	/**
 	 * It adds the request of a process in the queue.
-	 * 
+	 *
 	 * @param request
 	 *            the request of the process to add.
 	 */
@@ -60,14 +60,14 @@ public interface AssignmentPolicy  {
 
 	/**
 	 * It extract a request of a process from the queue.
-	 * 
+	 *
 	 * @return the request extracted.
 	 */
 	public Request extract();
 
 	/**
 	 * It returns the number of elements in the structure.
-	 * 
+	 *
 	 * @return the size of the structure.
 	 */
 	public int size();

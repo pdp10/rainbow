@@ -22,7 +22,7 @@
  * Author: Bertolin Stefano, Dalle Pezze Piero
  * Date: 31/01/2006
  * Version: 1.2
- * 
+ *
  * Modifies:
  * v.1.2 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  * v.1.1 (01/02/2006): Class codify.
@@ -35,7 +35,7 @@ import java.util.*;
 
 /**
  * This class represents an user's configuration.
- * 
+ *
  * @author Bertolin Stefano
  * @author Dalle Pezze Piero
  * @version 1.2
@@ -108,7 +108,7 @@ public class Configuration {
 
 	/**
 	 * It creates a configuration.
-	 * 
+	 *
 	 * @param assignmentPolicy
 	 *            The name of the assignment policy of the resources.
 	 * @param schedulingPolicy
@@ -128,7 +128,7 @@ public class Configuration {
 
 	/**
 	 * It creates a configuration.
-	 * 
+	 *
 	 * @param assignmentPolicy
 	 *            The name of the assignment policy of the resources.
 	 * @param schedulingPolicy
@@ -149,7 +149,7 @@ public class Configuration {
 
 	/**
 	 * It returns the assignment policy of the resources.
-	 * 
+	 *
 	 * @return the assignment policy.
 	 */
 	public String getAssignmentPolicy() {
@@ -371,7 +371,7 @@ public class Configuration {
 
 	/**
 	 * It sets the assignment policy of the resources.
-	 * 
+	 *
 	 * @param assignmentPolicy
 	 *            The name of the assignment policy.
 	 */
@@ -381,7 +381,7 @@ public class Configuration {
 
 	/**
 	 * It returns the scheduling policy.
-	 * 
+	 *
 	 * @return The scheduling policy.
 	 */
 	public String getSchedulingPolicy() {
@@ -390,7 +390,7 @@ public class Configuration {
 
 	/**
 	 * It sets the scheduling policy.
-	 * 
+	 *
 	 * @param schedulingPolicy
 	 *            The scheduling policy.
 	 */
@@ -401,7 +401,7 @@ public class Configuration {
 	/**
 	 * It returns the timeslice value. (-1) if the scheduling policy is no a
 	 * time-sharing policy.
-	 * 
+	 *
 	 * @return Timeslice.
 	 */
 	public int getTimeSlice() {
@@ -410,7 +410,7 @@ public class Configuration {
 
 	/**
 	 * Sets the time slice value (only for time-sharing scheduling policies).
-	 * 
+	 *
 	 * @param timeSlice the time slice value.
 	 */
 	public void setTimeSlice(int timeSlice) {
@@ -419,7 +419,7 @@ public class Configuration {
 
 	/**
 	 * It returns a list of processes.
-	 * 
+	 *
 	 * @return A list of processes.
 	 */
 	public ArrayList<SimulatedProcess> getProcesses() {
@@ -428,7 +428,7 @@ public class Configuration {
 
 	/**
 	 * It sets a list of processes.
-	 * 
+	 *
 	 * @param processes
 	 *            A vector of processes.
 	 */
@@ -438,7 +438,7 @@ public class Configuration {
 
 	/**
 	 * It returns a list of resources.
-	 * 
+	 *
 	 * @return A list of resources.
 	 */
 	public ArrayList<Resource> getResources() {
@@ -447,7 +447,7 @@ public class Configuration {
 
 	/**
 	 * It sets a list of resources.
-	 * 
+	 *
 	 * @param resources
 	 *            A vector of resources.
 	 */

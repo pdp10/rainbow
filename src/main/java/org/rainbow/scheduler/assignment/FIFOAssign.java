@@ -22,9 +22,9 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.    
+ *  - v.1.2 (13/11/2014): Added iterators.
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
  */
@@ -36,7 +36,7 @@ import org.rainbow.data.*;
 
 /**
  * This class implements a First In First Out assignment policy.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.2
@@ -57,10 +57,11 @@ public class FIFOAssign implements AssignmentPolicy {
 
 	/**
 	 * It inserts the request of the process in tail of the queue.
-	 * 
+	 *
 	 * @param request
 	 *            the request to add.
 	 */
+	@Override
 	public void insert(Request request) {
 		if (request != null) {
 			requestsQueue.add(request);
@@ -69,9 +70,10 @@ public class FIFOAssign implements AssignmentPolicy {
 
 	/**
 	 * It extracts the request from the head of the queue.
-	 * 
+	 *
 	 * @return the request.
 	 */
+	@Override
 	public Request extract() {
 		if (requestsQueue.size() > 0) {
 			return requestsQueue.removeFirst();
@@ -100,6 +102,7 @@ public class FIFOAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public int size() {
 		return requestsQueue.size();
 	}
@@ -107,6 +110,7 @@ public class FIFOAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public ArrayList<Request> getRequestsQueue() {
 		ArrayList<Request> requests = new ArrayList<>(requestsQueue.size());
 		Iterator<Request> itRequestsQueue = requestsQueue.iterator();
@@ -119,6 +123,7 @@ public class FIFOAssign implements AssignmentPolicy {
 	/**
 	 * {@inheritDoc}
 	 */
+	@Override
 	public String toString() {
 		return "First In First Out";
 	}

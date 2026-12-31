@@ -22,7 +22,7 @@
  * Author: Marin Pier Giorgio, Dalle Pezze Piero
  * Date: 03/02/2006
  * Version: 1.1
- * 
+ *
  * Modifies:
  *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
  *  - v.1.0 (03/02/2006): Codify and documentation.
@@ -34,7 +34,7 @@ import org.rainbow.data.*;
 /**
  * It represents a generic preemptive scheduling policy. In particular it
  * necessary defines a new method minor() to compare two processes.
- * 
+ *
  * @author Marin Pier Giorgio
  * @author Dalle Pezze Piero
  * @version 1.1

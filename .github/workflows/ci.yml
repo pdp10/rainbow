@@ -28,10 +28,11 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Run consolidated pre-commit & schema checks
+      - name: Run consolidated pre-commit, Ruff & schema checks
         run: |
-          python3 -m pip install --quiet pyyaml jsonschema
+          python3 -m pip install --quiet pyyaml jsonschema ruff
           python3 scripts/verify_repo.py --all
+          ruff check --config python/pyproject.toml python scripts
 
   build-and-test:
     name: Build & Test (Java ${{ matrix.java }})
@@ -68,7 +69,7 @@ jobs:
 
       - name: Verify packaged JAR and launcher
         run: |
-          test -f target/rainbow-4.19.8-jar-with-dependencies.jar
+          test -f target/rainbow-4.19.9-jar-with-dependencies.jar
           if command -v xvfb-run >/dev/null 2>&1; then
             set +e
             xvfb-run -a timeout 4s ./rainbow.sh
