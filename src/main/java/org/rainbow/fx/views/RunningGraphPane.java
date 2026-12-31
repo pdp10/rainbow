@@ -66,6 +66,7 @@ public class RunningGraphPane extends BorderPane {
 
 	private final Label statusBanner = new Label();
 	private final ToggleButton coreViewToggle = new ToggleButton();
+	private final ToggleButton heatmapToggle = new ToggleButton("Heatmap");
 	private final Button fitZoomBtn = new Button();
 	private final Slider zoomSlider = new Slider(0.6, 2.5, 1.0);
 	private final Label zoomLabel = new Label("100%");
@@ -103,6 +104,12 @@ public class RunningGraphPane extends BorderPane {
 	private boolean darkMode = false;
 	private boolean updatingScrollBars = false;
 	private boolean syncingSettings = false;
+	private boolean userManuallyOverrodeMode = false;
+	private boolean programmaticModeChange = false;
+	private List<GanttHeatmapBucket> cachedHeatmapBuckets = List.of();
+	private int cachedHeatmapBucketCount = -1;
+	private double lastHeatmapPlotW = 400.0;
+	private int hoveredHeatmapBucket = -1;
 	private UiSettings uiSettings = new UiSettings();
 	private Runnable onSettingsChanged;
 	private IntConsumer onTickClicked;
@@ -139,7 +146,29 @@ public class RunningGraphPane extends BorderPane {
 		I18n.bind(coreViewToggle.textProperty(),
 				() -> coreViewToggle.isSelected() ? Language.getProcessLanes() : Language.getCoreLanes(),
 				coreViewToggle.selectedProperty());
-		coreViewToggle.selectedProperty().addListener((obs, o, n) -> redraw());
+		coreViewToggle.selectedProperty().addListener((obs, o, n) -> {
+			if (!programmaticModeChange) {
+				userManuallyOverrodeMode = true;
+				if (heatmapToggle.isSelected()) {
+					programmaticModeChange = true;
+					heatmapToggle.setSelected(false);
+					programmaticModeChange = false;
+				}
+			}
+			redraw();
+		});
+
+		heatmapToggle.setFocusTraversable(false);
+		heatmapToggle.setTooltip(I18n.tooltip(
+				"Time-bucketed density heatmap (auto-enabled for >100 processes or >10,000 ticks; click to seek, double-click to drill down)"));
+		heatmapToggle.selectedProperty().addListener((obs, o, n) -> {
+			if (!programmaticModeChange) {
+				userManuallyOverrodeMode = true;
+			}
+			hoveredHeatmapBucket = -1;
+			hoverTooltip.hide();
+			redraw();
+		});
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -226,7 +255,7 @@ public class RunningGraphPane extends BorderPane {
 
 		Label zoomTitle = new Label();
 		I18n.bind(zoomTitle.textProperty(), Language::getZoom);
-		HBox header = new HBox(8, statusBanner, spacer, coreViewToggle, zoomTitle, zoomSlider, zoomLabel, fitZoomBtn, optionsMenuBtn);
+		HBox header = new HBox(8, statusBanner, spacer, coreViewToggle, heatmapToggle, zoomTitle, zoomSlider, zoomLabel, fitZoomBtn, optionsMenuBtn);
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.setPadding(new Insets(0, 0, 6, 0));
 		this.headerBar = header;
@@ -273,9 +302,16 @@ public class RunningGraphPane extends BorderPane {
 		hoverTooltip.setAutoHide(false);
 		hoverTooltip.setConsumeAutoHidingEvents(false);
 		canvas.setOnMouseMoved(e -> updateHoverTooltip(e.getX(), e.getY(), e.getScreenX(), e.getScreenY()));
-		canvas.setOnMouseExited(e -> hoverTooltip.hide());
+		canvas.setOnMouseExited(e -> {
+			hoverTooltip.hide();
+			if (hoveredHeatmapBucket >= 0) {
+				hoveredHeatmapBucket = -1;
+				redraw();
+			}
+		});
 		canvas.setOnMousePressed(e -> {
-			if (e.isPrimaryButtonDown() && e.getX() >= leftMargin && e.getY() >= TOP_MARGIN
+			if (getViewMode() != TimelineViewMode.HEATMAP
+					&& e.isPrimaryButtonDown() && e.getX() >= leftMargin && e.getY() >= TOP_MARGIN
 					&& e.getY() <= lastPlotBottom && maxExecutedTicks() > 0) {
 				dragPressX = e.getX();
 				dragAnchorTick = pixelXToTick(e.getX());
@@ -309,6 +345,10 @@ public class RunningGraphPane extends BorderPane {
 		canvas.setOnMouseClicked(e -> {
 			if (suppressNextClick) {
 				suppressNextClick = false;
+				return;
+			}
+			if (getViewMode() == TimelineViewMode.HEATMAP) {
+				handleHeatmapClick(e.getX(), e.getClickCount() >= 2);
 				return;
 			}
 			if (e.getClickCount() >= 2 && hasSelection()) {
@@ -379,6 +419,68 @@ public class RunningGraphPane extends BorderPane {
 	private void copyTimelineToClipboard() {
 		if (FxSnapshot.copyToClipboard(this) && onStatusMessage != null) {
 			onStatusMessage.accept("Copied Execution timeline image to clipboard");
+		}
+	}
+
+	/**
+	 * Returns the currently active timeline visualization mode.
+	 *
+	 * @return active {@link TimelineViewMode}
+	 */
+	public TimelineViewMode getViewMode() {
+		if (heatmapToggle.isSelected()) {
+			return TimelineViewMode.HEATMAP;
+		}
+		return coreViewToggle.isSelected() ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES;
+	}
+
+	/**
+	 * Switches the timeline visualization mode explicitly.
+	 *
+	 * @param mode target {@link TimelineViewMode} (ignored if {@code null})
+	 */
+	public void setViewMode(TimelineViewMode mode) {
+		if (mode == null) {
+			return;
+		}
+		programmaticModeChange = true;
+		try {
+			switch (mode) {
+			case HEATMAP -> heatmapToggle.setSelected(true);
+			case CORE_LANES -> {
+				heatmapToggle.setSelected(false);
+				coreViewToggle.setSelected(true);
+			}
+			case PROCESS_LANES -> {
+				heatmapToggle.setSelected(false);
+				coreViewToggle.setSelected(false);
+			}
+			}
+		} finally {
+			programmaticModeChange = false;
+		}
+		hoveredHeatmapBucket = -1;
+		hoverTooltip.hide();
+		redraw();
+	}
+
+	private void handleHeatmapClick(double mx, boolean drillDown) {
+		int idx = GanttHeatmapModel.bucketIndexFromX(mx, leftMargin, lastHeatmapPlotW, cachedHeatmapBuckets.size());
+		if (idx < 0 || idx >= cachedHeatmapBuckets.size()) {
+			return;
+		}
+		GanttHeatmapBucket bucket = cachedHeatmapBuckets.get(idx);
+		int targetTick = Math.max(0, Math.min(Math.max(0, totalDuration), bucket.startTick()));
+		if (onTickClicked != null) {
+			onTickClicked.accept(targetTick);
+		}
+		if (drillDown) {
+			userManuallyOverrodeMode = true;
+			setViewMode(configuredCores > 1 ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES);
+			double targetScrollX = Math.max(0.0, targetTick * tickWidth - 40.0);
+			if (hScroll.isVisible()) {
+				hScroll.setValue(Math.max(hScroll.getMin(), Math.min(hScroll.getMax(), targetScrollX)));
+			}
 		}
 	}
 
@@ -590,6 +692,15 @@ public class RunningGraphPane extends BorderPane {
 		currentTick = 0;
 		selectionStartTick = -1;
 		selectionEndTick = -1;
+		userManuallyOverrodeMode = false;
+		cachedHeatmapBuckets = List.of();
+		cachedHeatmapBucketCount = -1;
+		hoveredHeatmapBucket = -1;
+		if (heatmapToggle.isSelected()) {
+			programmaticModeChange = true;
+			heatmapToggle.setSelected(false);
+			programmaticModeChange = false;
+		}
 		updatingScrollBars = true;
 		hScroll.setValue(0);
 		vScroll.setValue(0);
@@ -671,6 +782,19 @@ public class RunningGraphPane extends BorderPane {
 		this.stateTimeline = (states == null)
 				? new ArrayList<State>()
 				: new ArrayList<State>(states);
+		cachedHeatmapBuckets = List.of();
+		cachedHeatmapBucketCount = -1;
+		hoveredHeatmapBucket = -1;
+		if (!userManuallyOverrodeMode && !this.stateTimeline.isEmpty()
+				&& GanttHeatmapModel.shouldAutoEnableHeatmap(
+						processNames.size(), Math.max(totalDuration, this.stateTimeline.size()))) {
+			programmaticModeChange = true;
+			try {
+				heatmapToggle.setSelected(true);
+			} finally {
+				programmaticModeChange = false;
+			}
+		}
 		redraw();
 	}
 
@@ -744,6 +868,33 @@ public class RunningGraphPane extends BorderPane {
 			probe.setFont(emptyFont);
 			double tw = probe.getLayoutBounds().getWidth();
 			gc.fillText(msg, Math.max(16, (canvasW - tw) / 2.0), Math.max(24, canvasH / 2.0));
+			return;
+		}
+
+		if (getViewMode() == TimelineViewMode.HEATMAP) {
+			leftMargin = 96.0;
+			double hmPlotW = Math.max(40.0, canvasW - leftMargin - 14.0);
+			lastHeatmapPlotW = hmPlotW;
+			lastContentTop = GanttHeatmapRenderer.LEGEND_HEIGHT + 6.0;
+			lastPlotBottom = Math.max(lastContentTop + 40.0, canvasH - GanttHeatmapRenderer.AXIS_HEIGHT);
+			updateScrollBarRanges(hmPlotW, 0, plotH, 0);
+			int targetBuckets = Math.max(24, Math.min(240, (int) Math.floor(hmPlotW / 3.0)));
+			if (cachedHeatmapBucketCount != targetBuckets || cachedHeatmapBuckets.isEmpty()) {
+				cachedHeatmapBuckets = GanttHeatmapModel.buildBuckets(
+						stateTimeline, Math.max(1, configuredCores), targetBuckets);
+				cachedHeatmapBucketCount = targetBuckets;
+			}
+			GanttHeatmapRenderer.render(
+					gc,
+					cachedHeatmapBuckets,
+					Math.max(1, configuredCores),
+					Math.max(totalDuration, stateTimeline.size()),
+					currentTick,
+					hoveredHeatmapBucket,
+					leftMargin,
+					canvasW,
+					canvasH,
+					darkMode);
 			return;
 		}
 
@@ -1050,6 +1201,33 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private void updateHoverTooltip(double mx, double my, double screenX, double screenY) {
+		if (getViewMode() == TimelineViewMode.HEATMAP) {
+			if (my < lastContentTop || my > lastPlotBottom || cachedHeatmapBuckets.isEmpty()) {
+				if (hoveredHeatmapBucket >= 0) {
+					hoveredHeatmapBucket = -1;
+					redraw();
+				}
+				hoverTooltip.hide();
+				return;
+			}
+			int idx = GanttHeatmapModel.bucketIndexFromX(
+					mx, leftMargin, lastHeatmapPlotW, cachedHeatmapBuckets.size());
+			if (idx != hoveredHeatmapBucket) {
+				hoveredHeatmapBucket = idx;
+				redraw();
+			}
+			if (idx < 0 || idx >= cachedHeatmapBuckets.size()) {
+				hoverTooltip.hide();
+				return;
+			}
+			showOrMoveHoverTooltip(
+					GanttHeatmapModel.formatBucketTooltip(
+							cachedHeatmapBuckets.get(idx),
+							cachedHeatmapBuckets.size(),
+							Math.max(totalDuration, stateTimeline.size())),
+					screenX, screenY);
+			return;
+		}
 		double scrollX = hScroll.isVisible() ? hScroll.getValue() : 0;
 		double scrollY = vScroll.isVisible() ? vScroll.getValue() : 0;
 		if (my < lastContentTop || my > lastPlotBottom) {

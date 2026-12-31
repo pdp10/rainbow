@@ -5,13 +5,13 @@ labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thank you for reporting an issue with Rainbow 4.19.21!
+      value: Thank you for reporting an issue with Rainbow 4.19.22!
   - type: input
     id: environment
     attributes:
       label: Environment
       description: OS, JDK version, and Rainbow version / tag
-      placeholder: e.g. Ubuntu 24.04, OpenJDK 25, Rainbow 4.19.21
+      placeholder: e.g. Ubuntu 24.04, OpenJDK 25, Rainbow 4.19.22
     validations:
       required: true
   - type: textarea

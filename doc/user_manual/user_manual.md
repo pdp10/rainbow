@@ -1,4 +1,4 @@
-# Rainbow 4.19.21 — User Manual
+# Rainbow 4.19.22 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| Document Version | 4.19.21 |
-| Software Release | Rainbow 4.19.21 (JavaFX 27 Edition) |
+| Document Version | 4.19.22 |
+| Software Release | Rainbow 4.19.22 (JavaFX 27 Edition) |
 | Release Date | December 30, 2026 |
 | Primary Author | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | Repository | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-Rainbow 4.19.21 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+Rainbow 4.19.22 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on Linux, macOS, and Windows.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar
 ```
 
 ---
@@ -123,6 +123,7 @@ The slim left icon rail toggles every view with active highlights and provides q
 ## 5. Running, Navigating & Comparing Simulations
 
 - **Playback & stepping:** Use the toolbar (`Start`, `Back`, `Play/Pause`, `Forward`, `End`), adjustable Step size, Interval (s) auto-play speed (`0.1s`–`5.0s`), the bottom timeline scrubber, or click any tick on the Execution timeline.
+- **Execution Timeline Modes (Process Lanes, Core Lanes & Heatmap):** Switch freely between **Process Lanes**, **Core Lanes**, and **Heatmap** from the Execution Timeline header. For large simulations (`> 100` processes or `> 10,000` ticks), Rainbow automatically opens in **Heatmap** mode—aggregating the entire trace into viewport-fitted density strips for per-core CPU utilization, Ready Queue pressure, Lock Blocked contention, and Priority Boost / Deadline Miss / Deadlock alerts. Hover any bucket for detailed window statistics, single-click to seek the playhead, or double-click to drill directly into Core/Process lanes at that exact tick.
 - **Conditional event stepping:** Select an event filter (Any Event, Priority Boost, ICPP Violation, Deadline Miss, Deadlock) and click Next Event to jump straight to the next interesting transition.
 - **Live status bar:** Displays `"Simulation at the initial state"` at tick 0, the live Event Log entry (`[State] Running — Decision Reason`) during execution, and `"Simulation completed"` (or deadlock alert) at termination.
 - **Compare Policies (`Ctrl+E`):** Benchmarks all compatible CPU policies, assignment policies, lock protocols, or SMP core counts across 3 full-height tabs: Benchmark Table (sortable KPIs + double-click Apply), Benchmark Chart (scrollable horizontal bar chart with Metric selector, Suite filter, Sort Best-First, persistent tooltips, and 2× HiDPI PNG export), and Visual Gantt Diff (Policy A vs. Policy B) with a color-coded KPI Delta Table.
@@ -174,26 +175,26 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output (lossless, replayable; auto-compresses > 5,000 ticks)
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml > report.yaml
 
 # Export pandas-ready run-length timeline CSV or per-process KPI metrics CSV
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar \
     --headless examples/linux-smp_2core_rwsem.yaml --format timeline-csv > timeline.csv
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar \
     --headless examples/realtime-nasa_mars_pathfinder_rms_pi.yaml --format processes-csv > processes.csv
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.21-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.22-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -285,7 +286,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.21`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.22`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

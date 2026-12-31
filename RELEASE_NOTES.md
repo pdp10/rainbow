@@ -4,6 +4,17 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.22] - 2026-12-31
+
+### Added
+
+- **Execution Timeline Heatmap Mode & Click-to-Drill-Down (`RunningGraphPane`)**:
+  - Added JavaFX-free density binning and Canvas rendering components (`TimelineViewMode`, `GanttHeatmapBucket`, `GanttHeatmapModel`, and `GanttHeatmapRenderer`) that aggregate even 1,000,000-tick traces into viewport-fitted time buckets in a single run-length-skipping pass.
+  - Visualizes per-core CPU utilization intensity rows, normalized **Ready Queue** depth pressure, **Lock Blocked** contention, and an **Alerts** strip highlighting priority boosts, explicit deadline misses, and deadlocks, complete with color-scale legend, active playhead cursor, and live hover bucket tooltips.
+  - Added a **Heatmap** toggle button in `RunningGraphPane` that automatically activates when a loaded simulation exceeds `100` processes or `10,000` ticks (while remaining 1-click switchable back to `Core Lanes` or `Process Lanes`), with single-click to seek the playhead and double-click to drill directly into Core/Process lanes scrolled to that bucket's tick.
+
+---
+
 ## [4.19.21] - 2026-12-31
 
 ### Added

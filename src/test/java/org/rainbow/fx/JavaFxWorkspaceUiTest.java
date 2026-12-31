@@ -52,6 +52,7 @@ import org.rainbow.fx.views.ResourcesGraphPane;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.fx.views.SimulationTables;
 import org.rainbow.fx.views.StatisticsPane;
+import org.rainbow.fx.views.TimelineViewMode;
 import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.language.Language;
 import org.rainbow.simulation.DiagnosticsAnalyzer;
@@ -380,13 +381,21 @@ class JavaFxWorkspaceUiTest {
 			statsPane.updateStatistics(batchSim.computeStatistics());
 			statsPane.updatePriorityHistory(batchSim.getEffectiveConfiguration().getProcesses(), expanded);
 
-			// 2. 500 processes x 200 resources render cleanly in Gantt and capped RAG Cards/Graph
+			// 2. 500 processes x 200 resources auto-enables Heatmap mode and renders cleanly in both themes
 			Simulation rwSim = new Simulation(rwCfg, null);
 			rwSim.end();
 			RunningGraphPane gantt = new RunningGraphPane();
 			gantt.initialize(rwSim.getEffectiveConfiguration().getProcesses());
 			gantt.setTotalDuration(rwSim.getDuration());
 			gantt.updateStateTimeline(rwSim.getFullStateTrace());
+			assertEquals(TimelineViewMode.HEATMAP, gantt.getViewMode(),
+					"500-process trace should auto-enable Heatmap mode");
+			gantt.setDarkMode(true);
+			gantt.setDarkMode(false);
+			gantt.setViewMode(TimelineViewMode.CORE_LANES);
+			assertEquals(TimelineViewMode.CORE_LANES, gantt.getViewMode());
+			gantt.setViewMode(TimelineViewMode.PROCESS_LANES);
+			assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
 
 			ResourcesGraphPane rag = new ResourcesGraphPane();
 			rag.initialize(rwSim.getEffectiveConfiguration().getResources(),
