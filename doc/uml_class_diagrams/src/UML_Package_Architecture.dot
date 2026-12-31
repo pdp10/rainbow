@@ -37,8 +37,8 @@ digraph PackageArchitecture {
     label="Simulation & Scheduling Core (UI-Independent)";
     style=rounded; color="#D97706"; bgcolor="#FFFBEB";
     sim [label="org.rainbow.simulation\n(Simulation, Evolution, Statistics, DiagnosticsAnalyzer,\nPolicyComparator, WorkloadGenerator)", fillcolor="#FEF3C7", color="#B45309"];
-    sched [label="org.rainbow.scheduler\n(Schedulers, SmpProtocolController, SmpStateHistory,\nSchedulerInvariants, PolicyFactory, 45 Policies + Python)", fillcolor="#FEF3C7", color="#B45309"];
-    assign [label="org.rainbow.scheduler.assignment\n(AssignmentPolicy, AssignmentPolicyType, 15 Policies)", fillcolor="#FEF3C7", color="#B45309"];
+    sched [label="org.rainbow.scheduler\n(Schedulers, SmpProtocolController, SmpStateHistory,\nSchedulerInvariants, PolicyFactory, 48 Policies + Python)", fillcolor="#FEF3C7", color="#B45309"];
+    assign [label="org.rainbow.scheduler.assignment\n(AssignmentPolicy, AssignmentPolicyType, 17 Policies)", fillcolor="#FEF3C7", color="#B45309"];
     data [label="org.rainbow.data\n(Configuration, State, ResourceAttribution,\nSimulatedProcess, PCB, Resource)", fillcolor="#FEF3C7", color="#B45309"];
   }
 

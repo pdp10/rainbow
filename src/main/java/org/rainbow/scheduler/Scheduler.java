@@ -187,12 +187,15 @@ public abstract class Scheduler {
 				availableResources.size());
 		Resource resource = null;
 		// Adds resources
+		long seed = configuration.getRandomSeed();
+		int resourceIndex = 0;
 		Iterator<Resource> itAvailableResources = availableResources.iterator();
 		while (itAvailableResources.hasNext()) {
 			resource = itAvailableResources.next();
 			currentAttribution.put(resource, new LinkedList<PCB>());
 			if (!(resource instanceof PreemptiveResource)) {
-				assignment.put(resource, assignmentType.create());
+				assignment.put(resource, assignmentType.create(seed + resourceIndex));
+				resourceIndex++;
 			}
 		}
 

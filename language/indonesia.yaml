@@ -175,6 +175,7 @@ words:
   slowdown: "Perlambatan"
   preemptions: "Preempsi"
   aiExamples: "AI & Klaster GPU"
+  stochasticExamples: "Stokastik / Acak"
   diagnosticsExamples: "Diagnostik & Kasus Batas"
   perfExamples: "Performa & Uji Beban"
   fourQuadrantLayout: "Tata Letak 4 Kuadran"

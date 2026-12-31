@@ -175,6 +175,7 @@ words:
   slowdown: "मंदी (स्लोडाउन)"
   preemptions: "प्रीएम्प्शन"
   aiExamples: "AI और GPU क्लस्टर"
+  stochasticExamples: "स्टोकेस्टिक / यादृच्छिक"
   diagnosticsExamples: "निदान और विशेष स्थितियाँ"
   perfExamples: "प्रदर्शन और तनाव परीक्षण"
   fourQuadrantLayout: "4-चतुर्थांश लेआउट"

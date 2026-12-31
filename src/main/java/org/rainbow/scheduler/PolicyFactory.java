@@ -56,7 +56,8 @@ public final class PolicyFactory {
 					configuration.getPythonPolicySource());
 		}
 		return type.create(configuration.getTimeSlice(),
-				effective.minPriority(), effective.maxPriority(), effective.maxLevelInMFpolicies());
+				effective.minPriority(), effective.maxPriority(),
+				effective.maxLevelInMFpolicies(), configuration.getRandomSeed());
 	}
 
 	/**
@@ -69,7 +70,8 @@ public final class PolicyFactory {
 		if (configuration == null || configuration.getAssignmentPolicy() == null) {
 			return AssignmentPolicyType.FIFO.create();
 		}
-		return AssignmentPolicyType.fromName(configuration.getAssignmentPolicy()).create();
+		return AssignmentPolicyType.fromName(configuration.getAssignmentPolicy())
+				.create(configuration.getRandomSeed());
 	}
 
 	/**

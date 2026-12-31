@@ -50,13 +50,23 @@ public class RandomAssign implements AssignmentPolicy {
 	/**
 	 * The random generator.
 	 */
-	protected Random random = new Random();
+	protected Random random;
 
 	/**
-	 * It creates the random queue.
+	 * It creates the random queue with the default deterministic seed.
 	 */
 	public RandomAssign() {
-		requestQueue = new LinkedList<>();
+		this(Configuration.DEFAULT_RANDOM_SEED);
+	}
+
+	/**
+	 * Creates the random queue with an explicit PRNG seed.
+	 *
+	 * @param seed deterministic PRNG seed
+	 */
+	public RandomAssign(long seed) {
+		this.requestQueue = new LinkedList<>();
+		this.random = new Random(seed);
 	}
 
 	/**
@@ -83,6 +93,23 @@ public class RandomAssign implements AssignmentPolicy {
 			return requestQueue.remove(random.nextInt(size()));
 		}
 		return null;
+	}
+
+	@Override
+	public void refreshPriority(Integer processId, int newPriority) {
+		if (processId == null) {
+			return;
+		}
+		for (Request req : requestQueue) {
+			if (Objects.equals(req.getId(), processId)) {
+				req.setPriority(newPriority);
+			}
+		}
+	}
+
+	@Override
+	public boolean removeRequest(Request request) {
+		return request != null && requestQueue.remove(request);
 	}
 
 	/**

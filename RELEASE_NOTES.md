@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.14] - 2026-12-31
+
+### Added
+
+- **Stochastic / Randomized scheduling & resource assignment suite**:
+  - Added three seeded stochastic CPU scheduling policies: `Power of Two Choices (P2C)` (Mitzenmacher 2-sample shortest-remaining dispatch), `Softmax Probabilistic Priority (Boltzmann)` (probabilistic priority sampling preventing starvation), and `Epsilon-Greedy Adaptive (Stochastic)` (85% shortest-remaining exploitation / 15% uniform exploration), bringing built-in selectable CPU policies to 48 (+ Custom Python).
+  - Added two seeded stochastic resource assignment policies: `Lottery Ticket (Proportional-Share)` and `Power of Two Choices (P2C)` (plus deterministic seed wiring for `Random` and `Lottery Scheduling`), bringing resource assignment policies to 17.
+  - Added optional deterministic `randomSeed` across `Configuration`, YAML v2.0 (`schemas/rainbow-configuration.schema.json`), `RainbowCli` (`--seed <N>` / JSONL `"randomSeed"`), and the Python SDK (`ScenarioBuilder`, `RainbowClient`, `run_scenario`, `compare_policies`) for reproducible runs and Monte Carlo seed sweeps.
+  - Added a dedicated `Stochastic / Randomized` submenu under File → Open Example (`stochastic-*.yaml`) localized across all 27 language bundles (`stochasticExamples`), 4 curated stochastic example scenarios (86 total), `StochasticPoliciesTest`, Python SDK seed-reproducibility tests, and refreshed UML diagrams and manuals.
+
+---
+
 ## [4.19.13] - 2026-12-31
 
 ### Added

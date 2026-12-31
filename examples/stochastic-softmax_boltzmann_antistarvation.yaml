@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Softmax (Boltzmann) Probabilistic Priority Anti-Starvation"
+  category: "Stochastic / Randomized"
+  description: "Boltzmann probabilistic priority selection (weight proportional to exp(0.25 * priority)) strongly favors critical tasks while preserving non-zero selection probability for background jobs so low-priority work makes steady progress without strict starvation."
+schedulingPolicy: "Softmax Probabilistic Priority (Boltzmann)"
+assignmentPolicy: "First In First Out"
+timeSlice: 2
+concurrencyProtocol: NONE
+randomSeed: 77
+processes:
+  - name: "RealtimeFeed"
+    activationTime: 0
+    executionTime: 8
+    basePriority: 18
+  - name: "InteractiveUI"
+    activationTime: 0
+    executionTime: 8
+    basePriority: 12
+  - name: "Indexer"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 6
+  - name: "BackupDaemon"
+    activationTime: 0
+    executionTime: 6
+    basePriority: 1
+resources: []
+accesses: []

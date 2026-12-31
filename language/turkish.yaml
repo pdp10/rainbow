@@ -175,6 +175,7 @@ words:
   slowdown: "Yavaşlama"
   preemptions: "Kesmeler"
   aiExamples: "Yapay Zeka ve GPU Kümeleri"
+  stochasticExamples: "Stokastik / Rastgele"
   diagnosticsExamples: "Tanılama ve Uç Durumlar"
   perfExamples: "Performans ve Stres Testleri"
   fourQuadrantLayout: "4 Bölmeli Düzen"

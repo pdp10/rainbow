@@ -102,6 +102,7 @@ final class WorkspaceMenuHelper {
 		Menu minixMenu = boundMenu(Language::getMinixExamples);
 		Menu realtimeMenu = boundMenu(Language::getRealtimeExamples);
 		Menu aiMenu = boundMenu(Language::getAiExamples);
+		Menu stochasticMenu = boundMenu(Language::getStochasticExamples);
 		Menu diagnosticsMenu = boundMenu(Language::getDiagnosticsExamples);
 		Menu perfMenu = boundMenu(Language::getPerfExamples);
 		Menu classicMenu = boundMenu(Language::getClassicExamples);
@@ -130,6 +131,8 @@ final class WorkspaceMenuHelper {
 					realtimeMenu.getItems().add(item);
 				} else if (name.startsWith("ai-")) {
 					aiMenu.getItems().add(item);
+				} else if (name.startsWith("stochastic-")) {
+					stochasticMenu.getItems().add(item);
 				} else if (name.startsWith("diagnostics-")) {
 					diagnosticsMenu.getItems().add(item);
 				} else if (name.startsWith("perf-")) {
@@ -146,7 +149,7 @@ final class WorkspaceMenuHelper {
 
 		examplesMenu.getItems().addAll(
 				linuxMenu, windowsMenu, macosMenu, freebsdMenu, minixMenu,
-				realtimeMenu, aiMenu, diagnosticsMenu, perfMenu,
+				realtimeMenu, aiMenu, stochasticMenu, diagnosticsMenu, perfMenu,
 				new SeparatorMenuItem(),
 				classicMenu, resourceMenu, icppMenu);
 		return examplesMenu;

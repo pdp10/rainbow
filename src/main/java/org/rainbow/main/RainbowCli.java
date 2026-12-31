@@ -114,6 +114,7 @@ public final class RainbowCli {
 		Integer timeSliceOverride = null;
 		Integer ctxSwitchOverride = null;
 		Integer migrationOverride = null;
+		Long seedOverride = null;
 		String horizonOverride = null;
 
 		try {
@@ -144,6 +145,7 @@ public final class RainbowCli {
 				case "--timeslice" -> timeSliceOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
 				case "--context-switch-cost" -> ctxSwitchOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
 				case "--migration-cost" -> migrationOverride = Integer.valueOf(Integer.parseInt(requireNext(args, ++i, a)));
+				case "--seed" -> seedOverride = Long.valueOf(Long.parseLong(requireNext(args, ++i, a)));
 				case "--periodic-horizon" -> horizonOverride = requireNext(args, ++i, a);
 				case "--diagnostics" -> includeDiagnostics = true;
 				case "--timeline" -> includeTimeline = true;
@@ -174,7 +176,7 @@ public final class RainbowCli {
 			Configuration cfg = loadConfiguration(svc, inputPath, in);
 			cfg = applyOverrides(cfg, schedOverride, assignOverride, protocolOverride,
 					coresOverride, timeSliceOverride, ctxSwitchOverride, migrationOverride,
-					horizonOverride, pythonPolicyPath, null);
+					seedOverride, horizonOverride, pythonPolicyPath, null);
 
 			if (compareMode != null) {
 				PolicyComparator.ComparisonMode mode = parseComparisonMode(compareMode);
@@ -221,6 +223,7 @@ public final class RainbowCli {
 			Integer timeSliceOverride,
 			Integer ctxSwitchOverride,
 			Integer migrationOverride,
+			Long seedOverride,
 			String horizonOverride,
 			String pythonPolicyPath,
 			String pythonPolicySource) throws IOException {
@@ -246,6 +249,9 @@ public final class RainbowCli {
 				throw new IllegalArgumentException("--migration-cost must be >= 0");
 			}
 			copy.setMigrationCost(migrationOverride.intValue());
+		}
+		if (seedOverride != null) {
+			copy.setRandomSeed(seedOverride.longValue());
 		}
 		if (horizonOverride != null && !horizonOverride.isBlank()) {
 			if ("auto".equalsIgnoreCase(horizonOverride.trim())) {
@@ -324,6 +330,10 @@ public final class RainbowCli {
 					Integer ts = asInt(req.get("timeslice"));
 					Integer ctxCost = asInt(req.get("contextSwitchCost"));
 					Integer migCost = asInt(req.get("migrationCost"));
+					Long seed = asLong(req.get("randomSeed"));
+					if (seed == null) {
+						seed = asLong(req.get("seed"));
+					}
 					Object hObj = req.get("periodicHorizon");
 					String horizonStr = (hObj != null) ? String.valueOf(hObj) : null;
 					boolean timeline = Boolean.TRUE.equals(req.get("timeline"));
@@ -331,7 +341,7 @@ public final class RainbowCli {
 					String compare = asString(req.get("compare"));
 
 					cfg = applyOverrides(cfg, sched, assign, proto, cores, ts,
-							ctxCost, migCost, horizonStr, pyPath, pySource);
+							ctxCost, migCost, seed, horizonStr, pyPath, pySource);
 					if (compare != null && !compare.isBlank()) {
 						PolicyComparator.ComparisonMode mode = parseComparisonMode(compare);
 						List<PolicyComparator.ComparisonResult> rows = PolicyComparator.evaluateVariants(cfg, mode);
@@ -357,6 +367,13 @@ public final class RainbowCli {
 	private static Integer asInt(Object o) {
 		if (o instanceof Number n) {
 			return Integer.valueOf(n.intValue());
+		}
+		return null;
+	}
+
+	private static Long asLong(Object o) {
+		if (o instanceof Number n) {
+			return Long.valueOf(n.longValue());
 		}
 		return null;
 	}
@@ -404,6 +421,7 @@ public final class RainbowCli {
 		sb.append(",\"timeSlice\":").append(cfg.getTimeSlice());
 		sb.append(",\"contextSwitchCost\":").append(cfg.getContextSwitchCost());
 		sb.append(",\"migrationCost\":").append(cfg.getMigrationCost());
+		sb.append(",\"randomSeed\":").append(cfg.getRandomSeed());
 		sb.append(",\"periodicHorizon\":").append(cfg.getPeriodicHorizon());
 		sb.append(",\"ticks\":").append(ticks);
 		sb.append(",\"deadlock\":").append(deadlock);
@@ -688,6 +706,7 @@ public final class RainbowCli {
 		out.println("  --timeslice <N>              Override scheduler quantum in ticks");
 		out.println("  --context-switch-cost <N>    Override context-switch overhead in ticks (>= 0)");
 		out.println("  --migration-cost <N>         Override SMP cross-core migration penalty in ticks (>= 0)");
+		out.println("  --seed <N>                   Override deterministic PRNG seed for stochastic policies");
 		out.println("  --periodic-horizon <N|auto>  Override periodic job release horizon ('auto' computes LCM)");
 		out.println("  --diagnostics                Include automated root-cause diagnostics in JSON output");
 		out.println("  --timeline                   Include tick-by-tick execution timeline in JSON output");

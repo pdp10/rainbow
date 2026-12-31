@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-configuration.schema.json",
-  "title": "Rainbow 4.19.13 Simulation Configuration",
+  "title": "Rainbow 4.19.14 Simulation Configuration",
   "description": "Schema for Rainbow OS scheduling, resource allocation, SMP multi-core, and Linux real-time scenario configurations in YAML format.",
   "type": "object",
   "required": [
@@ -80,7 +80,10 @@
         "MLFQ with Periodic Boost (OSTEP)",
         "HPF with Aging (Starvation-Free)",
         "Real-Time Sporadic Server (POSIX)",
-        "Constant Bandwidth Server (EDF-CBS)"
+        "Constant Bandwidth Server (EDF-CBS)",
+        "Power of Two Choices (P2C)",
+        "Softmax Probabilistic Priority (Boltzmann)",
+        "Epsilon-Greedy Adaptive (Stochastic)"
       ],
       "description": "CPU scheduling algorithm."
     },
@@ -101,7 +104,9 @@
         "AI Dominant Resource Fairness (DRF)",
         "Banker's Algorithm (Deadlock Avoidance)",
         "Aging Priority (Starvation-Free)",
-        "Wait-Die (Deadlock Prevention)"
+        "Wait-Die (Deadlock Prevention)",
+        "Lottery Ticket (Proportional-Share)",
+        "Power of Two Choices (P2C)"
       ],
       "description": "Blocked resource wakeup assignment policy."
     },
@@ -147,6 +152,10 @@
       "minimum": 0,
       "default": 0,
       "description": "Optional SMP cross-core migration overhead in ticks when moving a process to a different core (0 disables)."
+    },
+    "randomSeed": {
+      "type": "integer",
+      "description": "Optional deterministic PRNG seed used by stochastic scheduling and resource assignment policies."
     },
     "processes": {
       "type": "array",

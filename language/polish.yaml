@@ -175,6 +175,7 @@ words:
   slowdown: "Spowolnienie"
   preemptions: "Wywłaszczenia"
   aiExamples: "AI i Klastry GPU"
+  stochasticExamples: "Stochastyczne / Losowe"
   diagnosticsExamples: "Diagnostyka i przypadki brzegowe"
   perfExamples: "Wydajność i testy obciążeniowe"
   fourQuadrantLayout: "Układ 4-Kwadrantowy"

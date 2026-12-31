@@ -175,6 +175,7 @@ words:
   slowdown: "Forsinkelsesfaktor"
   preemptions: "Afbrydelser"
   aiExamples: "AI & GPU-klynger"
+  stochasticExamples: "Stokastiske / Tilfældige"
   diagnosticsExamples: "Diagnostik og grænsetilfælde"
   perfExamples: "Ydeevne og belastningstest"
   fourQuadrantLayout: "4-Kvadrant Layout"

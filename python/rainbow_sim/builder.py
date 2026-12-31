@@ -37,6 +37,7 @@ class ScenarioBuilder:
         periodic_horizon: int = 0,
         context_switch_cost: int = 0,
         migration_cost: int = 0,
+        random_seed: int | None = None,
         title: str = "",
         category: str = "",
         description: str = "",
@@ -49,6 +50,7 @@ class ScenarioBuilder:
         self.periodic_horizon = max(0, int(periodic_horizon))
         self.context_switch_cost = max(0, int(context_switch_cost))
         self.migration_cost = max(0, int(migration_cost))
+        self.random_seed = int(random_seed) if random_seed is not None else None
         self.title = title
         self.category = category
         self.description = description
@@ -153,6 +155,8 @@ class ScenarioBuilder:
             doc["contextSwitchCost"] = self.context_switch_cost
         if self.migration_cost > 0:
             doc["migrationCost"] = self.migration_cost
+        if self.random_seed is not None:
+            doc["randomSeed"] = self.random_seed
         doc["processes"] = list(self._processes)
         doc["resources"] = list(self._resources)
         doc["accesses"] = list(self._accesses)

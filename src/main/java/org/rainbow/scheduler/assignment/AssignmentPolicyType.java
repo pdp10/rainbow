@@ -31,6 +31,11 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new RandomAssign();
 		}
+
+		@Override
+		public AssignmentPolicy create(long randomSeed) {
+			return new RandomAssign(randomSeed);
+		}
 	},
 	/** Highest active priority wake-up order with FIFO tie-breaking. */
 	HIGHEST_PRIORITY_FIRST("Highest Priority First") {
@@ -122,6 +127,30 @@ public enum AssignmentPolicyType {
 		public AssignmentPolicy create() {
 			return new WaitDieAssign();
 		}
+	},
+	/** Probabilistic proportional-share Lottery Ticket lock wakeup policy. */
+	LOTTERY("Lottery Ticket (Proportional-Share)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new LotteryAssign();
+		}
+
+		@Override
+		public AssignmentPolicy create(long randomSeed) {
+			return new LotteryAssign(randomSeed);
+		}
+	},
+	/** Stochastic Power of Two Choices (P2C) lock wakeup policy sampling two waiters at random. */
+	POWER_OF_TWO_CHOICES("Power of Two Choices (P2C)") {
+		@Override
+		public AssignmentPolicy create() {
+			return new PowerOfTwoChoicesAssign();
+		}
+
+		@Override
+		public AssignmentPolicy create(long randomSeed) {
+			return new PowerOfTwoChoicesAssign(randomSeed);
+		}
 	};
 
 	private static final Map<String, AssignmentPolicyType> BY_NAME = new LinkedHashMap<>();
@@ -153,6 +182,17 @@ public enum AssignmentPolicyType {
 	 * @return new policy instance
 	 */
 	public abstract AssignmentPolicy create();
+
+	/**
+	 * Instantiates a fresh {@link AssignmentPolicy} with an explicit deterministic PRNG seed
+	 * for stochastic wakeup policies (deterministic policies ignore {@code randomSeed}).
+	 *
+	 * @param randomSeed deterministic PRNG seed
+	 * @return new policy instance
+	 */
+	public AssignmentPolicy create(long randomSeed) {
+		return create();
+	}
 
 	/**
 	 * Resolves a policy name to its enum constant, defaulting to {@link #FIFO} when unknown.

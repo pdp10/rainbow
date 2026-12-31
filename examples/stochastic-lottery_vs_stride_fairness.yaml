@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Lottery Scheduling vs. Stride Proportional Share"
+  category: "Stochastic / Randomized"
+  description: "Waldspurger & Weihl (1994) probabilistic proportional-share Lottery Scheduling with seeded PRNG reproducibility. Open Compare Policies to contrast stochastic ticket draws against deterministic Stride Scheduling across high-, medium-, and low-priority jobs."
+schedulingPolicy: "Lottery Scheduling (Proportional Share)"
+assignmentPolicy: "Lottery Ticket (Proportional-Share)"
+timeSlice: 2
+concurrencyProtocol: NONE
+randomSeed: 42
+processes:
+  - name: "GoldTenant"
+    activationTime: 0
+    executionTime: 10
+    basePriority: 25
+  - name: "SilverTenant"
+    activationTime: 0
+    executionTime: 10
+    basePriority: 10
+  - name: "BronzeTenant"
+    activationTime: 0
+    executionTime: 10
+    basePriority: 2
+  - name: "BurstJob"
+    activationTime: 3
+    executionTime: 6
+    basePriority: 15
+resources:
+  - name: "SharedDB"
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 30
+accesses:
+  - processName: "GoldTenant"
+    resourceName: "SharedDB"
+    requestTime: 2
+    requestDuration: 3
+  - processName: "SilverTenant"
+    resourceName: "SharedDB"
+    requestTime: 1
+    requestDuration: 2
+  - processName: "BronzeTenant"
+    resourceName: "SharedDB"
+    requestTime: 1
+    requestDuration: 2

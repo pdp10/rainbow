@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Epsilon-Greedy Adaptive Scheduling with Lottery Lock Wakeup"
+  category: "Stochastic / Randomized"
+  description: "Combines stochastic Epsilon-Greedy CPU scheduling (85% shortest-remaining exploitation, 15% uniform exploration) with Lottery Ticket proportional-share wakeup on contended shared locks."
+schedulingPolicy: "Epsilon-Greedy Adaptive (Stochastic)"
+assignmentPolicy: "Lottery Ticket (Proportional-Share)"
+timeSlice: 2
+concurrencyProtocol: PRIORITY_INHERITANCE
+randomSeed: 2026
+processes:
+  - name: "LongTrain"
+    activationTime: 0
+    executionTime: 10
+    basePriority: 4
+  - name: "ShortQuery_A"
+    activationTime: 1
+    executionTime: 3
+    basePriority: 14
+  - name: "ShortQuery_B"
+    activationTime: 2
+    executionTime: 3
+    basePriority: 12
+  - name: "AnalyticsJob"
+    activationTime: 2
+    executionTime: 6
+    basePriority: 8
+resources:
+  - name: "IndexMutex"
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 20
+accesses:
+  - processName: "LongTrain"
+    resourceName: "IndexMutex"
+    requestTime: 0
+    requestDuration: 4
+  - processName: "ShortQuery_A"
+    resourceName: "IndexMutex"
+    requestTime: 0
+    requestDuration: 1
+  - processName: "ShortQuery_B"
+    resourceName: "IndexMutex"
+    requestTime: 0
+    requestDuration: 1
+  - processName: "AnalyticsJob"
+    resourceName: "IndexMutex"
+    requestTime: 1
+    requestDuration: 2

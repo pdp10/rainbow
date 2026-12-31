@@ -175,6 +175,7 @@ words:
   slowdown: "Επιβράδυνση"
   preemptions: "Προεκτοπίσεις"
   aiExamples: "Τεχνητή Νοημοσύνη & GPU"
+  stochasticExamples: "Στοχαστικά / Τυχαιοποιημένα"
   diagnosticsExamples: "Διαγνωστικά & Οριακές Περιπτώσεις"
   perfExamples: "Επιδόσεις & Δοκιμές Φόρτου"
   fourQuadrantLayout: "Διάταξη 4 Τεταρτημορίων"

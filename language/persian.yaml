@@ -175,6 +175,7 @@ words:
   slowdown: "کندشدگی"
   preemptions: "قبضه‌شدن‌ها"
   aiExamples: "هوش مصنوعی و خوشه‌های GPU"
+  stochasticExamples: "تصادفی / احتمالاتی"
   diagnosticsExamples: "عیب‌یابی و موارد مرزی"
   perfExamples: "عملکرد و آزمون فشار"
   fourQuadrantLayout: "چیدمان چهاربخشی"

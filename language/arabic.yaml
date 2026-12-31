@@ -175,6 +175,7 @@ words:
   slowdown: "معدل التباطؤ"
   preemptions: "الاستحواذات"
   aiExamples: "الذكاء الاصطناعي وعناقيد GPU"
+  stochasticExamples: "عشوائية / احتمالية"
   diagnosticsExamples: "التشخيص وحالات الحد"
   perfExamples: "الأداء واختبار الإجهاد"
   fourQuadrantLayout: "تخطيط 4 أرباع"

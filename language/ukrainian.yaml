@@ -175,6 +175,7 @@ words:
   slowdown: "Сповільнення"
   preemptions: "Витіснення"
   aiExamples: "ШІ та GPU-кластери"
+  stochasticExamples: "Стохастичні / Випадкові"
   diagnosticsExamples: "Діагностика та граничні випадки"
   perfExamples: "Продуктивність і стрес-тести"
   fourQuadrantLayout: "Макет 4 Квадранти"

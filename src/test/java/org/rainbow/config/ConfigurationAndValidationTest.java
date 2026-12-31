@@ -64,9 +64,9 @@ class ConfigurationAndValidationTest {
 		assertTrue(RainbowConfig.getMaxQuantum() >= 1);
 		assertTrue(RainbowConfig.getMaxLevelInMFpolicies() >= 1);
 		assertTrue(RainbowConfig.getMaxLengthSimulation() >= 100);
-		assertEquals(45, SchedulingPolicyType.selectableDisplayNames().length);
-		assertTrue(SchedulingPolicyType.icppDisplayNames().length >= 37);
-		assertEquals(15, AssignmentPolicyType.displayNames().length);
+		assertEquals(48, SchedulingPolicyType.selectableDisplayNames().length);
+		assertTrue(SchedulingPolicyType.icppDisplayNames().length >= 40);
+		assertEquals(17, AssignmentPolicyType.displayNames().length);
 	}
 
 	@Test
@@ -320,7 +320,7 @@ class ConfigurationAndValidationTest {
 		java.io.File examplesDir = new java.io.File("examples");
 		java.io.File[] files = examplesDir.listFiles((d, n) -> n.endsWith(".yaml"));
 		assertNotNull(files);
-		assertEquals(82, files.length);
+		assertEquals(86, files.length);
 
 		for (java.io.File f : files) {
 			Configuration loaded = svc.loadYaml(f);
@@ -577,19 +577,19 @@ class ConfigurationAndValidationTest {
 			}
 		}
 
-		// Verify Compare Policies across all 45 CPU policies and all 15 assignment policies
+		// Verify Compare Policies across all 48 CPU policies and all 17 assignment policies
 		Configuration benchBase = svc.loadYaml(
 				new java.io.File(examplesDir, "realtime-satellite_edf_srp_attitude.yaml"));
 		var cpuRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.CPU_POLICIES);
-		assertEquals(45, cpuRows.size());
+		assertEquals(48, cpuRows.size());
 		for (var row : cpuRows) {
 			assertFalse(row.deadlock(), "Unexpected deadlock in CPU comparison for " + row.variant());
 			assertTrue(row.ticks() > 0, "Expected positive ticks for " + row.variant());
 		}
 		var assignRows = org.rainbow.simulation.PolicyComparator.evaluateVariants(
 				benchBase, org.rainbow.simulation.PolicyComparator.ComparisonMode.ASSIGNMENT_POLICIES);
-		assertEquals(15, assignRows.size());
+		assertEquals(17, assignRows.size());
 		for (var row : assignRows) {
 			assertFalse(row.deadlock(), "Unexpected deadlock in assignment comparison for " + row.variant());
 		}

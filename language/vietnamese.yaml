@@ -175,6 +175,7 @@ words:
   slowdown: "Hệ số trễ"
   preemptions: "Chiếm quyền"
   aiExamples: "AI và Cụm GPU"
+  stochasticExamples: "Ngẫu nhiên / Xác suất"
   diagnosticsExamples: "Chẩn đoán và Trường hợp biên"
   perfExamples: "Hiệu năng và Kiểm thử tải"
   fourQuadrantLayout: "Bố cục 4 góc phần tư"

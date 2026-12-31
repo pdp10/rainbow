@@ -422,6 +422,7 @@ public final class Language {
 		words.put("slowdown", "Slowdown");
 		words.put("preemptions", "Preemptions");
 		words.put("aiExamples", "AI & GPU Clusters");
+		words.put("stochasticExamples", "Stochastic / Randomized");
 		words.put("diagnosticsExamples", "Diagnostics & Edge Cases");
 		words.put("perfExamples", "Performance & Stress Testing");
 		words.put("fourQuadrantLayout", "4-Quadrant Layout");
@@ -958,6 +959,9 @@ public final class Language {
 	/** Returns localized AI &amp; GPU Clusters examples submenu label.
 	 * @return localized text */
 	public static String getAiExamples() { return word("aiExamples"); }
+	/** Returns localized Stochastic / Randomized examples submenu label.
+	 * @return localized text */
+	public static String getStochasticExamples() { return word("stochasticExamples"); }
 	/** Returns localized Diagnostics &amp; Edge Cases examples submenu label.
 	 * @return localized text */
 	public static String getDiagnosticsExamples() { return word("diagnosticsExamples"); }

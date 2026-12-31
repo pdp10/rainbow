@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=../schemas/rainbow-configuration.schema.json
+version: "2.0"
+metadata:
+  title: "Power of Two Random Choices (P2C) on 2-Core SMP"
+  category: "Stochastic / Randomized"
+  description: "Mitzenmacher (1996) Power of Two Random Choices sampling two ready jobs in O(1) time and dispatching the shorter-remaining candidate across 2 SMP cores. Achieves near-SRTF tail latency without scanning the full ready queue."
+schedulingPolicy: "Power of Two Choices (P2C)"
+assignmentPolicy: "Power of Two Choices (P2C)"
+timeSlice: 2
+concurrencyProtocol: NONE
+cpuCores: 2
+randomSeed: 101
+processes:
+  - name: "HeavyBatch_A"
+    activationTime: 0
+    executionTime: 12
+    basePriority: 5
+  - name: "HeavyBatch_B"
+    activationTime: 0
+    executionTime: 10
+    basePriority: 5
+  - name: "FastApi_1"
+    activationTime: 1
+    executionTime: 2
+    basePriority: 10
+  - name: "FastApi_2"
+    activationTime: 2
+    executionTime: 3
+    basePriority: 10
+  - name: "FastApi_3"
+    activationTime: 3
+    executionTime: 2
+    basePriority: 12
+  - name: "MediumETL"
+    activationTime: 1
+    executionTime: 6
+    basePriority: 7
+resources:
+  - name: "CachePool"
+    preemptive: false
+    multiplicity: 1
+    ceilingPriority: 15
+accesses:
+  - processName: "HeavyBatch_A"
+    resourceName: "CachePool"
+    requestTime: 2
+    requestDuration: 3
+  - processName: "FastApi_2"
+    resourceName: "CachePool"
+    requestTime: 0
+    requestDuration: 1
+  - processName: "MediumETL"
+    resourceName: "CachePool"
+    requestTime: 1
+    requestDuration: 2

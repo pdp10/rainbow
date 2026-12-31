@@ -52,7 +52,7 @@ public class ConfigurationFileService {
 	private static final Set<String> ROOT_KEYS = Set.of(
 			"version", "metadata", "schedulingPolicy", "assignmentPolicy", "timeSlice",
 			"concurrencyProtocol", "cpuCores", "periodicHorizon",
-			"contextSwitchCost", "migrationCost",
+			"contextSwitchCost", "migrationCost", "randomSeed",
 			"processes", "resources", "accesses");
 
 	private static final Set<String> METADATA_KEYS = Set.of("title", "category", "description");
@@ -193,6 +193,16 @@ public class ConfigurationFileService {
 				}
 			}
 
+			long randomSeed = Configuration.DEFAULT_RANDOM_SEED;
+			if (root.containsKey("randomSeed") && root.get("randomSeed") != null) {
+				Object rawSeed = root.get("randomSeed");
+				if (rawSeed instanceof Integer || rawSeed instanceof Long) {
+					randomSeed = ((Number) rawSeed).longValue();
+				} else {
+					throw new IOException("randomSeed must be an integer: " + rawSeed);
+				}
+			}
+
 			String metaTitle = "";
 			String metaCategory = "";
 			String metaDescription = "";
@@ -219,6 +229,7 @@ public class ConfigurationFileService {
 			conf.setPeriodicHorizon(periodicHorizon);
 			conf.setContextSwitchCost(contextSwitchCost);
 			conf.setMigrationCost(migrationCost);
+			conf.setRandomSeed(randomSeed);
 			conf.setTitle(metaTitle);
 			conf.setCategory(metaCategory);
 			conf.setDescription(metaDescription);
@@ -452,6 +463,9 @@ public class ConfigurationFileService {
 		if (configuration.getMigrationCost() > 0) {
 			root.put("migrationCost", configuration.getMigrationCost());
 		}
+		if (configuration.getRandomSeed() != Configuration.DEFAULT_RANDOM_SEED) {
+			root.put("randomSeed", configuration.getRandomSeed());
+		}
 
 		List<Map<String, Object>> processList = new ArrayList<Map<String, Object>>();
 		for (SimulatedProcess p : configuration.getProcesses()) {
@@ -526,7 +540,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.19.13 Configuration\n");
+			output.write("# Rainbow 4.19.14 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}

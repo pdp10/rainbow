@@ -1,4 +1,4 @@
-# Rainbow 4.19.13 — Developer Manual & Architecture Guide
+# Rainbow 4.19.14 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.13.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.14.
 
 ---
 
@@ -56,8 +56,8 @@ org.rainbow.main  (Entry point & Headless CLI)
    │       ├──► org.rainbow.fx.dialogs  (Help Center, Config Editor, Compare, Python Policy, About)
    │       └──► org.rainbow.fx.util     (I18n Reactive Binding, SVG FxIcons, ProcessColorPalette)
    └──► org.rainbow.simulation          (Evolution, Simulation, Statistics, Diagnostics, PolicyComparator)
-           ├──► org.rainbow.scheduler   (Discrete-Event Engines, PolicyFactory, 45 CPU Policies + Python)
-           │       └──► org.rainbow.scheduler.assignment  (15 Resource Assignment Policies)
+           ├──► org.rainbow.scheduler   (Discrete-Event Engines, PolicyFactory, 48 CPU Policies + Python)
+           │       └──► org.rainbow.scheduler.assignment  (17 Resource Assignment Policies)
            ├──► org.rainbow.io          (YAML v2.0 Config & Full Simulation Output Exporter)
            ├──► org.rainbow.config      (RainbowConfig, SystemBounds, UiSettings, InputControl)
            ├──► org.rainbow.language    (27-Locale YAML Bundle Loader)
@@ -69,8 +69,8 @@ org.rainbow.main  (Entry point & Headless CLI)
 | `org.rainbow.main` | Entry point (`Rainbow`) dispatching GUI launch to `RainbowFXApp` or headless/batch JSON/YAML execution to `RainbowCli`. |
 | `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` system settings, `UiSettings` cross-platform JSON preferences (`~/.local/rainbow/settings.json`), and `InputControl` validation. |
 | `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
-| `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 45 CPU/accelerator scheduling policies (including `PythonScriptScheduling`). |
-| `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 15 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, and `WaitDieAssign`). |
+| `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 48 CPU/accelerator scheduling policies (including stochastic policies and `PythonScriptScheduling`). |
+| `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 17 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, `WaitDieAssign`, `LotteryAssign`, and `PowerOfTwoChoicesAssign`). |
 | `org.rainbow.simulation` | UI-independent timeline navigation (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), automated diagnostics (`SimulationDiagnostics`), and side-by-side policy benchmarking (`PolicyComparator`). |
 | `org.rainbow.io` | Schema-validated YAML v2.0 scenario load/save (`ConfigurationFileService`) and full simulation output exporter (`SimulationYamlExporter`). |
 | `org.rainbow.language` | Multi-language YAML bundle loader (`Language`) covering 27 locales with classpath fallback. |
@@ -88,7 +88,7 @@ Rainbow's maintainability across 150+ source files relies on well-defined classi
 
 ### 5.1 Strategy Pattern, Open/Closed Principle & Dependency Inversion (`SchedulingPolicy` & `AssignmentPolicy`)
 
-- **Where:** `org.rainbow.scheduler.SchedulingPolicy` (45 implementations + custom Python) and `org.rainbow.scheduler.assignment.AssignmentPolicy` (15 implementations).
+- **Where:** `org.rainbow.scheduler.SchedulingPolicy` (48 implementations + custom Python) and `org.rainbow.scheduler.assignment.AssignmentPolicy` (17 implementations).
 - **Why:** CPU scheduling algorithms (FIFO, EEVDF, Windows NT, macOS Clutch, RMS, Tiresias LAS, LLM Continuous Batching, Custom Python) and resource-wakeup algorithms (FIFO, HPF, SRW Lock, DRF, EDF, Banker's, Wait-Die) vary independently of the discrete-event clock and resource-lock mechanics.
 - **How:** All scheduler kernels (`Scheduler`, `RainbowScheduler`, `RainbowSmpScheduler`, `RainbowSRPScheduler`, and the lock-protocol subclasses) depend exclusively on the `SchedulingPolicy` and `AssignmentPolicy` interfaces—never on concrete policy classes (`instanceof` checks against concrete policies are forbidden in kernel classes and automatically rejected by `scripts/verify_repo.py`). Specialized capabilities are delegated purely through polymorphic default hooks on the interfaces (`peekReady`, `preemptionLevel`, `onCoreTick`, `sliceFor`, `isHigherUrgency`, `onWakeup`, `getStatusNote` on `SchedulingPolicy`; `canAcquireShared`, `extractOnRelease`, `refreshPriority`, `requiresSafetyCheck`, `usesWaitDieRollback`, `removeRequest` on `AssignmentPolicy`), while policies call back into the kernel strictly through `ProcessDispatcherInterface`.
 - **Compile-time safety vs. zero-recompilation extensibility:** Built-in Java policies are registered through closed, compile-time-safe enums (`SchedulingPolicyType`, `AssignmentPolicyType`) rather than reflection-based JAR classloaders, preserving static type checking, strict YAML schema validation, and safe kernel refactoring. When runtime experimentation without recompiling Rainbow is needed, `PythonScriptScheduling` provides process-isolated custom CPU scheduling policies loaded directly at runtime in the GUI or CLI.
@@ -193,7 +193,7 @@ All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagram
 
 ### Adding a New Scenario Example
 
-1. Add a YAML v2.0 file under `examples/` conforming to `schemas/rainbow-configuration.schema.json` (prefix with `linux-`, `windows-`, `macos-`, `freebsd-`, `minix-`, `realtime-`, `ai-`, `diagnostics-`, `perf-`, `scheduler_icpp-`, or `scheduler_assign_` for automatic menu categorization).
+1. Add a YAML v2.0 file under `examples/` conforming to `schemas/rainbow-configuration.schema.json` (prefix with `linux-`, `windows-`, `macos-`, `freebsd-`, `minix-`, `realtime-`, `ai-`, `stochastic-`, `diagnostics-`, `perf-`, `scheduler_icpp-`, or `scheduler_assign_` for automatic menu categorization).
 2. Update the exact example count assertion in `ConfigurationAndValidationTest` and verify `./mvnw -B clean verify` passes.
 
 ---

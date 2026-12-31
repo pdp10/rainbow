@@ -270,6 +270,11 @@ public enum SchedulingPolicyType {
 		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
 			return new LotteryScheduling(timeSlice);
 		}
+
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels, long randomSeed) {
+			return new LotteryScheduling(timeSlice, randomSeed);
+		}
 	},
 	/** Multi-tenant cloud and I/O Weighted Fair Queuing / Deficit Round Robin (WFQ / DRR). */
 	WEIGHTED_FAIR_QUEUING("Weighted Fair Queuing (WFQ / DRR)", true, true, true) {
@@ -332,6 +337,42 @@ public enum SchedulingPolicyType {
 		@Override
 		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
 			return new ConstantBandwidthServerScheduling(timeSlice);
+		}
+	},
+	/** Mitzenmacher Power of Two Random Choices (P2C) stochastic O(1) shortest-remaining dispatch. */
+	STOCHASTIC_P2C("Power of Two Choices (P2C)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new PowerOfTwoChoicesScheduling(timeSlice);
+		}
+
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels, long randomSeed) {
+			return new PowerOfTwoChoicesScheduling(timeSlice, randomSeed);
+		}
+	},
+	/** Boltzmann / Softmax probabilistic priority scheduler preventing deterministic starvation. */
+	STOCHASTIC_SOFTMAX("Softmax Probabilistic Priority (Boltzmann)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new SoftmaxPriorityScheduling(timeSlice);
+		}
+
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels, long randomSeed) {
+			return new SoftmaxPriorityScheduling(timeSlice, randomSeed);
+		}
+	},
+	/** Stochastic Epsilon-Greedy adaptive scheduler balancing shortest-remaining exploitation with random exploration. */
+	STOCHASTIC_EPSILON_GREEDY("Epsilon-Greedy Adaptive (Stochastic)", true, true, true) {
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels) {
+			return new EpsilonGreedyScheduling(timeSlice);
+		}
+
+		@Override
+		public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels, long randomSeed) {
+			return new EpsilonGreedyScheduling(timeSlice, randomSeed);
 		}
 	},
 	/** User-authored custom scheduling policy executed via a local Python 3 bridge. */
@@ -451,6 +492,9 @@ public enum SchedulingPolicyType {
 		case HPF_AGING -> "Silberschatz starvation-free Highest Priority First boosting waiting processes' effective priority over time until they run.";
 		case RT_SPORADIC_SERVER -> "POSIX SCHED_SPORADIC real-time server replenishing each consumed aperiodic chunk exactly T_s ticks later to preserve the full RMS bound.";
 		case RT_CBS -> "Constant Bandwidth Server (EDF-CBS) postponing a task's server deadline d += T on budget overrun to isolate well-behaved real-time tasks.";
+		case STOCHASTIC_P2C -> "Mitzenmacher Power of Two Random Choices (P2C) sampling two ready processes at random and running the shorter/higher-priority one in O(1) time.";
+		case STOCHASTIC_SOFTMAX -> "Softmax / Boltzmann probabilistic priority scheduler sampling proportionally to exp(0.25 * priority) to prevent strict-priority starvation.";
+		case STOCHASTIC_EPSILON_GREEDY -> "Stochastic Epsilon-Greedy adaptive scheduler exploiting shortest remaining time (85%) while exploring uniformly at random (15%).";
 		case CUSTOM_PYTHON -> "User-defined custom scheduling policy executed interactively via the local Python 3 bridge.";
 		};
 	}
@@ -465,6 +509,21 @@ public enum SchedulingPolicyType {
 	 * @return concrete scheduling policy instance
 	 */
 	public abstract SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels);
+
+	/**
+	 * Instantiates a fresh {@link SchedulingPolicy} with an explicit deterministic PRNG seed
+	 * for stochastic policies (deterministic policies ignore {@code randomSeed}).
+	 *
+	 * @param timeSlice  time quantum in ticks (for time-sharing policies)
+	 * @param minPrio    minimum base priority
+	 * @param maxPrio    maximum base priority
+	 * @param mfLevels   number of multilevel feedback queues
+	 * @param randomSeed deterministic PRNG seed for stochastic policies
+	 * @return concrete scheduling policy instance
+	 */
+	public SchedulingPolicy create(int timeSlice, int minPrio, int maxPrio, int mfLevels, long randomSeed) {
+		return create(timeSlice, minPrio, maxPrio, mfLevels);
+	}
 
 	/**
 	 * Resolves a policy name to its enum constant, defaulting to {@link #FIFO} when unknown.

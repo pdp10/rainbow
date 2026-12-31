@@ -175,6 +175,7 @@ words:
   slowdown: "Vertraging"
   preemptions: "Onderbrekingen"
   aiExamples: "AI & GPU-clusters"
+  stochasticExamples: "Stochastisch / Gerandomiseerd"
   diagnosticsExamples: "Diagnostiek & Randgevallen"
   perfExamples: "Prestaties & Stresstests"
   fourQuadrantLayout: "4-Kwadranten Indeling"

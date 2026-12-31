@@ -175,6 +175,7 @@ words:
   slowdown: "Lassulás"
   preemptions: "Megszakítások"
   aiExamples: "AI és GPU Klaszterek"
+  stochasticExamples: "Sztochasztikus / Véletlenszerű"
   diagnosticsExamples: "Diagnosztika és szélsőséges esetek"
   perfExamples: "Teljesítmény és terhelésteszt"
   fourQuadrantLayout: "4-Negyedes Elrendezés"

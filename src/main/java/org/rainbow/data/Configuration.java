@@ -81,6 +81,12 @@ public class Configuration {
 	/** Cross-core migration penalty in ticks incurred when a process moves to another SMP core ({@code 0} disables). */
 	private int migrationCost = 0;
 
+	/** Default deterministic PRNG seed used by stochastic scheduling and assignment policies. */
+	public static final long DEFAULT_RANDOM_SEED = 20260418L;
+
+	/** Deterministic PRNG seed for stochastic policies (defaults to {@link #DEFAULT_RANDOM_SEED}). */
+	private long randomSeed = DEFAULT_RANDOM_SEED;
+
 	/**
 	 * Optional user-supplied Python scheduling policy source code (explicitly chosen via UI or CLI;
 	 * transient and never parsed automatically from untrusted YAML files).
@@ -302,6 +308,24 @@ public class Configuration {
 	}
 
 	/**
+	 * Returns the PRNG seed used by stochastic scheduling and assignment policies.
+	 *
+	 * @return random seed
+	 */
+	public long getRandomSeed() {
+		return randomSeed;
+	}
+
+	/**
+	 * Sets the PRNG seed used by stochastic scheduling and assignment policies.
+	 *
+	 * @param randomSeed deterministic PRNG seed
+	 */
+	public void setRandomSeed(long randomSeed) {
+		this.randomSeed = randomSeed;
+	}
+
+	/**
 	 * Creates a copy of this configuration with overridden scheduling policy, assignment policy,
 	 * lock protocol, and CPU core count for safe policy switching and side-by-side comparison.
 	 *
@@ -324,6 +348,7 @@ public class Configuration {
 		copy.setPeriodicHorizon(periodicHorizon);
 		copy.setContextSwitchCost(contextSwitchCost);
 		copy.setMigrationCost(migrationCost);
+		copy.setRandomSeed(randomSeed);
 		copy.setTitle(title);
 		copy.setCategory(category);
 		copy.setDescription(description);

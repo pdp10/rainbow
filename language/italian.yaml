@@ -175,6 +175,7 @@ words:
   slowdown: "Rallentamento"
   preemptions: "Prelazioni"
   aiExamples: "AI e Cluster GPU"
+  stochasticExamples: "Stocastici / Randomizzati"
   diagnosticsExamples: "Diagnostica e Casi Limite"
   perfExamples: "Prestazioni e Stress Test"
   fourQuadrantLayout: "Layout 4 Quadranti"
