@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.30] - 2026-12-31
+
+### Fixed & Improved
+
+- **Status Bar Log Truncation & Full-Message Tooltip (`RainbowFXApp`, `SimulationEventMatcher`)**:
+  - Truncated overly long status-bar log entries cleanly via `SimulationEventMatcher.truncateStatusText(...)` with `OverrunStyle.ELLIPSIS` and protected right-hand `tickScrubber` and `tickLabel` minimum widths (`Region.USE_PREF_SIZE`) so long log messages never overlap the bottom-right tick slider.
+  - Attached a wrapping, non-auto-hiding hover tooltip on the status label displaying the complete untruncated log message.
+
+---
+
 ## [4.19.29] - 2026-12-31
 
 ### Added

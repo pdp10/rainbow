@@ -146,6 +146,16 @@ class SimulationEventMatcherTest {
 				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, "Generated Scenario", "/home/alice"));
 		assertEquals("Rainbow 4.19.29",
 				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, null, "/home/alice"));
+
+		// Status bar truncation
+		assertEquals("", SimulationEventMatcher.truncateStatusText(null, 20));
+		assertEquals("", SimulationEventMatcher.truncateStatusText("   ", 20));
+		assertEquals("Short log", SimulationEventMatcher.truncateStatusText("Short log", 20));
+		assertEquals("Line1 Line2", SimulationEventMatcher.truncateStatusText("Line1\nLine2", 40));
+		String longMsg = "A".repeat(120);
+		String truncated = SimulationEventMatcher.truncateStatusText(longMsg, 20);
+		assertEquals(20, truncated.length());
+		assertTrue(truncated.endsWith("\u2026"));
 	}
 
 	@Test

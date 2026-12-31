@@ -192,6 +192,30 @@ public final class SimulationEventMatcher {
 		return base;
 	}
 
+	/** Default maximum characters shown inline on the bottom status bar before ellipsis truncation. */
+	public static final int DEFAULT_MAX_STATUS_CHARS = 96;
+
+	/**
+	 * Truncates a status-bar message cleanly to at most {@code maxChars} characters (collapsing
+	 * line breaks to spaces and appending an ellipsis when truncated) while preserving the full
+	 * string for hover tooltips.
+	 *
+	 * @param message  raw status message (may be {@code null})
+	 * @param maxChars maximum inline character length ({@code >= 4})
+	 * @return single-line truncated status string (never {@code null})
+	 */
+	public static String truncateStatusText(String message, int maxChars) {
+		if (message == null || message.isBlank()) {
+			return "";
+		}
+		String singleLine = message.replace('\r', ' ').replace('\n', ' ').trim();
+		int limit = Math.max(4, maxChars);
+		if (singleLine.length() <= limit) {
+			return singleLine;
+		}
+		return singleLine.substring(0, limit - 1).trim() + "\u2026";
+	}
+
 	private static String abbreviateHome(String absolutePath, String userHome) {
 		if (absolutePath == null || userHome == null || userHome.isBlank()) {
 			return absolutePath;

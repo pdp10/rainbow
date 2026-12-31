@@ -52,6 +52,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.Separator;
 import javafx.scene.control.SeparatorMenuItem;
@@ -60,6 +61,7 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.ToolBar;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.KeyCode;
@@ -70,6 +72,7 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -695,12 +698,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private HBox buildStatusBar() {
 		statusPill = new Label(Language.getReadyState());
 		statusPill.getStyleClass().addAll("status-pill", "status-pill-neutral");
+		statusPill.setMinWidth(Region.USE_PREF_SIZE);
 		statusLabel = new Label();
-		statusLabel.setMinWidth(140);
+		statusLabel.setMinWidth(0);
 		statusLabel.setMaxWidth(Double.MAX_VALUE);
+		statusLabel.setTextOverrun(OverrunStyle.ELLIPSIS);
 		HBox.setHgrow(statusLabel, Priority.ALWAYS);
 
 		tickScrubber = new Slider(0, 1, 0);
+		tickScrubber.setMinWidth(180);
 		tickScrubber.setPrefWidth(220);
 		tickScrubber.setDisable(true);
 		tickScrubber.setFocusTraversable(false);
@@ -715,6 +721,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		tickLabel = new Label(Language.getTickWord() + " 0 / 0");
 		tickLabel.setStyle("-fx-font-weight: bold;");
+		tickLabel.setMinWidth(Region.USE_PREF_SIZE);
 
 		HBox bar = new HBox(10, statusPill, statusLabel, tickScrubber, tickLabel);
 		bar.getStyleClass().add("status-bar");
@@ -1578,9 +1585,18 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	}
 
 	private void setStatus(String message, String pillClass, String pillText) {
-		String text = (message == null) ? "" : message;
-		statusLabel.setText(text);
-		statusLabel.setTooltip(text.isBlank() ? null : I18n.tooltip(text));
+		String fullText = (message == null) ? "" : message;
+		String display = SimulationEventMatcher.truncateStatusText(
+				fullText, SimulationEventMatcher.DEFAULT_MAX_STATUS_CHARS);
+		statusLabel.setText(display);
+		if (fullText.isBlank()) {
+			statusLabel.setTooltip(null);
+		} else {
+			Tooltip fullTip = I18n.tooltip(fullText);
+			fullTip.setWrapText(true);
+			fullTip.setMaxWidth(540);
+			statusLabel.setTooltip(fullTip);
+		}
 		statusPill.setText(pillText == null ? "" : pillText);
 		statusPill.getStyleClass().removeAll("status-pill-neutral", "status-pill-ok", "status-pill-warn", "status-pill-danger");
 		statusPill.getStyleClass().add(pillClass);
