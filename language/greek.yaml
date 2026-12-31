@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Τροποποιήστε
   newConfiguration: "Νέα διαμόρφωση..."
   openConfiguration: Ανοικτός
-  save: Εκτός από
   simulation: Προσομοίωση
   views: Απόψεις
   loadSavedConfigurationTT: "Άνοιγμα διαμόρφωσης ή δεδομένων προσομοίωσης (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Διάταξη καρτελών"
   ER010: Error010 - Ασυμβίβαστη πρόσβαση. Δείτε τον πίνακα
   error: Λάθος
-  exportYAML: Εξαγωγή (yaml)
   themes: θέματα
   zoom: 'Εστίαση:'
   attributedHeld: Εκχωρήθηκε (Κατέχεται)

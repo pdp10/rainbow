@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Odmieniają
   newConfiguration: "Nowa konfiguracja..."
   openConfiguration: Otwierać
-  save: Ratują
   simulation: Udawanie
   views: Widok
   loadSavedConfigurationTT: "Otwórz konfigurację lub dane symulacji (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Układ zakładek"
   ER010: Error010 - Niezgodny dostęp. Widzą tablicę
   error: Błąd
-  exportYAML: Wywóz (yaml)
   themes: Motyw
   zoom: 'Powiększenie:'
   attributedHeld: Przydzielono (Zajęty)

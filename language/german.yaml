@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Ändern
   newConfiguration: "Neue Konfiguration..."
   openConfiguration: Offen
-  save: speichern
   simulation: Simulation
   views: Diese Seite
   loadSavedConfigurationTT: "Konfiguration oder Simulationsdaten öffnen (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Registerkarten-Layout"
   ER010: Error010 - Unvereinbare. Finden Sie in der Tabelle
   error: Fehler
-  exportYAML: Export (yaml)
   themes: Themen
   zoom: 'Zoom:'
   attributedHeld: Zugewiesen (Belegt)

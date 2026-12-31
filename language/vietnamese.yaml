@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Chỉnh sửa
   newConfiguration: "Cấu hình mới..."
   openConfiguration: Mở
-  save: Lưu
   simulation: Mô phỏng
   views: Chế độ xem
   loadSavedConfigurationTT: "Mở cấu hình hoặc dữ liệu mô phỏng (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Bố cục theo thẻ"
   ER010: Error010 - Truy cập không tương thích. Xem bảng
   error: Lỗi
-  exportYAML: Xuất (yaml)
   themes: Giao diện
   zoom: 'Thu phóng:'
   attributedHeld: Đã cấp (Đang giữ)

@@ -38,7 +38,6 @@ words:
   modifyConfiguration: اصلاح کنی
   newConfiguration: "پیکربندی جدید..."
   openConfiguration: باز
-  save: ذخیره بنمایید
   simulation: شبیه سازی
   views: نظرات
   loadSavedConfigurationTT: "باز کردن پیکربندی یا داده‌های شبیه‌سازی (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "چیدمان زبانه‌ای"
   ER010: Error010 - دستیابی ناسازگار. جدول راببینید
   error: خطا
-  exportYAML: (yaml) صادراتی
   themes: موضوع
   zoom: 'بزرگنمایی:'
   attributedHeld: تخصیص‌یافته (در اختیار)

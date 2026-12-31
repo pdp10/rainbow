@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Изменить
   newConfiguration: "Новая конфигурация..."
   openConfiguration: Открыть
-  save: Сохранить
   simulation: Моделирование
   views: Вид
   loadSavedConfigurationTT: "Открыть конфигурацию или данные симуляции (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Раскладка вкладок"
   ER010: Error010 - Несовместимый доступ. См. таблицу
   error: Ошибка
-  exportYAML: Экспорт (yaml)
   themes: тема
   zoom: 'Масштаб:'
   attributedHeld: Назначен (Удерживается)

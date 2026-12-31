@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Módosít
   newConfiguration: "Új konfiguráció..."
   openConfiguration: Kinyílik
-  save: Spórol
   simulation: Szimulálás
   views: Nézetek
   loadSavedConfigurationTT: "Konfiguráció vagy szimulációs adatok megnyitása (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Lapfüles elrendezés"
   ER010: Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt
   error: Hiba
-  exportYAML: Exportáld (yaml)
   themes: Téma
   zoom: 'Nagyítás:'
   attributedHeld: Kiosztva (Foglalt)

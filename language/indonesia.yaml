@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Memodifikasi
   newConfiguration: "Konfigurasi Baru..."
   openConfiguration: Membuka
-  save: Menabung
   simulation: Simulasi
   views: Memandang
   loadSavedConfigurationTT: "Buka konfigurasi atau data simulasi (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Tata Letak Tab"
   ER010: Error010 - Tidak rukun mengakses . melihat meja
   error: Kesalahan
-  exportYAML: Eksport (yaml)
   themes: Tema
   zoom: 'Perbesaran:'
   attributedHeld: Dialokasikan (Dipegang)

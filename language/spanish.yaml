@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modifique
   newConfiguration: "Nueva configuración..."
   openConfiguration: Abrir
-  save: Salve
   simulation: Simulación
   views: Vistas
   loadSavedConfigurationTT: "Abrir configuración o datos de simulación (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Diseño con pestañas"
   ER010: Error010 - Acceso incompatible. Vea la tabla
   error: Error
-  exportYAML: Exportación (yaml)
   themes: Tema
   zoom: 'Zoom:'
   attributedHeld: Asignado (Retenido)

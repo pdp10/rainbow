@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modify
   newConfiguration: "New Configuration..."
   openConfiguration: Open
-  save: Save
   simulation: Simulation
   views: Views
   loadSavedConfigurationTT: "Open configuration or simulation data (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Tabbed Layout"
   ER010: Error010 - Incompatible access. See the table
   error: Error
-  exportYAML: Export (yaml)
   themes: Themes
   zoom: 'Zoom:'
   attributedHeld: Attributed (Held)

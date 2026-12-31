@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modificerer
   newConfiguration: "Ny konfiguration..."
   openConfiguration: Lukke op
-  save: Opspare
   simulation: Simulering
   views: Panelet
   loadSavedConfigurationTT: "Åbn konfiguration eller simuleringsdata (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Fanelayout"
   ER010: Error010 - Inkompatibel adgang. Se efter den bord
   error: Fejl
-  exportYAML: Eksport (yaml)
   themes: Sig
   zoom: 'Zoom:'
   attributedHeld: Tildelt (Holdt)

@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modifioida
   newConfiguration: "Uusi kokoonpano..."
   openConfiguration: Auki
-  save: Paitsi
   simulation: Simulointi
   views: Paneeli
   loadSavedConfigurationTT: "Avaa kokoonpano tai simulointidata (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Välilehtiasettelu"
   ER010: Error010 - Ristiriitainen pääsy. Hiippakunta esittää
   error: Erehdys
-  exportYAML: Viedä (yaml)
   themes: Aine
   zoom: 'Zoomaus:'
   attributedHeld: Varattu (Hallussa)

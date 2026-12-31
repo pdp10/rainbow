@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Wijzig
   newConfiguration: "Nieuwe configuratie..."
   openConfiguration: Lading
-  save: Opslaan
   simulation: Simulatie
   views: Views
   loadSavedConfigurationTT: "Configuratie of simulatiegegevens openen (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Tabbladindeling"
   ER010: Error010 - Onverenigbare toegang. Zie de lijst
   error: Fout
-  exportYAML: De uitvoer (yaml)
   themes: Thema
   zoom: 'Zoom:'
   attributedHeld: Toegewezen (Bezet)

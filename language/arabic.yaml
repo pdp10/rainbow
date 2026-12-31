@@ -38,7 +38,6 @@ words:
   modifyConfiguration: عدّلت
   newConfiguration: "تكوين جديد..."
   openConfiguration: مفتوحة
-  save: باستثناء
   simulation: محاكاة
   views: منظرات
   loadSavedConfigurationTT: "فتح تكوين أو بيانات محاكاة (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "تخطيط بعلامات تبويب"
   ER010: Error010 - منفذة متعارضة. رأيت الطاولة
   error: خطأ
-  exportYAML: (yaml) تصدير
   themes: مواضيع
   zoom: 'التكبير:'
   attributedHeld: مخصص (محتجز)

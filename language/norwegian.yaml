@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modifiserer
   newConfiguration: "Ny konfigurasjon..."
   openConfiguration: åPner
-  save: Untatt
   simulation: Simulering
   views: Sikter
   loadSavedConfigurationTT: "Åpne konfigurasjon eller simuleringsdata (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Faneoppsett"
   ER010: Error010 - Inkompitabel adgang. Se bordet
   error: Feil
-  exportYAML: Eksport (yaml)
   themes: Seg
   zoom: 'Zoom:'
   attributedHeld: Tildelt (Holdt)

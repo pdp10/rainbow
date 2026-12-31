@@ -55,7 +55,6 @@
         "modifyConfiguration",
         "newConfiguration",
         "openConfiguration",
-        "save",
         "simulation",
         "views",
         "loadSavedConfigurationTT",
@@ -108,7 +107,6 @@
         "tabbedLayout",
         "ER010",
         "error",
-        "exportYAML",
         "themes",
         "zoom",
         "attributedHeld",
@@ -360,10 +358,6 @@
           "type": "string",
           "minLength": 1
         },
-        "save": {
-          "type": "string",
-          "minLength": 1
-        },
         "simulation": {
           "type": "string",
           "minLength": 1
@@ -569,10 +563,6 @@
           "minLength": 1
         },
         "error": {
-          "type": "string",
-          "minLength": 1
-        },
-        "exportYAML": {
           "type": "string",
           "minLength": 1
         },

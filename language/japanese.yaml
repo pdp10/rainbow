@@ -38,7 +38,6 @@ words:
   modifyConfiguration: 変更しなさい
   newConfiguration: "新規設定..."
   openConfiguration: 開いた
-  save: を除けば
   simulation: シミュレーション
   views: 眺め
   loadSavedConfigurationTT: "設定またはシミュレーションデータを開く (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "タブレイアウト"
   ER010: Error010 - 相容れないアクセス。テーブルを見なさい
   error: 間違い
-  exportYAML: 輸出(yaml)
   themes: 主題
   zoom: '拡大率:'
   attributedHeld: 割り当て済み (保持)

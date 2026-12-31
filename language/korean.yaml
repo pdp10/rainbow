@@ -38,7 +38,6 @@ words:
   modifyConfiguration: 변경하십시요
   newConfiguration: "새 구성..."
   openConfiguration: 열려있는
-  save: 를 제외하고
   simulation: 가장
   views: 전망
   loadSavedConfigurationTT: "구성 또는 시뮬레이션 데이터 열기 (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "탭 레이아웃"
   ER010: Error010 - 상반되는 접근. 테이블을 보십시요
   error: 과실
-  exportYAML: 수출 (yaml)
   themes: 주제
   zoom: '확대/축소:'
   attributedHeld: 할당됨 (보유)

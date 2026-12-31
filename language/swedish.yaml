@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modifiera
   newConfiguration: "Ny konfiguration..."
   openConfiguration: Öppna
-  save: Spara
   simulation: Simulation
   views: Ser
   loadSavedConfigurationTT: "Öppna konfiguration eller simuleringsdata (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Fliklayout"
   ER010: Error010 - Inkompatibel tillträde. Se borden
   error: Felaktighet
-  exportYAML: Exportera (yaml)
   themes: Dem
   zoom: 'Zoom:'
   attributedHeld: Tilldelad (Hållen)

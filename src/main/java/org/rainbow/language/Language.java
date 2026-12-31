@@ -231,14 +231,12 @@ public final class Language {
 		words.put("modifyConfiguration", "Modify");
 		words.put("newConfiguration", "New Configuration...");
 		words.put("openConfiguration", "Open");
-		words.put("save", "Save");
 		words.put("saveConfiguration", "Save Configuration");
 		words.put("saveConfigurationAs", "Save Configuration As...");
 		words.put("exportMenu", "Export");
 		words.put("rainbowYamlFiles", "Rainbow YAML (*.yaml, *.yml)");
 		words.put("simulation", "Simulation");
 		words.put("views", "Views");
-		words.put("exportYAML", "Export (yaml)");
 		words.put("themes", "Themes");
 
 		words.put("loadSavedConfigurationTT", "Open configuration or simulation data (YAML)");
@@ -495,9 +493,6 @@ public final class Language {
 	/** Returns localized {@code file} label.
 	 * @return localized text */
 	public static String getFile() { return word("file"); }
-	/** Returns localized {@code exportYAML} label.
-	 * @return localized text */
-	public static String getExportYAML() { return word("exportYAML"); }
 	/** Returns localized {@code modifyConfiguration} label.
 	 * @return localized text */
 	public static String getModifyConfiguration() { return word("modifyConfiguration"); }
@@ -507,9 +502,6 @@ public final class Language {
 	/** Returns localized {@code openConfiguration} label.
 	 * @return localized text */
 	public static String getOpenConfiguration() { return word("openConfiguration"); }
-	/** Returns localized {@code save} label.
-	 * @return localized text */
-	public static String getSave() { return word("save"); }
 	/** Returns localized {@code simulation} label.
 	 * @return localized text */
 	public static String getSimulation() { return word("simulation"); }

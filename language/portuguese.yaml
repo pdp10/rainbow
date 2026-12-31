@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modificar
   newConfiguration: "Nova configuração..."
   openConfiguration: Abrir
-  save: Salvar
   simulation: Simulação
   views: Painéis
   loadSavedConfigurationTT: "Abrir configuração ou dados de simulação (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Layout em abas"
   ER010: Error010 - Incompatível acesso. Ver a mesa
   error: Erro
-  exportYAML: Exportar (yaml)
   themes: Temas
   zoom: 'Zoom:'
   attributedHeld: Atribuído (Em uso)

@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Düzenle
   newConfiguration: "Yeni Yapılandırma..."
   openConfiguration: Aç
-  save: Kaydet
   simulation: Simülasyon
   views: Görünümler
   loadSavedConfigurationTT: "Yapılandırma veya simülasyon verisi aç (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Sekmeli Düzen"
   ER010: Error010 - Uyumsuz erişim. Tabloya bakın
   error: Hata
-  exportYAML: Dışa aktar (yaml)
   themes: Temalar
   zoom: 'Yakınlaştır:'
   attributedHeld: Atanan (Tutulan)

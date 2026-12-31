@@ -38,7 +38,6 @@ words:
   modifyConfiguration: Modifu
   newConfiguration: "Nova agordo..."
   openConfiguration: Malfermi
-  save: Konservi
   simulation: Simulado
   views: Vidaĵoj
   loadSavedConfigurationTT: "Malfermi agordon aŭ simuladajn datumojn (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "Langeta Aranĝo"
   ER010: Eraro010 - Nekongrua aliro. Vidu la tablon
   error: Eraro
-  exportYAML: Eksportu (yaml)
   themes: Temoj
   zoom: 'Zomo:'
   attributedHeld: Atribuita (Tenata)

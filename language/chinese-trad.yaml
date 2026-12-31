@@ -38,7 +38,6 @@ words:
   modifyConfiguration: 修改
   newConfiguration: "新增設定..."
   openConfiguration: 開放
-  save: 之外
   simulation: 模仿
   views: 看法
   loadSavedConfigurationTT: "開啟設定或模擬資料 (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "分頁版面"
   ER010: Error010 - 不相容的通入。 看見桌
   error: 錯誤
-  exportYAML: 出口(yaml)
   themes: 題材
   zoom: '縮放:'
   attributedHeld: 已指派 (持有)

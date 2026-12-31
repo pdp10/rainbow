@@ -38,7 +38,6 @@ words:
   modifyConfiguration: संशोधित करें
   newConfiguration: "नया कॉन्फ़िगरेशन..."
   openConfiguration: खोलें
-  save: सहेजें
   simulation: सिमुलेशन
   views: दृश्य
   loadSavedConfigurationTT: "कॉन्फ़िगरेशन या सिमुलेशन डेटा खोलें (YAML)"
@@ -91,7 +90,6 @@ words:
   tabbedLayout: "टैब लेआउट"
   ER010: Error010 - असंगत एक्सेस। तालिका देखें
   error: त्रुटि
-  exportYAML: निर्यात (yaml)
   themes: थीम
   zoom: 'ज़ूम:'
   attributedHeld: आवंटित (धारित)
