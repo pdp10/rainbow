@@ -4,6 +4,26 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.23] - 2026-12-31
+
+### Added & Improved
+
+- **Unified User-Scoped YAML Configuration (`~/.local/rainbow/config.yaml`)**:
+  - Consolidated `RainbowConfig` system bounds and `UiSettings` workspace/visualization preferences into a single schema-validated YAML file under the platform user directory (`~/.local/rainbow/config.yaml` on Linux, `~/Library/Application Support/Rainbow/config.yaml` on macOS, `%APPDATA%\Rainbow\config.yaml` on Windows), validated by the extended `schemas/rainbow-system-config.schema.json` (`bounds:` + dedicated `ui.gantt`, `ui.rag`, `ui.statistics`, `ui.event_log`, and `ui.last_directory` sections).
+  - Treated bundled `config/config.yaml` strictly as a read-only factory defaults template (never mutated at runtime) and added automatic one-time migration from legacy `settings.json` and `~/.config/rainbow/config.yaml`.
+- **Interactive 3-Tab Preferences Dialog (`File → Preferences…`, `Ctrl+,`)**:
+  - Added `org.rainbow.fx.dialogs.PreferencesDialog` making every unified setting editable directly in the GUI across **General & Appearance** (language, theme, colorblind palette, policy bar, default user directory), **Simulation Bounds** (all 12 `SystemBounds` limits with live validation), and **Views & Visualization** (all Gantt, RAG, Statistics, and Event Log options), plus a **Restore Factory Defaults** button and instant live UI refresh.
+- **Home / Last-Directory File Chooser Defaults & Built-in vs. Custom Configuration Separation**:
+  - Updated all Open, Save, and Export dialogs (`RainbowFXApp`, `FxSnapshot`, `ComparePoliciesDialog`, `PythonPolicyDialog`) to default to the user's Home directory (or remembered `last_directory`), never inside Rainbow's working directory or bundled `examples/` folder.
+  - Kept `ExampleBrowserDialog` focused on Rainbow's bundled scenarios while adding an **Open Custom File…** button starting in the user's Home/last directory, and pointed `File → Open Configuration (YAML)` and `File → Load Simulation Data (YAML)` straight to the user's directory so custom YAML files remain cleanly separated from built-in examples.
+
+### Fixed
+
+- **Statistical Distributions Dialog Label Truncation (`WorkloadGeneratorDialog`)**:
+  - Split the crowded 4-spinner scale row in the **Statistical Distributions** tab into two well-spaced rows (`Workload Scale` and `CPU & Quantum`), applied `Region.USE_PREF_SIZE` to all inline labels so `Processes:`, `Shared Resources:`, `CPU Cores:`, `Time Slice (Quantum):`, `Zipf α:`, `Lock Prob:`, `Max/Task:`, and `Read %:` never ellipsize, and widened the dialog slightly (`860×710`).
+
+---
+
 ## [4.19.22] - 2026-12-31
 
 ### Added

@@ -52,6 +52,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -770,6 +771,10 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 		FileChooser chooser = new FileChooser();
 		String ext = csv ? ".csv" : ".md";
 		chooser.setTitle(csv ? Language.getExportCsvShort() : Language.getExportMarkdownShort());
+		File initialDir = RainbowConfig.resolveUserDirectory();
+		if (initialDir.isDirectory()) {
+			chooser.setInitialDirectory(initialDir);
+		}
 		chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
 				csv ? "CSV (*.csv)" : "Markdown (*.md)", "*" + ext));
 		File chosen = chooser.showSaveDialog(getDialogPane().getScene().getWindow());
@@ -784,6 +789,7 @@ public class ComparePoliciesDialog extends Dialog<Configuration> {
 				: PolicyComparator.toMarkdown(modeCombo.getValue(), currentResults);
 		try {
 			Files.writeString(chosen.toPath(), content, StandardCharsets.UTF_8);
+			RainbowConfig.rememberUserDirectory(chosen);
 		} catch (IOException ex) {
 			new Alert(Alert.AlertType.ERROR, ex.getMessage(), ButtonType.OK).showAndWait();
 		}

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-system-config.schema.json",
-  "title": "Rainbow 4.19.22 System Configuration",
+  "title": "Rainbow 4.19.23 System Configuration",
   "description": "Schema for Rainbow application bounds and UI preferences (config/config.yaml).",
   "type": "object",
   "required": [
@@ -133,6 +133,68 @@
             "JGoodies",
             "NimRod"
           ]
+        },
+        "last_directory": {
+          "type": "string"
+        },
+        "policy_bar_visible": {
+          "type": "boolean",
+          "default": true
+        },
+        "window_width": {
+          "type": "number",
+          "minimum": 960,
+          "maximum": 3840
+        },
+        "window_height": {
+          "type": "number",
+          "minimum": 640,
+          "maximum": 2160
+        },
+        "gantt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "show_ready_overlay": { "type": "boolean" },
+            "show_blocked_overlay": { "type": "boolean" },
+            "show_deadlines": { "type": "boolean" },
+            "show_tick_cursor": { "type": "boolean" },
+            "show_grid_lines": { "type": "boolean" },
+            "show_block_labels": { "type": "boolean" },
+            "show_handoffs": { "type": "boolean" },
+            "show_preemptions": { "type": "boolean" },
+            "row_density": { "type": "string", "enum": ["COMPACT", "NORMAL", "SPACIOUS"] },
+            "zoom": { "type": "number", "minimum": 0.6, "maximum": 2.5 }
+          }
+        },
+        "rag": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "view_mode": { "type": "string", "enum": ["CARDS", "GRAPH"] },
+            "hide_uninvolved_processes": { "type": "boolean" },
+            "show_priority_badges": { "type": "boolean" },
+            "show_access_modes": { "type": "boolean" },
+            "show_resource_meta": { "type": "boolean" }
+          }
+        },
+        "statistics": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "column_preset": { "type": "string", "enum": ["BASIC", "REALTIME", "FULL"] },
+            "show_wait_series": { "type": "boolean" },
+            "show_response_series": { "type": "boolean" },
+            "show_turnaround_series": { "type": "boolean" }
+          }
+        },
+        "event_log": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hide_idle_ticks": { "type": "boolean" },
+            "auto_follow": { "type": "boolean" }
+          }
         }
       }
     }

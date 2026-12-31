@@ -623,18 +623,20 @@ class ConfigurationAndValidationTest {
 
 	@Test
 	void uiSettingsResolvesPlatformPathsPersistsJsonAndHandlesCorruptOrMissingFiles() throws Exception {
-		// Platform-specific default paths (Linux, macOS, Windows with & without APPDATA)
+		// Platform-specific default unified config.yaml paths & legacy settings.json paths
 		java.nio.file.Path linuxPath = UiSettings.resolveSettingsPath("Linux", "/home/alice", null);
-		assertEquals(java.nio.file.Paths.get("/home/alice", ".local", "rainbow", "settings.json"), linuxPath);
+		assertEquals(java.nio.file.Paths.get("/home/alice", ".local", "rainbow", "config.yaml"), linuxPath);
+		assertEquals(java.nio.file.Paths.get("/home/alice", ".local", "rainbow", "settings.json"),
+				UiSettings.resolveLegacyJsonPath("Linux", "/home/alice", null));
 
 		java.nio.file.Path macPath = UiSettings.resolveSettingsPath("Mac OS X", "/Users/alice", null);
-		assertEquals(java.nio.file.Paths.get("/Users/alice", "Library", "Application Support", "Rainbow", "settings.json"), macPath);
+		assertEquals(java.nio.file.Paths.get("/Users/alice", "Library", "Application Support", "Rainbow", "config.yaml"), macPath);
 
 		java.nio.file.Path winPath = UiSettings.resolveSettingsPath("Windows 11", "C:/Users/alice", "C:/Users/alice/AppData/Roaming");
-		assertEquals(java.nio.file.Paths.get("C:/Users/alice/AppData/Roaming", "Rainbow", "settings.json"), winPath);
+		assertEquals(java.nio.file.Paths.get("C:/Users/alice/AppData/Roaming", "Rainbow", "config.yaml"), winPath);
 
 		java.nio.file.Path winFallback = UiSettings.resolveSettingsPath("Windows 11", "/home/win", null);
-		assertEquals(java.nio.file.Paths.get("/home/win", "AppData", "Roaming", "Rainbow", "settings.json"), winFallback);
+		assertEquals(java.nio.file.Paths.get("/home/win", "AppData", "Roaming", "Rainbow", "config.yaml"), winFallback);
 
 		// Happy path: save & reload all visualization settings cleanly
 		java.nio.file.Path tmpSettings = java.nio.file.Files.createTempFile("rainbow-ui-settings-", ".json");
@@ -731,5 +733,101 @@ class ConfigurationAndValidationTest {
 		assertEquals(RagViewMode.GRAPH, RagViewMode.fromName("graph"));
 		assertEquals(RagViewMode.CARDS, RagViewMode.fromName(null));
 		assertEquals(RagViewMode.CARDS, RagViewMode.fromName("invalid"));
+	}
+
+	@Test
+	void unifiedUserConfigPersistsBoundsUiMigratesLegacyJsonAndSeparatesUserFromBundledDirectories() throws Exception {
+		java.nio.file.Path tmpDir = java.nio.file.Files.createTempDirectory("rainbow-unified-cfg-");
+		java.nio.file.Path userWorkDir = java.nio.file.Files.createDirectories(tmpDir.resolve("my-scenarios"));
+		java.nio.file.Path userConfig = tmpDir.resolve("config.yaml");
+		java.nio.file.Path legacyJson = tmpDir.resolve("settings.json");
+		java.nio.file.Path bundledConfig = java.nio.file.Paths.get("config/config.yaml");
+		String bundledBefore = java.nio.file.Files.readString(bundledConfig);
+
+		try {
+			// 1. Write a legacy settings.json and verify RainbowConfig migrates it when config.yaml does not yet exist
+			UiSettings legacy = new UiSettings();
+			legacy.setPolicyBarVisible(false);
+			legacy.setGanttRowDensity(RowDensity.COMPACT);
+			legacy.setEventLogHideIdleTicks(true);
+			legacy.save(legacyJson);
+
+			RainbowConfig.setUserConfigPathOverride(userConfig);
+			assertTrue(RainbowConfig.setRainbowConfig());
+			UiSettings migrated = RainbowConfig.getUiSettings();
+			assertFalse(migrated.isPolicyBarVisible());
+			assertEquals(RowDensity.COMPACT, migrated.getGanttRowDensity());
+			assertTrue(migrated.isEventLogHideIdleTicks());
+
+			// 2. Save full unified preferences (bounds + appearance + UI sections) to user config.yaml
+			SystemBounds customBounds = new SystemBounds(
+					2500, 1500, 20000, 500000, 500000,
+					-40, 40, -10, 80, 64, 250, 8,
+					SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION);
+			UiSettings customUi = new UiSettings();
+			customUi.setLastDirectory(userWorkDir.toString());
+			customUi.setPolicyBarVisible(false);
+			customUi.setGanttShowHandoffs(false);
+			customUi.setGanttRowDensity(RowDensity.SPACIOUS);
+			customUi.setRagViewMode(RagViewMode.GRAPH);
+			customUi.setStatsColumnPreset(StatsColumnPreset.REALTIME);
+			customUi.setEventLogAutoFollow(false);
+
+			assertNull(RainbowConfig.saveAllPreferences(customBounds, "Italian", "Dark", true, customUi));
+			assertTrue(java.nio.file.Files.isRegularFile(userConfig));
+
+			// Reload from disk and verify every field round-trips cleanly from unified YAML
+			assertTrue(RainbowConfig.setRainbowConfig());
+			assertEquals(2500, RainbowConfig.getMaxProcessesNumber());
+			assertEquals(1500, RainbowConfig.getMaxResourcesNumber());
+			assertEquals(250, RainbowConfig.getMaxQuantum());
+			assertEquals("Italian", RainbowConfig.getLanguage());
+			assertEquals("Dark", RainbowConfig.getTheme());
+			assertTrue(RainbowConfig.isColorblindPalette());
+
+			UiSettings reloadedUi = RainbowConfig.getUiSettings();
+			assertEquals(userWorkDir.toString(), reloadedUi.getLastDirectory());
+			assertFalse(reloadedUi.isPolicyBarVisible());
+			assertFalse(reloadedUi.isGanttShowHandoffs());
+			assertEquals(RowDensity.SPACIOUS, reloadedUi.getGanttRowDensity());
+			assertEquals(RagViewMode.GRAPH, reloadedUi.getRagViewMode());
+			assertEquals(StatsColumnPreset.REALTIME, reloadedUi.getStatsColumnPreset());
+			assertFalse(reloadedUi.isEventLogAutoFollow());
+
+			// UiSettings.load(Path) also parses the unified config.yaml directly
+			UiSettings directLoaded = UiSettings.load(userConfig);
+			assertEquals(RowDensity.SPACIOUS, directLoaded.getGanttRowDensity());
+			assertEquals(RagViewMode.GRAPH, directLoaded.getRagViewMode());
+
+			// 3. User directory resolution remembers custom dir and ignores bundled examples/
+			assertEquals(userWorkDir.toFile(), RainbowConfig.resolveUserDirectory());
+			RainbowConfig.rememberUserDirectory(new java.io.File("examples/scheduler-fifo.yaml"));
+			assertEquals(userWorkDir.toFile(), RainbowConfig.resolveUserDirectory(),
+					"Loading a bundled example must never override the user's saved directory");
+
+			// 4. Unsuccessful paths: invalid bounds rejected without corrupting state
+			assertNotNull(RainbowConfig.saveAllPreferences(null, "English", "Light", false, customUi));
+			SystemBounds invalidBounds = new SystemBounds(
+					0, 10, 10, 10, 10, -10, 10, 0, 10, 5, 5, 5,
+					SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION);
+			assertEquals("max_number_processes",
+					RainbowConfig.saveAllPreferences(invalidBounds, "English", "Light", false, customUi));
+			assertEquals(2500, RainbowConfig.getMaxProcessesNumber(), "Rejected bounds must keep previous valid state");
+			assertFalse(RainbowConfig.saveUiSettings(null));
+
+			// 5. Restore factory defaults and verify bundled config/config.yaml was NEVER mutated
+			assertTrue(RainbowConfig.restoreFactoryDefaults());
+			assertEquals(SystemBounds.defaults().maxProcessesNumber(), RainbowConfig.getMaxProcessesNumber());
+			assertEquals("Light", RainbowConfig.getTheme());
+			assertEquals(bundledBefore, java.nio.file.Files.readString(bundledConfig),
+					"Bundled config/config.yaml must remain untouched at runtime");
+		} finally {
+			RainbowConfig.setUserConfigPathOverride(null);
+			RainbowConfig.setRainbowConfig();
+			java.nio.file.Files.walk(tmpDir)
+					.sorted((a, b) -> b.compareTo(a))
+					.map(java.nio.file.Path::toFile)
+					.forEach(java.io.File::delete);
+		}
 	}
 }

@@ -1,6 +1,6 @@
 # Contributing to Rainbow
 
-Thank you for contributing to Rainbow 4.19.22.
+Thank you for contributing to Rainbow 4.19.23.
 
 ## Development Prerequisites
 

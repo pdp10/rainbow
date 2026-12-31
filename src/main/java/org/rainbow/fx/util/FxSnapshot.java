@@ -22,6 +22,7 @@ import javafx.scene.input.ClipboardContent;
 import javafx.scene.transform.Transform;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import org.rainbow.config.RainbowConfig;
 import javax.imageio.ImageIO;
 
 /**
@@ -113,6 +114,10 @@ public final class FxSnapshot {
 			throws IOException {
 		FileChooser chooser = new FileChooser();
 		chooser.setTitle(title != null ? title : "Export PNG");
+		File initialDir = RainbowConfig.resolveUserDirectory();
+		if (initialDir.isDirectory()) {
+			chooser.setInitialDirectory(initialDir);
+		}
 		if (defaultBaseName != null && !defaultBaseName.isBlank()) {
 			chooser.setInitialFileName(defaultBaseName.endsWith(".png") ? defaultBaseName : defaultBaseName + ".png");
 		}
@@ -125,6 +130,7 @@ public final class FxSnapshot {
 			chosen = new File(chosen.getAbsolutePath() + ".png");
 		}
 		savePng(node, chosen);
+		RainbowConfig.rememberUserDirectory(chosen);
 		return chosen;
 	}
 }

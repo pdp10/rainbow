@@ -80,6 +80,7 @@ import org.rainbow.fx.dialogs.AboutDialog;
 import org.rainbow.fx.dialogs.ConfigurationDialog;
 import org.rainbow.fx.dialogs.GuidedLabsDialog;
 import org.rainbow.fx.dialogs.ManualDocTab;
+import org.rainbow.fx.dialogs.PreferencesDialog;
 import org.rainbow.fx.dialogs.UserManualDialog;
 import org.rainbow.fx.dialogs.WorkloadGeneratorDialog;
 import org.rainbow.fx.dock.DockWorkspace;
@@ -371,9 +372,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		MenuItem mniGenerateWorkload = new MenuItem("Generate Workload...", FxIcons.vector("random", 15));
 		mniGenerateWorkload.setAccelerator(new KeyCodeCombination(KeyCode.G, KeyCombination.SHORTCUT_DOWN));
 		mniGenerateWorkload.setOnAction(e -> openWorkloadGenerator());
+		MenuItem mniPreferences = new MenuItem("Preferences...", FxIcons.vector("gear", 15));
+		mniPreferences.setAccelerator(new KeyCodeCombination(KeyCode.COMMA, KeyCombination.SHORTCUT_DOWN));
+		mniPreferences.setOnAction(e -> openPreferencesDialog());
 		fileMenu.getItems().addAll(mniNew, mniGenerateWorkload, mniOpen, mniBrowseExamples, mniExamples,
 				mniLoadYaml, recentMenu, mniSave,
 				new SeparatorMenuItem(), mniExportYaml, mniExportCsv, mniExportPng,
+				new SeparatorMenuItem(), mniPreferences,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -537,18 +542,46 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
+	private static FileChooser createUserFileChooser(String title) {
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle(title);
+		File initialDir = RainbowConfig.resolveUserDirectory();
+		if (initialDir.isDirectory()) {
+			chooser.setInitialDirectory(initialDir);
+		}
+		return chooser;
+	}
+
+	private void openPreferencesDialog() {
+		PreferencesDialog.open(primaryStage).ifPresent(saved -> {
+			if (Boolean.TRUE.equals(saved)) {
+				uiSettings = RainbowConfig.getUiSettings();
+				ProcessColorPalette.setColorblindMode(RainbowConfig.isColorblindPalette());
+				applyResolvedTheme(RainbowConfig.getTheme());
+				applyPolicyBarVisibility(uiSettings.isPolicyBarVisible(), false);
+				runningGraphPane.bindSettings(uiSettings, this::saveUiSettingsQuietly);
+				resourcesGraphPane.bindSettings(uiSettings, this::saveUiSettingsQuietly);
+				statisticsPane.bindSettings(uiSettings, this::saveUiSettingsQuietly);
+				eventLogPane.bindSettings(uiSettings, this::saveUiSettingsQuietly);
+				switchLanguage(RainbowConfig.getLanguage());
+				setStatus("Preferences saved to " + RainbowConfig.getUserConfigPath(),
+						"status-pill-ok", Language.getStatusSaved());
+			}
+		});
+	}
+
 	private void openSimulationDataFile() {
 		if (!confirmSaveIfDirty()) {
 			return;
 		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getLoadYamlOutput());
+		FileChooser chooser = createUserFileChooser(Language.getLoadYamlOutput());
 		chooser.getExtensionFilters().add(
 				new FileChooser.ExtensionFilter(Language.getLoadYamlOutput(), "*.yaml", "*.yml"));
 		File chosen = chooser.showOpenDialog(primaryStage);
 		if (chosen == null) {
 			return;
 		}
+		RainbowConfig.rememberUserDirectory(chosen);
 		loadSimulationDataFile(chosen);
 	}
 
@@ -706,12 +739,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (!confirmSaveIfDirty()) {
 			return;
 		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getOpenConfiguration());
-		File examplesDir = new File("examples");
-		if (examplesDir.isDirectory()) {
-			chooser.setInitialDirectory(examplesDir);
-		}
+		FileChooser chooser = createUserFileChooser(Language.getOpenConfiguration());
 		chooser.getExtensionFilters().add(
 				new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.yaml", "*.yml"));
 		File chosen = chooser.showOpenDialog(primaryStage);
@@ -720,6 +748,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			Configuration loaded = fileService.loadYaml(chosen);
+			RainbowConfig.rememberUserDirectory(chosen);
 			recordRecentFile(chosen);
 			loadSimulation(loaded, true);
 			setStatus(Language.getOpenConfiguration() + ": " + chosen.getName(), "status-pill-neutral", Language.getStatusLoaded());
@@ -732,8 +761,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (configuration == null) {
 			return false;
 		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getSave());
+		FileChooser chooser = createUserFileChooser(Language.getSave());
 		chooser.getExtensionFilters().add(
 				new FileChooser.ExtensionFilter(Language.getExportYAML(), "*.yaml", "*.yml"));
 		File chosen = chooser.showSaveDialog(primaryStage);
@@ -746,6 +774,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			fileService.saveYaml(configuration, chosen);
+			RainbowConfig.rememberUserDirectory(chosen);
 			recordRecentFile(chosen);
 			configurationSaved = true;
 			setStatus(Language.getSave() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusSaved());
@@ -760,8 +789,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (configuration == null || simulation == null) {
 			return;
 		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportYamlOutput());
+		FileChooser chooser = createUserFileChooser(Language.getExportYamlOutput());
 		chooser.getExtensionFilters().add(
 				new FileChooser.ExtensionFilter(Language.getExportYamlOutput(), "*.yaml", "*.yml"));
 		File chosen = chooser.showSaveDialog(primaryStage);
@@ -774,6 +802,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			SimulationYamlExporter.exportYaml(simulation.getTrace(), chosen);
+			RainbowConfig.rememberUserDirectory(chosen);
 			setStatus(Language.getExportYamlOutput() + ": " + chosen.getName(), "status-pill-ok", Language.getStatusExported());
 		} catch (IOException ex) {
 			showError(Language.getER002(), ex.getMessage());
@@ -784,8 +813,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		if (configuration == null || simulation == null) {
 			return;
 		}
-		FileChooser chooser = new FileChooser();
-		chooser.setTitle(Language.getExportCsvOutput());
+		FileChooser chooser = createUserFileChooser(Language.getExportCsvOutput());
 		chooser.getExtensionFilters().add(
 				new FileChooser.ExtensionFilter(Language.getExportCsvOutput(), "*.csv"));
 		File chosen = chooser.showSaveDialog(primaryStage);
@@ -798,6 +826,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		try {
 			SimulationCsvExporter.exportTimelineCsv(simulation.getTrace(), chosen);
+			RainbowConfig.rememberUserDirectory(chosen);
 			setStatus(Language.getExportCsvOutput() + ": " + chosen.getName(),
 					"status-pill-ok", Language.getStatusExported());
 		} catch (IOException ex) {

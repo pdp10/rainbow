@@ -132,7 +132,7 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		setTitle("Synthetic Workload Generator");
 		setHeaderText("Generate reproducible scenarios from curated OS archetypes or statistical distributions");
 		setResizable(true);
-		getDialogPane().setPrefSize(800, 680);
+		getDialogPane().setPrefSize(860, 710);
 
 		ButtonType generateBtn = new ButtonType("Generate & Load", ButtonBar.ButtonData.OK_DONE);
 		getDialogPane().getButtonTypes().setAll(generateBtn, ButtonType.CANCEL);
@@ -257,20 +257,23 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 				ThreadLocalRandom.current().nextInt(1, 999999)));
 
 		distProcsSpinner.setEditable(true);
-		distProcsSpinner.setPrefWidth(95);
+		distProcsSpinner.setPrefWidth(110);
 		distResourcesSpinner.setEditable(true);
-		distResourcesSpinner.setPrefWidth(95);
+		distResourcesSpinner.setPrefWidth(110);
 		distCoresSpinner.setEditable(true);
-		distCoresSpinner.setPrefWidth(75);
+		distCoresSpinner.setPrefWidth(95);
 		distQuantumSpinner.setEditable(true);
-		distQuantumSpinner.setPrefWidth(75);
+		distQuantumSpinner.setPrefWidth(95);
 
-		HBox scaleRow = new HBox(10,
-				new Label("Procs:"), distProcsSpinner,
-				new Label("Locks:"), distResourcesSpinner,
-				new Label("Cores:"), distCoresSpinner,
-				new Label("Quantum:"), distQuantumSpinner);
+		HBox scaleRow = new HBox(12,
+				inlineLabel("Processes:"), distProcsSpinner,
+				inlineLabel("Shared Resources:"), distResourcesSpinner);
 		scaleRow.setAlignment(Pos.CENTER_LEFT);
+
+		HBox cpuScaleRow = new HBox(12,
+				inlineLabel("CPU Cores:"), distCoresSpinner,
+				inlineLabel("Time Slice (Quantum):"), distQuantumSpinner);
+		cpuScaleRow.setAlignment(Pos.CENTER_LEFT);
 
 		distPolicyCombo.getItems().setAll(SchedulingPolicyType.selectableDisplayNames());
 		distPolicyCombo.setValue(def.schedulingPolicy());
@@ -278,48 +281,49 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 
 		distAssignCombo.getItems().setAll(AssignmentPolicyType.displayNames());
 		distAssignCombo.setValue(def.assignmentPolicy());
-		distAssignCombo.setPrefWidth(210);
+		distAssignCombo.setPrefWidth(235);
 
 		distProtocolCombo.getItems().setAll(ConcurrencyProtocol.values());
 		distProtocolCombo.setValue(def.concurrencyProtocol());
-		distProtocolCombo.setPrefWidth(220);
+		distProtocolCombo.setPrefWidth(245);
 
 		HBox lockPolicyRow = new HBox(10, distAssignCombo, distProtocolCombo);
 		lockPolicyRow.setAlignment(Pos.CENTER_LEFT);
 
 		arrivalDistCombo.getItems().setAll(ArrivalDistribution.values());
 		arrivalDistCombo.setValue(def.arrivalDistribution());
-		arrivalDistCombo.setPrefWidth(310);
+		arrivalDistCombo.setPrefWidth(320);
 		arrivalRateSpinner.setEditable(true);
 		arrivalRateSpinner.setPrefWidth(95);
-		HBox arrivalRow = new HBox(10, arrivalDistCombo, new Label("\u03BB (tasks/tick):"), arrivalRateSpinner);
+		HBox arrivalRow = new HBox(10, arrivalDistCombo, inlineLabel("\u03BB (tasks/tick):"), arrivalRateSpinner);
 		arrivalRow.setAlignment(Pos.CENTER_LEFT);
 
 		serviceDistCombo.getItems().setAll(ServiceDistribution.values());
 		serviceDistCombo.setValue(def.serviceDistribution());
-		serviceDistCombo.setPrefWidth(310);
+		serviceDistCombo.setPrefWidth(320);
 		meanServiceSpinner.setEditable(true);
 		meanServiceSpinner.setPrefWidth(95);
-		HBox serviceRow = new HBox(10, serviceDistCombo, new Label("Mean ticks:"), meanServiceSpinner);
+		HBox serviceRow = new HBox(10, serviceDistCombo, inlineLabel("Mean ticks:"), meanServiceSpinner);
 		serviceRow.setAlignment(Pos.CENTER_LEFT);
 
 		zipfAlphaSlider.setPrefWidth(155);
-		zipfAlphaLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 36;");
+		zipfAlphaLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 38;");
 		lockProbSlider.setPrefWidth(145);
-		lockProbLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 36;");
+		lockProbLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 38;");
 		HBox contentionRow = new HBox(10,
-				new Label("Zipf \u03B1:"), zipfAlphaSlider, zipfAlphaLabel,
-				new Label("Lock Prob:"), lockProbSlider, lockProbLabel);
+				inlineLabel("Zipf \u03B1:"), zipfAlphaSlider, zipfAlphaLabel,
+				inlineLabel("Lock Prob:"), lockProbSlider, lockProbLabel);
 		contentionRow.setAlignment(Pos.CENTER_LEFT);
 
 		maxLocksSpinner.setEditable(true);
-		maxLocksSpinner.setPrefWidth(68);
-		readRatioSlider.setPrefWidth(145);
-		readRatioLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 36;");
+		maxLocksSpinner.setPrefWidth(72);
+		readRatioSlider.setPrefWidth(140);
+		readRatioLabel.setStyle("-fx-font-weight: bold; -fx-min-width: 38;");
 		deadlockFreeCheck.setSelected(def.deadlockFreeLockOrder());
+		deadlockFreeCheck.setMinWidth(Region.USE_PREF_SIZE);
 		HBox rwRow = new HBox(10,
-				new Label("Max/Task:"), maxLocksSpinner,
-				new Label("Read %:"), readRatioSlider, readRatioLabel,
+				inlineLabel("Max/Task:"), maxLocksSpinner,
+				inlineLabel("Read %:"), readRatioSlider, readRatioLabel,
 				deadlockFreeCheck);
 		rwRow.setAlignment(Pos.CENTER_LEFT);
 
@@ -328,28 +332,30 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 		distSeedRow.setAlignment(Pos.CENTER_LEFT);
 
 		GridPane form = createFormGrid();
-		form.add(formLabel("Scale & Cores:"), 0, 0);
+		form.add(formLabel("Workload Scale:"), 0, 0);
 		form.add(scaleRow, 1, 0);
-		form.add(formLabel("CPU Policy:"), 0, 1);
-		form.add(distPolicyCombo, 1, 1);
-		form.add(formLabel("Lock Assignment:"), 0, 2);
-		form.add(lockPolicyRow, 1, 2);
-		form.add(formLabel("Arrival Process:"), 0, 3);
-		form.add(new VBox(2, arrivalRow, arrivalDescLabel), 1, 3);
-		form.add(formLabel("Service Time:"), 0, 4);
-		form.add(new VBox(2, serviceRow, serviceDescLabel), 1, 4);
-		form.add(formLabel("Lock Skew:"), 0, 5);
-		form.add(contentionRow, 1, 5);
-		form.add(formLabel("Read/Write & Order:"), 0, 6);
-		form.add(rwRow, 1, 6);
-		form.add(formLabel("Random Seed:"), 0, 7);
-		form.add(distSeedRow, 1, 7);
+		form.add(formLabel("CPU & Quantum:"), 0, 1);
+		form.add(cpuScaleRow, 1, 1);
+		form.add(formLabel("CPU Policy:"), 0, 2);
+		form.add(distPolicyCombo, 1, 2);
+		form.add(formLabel("Lock Assignment:"), 0, 3);
+		form.add(lockPolicyRow, 1, 3);
+		form.add(formLabel("Arrival Process:"), 0, 4);
+		form.add(new VBox(2, arrivalRow, arrivalDescLabel), 1, 4);
+		form.add(formLabel("Service Time:"), 0, 5);
+		form.add(new VBox(2, serviceRow, serviceDescLabel), 1, 5);
+		form.add(formLabel("Lock Skew:"), 0, 6);
+		form.add(contentionRow, 1, 6);
+		form.add(formLabel("Read/Write & Order:"), 0, 7);
+		form.add(rwRow, 1, 7);
+		form.add(formLabel("Random Seed:"), 0, 8);
+		form.add(distSeedRow, 1, 8);
 		form.setPadding(new Insets(10));
 
 		ScrollPane scroll = new ScrollPane(form);
 		scroll.setFitToWidth(true);
 		scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-		scroll.setPrefViewportHeight(325);
+		scroll.setPrefViewportHeight(360);
 		return scroll;
 	}
 
@@ -420,6 +426,12 @@ public class WorkloadGeneratorDialog extends Dialog<Configuration> {
 	private static Label formLabel(String text) {
 		Label lbl = new Label(text);
 		lbl.setStyle("-fx-font-weight: bold;");
+		lbl.setMinWidth(Region.USE_PREF_SIZE);
+		return lbl;
+	}
+
+	private static Label inlineLabel(String text) {
+		Label lbl = new Label(text);
 		lbl.setMinWidth(Region.USE_PREF_SIZE);
 		return lbl;
 	}

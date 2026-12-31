@@ -40,7 +40,7 @@ digraph JavaFXArchitecture {
   subgraph cluster_dialogs {
     label="Dialogs (org.rainbow.fx.dialogs)";
     style=rounded; color="#B45309"; bgcolor="#FFFBEB";
-  Dialogs [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><B>Modal &amp; Non-Modal Dialogs</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">ConfigurationDialog, ComparePoliciesDialog, ExampleBrowserDialog<BR ALIGN="LEFT"/>WorkloadGeneratorDialog, GuidedLabsDialog, PythonPolicyDialog<BR ALIGN="LEFT"/>UserManualDialog, KeyboardShortcutsDialog, LanguagePickerDialog, AboutDialog<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+  Dialogs [shape=plain, fontname="SansSerif", fontsize=11, label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" COLOR="#B45309"><TR><TD BGCOLOR="#FEF3C7" ALIGN="CENTER"><B>Modal &amp; Non-Modal Dialogs</B></TD></TR><TR><TD BGCOLOR="#FFFDF5" ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="9">ConfigurationDialog, ComparePoliciesDialog, ExampleBrowserDialog<BR ALIGN="LEFT"/>WorkloadGeneratorDialog, PreferencesDialog, GuidedLabsDialog<BR ALIGN="LEFT"/>PythonPolicyDialog, UserManualDialog, KeyboardShortcutsDialog<BR ALIGN="LEFT"/>LanguagePickerDialog, AboutDialog<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
   }
 
   Rainbow -> RainbowFXApp [style=dashed, label=" launches"];

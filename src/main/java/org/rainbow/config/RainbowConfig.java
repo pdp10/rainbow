@@ -13,6 +13,7 @@
  */
 package org.rainbow.config;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -27,6 +28,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -38,17 +40,24 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 /**
- * Global configuration facade backed by an atomic {@link SystemBounds} snapshot
- * and YAML persistence ({@code config/config.yaml} conforming to
- * {@code schemas/rainbow-system-config.schema.json} with
- * {@code ~/.config/rainbow/config.yaml} fallback).
+ * Global configuration facade backed by an atomic {@link SystemBounds} snapshot,
+ * unified {@link UiSettings}, and user-scoped YAML persistence conforming to
+ * {@code schemas/rainbow-system-config.schema.json}:
+ * <ul>
+ * <li>Linux / Unix: {@code ~/.local/rainbow/config.yaml}</li>
+ * <li>macOS: {@code ~/Library/Application Support/Rainbow/config.yaml}</li>
+ * <li>Windows: {@code %APPDATA%\Rainbow\config.yaml}</li>
+ * </ul>
+ * <p>
+ * The bundled {@code config/config.yaml} is treated strictly as a read-only factory
+ * defaults template and is never overwritten at runtime.
  *
  * @author Piero Dalle Pezze
  */
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.19.22";
+	public static final String APPLICATION_VERSION = "4.19.23";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -58,11 +67,17 @@ public final class RainbowConfig {
 	private static final String RELATIVE_CONFIG_PATH = "config/config.yaml";
 
 	private static final Set<String> ROOT_KEYS = Set.of("version", "application_name", "bounds", "ui");
-	private static final Set<String> UI_KEYS = Set.of("language", "theme", "look_and_feel", "colorblind_palette");
+	private static final Set<String> UI_KEYS = Set.of(
+			"language", "theme", "look_and_feel", "colorblind_palette",
+			"last_directory", "policy_bar_visible", "window_width", "window_height",
+			"gantt", "rag", "statistics", "event_log");
 
 	private static final AtomicReference<SystemBounds> boundsRef =
 			new AtomicReference<>(SystemBounds.defaults());
+	private static final AtomicReference<UiSettings> uiSettingsRef =
+			new AtomicReference<>(new UiSettings());
 
+	private static volatile Path userConfigPathOverride = null;
 	private static volatile String applicationName = DEFAULT_APPLICATION_NAME;
 	private static volatile String language = Language.getLanguages()[0].getName();
 	private static volatile String theme = "Light";
@@ -72,39 +87,92 @@ public final class RainbowConfig {
 	private RainbowConfig() {
 	}
 
-	private static Path resolveReadPath() {
-		Path local = Paths.get(RELATIVE_CONFIG_PATH);
-		if (Files.isRegularFile(local)) {
-			return local;
-		}
-		Path userFile = userConfigPath();
-		if (Files.isRegularFile(userFile)) {
-			return userFile;
-		}
-		return local;
-	}
-
-	private static Path resolveWritePath() {
-		Path local = Paths.get(RELATIVE_CONFIG_PATH);
-		Path parent = local.getParent();
-		if (Files.isWritable(local) || (parent != null && Files.isWritable(parent))) {
-			return local;
-		}
-		return userConfigPath();
+	/**
+	 * Overrides the target user {@code config.yaml} path (primarily for isolated unit testing).
+	 * Pass {@code null} to restore standard platform path resolution.
+	 *
+	 * @param overridePath explicit config YAML path, or {@code null} for default
+	 */
+	public static void setUserConfigPathOverride(Path overridePath) {
+		userConfigPathOverride = overridePath;
 	}
 
 	/**
-	 * Returns the user-scoped directory under {@code ~/.config/rainbow}.
+	 * Resolves the OS-appropriate user data/configuration directory from explicit environment parameters.
+	 *
+	 * @param osName   operating system name
+	 * @param userHome user home directory
+	 * @param appData  Windows {@code APPDATA} environment variable (may be {@code null})
+	 * @return platform user directory for Rainbow
+	 */
+	public static Path resolveUserConfigDirectory(String osName, String userHome, String appData) {
+		String os = (osName != null ? osName : "").toLowerCase(Locale.ROOT);
+		String home = (userHome != null && !userHome.isBlank()) ? userHome : ".";
+		if (os.contains("win")) {
+			if (appData != null && !appData.isBlank()) {
+				return Paths.get(appData, "Rainbow");
+			}
+			return Paths.get(home, "AppData", "Roaming", "Rainbow");
+		}
+		if (os.contains("mac") || os.contains("darwin")) {
+			return Paths.get(home, "Library", "Application Support", "Rainbow");
+		}
+		return Paths.get(home, ".local", "rainbow");
+	}
+
+	/**
+	 * Returns the OS-appropriate user configuration directory
+	 * ({@code ~/.local/rainbow} on Linux, {@code ~/Library/Application Support/Rainbow} on macOS,
+	 * {@code %APPDATA%\Rainbow} on Windows).
 	 *
 	 * @return path to user configuration directory
 	 */
 	public static Path getUserConfigDirectory() {
-		String home = System.getProperty("user.home", ".");
-		return Paths.get(home, ".config", "rainbow");
+		Path override = userConfigPathOverride;
+		if (override != null && override.getParent() != null) {
+			return override.getParent();
+		}
+		return resolveUserConfigDirectory(
+				System.getProperty("os.name", "linux"),
+				System.getProperty("user.home", "."),
+				System.getenv("APPDATA"));
 	}
 
-	private static Path userConfigPath() {
-		return getUserConfigDirectory().resolve("config.yaml");
+	/**
+	 * Returns the active user configuration YAML file path ({@code config.yaml}).
+	 *
+	 * @return user-scoped {@code config.yaml} path
+	 */
+	public static Path getUserConfigPath() {
+		Path override = userConfigPathOverride;
+		return (override != null) ? override : getUserConfigDirectory().resolve("config.yaml");
+	}
+
+	private static Path legacyLinuxConfigPath() {
+		String home = System.getProperty("user.home", ".");
+		return Paths.get(home, ".config", "rainbow", "config.yaml");
+	}
+
+	private static Path resolveReadPath() {
+		Path userFile = getUserConfigPath();
+		if (Files.isRegularFile(userFile)) {
+			return userFile;
+		}
+		if (userConfigPathOverride == null) {
+			Path legacyFile = legacyLinuxConfigPath();
+			if (Files.isRegularFile(legacyFile)) {
+				return legacyFile;
+			}
+		}
+		Path bundledTemplate = Paths.get(RELATIVE_CONFIG_PATH);
+		if (Files.isRegularFile(bundledTemplate)) {
+			return bundledTemplate;
+		}
+		return userFile;
+	}
+
+	private static Path resolveWritePath() {
+		return getUserConfigPath();
 	}
 
 	/**
@@ -172,6 +240,19 @@ public final class RainbowConfig {
 			String parsedLang = requireString(uiMap, "language");
 			String parsedTheme = requireString(uiMap, "theme");
 			boolean parsedColorblind = uiMap.get("colorblind_palette") instanceof Boolean b && b;
+			boolean hasUnifiedUi = uiMap.containsKey("gantt")
+					|| uiMap.containsKey("rag")
+					|| uiMap.containsKey("statistics")
+					|| uiMap.containsKey("event_log")
+					|| uiMap.containsKey("policy_bar_visible")
+					|| uiMap.containsKey("last_directory");
+			UiSettings parsedUi = UiSettings.fromYamlUiMap(uiMap);
+			if (!hasUnifiedUi) {
+				Path legacyJson = getUserConfigDirectory().resolve("settings.json");
+				if (Files.isRegularFile(legacyJson)) {
+					parsedUi = UiSettings.load(legacyJson);
+				}
+			}
 
 			SystemBounds candidate = new SystemBounds(
 					maxProcs, maxRes, maxAcc, maxAt, maxEt,
@@ -191,6 +272,7 @@ public final class RainbowConfig {
 			language = parsedLang;
 			theme = parsedTheme;
 			colorblindPalette = parsedColorblind;
+			uiSettingsRef.set(parsedUi);
 		} catch (IOException ex) {
 			LOG.log(System.Logger.Level.WARNING, "I/O error reading config file {0}: {1}",
 					yamlFile, ex.getMessage());
@@ -248,10 +330,146 @@ public final class RainbowConfig {
 	private static void setDefaultRainbowConfig() {
 		applicationName = DEFAULT_APPLICATION_NAME;
 		boundsRef.set(SystemBounds.defaults());
+		uiSettingsRef.set(new UiSettings());
 		language = Language.getLanguages()[0].getName();
 		theme = "Light";
 		colorblindPalette = false;
 		LOG.log(System.Logger.Level.INFO, "Restored default Rainbow configuration.");
+	}
+
+	/**
+	 * Restores built-in factory defaults for bounds, appearance, and UI preferences,
+	 * persisting the reset configuration to the user-scoped {@code config.yaml}.
+	 *
+	 * @return {@code true} if saved cleanly
+	 */
+	public static boolean restoreFactoryDefaults() {
+		setDefaultRainbowConfig();
+		return saveConfiguration();
+	}
+
+	/**
+	 * Returns a defensive copy of the active unified {@link UiSettings}.
+	 *
+	 * @return active {@link UiSettings} snapshot
+	 */
+	public static UiSettings getUiSettings() {
+		return uiSettingsRef.get().copy();
+	}
+
+	/**
+	 * Updates and persists the {@code ui} visualization preferences into user {@code config.yaml}.
+	 *
+	 * @param settings updated UI settings snapshot (ignored if {@code null})
+	 * @return {@code true} if saved successfully
+	 */
+	public static boolean saveUiSettings(UiSettings settings) {
+		if (settings == null) {
+			return false;
+		}
+		uiSettingsRef.set(settings.copy());
+		return saveConfiguration();
+	}
+
+	/**
+	 * Atomically validates and saves all user preferences (bounds, language, theme,
+	 * colorblind palette, and UI view settings) into the unified user {@code config.yaml}.
+	 *
+	 * @param candidateBounds    validated simulation bounds
+	 * @param newLanguage        selected language name
+	 * @param newTheme           selected theme ({@code Light}, {@code Dark}, or {@code System})
+	 * @param newColorblind      colorblind-safe Okabe-Ito palette toggle
+	 * @param newUiSettings      updated visualization and directory settings
+	 * @return {@code null} on success, or the name of the invalid bounds field if validation failed
+	 */
+	public static String saveAllPreferences(
+			SystemBounds candidateBounds,
+			String newLanguage,
+			String newTheme,
+			boolean newColorblind,
+			UiSettings newUiSettings) {
+		if (candidateBounds == null) {
+			return "bounds";
+		}
+		String invalid = candidateBounds.findFirstInvalidField();
+		if (invalid != null) {
+			lastErrorField = invalid;
+			return invalid;
+		}
+		boundsRef.set(candidateBounds);
+		if (newLanguage != null && !newLanguage.isBlank()) {
+			language = newLanguage;
+			validateLanguage();
+		}
+		if (newTheme != null && !newTheme.isBlank()) {
+			theme = newTheme;
+			validateTheme();
+		}
+		colorblindPalette = newColorblind;
+		if (newUiSettings != null) {
+			uiSettingsRef.set(newUiSettings.copy());
+		}
+		saveConfiguration();
+		return null;
+	}
+
+	/**
+	 * Resolves the preferred initial directory for user Open, Save, and Export dialogs:
+	 * returns the remembered user directory if valid, otherwise the user's home directory
+	 * (never Rainbow's bundled {@code examples/} folder).
+	 *
+	 * @return existing initial directory for file choosers
+	 */
+	public static File resolveUserDirectory() {
+		UiSettings settings = uiSettingsRef.get();
+		String saved = settings.getLastDirectory();
+		if (saved != null && !saved.isBlank()) {
+			Path p = Paths.get(saved).toAbsolutePath().normalize();
+			if (Files.isDirectory(p) && !isBundledExamplesDirectory(p)) {
+				return p.toFile();
+			}
+		}
+		Path home = Paths.get(System.getProperty("user.home", ".")).toAbsolutePath().normalize();
+		if (Files.isDirectory(home)) {
+			return home.toFile();
+		}
+		return Paths.get(".").toAbsolutePath().normalize().toFile();
+	}
+
+	/**
+	 * Remembers the parent directory of {@code chosenFileOrDir} as the latest user directory
+	 * unless it lies inside Rainbow's bundled {@code examples/} or {@code python/examples/} directories.
+	 *
+	 * @param chosenFileOrDir file or directory chosen by the user
+	 */
+	public static void rememberUserDirectory(File chosenFileOrDir) {
+		if (chosenFileOrDir == null) {
+			return;
+		}
+		File dir = chosenFileOrDir.isDirectory() ? chosenFileOrDir : chosenFileOrDir.getParentFile();
+		if (dir == null || !dir.isDirectory()) {
+			return;
+		}
+		Path normalized = dir.toPath().toAbsolutePath().normalize();
+		if (isBundledExamplesDirectory(normalized)) {
+			return;
+		}
+		UiSettings updated = uiSettingsRef.get().copy();
+		String next = normalized.toString();
+		if (!next.equals(updated.getLastDirectory())) {
+			updated.setLastDirectory(next);
+			uiSettingsRef.set(updated);
+			saveConfiguration();
+		}
+	}
+
+	private static boolean isBundledExamplesDirectory(Path candidate) {
+		Path examples = Paths.get("examples").toAbsolutePath().normalize();
+		if (candidate.startsWith(examples)) {
+			return true;
+		}
+		Path pyExamples = Paths.get("python", "examples").toAbsolutePath().normalize();
+		return candidate.startsWith(pyExamples);
 	}
 
 	private static boolean validateTheme() {
@@ -366,6 +584,7 @@ public final class RainbowConfig {
 		if (colorblindPalette) {
 			ui.put("colorblind_palette", Boolean.TRUE);
 		}
+		uiSettingsRef.get().writeToYamlUiMap(ui);
 
 		Map<String, Object> root = new LinkedHashMap<>();
 		root.put("version", SCHEMA_VERSION);

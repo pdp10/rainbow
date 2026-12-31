@@ -31,6 +31,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.language.Language;
 
 /**
@@ -118,15 +119,16 @@ public final class PythonPolicyDialog extends Dialog<PythonPolicySpec> {
 		FileChooser chooser = new FileChooser();
 		chooser.setTitle("Load Python Scheduling Policy");
 		chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Python Policy (*.py)", "*.py"));
-		File defaultDir = new File("python/examples/custom_policies");
-		if (defaultDir.isDirectory()) {
-			chooser.setInitialDirectory(defaultDir);
+		File initialDir = RainbowConfig.resolveUserDirectory();
+		if (initialDir.isDirectory()) {
+			chooser.setInitialDirectory(initialDir);
 		}
 		File chosen = chooser.showOpenDialog(getDialogPane().getScene().getWindow());
 		if (chosen != null) {
 			try {
 				codeArea.setText(Files.readString(chosen.toPath(), StandardCharsets.UTF_8));
 				currentLabel = chosen.getName();
+				RainbowConfig.rememberUserDirectory(chosen);
 			} catch (IOException ex) {
 				showError("Failed to read script: " + ex.getMessage());
 			}
@@ -137,12 +139,17 @@ public final class PythonPolicyDialog extends Dialog<PythonPolicySpec> {
 		FileChooser chooser = new FileChooser();
 		chooser.setTitle("Save Python Scheduling Policy");
 		chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Python Policy (*.py)", "*.py"));
+		File initialDir = RainbowConfig.resolveUserDirectory();
+		if (initialDir.isDirectory()) {
+			chooser.setInitialDirectory(initialDir);
+		}
 		chooser.setInitialFileName("my_policy.py");
 		File chosen = chooser.showSaveDialog(getDialogPane().getScene().getWindow());
 		if (chosen != null) {
 			try {
 				Files.writeString(chosen.toPath(), codeArea.getText(), StandardCharsets.UTF_8);
 				currentLabel = chosen.getName();
+				RainbowConfig.rememberUserDirectory(chosen);
 			} catch (IOException ex) {
 				showError("Failed to save script: " + ex.getMessage());
 			}

@@ -24,6 +24,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
@@ -38,7 +39,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.language.Language;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -114,7 +117,27 @@ public class ExampleBrowserDialog extends Dialog<File> {
 
 		countLabel.setStyle("-fx-font-size: 11px; -fx-opacity: 0.75;");
 
-		HBox filterBar = new HBox(10, searchField, suiteCombo, countLabel);
+		Button openCustomBtn = new Button("Open Custom File...");
+		openCustomBtn.setFocusTraversable(false);
+		openCustomBtn.setOnAction(e -> {
+			FileChooser chooser = new FileChooser();
+			chooser.setTitle(Language.getOpenConfiguration());
+			File initialDir = RainbowConfig.resolveUserDirectory();
+			if (initialDir.isDirectory()) {
+				chooser.setInitialDirectory(initialDir);
+			}
+			chooser.getExtensionFilters().add(
+					new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.yaml", "*.yml"));
+			File chosen = chooser.showOpenDialog(getDialogPane().getScene() != null
+					? getDialogPane().getScene().getWindow() : owner);
+			if (chosen != null) {
+				RainbowConfig.rememberUserDirectory(chosen);
+				setResult(chosen);
+				close();
+			}
+		});
+
+		HBox filterBar = new HBox(10, searchField, suiteCombo, countLabel, openCustomBtn);
 		filterBar.setAlignment(Pos.CENTER_LEFT);
 
 		TableColumn<ConfigurationCatalogEntry, String> cSuite = new TableColumn<ConfigurationCatalogEntry, String>("Suite");

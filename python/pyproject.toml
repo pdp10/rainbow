@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rainbow-sim"
-version = "4.19.22"
+version = "4.19.23"
 description = "Thin Python wrapper and batch-experiment SDK for the Rainbow OS Scheduling & Resource Allocation Simulator"
 readme = "README.md"
 requires-python = ">=3.13"

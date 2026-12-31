@@ -38,10 +38,12 @@ import javafx.util.Duration;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.UiSettings;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
+import org.rainbow.fx.dialogs.PreferencesDialog;
 import org.rainbow.fx.dialogs.WorkloadGeneratorDialog;
 import org.rainbow.fx.dock.DockWorkspace;
 import org.rainbow.fx.dock.DockZoneSlot;
@@ -411,6 +413,25 @@ class JavaFxWorkspaceUiTest {
 			assertNotNull(distCfg);
 			assertEquals(24, distCfg.getProcesses().size());
 			assertTrue(distCfg.getTitle().contains("Statistical Workload"));
+
+			// 4. PreferencesDialog constructs and persists unified config cleanly to an isolated path
+			try {
+				Path prefTmp = Files.createTempDirectory("rainbow-pref-ui-");
+				Path prefFile = prefTmp.resolve("config.yaml");
+				try {
+					RainbowConfig.setUserConfigPathOverride(prefFile);
+					PreferencesDialog prefDlg = new PreferencesDialog(null);
+					assertNull(prefDlg.applyAndPersist());
+					assertTrue(Files.isRegularFile(prefFile));
+				} finally {
+					RainbowConfig.setUserConfigPathOverride(null);
+					RainbowConfig.setRainbowConfig();
+					Files.deleteIfExists(prefFile);
+					Files.deleteIfExists(prefTmp);
+				}
+			} catch (Exception ex) {
+				throw new RuntimeException(ex);
+			}
 		});
 	}
 
