@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: 지정
+  assignment: 보유 중
   averageResponseTime: 평균 응답 시간
-  averageTurnAround: 평균 주변에 돌십시요
+  averageTurnAround: 평균 반환 시간
   averageWaitingTime: 평균 대기 시간
-  blockedProcesses: 막은 과정
-  configurationFile: 구성 파일 (*.yaml)
-  cpuUsagePercentage: 중앙 처리 장치 사용법 (%)
-  deadlock: 교착상태
-  deadlockSimulationTerminated: 교착상태. 종결되는 가장
-  graphOfResourcesAssignment: 자원 지정의 도표
-  graphOfRunningProcesses: 운영하는 과정의 도표
-  process: 과정
-  processes: 과정
-  readyQueue: 준비되어 있는 큐
+  blockedProcesses: 큐
+  configurationFile: 구성 파일 (*.yaml, *.yml)
+  cpuUsagePercentage: CPU 사용률 (%)
+  deadlock: 교착 상태
+  deadlockSimulationTerminated: 교착 상태. 시뮬레이션이 종료되었습니다
+  graphOfResourcesAssignment: 자원 할당
+  graphOfRunningProcesses: 실행 타임라인
+  process: 프로세스
+  processes: 프로세스
+  readyQueue: 준비 큐
   resource: 자원
   resources: 자원
   responseTime: 응답 시간
-  simulationAtInitialState: 초기 상태에 가장
-  simulationCompleted: 가장은 완료했다
-  state: 국가
+  simulationAtInitialState: 시뮬레이션이 초기 상태입니다
+  simulationCompleted: 시뮬레이션이 완료되었습니다
+  state: 상태
   statistics: 통계
-  terminated: 종결하는
-  throughput: 두는 여물통
-  turnAround: 주변에 돌십시요
+  terminated: 종료됨
+  throughput: 처리량
+  turnAround: 반환 시간
   waitingTime: 대기 시간
-  blockedState: 막는
-  executingState: 달림
-  readyState: 준비되어 있는
-  terminatedState: 종결하는
-  toActivateState: 활성화한 위하여
-  about: '에 관하여 '
+  blockedState: 차단됨
+  executingState: 실행 중
+  readyState: 준비
+  terminatedState: 종료됨
+  toActivateState: 활성화 예정
+  about: '정보: '
   standardLayout: "표준 레이아웃"
-  exit: 출구
+  exit: 종료
   file: 파일
-  help: 도움
-  modifyConfiguration: 변경하십시요
+  help: 도움말
+  modifyConfiguration: 수정
   newConfiguration: "새 구성..."
-  openConfiguration: 열려있는
-  simulation: 가장
-  views: 전망
+  openConfiguration: 열기
+  simulation: 시뮬레이션
+  views: 보기
   loadSavedConfigurationTT: "구성 또는 시뮬레이션 데이터 열기 (YAML)"
-  modifyConfigurationTT: 현재 윤곽을 변경하기 위하여 윤곽 위원회를 열십시요
-  moveBackwardStepTT: 단계의 뒤에의 움직임
-  moveForwardStepTT: 단계의 앞으로의 움직임
-  moveToFinalStateTT: 최종 상태에 움직임
-  moveToInitialStateTT: 초기 상태에 움직임
-  openConfigurationTT: 새로운 가장을 시작하기 위하여 윤곽 위원회를 열십시요
-  playAutomaticAdvancementTT: 자동 전진을 하십시요
-  saveConfigurationTT: 윤곽를 제외하고
-  setDelaySimulationTT: 가장의 자동 전진을 위해 지연을 놓으십시요
+  modifyConfigurationTT: 현재 구성 수정
+  moveBackwardStepTT: 한 단계 뒤로
+  moveForwardStepTT: 한 단계 앞으로
+  moveToFinalStateTT: 끝으로 이동
+  moveToInitialStateTT: 처음으로 이동
+  openConfigurationTT: 새 시뮬레이션 구성
+  playAutomaticAdvancementTT: 자동 시뮬레이션 시작
+  saveConfigurationTT: 구성 저장
+  setDelaySimulationTT: 시뮬레이션 진행 단계 설정
   stopAutomaticAdvancementTT: 자동 시뮬레이션 일시 정지
-  abort: 비행 중지
-  'no': 아니다
-  saveQ: 너는 윤곽을 저장하고는가 싶는가?
-  submit: 복종시키십시요
-  'yes': 그렇다
+  abort: 중단
+  'no': '아니요'
+  saveQ: 이 구성을 저장하시겠습니까?
+  submit: 제출
+  'yes': '예'
   activationTime: 활성화 시간
-  assignmentPolicy: 지정 방침
-  basePriority: 우선권
-  ceilingPriority: 천장 우선권
+  assignmentPolicy: 할당 정책
+  basePriority: 기본 우선순위
+  ceilingPriority: 상한 우선순위
   executionTime: 실행 시간
-  multiplicity: 다양성
+  multiplicity: 다중도
   name: 이름
-  requestTime: 요구 시간
-  schedulingPolicy: 계획 방침
-  dataInput: 자료 입력
-  accessesToResources: 자원에 접근
-  policies: 방침
-  add: 추가하십시요
-  modify: 변경하십시요
-  remove: 제거하십시요
+  requestTime: 요청 시간
+  schedulingPolicy: 스케줄링 정책
+  dataInput: 데이터 입력
+  accessesToResources: 자원 사용
+  policies: 정책
+  add: 추가
+  modify: 수정
+  remove: 제거
   accept: 수락
-  preemptive: 선매
-  quantum: 양
-  requestDuration: 요구 내구
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: 단 시분할 계획 방침을 위해
-  ER001: Error001 - 타락시키는 열n 파일
-  ER002: Error002 - 저장하지 않는 파일
-  ER003: Error003 - 가장 내구 보다 큰1000000의 진드기
-  ER004: Error004 - 범위에서 우선권
-  ER005: Error005 - 긍정 실행 시간
-  ER006: Error006 - 부당한 자원 요구 시간
-  ER007: Error007 - 긍정 다양성
-  ER008: Error008 - 범위에서 천장 우선권
-  ER009: Error009 - 부당한 접근 내구
+  preemptive: 선점형
+  quantum: 퀀텀
+  requestDuration: 요청 지속 시간
+  ICPPTT: 즉시 상한 우선순위 프로토콜
+  onlyForTimeSharingPoliciesTT: 시분할 스케줄링 정책 전용
+  ER001: 오류001 - 연 파일이 손상되었습니다
+  ER002: 오류002 - 파일이 저장되지 않았습니다
+  ER003: 오류003 - 시뮬레이션 기간이 1000000 틱을 초과했습니다
+  ER004: 오류004 - 우선순위가 범위를 벗어났습니다
+  ER005: 오류005 - 실행 시간이 양수가 아닙니다
+  ER006: 오류006 - 자원 요청 시간이 올바르지 않습니다
+  ER007: 오류007 - 다중도가 양수가 아닙니다
+  ER008: 오류008 - 상한 우선순위가 범위를 벗어났습니다
+  ER009: 오류009 - 접근 지속 시간이 올바르지 않습니다
   language: 언어
   tabbedLayout: "탭 레이아웃"
-  ER010: Error010 - 상반되는 접근. 테이블을 보십시요
-  error: 과실
-  themes: 주제
+  ER010: 오류010 - 호환되지 않는 접근입니다. 표를 참조하세요
+  error: 오류
+  themes: 테마
   zoom: '확대/축소:'
   attributedHeld: 할당됨 (보유)
-  requestBlocked: 요청됨 (대기)
+  requestBlocked: 요청됨 (차단됨)
   cpuIdle: CPU 유휴
-  noContentConfigured: 구성된 리소스나 프로세스가 없습니다.
+  noContentConfigured: 표시할 내용이 없습니다
   lockProtocol: 잠금 프로토콜
   scenarioTitle: 시나리오 제목
   scenarioDescription: 설명
@@ -149,10 +149,10 @@ words:
   eventAny: 모든 이벤트
   eventPriorityBoost: 우선순위 상승
   eventIcppViolation: ICPP 위반
-  eventDeadlineMiss: 마감 시한 초과
+  eventDeadlineMiss: 마감 시간 초과
   eventDeadlock: 교착 상태
   exportCsvShort: CSV 내보내기
-  contextSwitchCost: 문맥 전환 비용
+  contextSwitchCost: 컨텍스트 전환 비용
   migrationCost: 코어 이주 비용
   cpuAffinity: CPU 선호도
   exportMarkdownShort: Markdown 내보내기
@@ -179,7 +179,7 @@ words:
   diagnosticsExamples: "진단 및 엣지 케이스"
   perfExamples: "성능 및 스트레스 테스트"
   largeScaleLayout: "대규모 레이아웃"
-  freebsdExamples: "FreeBSD 실전 예제"
+  freebsdExamples: "FreeBSD 실제 사례"
   minixExamples: "MINIX 3 마이크로커널"
   saveConfiguration: "구성 저장"
   saveConfigurationAs: "다른 이름으로 구성 저장..."

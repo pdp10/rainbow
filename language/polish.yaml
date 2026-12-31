@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Wyznaczenie
-  averageResponseTime: Przeciętny czas odpowiedzi
-  averageTurnAround: Average turn around
-  averageWaitingTime: Osiągać przeciętnie czekający czas
-  blockedProcesses: Zablokowane procesy
-  configurationFile: Konfiguracja fajłu (*.yaml)
-  cpuUsagePercentage: CPU Używanie (%)
-  deadlock: Impas
-  deadlockSimulationTerminated: Impas. Udawanie zakończył
-  graphOfResourcesAssignment: Powielacz wyznaczenia bogactw
-  graphOfRunningProcesses: Powielacz procesów biegania
+  assignment: Zajęty
+  averageResponseTime: Średni czas odpowiedzi
+  averageTurnAround: Średni czas obrotu
+  averageWaitingTime: Średni czas oczekiwania
+  blockedProcesses: Kolejka
+  configurationFile: Plik konfiguracji (*.yaml, *.yml)
+  cpuUsagePercentage: Użycie CPU (%)
+  deadlock: Zakleszczenie
+  deadlockSimulationTerminated: Zakleszczenie. Symulacja zakończona
+  graphOfResourcesAssignment: Przydział zasobów
+  graphOfRunningProcesses: Oś czasu wykonania
   process: Proces
   processes: Procesy
-  readyQueue: Gotowa kolejka
-  resource: Bogactwo
-  resources: Bogactwa
+  readyQueue: Kolejka gotowych procesów
+  resource: Zasób
+  resources: Zasoby
   responseTime: Czas odpowiedzi
-  simulationAtInitialState: Udawanie przy początkowy państwo
-  simulationCompleted: Udawanie skończył
-  state: Państwo
-  statistics: Statystyka
-  terminated: Zakończony
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Czekanie czasu
+  simulationAtInitialState: Symulacja w stanie początkowym
+  simulationCompleted: Symulacja zakończona
+  state: Stan
+  statistics: Statystyki
+  terminated: Zakończone
+  throughput: Przepustowość
+  turnAround: Czas obrotu
+  waitingTime: Czas oczekiwania
   blockedState: Zablokowany
-  executingState: Bieganie
+  executingState: Wykonywany
   readyState: Gotowy
   terminatedState: Zakończony
-  toActivateState: Żeby uaktywniać
-  about: 'O '
-  standardLayout: "Układ standardowy"
-  exit: Wyjscie
-  file: Rejestrować
+  toActivateState: Do aktywacji
+  about: 'O programie '
+  standardLayout: Układ standardowy
+  exit: Wyjście
+  file: Plik
   help: Pomoc
-  modifyConfiguration: Odmieniają
-  newConfiguration: "Nowa konfiguracja..."
-  openConfiguration: Otwierać
-  simulation: Udawanie
-  views: Widok
-  loadSavedConfigurationTT: "Otwórz konfigurację lub dane symulacji (YAML)"
-  modifyConfigurationTT: Otwarty konfiguracja tablicy rozdzielczej odmieniać aktualną konfigurację
-  moveBackwardStepTT: Posuwają odwrotny kroku
-  moveForwardStepTT: Posuwają naprzód kroku
-  moveToFinalStateTT: Posuwają do końcowego państwo
-  moveToInitialStateTT: Posuwają do początkowy państwo
-  openConfigurationTT: Otwarty konfiguracja tablicy rozdzielczej rozpoczynać nowe udawanie
-  playAutomaticAdvancementTT: Grają automatyczne wspieranie
-  saveConfigurationTT: Ratują konfigurację
-  setDelaySimulationTT: Komplet zwłoka dla automatycznego wspierania udawania
+  modifyConfiguration: Modyfikuj
+  newConfiguration: Nowa konfiguracja...
+  openConfiguration: Otwórz
+  simulation: Symulacja
+  views: Widoki
+  loadSavedConfigurationTT: Otwórz konfigurację lub dane symulacji (YAML)
+  modifyConfigurationTT: Modyfikuj bieżącą konfigurację
+  moveBackwardStepTT: Krok wstecz
+  moveForwardStepTT: Krok naprzód
+  moveToFinalStateTT: Przejdź na koniec
+  moveToInitialStateTT: Przejdź na początek
+  openConfigurationTT: Skonfiguruj nową symulację
+  playAutomaticAdvancementTT: Uruchom automatyczną symulację
+  saveConfigurationTT: Zapisz konfigurację
+  setDelaySimulationTT: Ustaw krok postępu symulacji
   stopAutomaticAdvancementTT: Wstrzymaj automatyczną symulację
-  abort: Przerywać
-  'no': Żaden
-  saveQ: Robi wy potrzebujecie żeby ratować konfigurację?
-  submit: Oddają na rozpatrzenie
+  abort: Przerwij
+  'no': Nie
+  saveQ: Czy chcesz zapisać tę konfigurację?
+  submit: Wyślij
   'yes': Tak
-  activationTime: Activation czas
-  assignmentPolicy: Wyznaczenie polityka
-  basePriority: Osadzają pierwszeństwo
-  ceilingPriority: Ceiling priority
+  activationTime: Czas aktywacji
+  assignmentPolicy: Polityka przydziału
+  basePriority: Priorytet bazowy
+  ceilingPriority: Priorytet sufitowy
   executionTime: Czas wykonania
-  multiplicity: Multiplicity
-  name: Imię
-  requestTime: Proszą o czas
-  schedulingPolicy: Planowanie polityka
-  dataInput: Dane wprowadzenie
-  accessesToResources: Dostępy do bogactw
-  policies: Polisy
-  add: Dodają
-  modify: Odmieniają
-  remove: Przesuwają
-  accept: Przyjmują
-  preemptive: Preemptive
-  quantum: Kwota
-  requestDuration: Czas trwania prośby
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Tylko dla czasu rozdzielający planujący polisy
-  ER001: Error001 - Otwierany fajł zepsuł
-  ER002: Error002 - Rejestrują nie oszczędził
-  ER003: Error003 - Czas trwania udawania jest większe niż 1000000 tykania
-  ER004: Error004 - Pierwszeństwo zza szeregu
-  ER005: Error005 - Czas wykonania nie pozytywny
-  ER006: Error006 - Prośba czas bogactwa nie jest ważny
-  ER007: 'Error007 - Multiplicity nie pozytywny '
-  ER008: Error008 - Ceiling priority zza szeregu
-  ER009: Error009 - Czas trwania dostępu nie jest ważny
+  multiplicity: Krotność
+  name: Nazwa
+  requestTime: Czas żądania
+  schedulingPolicy: Polityka szeregowania
+  dataInput: Wprowadzanie danych
+  accessesToResources: Użycie zasobów
+  policies: Polityki
+  add: Dodaj
+  modify: Modyfikuj
+  remove: Usuń
+  accept: Akceptuj
+  preemptive: Wywłaszczający
+  quantum: Kwant czasu
+  requestDuration: Czas trwania żądania
+  ICPPTT: Protokół natychmiastowego sufitu priorytetu
+  onlyForTimeSharingPoliciesTT: Tylko dla polityk szeregowania z podziałem czasu
+  ER001: Błąd 001 - Otwarty plik jest uszkodzony
+  ER002: Błąd 002 - Plik nie został zapisany
+  ER003: Błąd 003 - Czas trwania symulacji przekracza 1000000 taktów
+  ER004: Błąd 004 - Priorytet poza zakresem
+  ER005: Błąd 005 - Czas wykonania nie jest dodatni
+  ER006: Błąd 006 - Nieprawidłowy czas żądania zasobu
+  ER007: Błąd 007 - Krotność nie jest dodatnia
+  ER008: Błąd 008 - Priorytet sufitowy poza zakresem
+  ER009: Błąd 009 - Nieprawidłowy czas trwania dostępu
   language: Język
-  tabbedLayout: "Układ zakładek"
-  ER010: Error010 - Niezgodny dostęp. Widzą tablicę
+  tabbedLayout: Układ zakładek
+  ER010: Błąd 010 - Niezgodny dostęp. Zobacz tabelę
   error: Błąd
-  themes: Motyw
+  themes: Motywy
   zoom: 'Powiększenie:'
-  attributedHeld: Przydzielono (Zajęty)
-  requestBlocked: Żądanie (Zablokowany)
+  attributedHeld: Przydzielono (zajęty)
+  requestBlocked: Żądanie (zablokowany)
   cpuIdle: Bezczynność CPU
-  noContentConfigured: Brak skonfigurowanych zasobów lub procesów.
+  noContentConfigured: Brak zawartości do wyświetlenia
   lockProtocol: Protokół blokad
   scenarioTitle: Tytuł scenariusza
   scenarioDescription: Opis
@@ -110,7 +110,7 @@ words:
   icppViolation: Naruszenie ICPP
   comparePolicies: Porównaj polityki...
   pythonPolicy: Polityka Python...
-  openExample: "Przykłady"
+  openExample: Przykłady
   playSpeed: Interwał (s)
   userManual: Podręcznik użytkownika
   openExternally: Otwórz zewnętrznie
@@ -120,7 +120,7 @@ words:
   realtimeExamples: Czas rzeczywisty i systemy krytyczne
   classicExamples: Klasyczne szeregowanie CPU
   resourceExamples: Przydział zasobów i zakleszczenie
-  icppExamples: ICPP (Sufit priorytetu)
+  icppExamples: ICPP (sufit priorytetu)
   tickWord: Takt
   ticksUnit: Takty
   benchmarkDimension: 'Wymiar porównania:'
@@ -131,12 +131,12 @@ words:
   lightTheme: Jasny
   darkTheme: Ciemny
   colorblindPalette: Paleta dla daltonistów
-  exportGanttPng: "Zrzut ekranu obszaru roboczego (PNG)..."
+  exportGanttPng: Zrzut ekranu obszaru roboczego (PNG)...
   yamlEditor: YAML
   applyYaml: Zastosuj YAML
   chooseLanguage: Wybierz język...
   stepLabel: 'Krok:'
-  statusInitial: Początek
+  statusInitial: Początkowy
   statusRunning: Działa
   statusCompleted: Zakończono
   statusLoaded: Wczytano
@@ -156,33 +156,33 @@ words:
   migrationCost: Koszt migracji
   cpuAffinity: Koligacja CPU
   exportMarkdownShort: Eksportuj Markdown
-  eventLog: "Dziennik Zdarzeń"
-  priorityChartTitle: "Aktywny Priorytet w Czasie"
-  browseExamples: "Przeglądaj przykłady..."
-  openRecent: "Ostatnio Otwarte"
-  exportYamlOutput: "Dane symulacji (YAML)..."
-  exportCsvOutput: "Dane osi czasu (CSV)..."
-  loadYamlOutput: "Wczytaj dane symulacji (YAML)"
-  keyboardShortcuts: "Skróty Klawiszowe"
-  copyYaml: "Kopiuj YAML"
-  applySelected: "Zastosuj Wybrane"
-  visualGanttDiff: "Porównanie Gantt (A vs. B)"
-  cpuUtilization: "Wykorzystanie CPU"
-  jainsFairness: "Sprawiedliwość Jaina"
-  contextSwitches: "Przełączenia Kontekstu"
-  readyWait: "Oczekiwanie (Gotowy)"
-  blockedWait: "Oczekiwanie (Blokada)"
-  slowdown: "Spowolnienie"
-  preemptions: "Wywłaszczenia"
-  aiExamples: "AI i Klastry GPU"
-  stochasticExamples: "Stochastyczne / Losowe"
-  diagnosticsExamples: "Diagnostyka i przypadki brzegowe"
-  perfExamples: "Wydajność i testy obciążeniowe"
-  largeScaleLayout: "Układ wielkoskalowy"
-  freebsdExamples: "FreeBSD przykłady rzeczywiste"
-  minixExamples: "MINIX 3 mikrojądro"
-  saveConfiguration: "Zapisz konfigurację"
-  saveConfigurationAs: "Zapisz konfigurację jako..."
-  exportMenu: "Eksportuj"
-  exportProcessMetricsCsv: "Metryki procesów (CSV)..."
-  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
+  eventLog: Dziennik zdarzeń
+  priorityChartTitle: Aktywny priorytet w czasie
+  browseExamples: Przeglądaj przykłady...
+  openRecent: Ostatnio otwarte
+  exportYamlOutput: Dane symulacji (YAML)...
+  exportCsvOutput: Dane osi czasu (CSV)...
+  loadYamlOutput: Wczytaj dane symulacji (YAML)
+  keyboardShortcuts: Skróty klawiszowe
+  copyYaml: Kopiuj YAML
+  applySelected: Zastosuj wybrane
+  visualGanttDiff: Porównanie wykresu Gantta (A i B)
+  cpuUtilization: Wykorzystanie CPU
+  jainsFairness: Sprawiedliwość Jaina
+  contextSwitches: Przełączenia kontekstu
+  readyWait: Oczekiwanie (gotowy)
+  blockedWait: Oczekiwanie (blokada)
+  slowdown: Spowolnienie
+  preemptions: Wywłaszczenia
+  aiExamples: AI i klastry GPU
+  stochasticExamples: Stochastyczne / losowe
+  diagnosticsExamples: Diagnostyka i przypadki brzegowe
+  perfExamples: Wydajność i testy obciążeniowe
+  largeScaleLayout: Układ wielkoskalowy
+  freebsdExamples: Rzeczywiste przykłady FreeBSD
+  minixExamples: Mikrojądro MINIX 3
+  saveConfiguration: Zapisz konfigurację
+  saveConfigurationAs: Zapisz konfigurację jako...
+  exportMenu: Eksportuj
+  exportProcessMetricsCsv: Metryki procesów (CSV)...
+  rainbowYamlFiles: Rainbow YAML (*.yaml, *.yml)

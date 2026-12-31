@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Tugas
-  averageResponseTime: Waktu jawaban pukul rata
-  averageTurnAround: Rata-rata turn around
-  averageWaitingTime: Pukul rata waktu menunggu
-  blockedProcesses: Menghalangi diproses
-  configurationFile: Arsip bentuk ( *.yaml )
-  cpuUsagePercentage: Pemakaian cpu (%)
-  deadlock: Jalan buntu
-  deadlockSimulationTerminated: Jalan buntu. pekerjaan tiruan diakhiri
-  graphOfResourcesAssignment: Grafik tugas sumber penghasilan
-  graphOfRunningProcesses: Grafik berlari diproses
+  assignment: Dipegang
+  averageResponseTime: Rata-rata waktu respons
+  averageTurnAround: Rata-rata waktu penyelesaian
+  averageWaitingTime: Rata-rata waktu tunggu
+  blockedProcesses: Antrean
+  configurationFile: File konfigurasi (*.yaml, *.yml)
+  cpuUsagePercentage: Penggunaan CPU (%)
+  deadlock: Deadlock
+  deadlockSimulationTerminated: Deadlock. Simulasi dihentikan
+  graphOfResourcesAssignment: Alokasi sumber daya
+  graphOfRunningProcesses: Linimasa eksekusi
   process: Proses
   processes: Proses
-  readyQueue: Antri siap
-  resource: Sumber
-  resources: Sumber
-  responseTime: Waktu jawaban
-  simulationAtInitialState: Pekerjaan tiruan pada negara memaraf
-  simulationCompleted: Pekerjaan tiruan diselesaikan
-  state: Menyatakan
+  readyQueue: Antrean siap
+  resource: Sumber daya
+  resources: Sumber daya
+  responseTime: Waktu respons
+  simulationAtInitialState: Simulasi berada di status awal
+  simulationCompleted: Simulasi selesai
+  state: Status
   statistics: Statistik
-  terminated: Mengakhiri
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Waktu menunggu
-  blockedState: Menghalangi
-  executingState: Menjalankan
+  terminated: Dihentikan
+  throughput: Throughput
+  turnAround: Waktu penyelesaian
+  waitingTime: Waktu tunggu
+  blockedState: Terblokir
+  executingState: Berjalan
   readyState: Siap
-  terminatedState: Mengakhiri
-  toActivateState: Untuk mengaktipkan
-  about: Tentang
+  terminatedState: Dihentikan
+  toActivateState: Akan diaktifkan
+  about: 'Tentang '
   standardLayout: "Tata Letak Standar"
-  exit: Pergi
-  file: Arsip
-  help: Membantu
-  modifyConfiguration: Memodifikasi
+  exit: Keluar
+  file: File
+  help: Bantuan
+  modifyConfiguration: Ubah
   newConfiguration: "Konfigurasi Baru..."
-  openConfiguration: Membuka
+  openConfiguration: Buka
   simulation: Simulasi
-  views: Memandang
+  views: Tampilan
   loadSavedConfigurationTT: "Buka konfigurasi atau data simulasi (YAML)"
-  modifyConfigurationTT: Membuka sehelai papan bentuk ke memodifikasi bentuk arus
-  moveBackwardStepTT: Terbelakang gerak langkah
-  moveForwardStepTT: Depan gerak langkah
-  moveToFinalStateTT: Gerak untuk negara akhir
-  moveToInitialStateTT: Gerak untuk negara memaraf
-  openConfigurationTT: Membuka sehelai papan bentuk untuk start pekerjaan tiruan baru
-  playAutomaticAdvancementTT: Main seperti kemajuan otomatis
-  saveConfigurationTT: Menyelamatkan bentuk
-  setDelaySimulationTT: Kumpulan kelambatan untuk seperti kemajuan otomatis pekerjaan tiruan
+  modifyConfigurationTT: Ubah konfigurasi saat ini
+  moveBackwardStepTT: Mundur satu langkah
+  moveForwardStepTT: Maju satu langkah
+  moveToFinalStateTT: Ke akhir
+  moveToInitialStateTT: Ke awal
+  openConfigurationTT: Konfigurasi simulasi baru
+  playAutomaticAdvancementTT: Mulai simulasi otomatis
+  saveConfigurationTT: Simpan konfigurasi
+  setDelaySimulationTT: Atur langkah kemajuan simulasi
   stopAutomaticAdvancementTT: Jeda simulasi otomatis
-  abort: Menggugurkan
-  'no': Tidak
-  saveQ: Melakukan kamu ingin untuk menyelamatkan bentuk
-  submit: Menyampaikan
-  'yes': Ya
-  activationTime: Waktu penggerakan
-  assignmentPolicy: Kebijakan tugas
-  basePriority: 'Prioritas kaki '
-  ceilingPriority: Ceiling priority
-  executionTime: Waktu pelaksanaan
-  multiplicity: Serbaragam
-  name: Menyebut
+  abort: Batalkan
+  'no': 'Tidak'
+  saveQ: Apakah Anda ingin menyimpan konfigurasi ini?
+  submit: Kirim
+  'yes': 'Ya'
+  activationTime: Waktu aktivasi
+  assignmentPolicy: Kebijakan alokasi
+  basePriority: Prioritas dasar
+  ceilingPriority: Prioritas batas
+  executionTime: Waktu eksekusi
+  multiplicity: Multiplisitas
+  name: Nama
   requestTime: Waktu permintaan
-  schedulingPolicy: Kebijakan skeduling
+  schedulingPolicy: Kebijakan penjadwalan
   dataInput: Input data
-  accessesToResources: Mengakses ke sumber penghasilan
-  policies: Menjaga
-  add: Menambahkan
-  modify: Memodifikasi
-  remove: Memindahkan
-  accept: Menerima
-  preemptive: Preemptive
+  accessesToResources: Penggunaan sumber daya
+  policies: Kebijakan
+  add: Tambah
+  modify: Ubah
+  remove: Hapus
+  accept: Terima
+  preemptive: Preemptif
   quantum: Kuantum
-  requestDuration: Lamanya permintaan
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Hanya untuk waktu berbagi skeduling policies
-  ER001: Error001 - Arsip membuka dirusak
-  ER002: Error002 - Arsip tidak menyelamatkan
-  ER003: Error003 - Lamanya pekerjaan tiruan lebih besar dari 1000000 detik
-  ER004: Error004 - Prioritas luar cakupan
-  ER005: Error005 - Waktu pelaksanaan tidak positif
-  ER006: 'Error006 - Waktu permintaan sumber penghasilan tidak sah '
-  ER007: Error007 - Serbaragam tidak positif
-  ER008: Error008 - Ceiling priority luar cakupan
-  ER009: Error009 - Lamanya mengakses tidak sah
+  requestDuration: Durasi permintaan
+  ICPPTT: Protokol Prioritas Batas Langsung
+  onlyForTimeSharingPoliciesTT: Hanya untuk kebijakan penjadwalan time-sharing
+  ER001: Kesalahan001 - File yang dibuka rusak
+  ER002: Kesalahan002 - File tidak tersimpan
+  ER003: Kesalahan003 - Durasi simulasi lebih dari 1000000 tik
+  ER004: Kesalahan004 - Prioritas di luar rentang
+  ER005: Kesalahan005 - Waktu eksekusi tidak positif
+  ER006: Kesalahan006 - Waktu permintaan sumber daya tidak valid
+  ER007: Kesalahan007 - Multiplisitas tidak positif
+  ER008: Kesalahan008 - Prioritas batas di luar rentang
+  ER009: Kesalahan009 - Durasi akses tidak valid
   language: Bahasa
   tabbedLayout: "Tata Letak Tab"
-  ER010: Error010 - Tidak rukun mengakses . melihat meja
+  ER010: Kesalahan010 - Akses tidak kompatibel. Lihat tabel
   error: Kesalahan
   themes: Tema
   zoom: 'Perbesaran:'
   attributedHeld: Dialokasikan (Dipegang)
   requestBlocked: Diminta (Terblokir)
   cpuIdle: CPU Menganggur
-  noContentConfigured: Belum ada sumber daya atau proses.
+  noContentConfigured: Tidak ada konten untuk ditampilkan
   lockProtocol: Protokol penguncian
   scenarioTitle: Judul skenario
   scenarioDescription: Deskripsi
@@ -169,7 +169,7 @@ words:
   visualGanttDiff: "Perbandingan Visual Gantt (A vs. B)"
   cpuUtilization: "Utilisasi CPU"
   jainsFairness: "Keadilan Jain"
-  contextSwitches: "Pergantian Konteks"
+  contextSwitches: "Pengalihan Konteks"
   readyWait: "Tunggu Siap"
   blockedWait: "Tunggu Terblokir"
   slowdown: "Perlambatan"
@@ -179,7 +179,7 @@ words:
   diagnosticsExamples: "Diagnostik & Kasus Batas"
   perfExamples: "Performa & Uji Beban"
   largeScaleLayout: "Tata Letak Skala Besar"
-  freebsdExamples: "FreeBSD Dunia Nyata"
+  freebsdExamples: "Kasus Nyata FreeBSD"
   minixExamples: "Mikrokernel MINIX 3"
   saveConfiguration: "Simpan Konfigurasi"
   saveConfigurationAs: "Simpan Konfigurasi Sebagai..."

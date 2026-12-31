@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Atribuição
-  averageResponseTime: Média tempo de resposta
-  averageTurnAround: Average turn around
-  averageWaitingTime: Média tempo de espera
-  blockedProcesses: Bloqueado processos
-  configurationFile: Ficheiro de configuração (*.yaml)
-  cpuUsagePercentage: CPU Emprego (%)
+  assignment: Retido
+  averageResponseTime: Tempo médio de resposta
+  averageTurnAround: Tempo médio de retorno
+  averageWaitingTime: Tempo médio de espera
+  blockedProcesses: Fila
+  configurationFile: Arquivo de configuração (*.yaml, *.yml)
+  cpuUsagePercentage: Uso de CPU (%)
   deadlock: Impasse
-  deadlockSimulationTerminated: Impasse. Simulação acabar
-  graphOfResourcesAssignment: Gráfico de atribuição de recursos
-  graphOfRunningProcesses: Gráfico de correr processos
+  deadlockSimulationTerminated: Impasse. Simulação encerrada
+  graphOfResourcesAssignment: Alocação de recursos
+  graphOfRunningProcesses: Linha do tempo de execução
   process: Processo
   processes: Processos
-  readyQueue: Pronto fila
+  readyQueue: Fila de prontos
   resource: Recurso
   resources: Recursos
   responseTime: Tempo de resposta
-  simulationAtInitialState: Simulação à rubricar estado
-  simulationCompleted: Simulação completado
+  simulationAtInitialState: Simulação no estado inicial
+  simulationCompleted: Simulação concluída
   state: Estado
   statistics: Estatísticas
-  terminated: Terminar
-  throughput: Troughput
-  turnAround: Turn around
+  terminated: Encerrado
+  throughput: Vazão
+  turnAround: Tempo de retorno
   waitingTime: Tempo de espera
   blockedState: Bloqueado
   executingState: Em execução
   readyState: Pronto
-  terminatedState: Terminar
-  toActivateState: Atirar
-  about: 'Acerca de '
+  terminatedState: Encerrado
+  toActivateState: Prestes a ser ativado
+  about: 'Sobre '
   standardLayout: "Layout padrão"
   exit: Sair
-  file: Ficheiro
-  help: Ajudar
+  file: Arquivo
+  help: Ajuda
   modifyConfiguration: Modificar
   newConfiguration: "Nova configuração..."
   openConfiguration: Abrir
   simulation: Simulação
-  views: Painéis
+  views: Visualizações
   loadSavedConfigurationTT: "Abrir configuração ou dados de simulação (YAML)"
-  modifyConfigurationTT: Abrir as painel de configuração para modificar a corrente configuração
-  moveBackwardStepTT: Movimento atrasado de um passo
-  moveForwardStepTT: Movimento enviar de um passo
-  moveToFinalStateTT: Movimento em fim
-  moveToInitialStateTT: Movimento em iniciar
-  openConfigurationTT: Abrir as painel de configuração para iniciar um novo simulação
-  playAutomaticAdvancementTT: Iniciar o automático avanço
-  saveConfigurationTT: Salvar as configuração
-  setDelaySimulationTT: Conjunto o atraso para o automático avanço do simulação
+  modifyConfigurationTT: Modificar a configuração atual
+  moveBackwardStepTT: Voltar um passo
+  moveForwardStepTT: Avançar um passo
+  moveToFinalStateTT: Ir para o final
+  moveToInitialStateTT: Ir para o início
+  openConfigurationTT: Configurar nova simulação
+  playAutomaticAdvancementTT: Iniciar simulação automática
+  saveConfigurationTT: Salvar configuração
+  setDelaySimulationTT: Definir o passo de progresso da simulação
   stopAutomaticAdvancementTT: Pausar simulação automática
-  abort: Anular
-  'no': Não
-  saveQ: Fazer quizer fazer salvar as configuração?
-  submit: Aceitar
-  'yes': Sim
-  activationTime: Activação tempo
-  assignmentPolicy: Atribuição política
-  basePriority: Rubricar prioridade
-  ceilingPriority: Ceiling priority
+  abort: Abortar
+  'no': 'Não'
+  saveQ: Deseja salvar esta configuração?
+  submit: Enviar
+  'yes': 'Sim'
+  activationTime: Tempo de ativação
+  assignmentPolicy: Política de alocação
+  basePriority: Prioridade base
+  ceilingPriority: Prioridade de teto
   executionTime: Tempo de execução
   multiplicity: Multiplicidade
   name: Nome
-  requestTime: Requisição tempo
-  schedulingPolicy: Plano política
-  dataInput: Dados entrada
-  accessesToResources: Acessos para recursos
+  requestTime: Tempo de solicitação
+  schedulingPolicy: Política de escalonamento
+  dataInput: Entrada de dados
+  accessesToResources: Uso de recursos
   policies: Políticas
   add: Adicionar
   modify: Modificar
   remove: Remover
   accept: Aceitar
-  preemptive: Preemptive
-  quantum: Quanto
-  requestDuration: Duração de solicitar
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Apenas para tempo repartido plano atitudes
-  ER001: Error001 - Aberto ficheiro corrupto
-  ER002: Error002 - Ficheiro não salvar
-  ER003: Error003 - A duração do simulação é maior que 1000000 marca
-  ER004: Error004 - Prioridade ausente de alcance
-  ER005: Error005 - Tempo de execução não absoluto
-  ER006: Error006 - Requisição tempo do recurso não é válido
-  ER007: Error007 - Multiplicidade não absoluto
-  ER008: Error008 - Ceiling priority ausente de alcance
-  ER009: Error009 - Duração de acesso não é válido
-  language: Língua
+  preemptive: Preemptivo
+  quantum: Quantum
+  requestDuration: Duração da solicitação
+  ICPPTT: Protocolo de Teto de Prioridade Imediato
+  onlyForTimeSharingPoliciesTT: Apenas para políticas de escalonamento por tempo compartilhado
+  ER001: Erro001 - O arquivo aberto está corrompido
+  ER002: Erro002 - Arquivo não salvo
+  ER003: Erro003 - A duração da simulação é maior que 1000000 passos
+  ER004: Erro004 - Prioridade fora do intervalo
+  ER005: Erro005 - Tempo de execução não positivo
+  ER006: Erro006 - Tempo de solicitação do recurso inválido
+  ER007: Erro007 - Multiplicidade não positiva
+  ER008: Erro008 - Prioridade de teto fora do intervalo
+  ER009: Erro009 - Duração de acesso inválida
+  language: Idioma
   tabbedLayout: "Layout em abas"
-  ER010: Error010 - Incompatível acesso. Ver a mesa
+  ER010: Erro010 - Acesso incompatível. Veja a tabela
   error: Erro
   themes: Temas
   zoom: 'Zoom:'
-  attributedHeld: Atribuído (Em uso)
-  requestBlocked: Solicitado (Bloqueado)
-  cpuIdle: CPU Ociosa
-  noContentConfigured: Nenhum recurso ou processo configurado.
+  attributedHeld: Atribuído (em uso)
+  requestBlocked: Solicitado (bloqueado)
+  cpuIdle: CPU ociosa
+  noContentConfigured: Nenhum conteúdo para exibir
   lockProtocol: Protocolo de bloqueio
   scenarioTitle: Título do cenário
   scenarioDescription: Descrição
@@ -112,14 +112,14 @@ words:
   pythonPolicy: Política Python...
   openExample: "Exemplos"
   playSpeed: Intervalo (s)
-  userManual: Manual do utilizador
+  userManual: Manual do usuário
   openExternally: Abrir externamente
   linuxExamples: Casos reais Linux
   windowsExamples: Casos reais Windows
   macosExamples: Casos reais macOS
   realtimeExamples: Tempo real e sistemas críticos
   classicExamples: Escalonamento clássico de CPU
-  resourceExamples: Alocação de recursos e deadlock
+  resourceExamples: Alocação de recursos e impasse
   icppExamples: ICPP (Teto de prioridade)
   tickWord: Passo
   ticksUnit: Passos
@@ -150,37 +150,37 @@ words:
   eventPriorityBoost: Elevação de prioridade
   eventIcppViolation: Violação ICPP
   eventDeadlineMiss: Prazo perdido
-  eventDeadlock: Deadlock
+  eventDeadlock: Impasse
   exportCsvShort: Exportar CSV
-  contextSwitchCost: Custo troca de contexto
+  contextSwitchCost: Custo de troca de contexto
   migrationCost: Custo de migração
   cpuAffinity: Afinidade de CPU
   exportMarkdownShort: Exportar Markdown
-  eventLog: "Registro de Eventos"
-  priorityChartTitle: "Prioridade Ativa ao Longo do Tempo"
+  eventLog: "Registro de eventos"
+  priorityChartTitle: "Prioridade ativa ao longo do tempo"
   browseExamples: "Explorar exemplos..."
-  openRecent: "Abrir Recentes"
+  openRecent: "Abrir recentes"
   exportYamlOutput: "Dados de simulação (YAML)..."
   exportCsvOutput: "Dados da linha do tempo (CSV)..."
   loadYamlOutput: "Carregar dados da simulação (YAML)"
-  keyboardShortcuts: "Atalhos de Teclado"
+  keyboardShortcuts: "Atalhos de teclado"
   copyYaml: "Copiar YAML"
-  applySelected: "Aplicar Selecionada"
-  visualGanttDiff: "Comparação Visual Gantt (A vs. B)"
+  applySelected: "Aplicar selecionada"
+  visualGanttDiff: "Comparação visual Gantt (A vs. B)"
   cpuUtilization: "Utilização de CPU"
   jainsFairness: "Justiça de Jain"
-  contextSwitches: "Trocas de Contexto"
-  readyWait: "Espera Pronto"
-  blockedWait: "Espera Bloqueado"
+  contextSwitches: "Trocas de contexto"
+  readyWait: "Espera pronto"
+  blockedWait: "Espera bloqueado"
   slowdown: "Desaceleração"
   preemptions: "Preempções"
-  aiExamples: "IA e Clusters GPU"
-  stochasticExamples: "Estocásticos / Aleatórios"
-  diagnosticsExamples: "Diagnósticos e Casos Limite"
-  perfExamples: "Desempenho e Testes de Estresse"
+  aiExamples: "IA e clusters GPU"
+  stochasticExamples: "Estocásticos / aleatórios"
+  diagnosticsExamples: "Diagnósticos e casos limite"
+  perfExamples: "Desempenho e testes de estresse"
   largeScaleLayout: "Layout de larga escala"
-  freebsdExamples: "FreeBSD casos reais"
-  minixExamples: "MINIX 3 micronúcleo"
+  freebsdExamples: "Casos reais FreeBSD"
+  minixExamples: "Micronúcleo MINIX 3"
   saveConfiguration: "Salvar configuração"
   saveConfigurationAs: "Salvar configuração como..."
   exportMenu: "Exportar"

@@ -1,16 +1,16 @@
 version: '2.0'
 words:
-  assignment: Закрепление
+  assignment: Удерживается
   averageResponseTime: Среднее время отклика
   averageTurnAround: Среднее оборотное время
   averageWaitingTime: Среднее время ожидания
-  blockedProcesses: Блокированные процессы
-  configurationFile: Файл конфигурации(*.yaml)
-  cpuUsagePercentage: Использование центрального процессора (%)
-  deadlock: Взаимная блокировка (deadlock)
-  deadlockSimulationTerminated: Взаимная блокировка. Моделирование закончено.
-  graphOfResourcesAssignment: График распределения ресурсов
-  graphOfRunningProcesses: График выполняемых процессов
+  blockedProcesses: Очередь
+  configurationFile: Файл конфигурации (*.yaml, *.yml)
+  cpuUsagePercentage: Использование ЦП (%)
+  deadlock: Взаимоблокировка
+  deadlockSimulationTerminated: Взаимоблокировка. Моделирование завершено
+  graphOfResourcesAssignment: Распределение ресурсов
+  graphOfRunningProcesses: Временная шкала выполнения
   process: Процесс
   processes: Процессы
   readyQueue: Очередь готовых процессов
@@ -18,84 +18,84 @@ words:
   resources: Ресурсы
   responseTime: Время отклика
   simulationAtInitialState: Моделирование в начальном состоянии
-  simulationCompleted: Моделирование закончено
+  simulationCompleted: Моделирование завершено
   state: Состояние
   statistics: Статистика
-  terminated: Завершенные
+  terminated: Завершённые
   throughput: Пропускная способность
   turnAround: Оборотное время
-  waitingTime: Время  ожидания
+  waitingTime: Время ожидания
   blockedState: Заблокирован
-  executingState: Исполняется
-  readyState: Готовый
-  terminatedState: Завершен
+  executingState: Выполняется
+  readyState: Готов
+  terminatedState: Завершён
   toActivateState: К запуску
   about: 'О программе '
-  standardLayout: "Стандартная раскладка"
+  standardLayout: Стандартная раскладка
   exit: Выход
   file: Файл
   help: Справка
   modifyConfiguration: Изменить
-  newConfiguration: "Новая конфигурация..."
+  newConfiguration: Новая конфигурация...
   openConfiguration: Открыть
   simulation: Моделирование
   views: Вид
-  loadSavedConfigurationTT: "Открыть конфигурацию или данные симуляции (YAML)"
-  modifyConfigurationTT: Открыть панель управления для изменения текущей кофигурации
+  loadSavedConfigurationTT: Открыть конфигурацию или данные моделирования (YAML)
+  modifyConfigurationTT: Изменить текущую конфигурацию
   moveBackwardStepTT: Шаг назад
-  moveForwardStepTT: Шаг вперед
-  moveToFinalStateTT: Перейти к конечному состоянию
-  moveToInitialStateTT: Перейти к начальному состоянию
-  openConfigurationTT: Открыть панель конфигурации для запуска нового сеанса моделирования
-  playAutomaticAdvancementTT: Запустить автоматическое воспроизведение
+  moveForwardStepTT: Шаг вперёд
+  moveToFinalStateTT: Перейти к концу
+  moveToInitialStateTT: Перейти к началу
+  openConfigurationTT: Настроить новое моделирование
+  playAutomaticAdvancementTT: Запустить автоматическое моделирование
   saveConfigurationTT: Сохранить конфигурацию
-  setDelaySimulationTT: Установить задержку для автоматического воспроизведения сеанса моделирования
-  stopAutomaticAdvancementTT: Приостановить автоматическую симуляцию
+  setDelaySimulationTT: Задать шаг прогресса моделирования
+  stopAutomaticAdvancementTT: Приостановить автоматическое моделирование
   abort: Отмена
   'no': Нет
-  saveQ: Сохранить конфигурацию?
-  submit: Применить
+  saveQ: Сохранить эту конфигурацию?
+  submit: Отправить
   'yes': Да
   activationTime: Время активации
   assignmentPolicy: Политика распределения
   basePriority: Базовый приоритет
-  ceilingPriority: Предельный приоритет
-  executionTime: Время исполнения
-  multiplicity: Множественность
+  ceilingPriority: Потолок приоритета
+  executionTime: Время выполнения
+  multiplicity: Кратность
   name: Имя
   requestTime: Время запроса
   schedulingPolicy: Политика планирования
-  dataInput: Введение данных
-  accessesToResources: Доступ к ресурсам
-  policies: Политика
+  dataInput: Ввод данных
+  accessesToResources: Использование ресурсов
+  policies: Политики
   add: Добавить
   modify: Изменить
   remove: Удалить
-  accept: Применить
-  preemptive: Приоритетный
+  accept: Принять
+  preemptive: Вытесняющий
   quantum: Квант
   requestDuration: Продолжительность запроса
-  ICPPTT: Immediate Ceiling Priority Protocol
+  ICPPTT: Протокол немедленного потолка приоритета
   onlyForTimeSharingPoliciesTT: Только для политик планирования с разделением времени
-  ER001: Error001 - Открытый файл испорчен
-  ER002: Error002 - Файл не сохранен
-  ER003: Error003 - Продолжительность моделирования превышает 1000000 тактов
-  ER004: Error004 - Недопустимое значение приоритета
-  ER005: Error005 - Значение времени исполнения не положительное
-  ER006: Error006 - Недопустимое значение времени запроса ресурса
-  ER007: Error007 - Множественность не положительна
-  ER008: Error008 - Значение предельного приоритета вне допустимого диапазона
-  ER009: Error009 - Продолжительность доступа вне допустимых значений
+  ER001: Ошибка 001 - Открытый файл повреждён
+  ER002: Ошибка 002 - Файл не сохранён
+  ER003: Ошибка 003 - Продолжительность моделирования превышает 1000000 тактов
+  ER004: Ошибка 004 - Приоритет вне допустимого диапазона
+  ER005: Ошибка 005 - Время выполнения не является положительным
+  ER006: Ошибка 006 - Недопустимое время запроса ресурса
+  ER007: Ошибка 007 - Кратность не является положительной
+  ER008: Ошибка 008 - Потолок приоритета вне допустимого диапазона
+  ER009: Ошибка 009 - Недопустимая продолжительность доступа
   language: Язык
-  tabbedLayout: "Раскладка вкладок"
-  ER010: Error010 - Несовместимый доступ. См. таблицу
+  tabbedLayout: Раскладка вкладок
+  ER010: Ошибка 010 - Несовместимый доступ. См. таблицу
   error: Ошибка
-  themes: тема
+  themes: Темы
   zoom: 'Масштаб:'
-  attributedHeld: Назначен (Удерживается)
-  requestBlocked: Запрошен (Заблокирован)
+  attributedHeld: Назначен (удерживается)
+  requestBlocked: Запрошен (заблокирован)
   cpuIdle: Простой ЦП
-  noContentConfigured: Ресурсы и процессы не настроены.
+  noContentConfigured: Нет содержимого для отображения
   lockProtocol: Протокол блокировки
   scenarioTitle: Название сценария
   scenarioDescription: Описание
@@ -110,7 +110,7 @@ words:
   icppViolation: Нарушение ICPP
   comparePolicies: Сравнить политики...
   pythonPolicy: Политика Python...
-  openExample: "Примеры"
+  openExample: Примеры
   playSpeed: Интервал (с)
   userManual: Руководство пользователя
   openExternally: Открыть во внешнем редакторе
@@ -118,9 +118,9 @@ words:
   windowsExamples: Реальные сценарии Windows
   macosExamples: Реальные сценарии macOS
   realtimeExamples: Реального времени и критически важные
-  classicExamples: Классическое планирование CPU
+  classicExamples: Классическое планирование ЦП
   resourceExamples: Распределение ресурсов и взаимоблокировка
-  icppExamples: ICPP (Потолок приоритета)
+  icppExamples: ICPP (потолок приоритета)
   tickWord: Такт
   ticksUnit: Такты
   benchmarkDimension: 'Критерий сравнения:'
@@ -131,12 +131,12 @@ words:
   lightTheme: Светлая
   darkTheme: Тёмная
   colorblindPalette: Палитра для дальтоников
-  exportGanttPng: "Снимок рабочей области (PNG)..."
+  exportGanttPng: Снимок рабочей области (PNG)...
   yamlEditor: YAML
   applyYaml: Применить YAML
   chooseLanguage: Выбрать язык...
   stepLabel: 'Шаг:'
-  statusInitial: Начало
+  statusInitial: Начальное
   statusRunning: Выполняется
   statusCompleted: Завершено
   statusLoaded: Загружено
@@ -152,37 +152,37 @@ words:
   eventDeadlineMiss: Нарушение срока
   eventDeadlock: Взаимоблокировка
   exportCsvShort: Экспорт CSV
-  contextSwitchCost: Стоимость переключения
+  contextSwitchCost: Стоимость переключения контекста
   migrationCost: Стоимость миграции
-  cpuAffinity: Привязка к CPU
+  cpuAffinity: Привязка к ЦП
   exportMarkdownShort: Экспорт Markdown
-  eventLog: "Журнал Событий"
-  priorityChartTitle: "Активный Приоритет во Времени"
-  browseExamples: "Обзор примеров..."
-  openRecent: "Недавние Файлы"
-  exportYamlOutput: "Данные симуляции (YAML)..."
-  exportCsvOutput: "Данные временной шкалы (CSV)..."
-  loadYamlOutput: "Загрузить данные моделирования (YAML)"
-  keyboardShortcuts: "Горячие Клавиши"
-  copyYaml: "Копировать YAML"
-  applySelected: "Применить Выбранное"
-  visualGanttDiff: "Сравнение Ганта (A и B)"
-  cpuUtilization: "Загрузка ЦП"
-  jainsFairness: "Индекс Джайна"
-  contextSwitches: "Переключения Контекста"
-  readyWait: "Ожидание (Готов)"
-  blockedWait: "Ожидание (Блокир.)"
-  slowdown: "Замедление"
-  preemptions: "Вытеснения"
-  aiExamples: "ИИ и GPU-кластеры"
-  stochasticExamples: "Стохастические / Вероятностные"
-  diagnosticsExamples: "Диагностика и граничные случаи"
-  perfExamples: "Производительность и стресс-тесты"
-  largeScaleLayout: "Масштабная раскладка"
-  freebsdExamples: "FreeBSD реальные примеры"
-  minixExamples: "MINIX 3 микроядро"
-  saveConfiguration: "Сохранить конфигурацию"
-  saveConfigurationAs: "Сохранить конфигурацию как..."
-  exportMenu: "Экспорт"
-  exportProcessMetricsCsv: "Метрики процессов (CSV)..."
-  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
+  eventLog: Журнал событий
+  priorityChartTitle: Активный приоритет во времени
+  browseExamples: Обзор примеров...
+  openRecent: Недавние файлы
+  exportYamlOutput: Данные моделирования (YAML)...
+  exportCsvOutput: Данные временной шкалы (CSV)...
+  loadYamlOutput: Загрузить данные моделирования (YAML)
+  keyboardShortcuts: Горячие клавиши
+  copyYaml: Копировать YAML
+  applySelected: Применить выбранное
+  visualGanttDiff: Сравнение Ганта (A и B)
+  cpuUtilization: Загрузка ЦП
+  jainsFairness: Индекс Джайна
+  contextSwitches: Переключения контекста
+  readyWait: Ожидание (готов)
+  blockedWait: Ожидание (заблокирован)
+  slowdown: Замедление
+  preemptions: Вытеснения
+  aiExamples: ИИ и GPU-кластеры
+  stochasticExamples: Стохастические / вероятностные
+  diagnosticsExamples: Диагностика и граничные случаи
+  perfExamples: Производительность и стресс-тесты
+  largeScaleLayout: Масштабная раскладка
+  freebsdExamples: Реальные примеры FreeBSD
+  minixExamples: Микроядро MINIX 3
+  saveConfiguration: Сохранить конфигурацию
+  saveConfigurationAs: Сохранить конфигурацию как...
+  exportMenu: Экспорт
+  exportProcessMetricsCsv: Метрики процессов (CSV)...
+  rainbowYamlFiles: Rainbow YAML (*.yaml, *.yml)

@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Tildeling
+  assignment: Tildelt
   averageResponseTime: Gjennomsnittlig responstid
-  averageTurnAround: Average turn around time
-  averageWaitingTime: Beregner gjennomsnittet av ventingstid
-  blockedProcesses: Stengt bearbeider
-  configurationFile: Konfigurasjonsarkiv (*.yaml)
-  cpuUsagePercentage: CPUPraksis (%)
-  deadlock: Stans
-  deadlockSimulationTerminated: Stans. Simulering avsluttet
-  graphOfResourcesAssignment: Grafisk fremstilling av ressurstildeling
-  graphOfRunningProcesses: Grafisk fremstilling av å kjøre prosesser
+  averageTurnAround: Gjennomsnittlig gjennomløpstid
+  averageWaitingTime: Gjennomsnittlig ventetid
+  blockedProcesses: Kø
+  configurationFile: Konfigurasjonsfil (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-utnyttelse (%)
+  deadlock: Vranglås
+  deadlockSimulationTerminated: Vranglås. Simulering avsluttet
+  graphOfResourcesAssignment: Ressurstildeling
+  graphOfRunningProcesses: Kjøringstidslinje
   process: Prosess
   processes: Prosesser
-  readyQueue: Beredt kø
+  readyQueue: Klar-kø
   resource: Ressurs
   resources: Ressurser
   responseTime: Responstid
-  simulationAtInitialState: Simulering på den første stat
+  simulationAtInitialState: Simulering i starttilstand
   simulationCompleted: Simulering fullført
-  state: Stat
+  state: Tilstand
   statistics: Statistikk
   terminated: Avsluttet
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Ventende tid
-  blockedState: Stengt
-  executingState: å Kjøring
-  readyState: Beredt
+  throughput: Gjennomstrømming
+  turnAround: Gjennomløpstid
+  waitingTime: Ventetid
+  blockedState: Blokkert
+  executingState: Kjører
+  readyState: Klar
   terminatedState: Avsluttet
-  toActivateState: Aktivisere
-  about: 'Omtrent '
+  toActivateState: Snart aktiv
+  about: 'Om '
   standardLayout: "Standardoppsett"
-  exit: Utgang
-  file: Arkiv
+  exit: Avslutt
+  file: Fil
   help: Hjelp
-  modifyConfiguration: Modifiserer
+  modifyConfiguration: Endre
   newConfiguration: "Ny konfigurasjon..."
-  openConfiguration: åPner
+  openConfiguration: Åpne
   simulation: Simulering
-  views: Sikter
+  views: Visninger
   loadSavedConfigurationTT: "Åpne konfigurasjon eller simuleringsdata (YAML)"
-  modifyConfigurationTT: åPner konfigurasjonspanelet modifisere den nåværende konfigurasjon
-  moveBackwardStepTT: Flytter baklengs av en trinn
-  moveForwardStepTT: Flytter frem av en trinn
-  moveToFinalStateTT: Flytter til den endelig stat
-  moveToInitialStateTT: Flytter til den første stat
-  openConfigurationTT: åPner konfigurasjonspanelet starte en ny simulering
-  playAutomaticAdvancementTT: Leker den automatisk avansement
-  saveConfigurationTT: Untatt konfigurasjonen
-  setDelaySimulationTT: Setter utsettelsen for den automatisk avansement av simuleringen
+  modifyConfigurationTT: Endre gjeldende konfigurasjon
+  moveBackwardStepTT: Gå ett steg bakover
+  moveForwardStepTT: Gå ett steg fremover
+  moveToFinalStateTT: Gå til slutten
+  moveToInitialStateTT: Gå til starten
+  openConfigurationTT: Konfigurer ny simulering
+  playAutomaticAdvancementTT: Start automatisk simulering
+  saveConfigurationTT: Lagre konfigurasjon
+  setDelaySimulationTT: Angi simuleringens fremdriftssteg
   stopAutomaticAdvancementTT: Sett automatisk simulering på pause
-  abort: Aborterer
-  'no': Ingen
-  saveQ: Gjør De sparer konfigurasjonen ?
-  submit: Forelegger
+  abort: Avbryt
+  'no': Nei
+  saveQ: Vil du lagre denne konfigurasjonen?
+  submit: Send inn
   'yes': Ja
   activationTime: Aktiveringstid
-  assignmentPolicy: Tildelingspolitikk
-  basePriority: Baserer prioritet
-  ceilingPriority: Ceiling priority
+  assignmentPolicy: Tildelingsretningslinje
+  basePriority: Basisprioritet
+  ceilingPriority: Takprioritet
   executionTime: Utførelsestid
-  multiplicity: Flerfoldighet
+  multiplicity: Multiplisitet
   name: Navn
-  requestTime: Tid av anmodning
-  schedulingPolicy: Berammelsespolitikk
-  dataInput: Data tilfører
-  accessesToResources: Adgangtil ressurser
-  policies: Politikker
-  add: Add
-  modify: Modifiserer
-  remove: Fjerner
-  accept: Aksepterer
-  preemptive: Preemptive
-  quantum: Quantum
-  requestDuration: Varighet av anmodningen
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Bare for tid deler berammelsespolitikker
-  ER001: Error001 - åPnet arkiv korrumpert
-  ER002: Error002 - Arkiverer ikke spart
-  ER003: Error003 - Varighet av simuleringen er større enn 1000000 ticks
-  ER004: Error004 - Prioritet ut av rekkevidde
-  ER005: Error005 - Utførelsestid ikke positiv
-  ER006: Error006 - Ressursanmodningstid ikke gyldig
-  ER007: Error007 - Flerfoldighet ikke positiv
-  ER008: Error008 - Ceiling priority ut av rekkevidde
-  ER009: Error009 - Varighet av tilgang er ikke gyldig
+  requestTime: Forespørselstid
+  schedulingPolicy: Planleggingsretningslinje
+  dataInput: Datainput
+  accessesToResources: Ressursbruk
+  policies: Retningslinjer
+  add: Legg til
+  modify: Endre
+  remove: Fjern
+  accept: Godta
+  preemptive: Preemptiv
+  quantum: Kvantum
+  requestDuration: Forespørselsvarighet
+  ICPPTT: Umiddelbar takprioritetsprotokoll
+  onlyForTimeSharingPoliciesTT: Kun for tidsdelingsretningslinjer
+  ER001: Feil001 - Åpnet fil er skadet
+  ER002: Feil002 - Fil ikke lagret
+  ER003: Feil003 - Simuleringens varighet er større enn 1000000 tikk
+  ER004: Feil004 - Prioritet utenfor gyldig område
+  ER005: Feil005 - Utførelsestid er ikke positiv
+  ER006: Feil006 - Ressursens forespørselstid er ugyldig
+  ER007: Feil007 - Multiplisitet er ikke positiv
+  ER008: Feil008 - Takprioritet utenfor gyldig område
+  ER009: Feil009 - Tilgangsvarighet er ugyldig
   language: Språk
   tabbedLayout: "Faneoppsett"
-  ER010: Error010 - Inkompitabel adgang. Se bordet
+  ER010: Feil010 - Inkompatibel tilgang. Se tabellen
   error: Feil
-  themes: Seg
+  themes: Temaer
   zoom: 'Zoom:'
-  attributedHeld: Tildelt (Holdt)
-  requestBlocked: Forespurt (Blokkert)
-  cpuIdle: CPU Inaktiv
-  noContentConfigured: Ingen ressurser eller prosesser konfigurert.
+  attributedHeld: Tildelt (holdt)
+  requestBlocked: Forespurt (blokkert)
+  cpuIdle: CPU inaktiv
+  noContentConfigured: Ingen innhold å vise
   lockProtocol: Låseprotokoll
   scenarioTitle: Scenariotittel
   scenarioDescription: Beskrivelse
@@ -109,7 +109,7 @@ words:
   priorityBoosted: Prioritet hevet
   icppViolation: ICPP-brudd
   comparePolicies: Sammenlign retningslinjer...
-  pythonPolicy: Python-policy...
+  pythonPolicy: Python-retningslinje...
   openExample: "Eksempler"
   playSpeed: Intervall (s)
   userManual: Brukerhåndbok
@@ -120,7 +120,7 @@ words:
   realtimeExamples: Sanntids- og sikkerhetskritiske
   classicExamples: Klassisk CPU-planlegging
   resourceExamples: Ressurstildeling & vranglås
-  icppExamples: ICPP (Prioritetstak)
+  icppExamples: ICPP (prioritetstak)
   tickWord: Tikk
   ticksUnit: Tikk
   benchmarkDimension: 'Sammenligningsdimensjon:'
@@ -157,30 +157,30 @@ words:
   cpuAffinity: CPU-affinitet
   exportMarkdownShort: Eksporter Markdown
   eventLog: "Hendelseslogg"
-  priorityChartTitle: "Aktiv Prioritet over Tid"
+  priorityChartTitle: "Aktiv prioritet over tid"
   browseExamples: "Bla gjennom eksempler..."
-  openRecent: "Åpne Nylige"
+  openRecent: "Åpne nylige"
   exportYamlOutput: "Simuleringsdata (YAML)..."
   exportCsvOutput: "Tidslinjedata (CSV)..."
   loadYamlOutput: "Last inn simuleringsdata (YAML)"
   keyboardShortcuts: "Tastatursnarveier"
   copyYaml: "Kopier YAML"
-  applySelected: "Bruk Valgt"
+  applySelected: "Bruk valgte"
   visualGanttDiff: "Visuell Gantt-sammenligning (A vs. B)"
   cpuUtilization: "CPU-utnyttelse"
-  jainsFairness: "Jains Rettferdighet"
+  jainsFairness: "Jains rettferdighet"
   contextSwitches: "Kontekstbytter"
   readyWait: "Klar-ventetid"
   blockedWait: "Blokkert ventetid"
   slowdown: "Forsinkelsesfaktor"
-  preemptions: "Avbrudd"
+  preemptions: "Preempsjoner"
   aiExamples: "AI & GPU-klynger"
-  stochasticExamples: "Stokastiske / Tilfeldige"
+  stochasticExamples: "Stokastiske / tilfeldige"
   diagnosticsExamples: "Diagnostikk og grensetilfeller"
   perfExamples: "Ytelse og stresstesting"
   largeScaleLayout: "Storskalaoppsett"
-  freebsdExamples: "FreeBSD virkelige eksempler"
-  minixExamples: "MINIX 3 mikrokjerne"
+  freebsdExamples: "Virkelige FreeBSD-tilfeller"
+  minixExamples: "MINIX 3-mikrokjerne"
   saveConfiguration: "Lagre konfigurasjon"
   saveConfigurationAs: "Lagre konfigurasjon som..."
   exportMenu: "Eksporter"

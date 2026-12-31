@@ -1,106 +1,106 @@
 version: '2.0'
 words:
-  assignment: Asigno
-  averageResponseTime: Mezumo respondo tempo
-  averageTurnAround: Mezumo turno ĉirkaŭ
-  averageWaitingTime: Mezumo atendotempo
-  blockedProcesses: Blokita procezoj
-  configurationFile: Agordo de dosiero (*.yaml)
-  cpuUsagePercentage: CPU Uzado (%)
+  assignment: Tenata
+  averageResponseTime: Meza respondtempo
+  averageTurnAround: Meza kompletigtempo
+  averageWaitingTime: Meza atendtempo
+  blockedProcesses: Vico
+  configurationFile: Agorda dosiero (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-uzado (%)
   deadlock: Blokiĝo
   deadlockSimulationTerminated: Blokiĝo. Simulado finita
-  graphOfResourcesAssignment: Rimedo atribuo grafeo
-  graphOfRunningProcesses: Running procezoj grafeo
+  graphOfResourcesAssignment: Atribuo de rimedoj
+  graphOfRunningProcesses: Ekzekuta tempolinio
   process: Procezo
   processes: Procezoj
-  readyQueue: Lerta vosto
+  readyQueue: Preta vico
   resource: Rimedo
   resources: Rimedoj
-  responseTime: Respondo tempo
+  responseTime: Respondtempo
   simulationAtInitialState: Simulado en la komenca stato
-  simulationCompleted: Simulado kompletigis
-  state: Ŝtato
+  simulationCompleted: Simulado finiĝis
+  state: Stato
   statistics: Statistikoj
   terminated: Finita
-  throughput: Traigivo
-  turnAround: Turni
-  waitingTime: Atendante tempo
+  throughput: Traflukvanto
+  turnAround: Kompletigtempo
+  waitingTime: Atendtempo
   blockedState: Blokita
-  executingState: Kurado
-  readyState: Lerta
+  executingState: Ruliĝanta
+  readyState: Preta
   terminatedState: Finita
-  toActivateState: Esti aktivigitaj
+  toActivateState: Baldaŭ aktivigota
   about: 'Pri '
-  standardLayout: "Norma Aranĝo"
-  exit: Eliro
+  standardLayout: "Norma aranĝo"
+  exit: Eliri
   file: Dosiero
   help: Helpo
-  modifyConfiguration: Modifu
+  modifyConfiguration: Modifi
   newConfiguration: "Nova agordo..."
   openConfiguration: Malfermi
   simulation: Simulado
   views: Vidaĵoj
   loadSavedConfigurationTT: "Malfermi agordon aŭ simuladajn datumojn (YAML)"
-  modifyConfigurationTT: Malfermu la agordo panelo modifi la nuna agordo
-  moveBackwardStepTT: Movi paŝon malantaŭen
-  moveForwardStepTT: Movu paŝo antaŭeniras
-  moveToFinalStateTT: Movu al la fina stato
-  moveToInitialStateTT: Movu al la komenca stato
-  openConfigurationTT: Malfermu la agordo panelo komenci novan simulado
-  playAutomaticAdvancementTT: Ludu la aŭtomatan progreson
-  saveConfigurationTT: Konservi la agordon
-  setDelaySimulationTT: Ŝanĝu la malfruo por la aŭtomata progreson de la simulado
+  modifyConfigurationTT: Modifi la nunan agordon
+  moveBackwardStepTT: Paŝi malantaŭen
+  moveForwardStepTT: Paŝi antaŭen
+  moveToFinalStateTT: Iri al la fina stato
+  moveToInitialStateTT: Iri al la komenca stato
+  openConfigurationTT: Agordi novan simuladon
+  playAutomaticAdvancementTT: Komenci aŭtomatan simuladon
+  saveConfigurationTT: Konservi agordon
+  setDelaySimulationTT: Agordi la paŝon de simulada progreso
   stopAutomaticAdvancementTT: Paŭzigi aŭtomatan simuladon
-  abort: Haltu
-  'no': Ne
-  saveQ: Ĉu vi volas konservi la agordon?
+  abort: Haltigi
+  'no': 'Ne'
+  saveQ: Ĉu vi volas konservi ĉi tiun agordon?
   submit: Sendi
-  'yes': Jes
-  activationTime: Aktivigo tempo
-  assignmentPolicy: Asigno politiko
-  basePriority: Bazo prioritato
-  ceilingPriority: Plafono prioritato
-  executionTime: Ekzekuto tempo
+  'yes': 'Jes'
+  activationTime: Aktiviga tempo
+  assignmentPolicy: Atribua politiko
+  basePriority: Baza prioritato
+  ceilingPriority: Plafona prioritato
+  executionTime: Ekzekuta tempo
   multiplicity: Multeco
   name: Nomo
-  requestTime: Petoj tempo
-  schedulingPolicy: Temptabelanta politiko
-  dataInput: Datumoj enigo
-  accessesToResources: Rimedo uzado
+  requestTime: Peta tempo
+  schedulingPolicy: Viciga politiko
+  dataInput: Enigo de datumoj
+  accessesToResources: Uzo de rimedoj
   policies: Politikoj
-  add: Aldonu
-  modify: Modifu
-  remove: Forigu
-  accept: Akceptu
-  preemptive: Preemptive
-  quantum: Kvantuma
-  requestDuration: Petoj daŭro
-  ICPPTT: Tuja Plafono Prioritato Protokolo
-  onlyForTimeSharingPoliciesTT: Tempo por dividi temptabelanta politikoj nur
-  ER001: Eraro001 - Inaŭgurita dosiero koruptita
-  ER002: Eraro002 - Dosiero ne savitaj
-  ER003: Eraro003 - La daŭro de la simulado estas pli granda ol 1000000 iksodojn
-  ER004: Eraro004 - Prioritato el gamo
-  ER005: Eraro005 - Ekzekuto tempo ne pozitiva
-  ER006: Eraro006 - Peto tempo de rimedo estas ne valida
+  add: Aldoni
+  modify: Modifi
+  remove: Forigi
+  accept: Akcepti
+  preemptive: Antaŭprena
+  quantum: Kvantumo
+  requestDuration: Peta daŭro
+  ICPPTT: Protokolo de tuja plafona prioritato
+  onlyForTimeSharingPoliciesTT: Nur por tempodividaj vicigaj politikoj
+  ER001: Eraro001 - Malfermita dosiero estas difektita
+  ER002: Eraro002 - Dosiero ne konservita
+  ER003: Eraro003 - La daŭro de la simulado estas pli granda ol 1000000 taktoj
+  ER004: Eraro004 - Prioritato ekster la intervalo
+  ER005: Eraro005 - Ekzekuta tempo ne pozitiva
+  ER006: Eraro006 - Peta tempo de rimedo ne estas valida
   ER007: Eraro007 - Multeco ne pozitiva
-  ER008: Eraro008 - Plafono prioritaton el gamo
-  ER009: Eraro009 - Aliro daŭro ne valida
+  ER008: Eraro008 - Plafona prioritato ekster la intervalo
+  ER009: Eraro009 - Alira daŭro ne estas valida
   language: Lingvo
-  tabbedLayout: "Langeta Aranĝo"
-  ER010: Eraro010 - Nekongrua aliro. Vidu la tablon
+  tabbedLayout: "Langeta aranĝo"
+  ER010: Eraro010 - Nekongrua aliro. Vidu la tabelon
   error: Eraro
   themes: Temoj
   zoom: 'Zomo:'
-  attributedHeld: Atribuita (Tenata)
-  requestBlocked: Petita (Blokita)
-  cpuIdle: CPU Senokupa
-  noContentConfigured: Neniuj rimedoj aŭ procezoj agorditaj.
+  attributedHeld: Atribuita (tenata)
+  requestBlocked: Petita (blokita)
+  cpuIdle: CPU senokupa
+  noContentConfigured: Neniu enhavo por montri
   lockProtocol: Ŝlosa protokolo
   scenarioTitle: Scenara titolo
   scenarioDescription: Priskribo
   schedClass: Klaso
-  deadline: Limtempo
+  deadline: Limdato
   period: Periodo
   runtimeBudget: Rultempa buĝeto
   accessMode: Reĝimo
@@ -114,9 +114,9 @@ words:
   playSpeed: Intervalo (s)
   userManual: Uzantmanlibro
   openExternally: Malfermi ekstere
-  linuxExamples: Linux realaj kazoj
-  windowsExamples: Windows realaj kazoj
-  macosExamples: macOS realaj kazoj
+  linuxExamples: Realaj kazoj de Linux
+  windowsExamples: Realaj kazoj de Windows
+  macosExamples: Realaj kazoj de macOS
   realtimeExamples: Realtempaj kaj sekureckritikaj
   classicExamples: Klasika CPU-vicigo
   resourceExamples: Rimeda atribuo kaj blokiĝo
@@ -157,30 +157,30 @@ words:
   cpuAffinity: CPU-afineco
   exportMarkdownShort: Eksporti Markdown
   eventLog: "Eventoprotokolo"
-  priorityChartTitle: "Aktiva Prioritato laŭ Tempo"
+  priorityChartTitle: "Aktiva prioritato laŭ tempo"
   browseExamples: "Foliumi ekzemplojn..."
-  openRecent: "Malfermi Lastajn"
+  openRecent: "Malfermi lastajn"
   exportYamlOutput: "Simuladaj datumoj (YAML)..."
   exportCsvOutput: "Tempoliniaj datumoj (CSV)..."
   loadYamlOutput: "Ŝargi simuladajn datumojn (YAML)"
   keyboardShortcuts: "Klavkombinoj"
   copyYaml: "Kopii YAML"
-  applySelected: "Apliki Elektitan"
-  visualGanttDiff: "Vida Gantt-Komparo (A kontraŭ B)"
-  cpuUtilization: "CPU-Uzado"
+  applySelected: "Apliki elektitan"
+  visualGanttDiff: "Vida Gantt-komparo (A kontraŭ B)"
+  cpuUtilization: "CPU-uzado"
   jainsFairness: "Justeco de Jain"
   contextSwitches: "Kuntekstŝanĝoj"
-  readyWait: "Preta Atendo"
-  blockedWait: "Blokita Atendo"
+  readyWait: "Preta atendo"
+  blockedWait: "Blokita atendo"
   slowdown: "Malrapidiĝo"
   preemptions: "Antaŭprenoj"
-  aiExamples: "AI kaj GPU-Klaseroj"
-  stochasticExamples: "Stokastikaj / Hazardaj"
-  diagnosticsExamples: "Diagnozoj kaj Limkazoj"
-  perfExamples: "Rendimento kaj Streĉtestado"
-  largeScaleLayout: "Grandskala Aranĝo"
-  freebsdExamples: "FreeBSD realaj ekzemploj"
-  minixExamples: "MINIX 3 mikrokerno"
+  aiExamples: "AI kaj GPU-klasteroj"
+  stochasticExamples: "Stokastikaj / hazardaj"
+  diagnosticsExamples: "Diagnozoj kaj limkazoj"
+  perfExamples: "Rendimento kaj streĉtestado"
+  largeScaleLayout: "Grandskala aranĝo"
+  freebsdExamples: "Realaj kazoj de FreeBSD"
+  minixExamples: "Mikrokerno MINIX 3"
   saveConfiguration: "Konservi agordon"
   saveConfigurationAs: "Konservi agordon kiel..."
   exportMenu: "Eksporti"

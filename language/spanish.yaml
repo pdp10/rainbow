@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Asignación
-  averageResponseTime: Tiempo de reacción medio
-  averageTurnAround: Average turn around
+  assignment: Retenido
+  averageResponseTime: Tiempo de respuesta medio
+  averageTurnAround: Tiempo de retorno medio
   averageWaitingTime: Tiempo de espera medio
-  blockedProcesses: Procesos bloqueados
-  configurationFile: Archivo de la configuración(*.yaml)
-  cpuUsagePercentage: Uso de la CPU(%)
+  blockedProcesses: Cola
+  configurationFile: Archivo de configuración (*.yaml, *.yml)
+  cpuUsagePercentage: Uso de la CPU (%)
   deadlock: Bloqueo mutuo
-  deadlockSimulationTerminated: Bloqueo mutuo. La simulación terminó
-  graphOfResourcesAssignment: Gráfico de la asignación de recursos
-  graphOfRunningProcesses: Gráfico de procesos corrientes
+  deadlockSimulationTerminated: Bloqueo mutuo. Simulación terminada
+  graphOfResourcesAssignment: Asignación de recursos
+  graphOfRunningProcesses: Línea de tiempo de ejecución
   process: Proceso
   processes: Procesos
-  readyQueue: Fila de procesos preparados
+  readyQueue: Cola de listos
   resource: Recurso
   resources: Recursos
-  responseTime: Tiempo de reacción
+  responseTime: Tiempo de respuesta
   simulationAtInitialState: Simulación en el estado inicial
-  simulationCompleted: La simulación terminó
+  simulationCompleted: Simulación completada
   state: Estado
-  statistics: Estadística
+  statistics: Estadísticas
   terminated: Terminado
-  throughput: Troughput
-  turnAround: Turn around
+  throughput: Rendimiento
+  turnAround: Tiempo de retorno
   waitingTime: Tiempo de espera
   blockedState: Bloqueado
   executingState: En ejecución
   readyState: Listo
   terminatedState: Terminado
-  toActivateState: Para activar
+  toActivateState: Por activar
   about: 'Acerca de '
   standardLayout: "Diseño estándar"
-  exit: Salida
+  exit: Salir
   file: Archivo
   help: Ayuda
-  modifyConfiguration: Modifique
+  modifyConfiguration: Modificar
   newConfiguration: "Nueva configuración..."
   openConfiguration: Abrir
   simulation: Simulación
   views: Vistas
   loadSavedConfigurationTT: "Abrir configuración o datos de simulación (YAML)"
-  modifyConfigurationTT: Abra el panel de la configuración para modificar la configuración actual
-  moveBackwardStepTT: Muévase al revés de un paso
-  moveForwardStepTT: Muévase adelante de un paso
-  moveToFinalStateTT: Movimiento al estado final
-  moveToInitialStateTT: Muévase al estado inicial
-  openConfigurationTT: Abra el panel de configuración para comenzar una nueva simulación
-  playAutomaticAdvancementTT: Ejecute el adelantamiento automático
-  saveConfigurationTT: Salve la configuración
-  setDelaySimulationTT: Fije retrasa para el adelanto automático de la simulación
-  stopAutomaticAdvancementTT: Pausar simulación automática
-  abort: Aborte
+  modifyConfigurationTT: Modificar la configuración actual
+  moveBackwardStepTT: Retroceder un paso
+  moveForwardStepTT: Avanzar un paso
+  moveToFinalStateTT: Ir al estado final
+  moveToInitialStateTT: Ir al estado inicial
+  openConfigurationTT: Configurar una nueva simulación
+  playAutomaticAdvancementTT: Iniciar la simulación automática
+  saveConfigurationTT: Guardar la configuración
+  setDelaySimulationTT: Establecer el paso de avance de la simulación
+  stopAutomaticAdvancementTT: Pausar la simulación automática
+  abort: Abortar
   'no': 'No'
-  saveQ: Haga usted quiere salvar la configuración?
-  submit: Someta
-  'yes': Sí
-  activationTime: Tiempo de la activación
-  assignmentPolicy: Política de la asignación
-  basePriority: Prioridad inicial
-  ceilingPriority: Ceiling priority
+  saveQ: ¿Desea guardar esta configuración?
+  submit: Enviar
+  'yes': 'Sí'
+  activationTime: Tiempo de activación
+  assignmentPolicy: Política de asignación
+  basePriority: Prioridad base
+  ceilingPriority: Prioridad techo
   executionTime: Tiempo de ejecución
   multiplicity: Multiplicidad
   name: Nombre
-  requestTime: Tiempo de la petición
-  schedulingPolicy: La política para planificar
+  requestTime: Tiempo de solicitud
+  schedulingPolicy: Política de planificación
   dataInput: Entrada de datos
-  accessesToResources: Accesos a los recursos
+  accessesToResources: Uso de recursos
   policies: Políticas
-  add: Agregue
-  modify: Modifique
-  remove: Quite
-  accept: Acepte
-  preemptive: Preemptive
-  quantum: Quantum
-  requestDuration: Duración del pedido
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Sólo para políticas de planificar de compartir de tiempo
-  ER001: Error001 - El archivo abierto corrupto
-  ER002: Error002 - Archivo no ahorrado
-  ER003: Error003 - La duración de la simulación es más grande que 1000000 auditorías
-  ER004: Error004 - Prioridad fuera de la gama
+  add: Agregar
+  modify: Modificar
+  remove: Eliminar
+  accept: Aceptar
+  preemptive: Expropiativa
+  quantum: Cuanto
+  requestDuration: Duración de la solicitud
+  ICPPTT: Protocolo de prioridad techo inmediata
+  onlyForTimeSharingPoliciesTT: Solo para políticas de planificación de tiempo compartido
+  ER001: Error001 - El archivo abierto está corrupto
+  ER002: Error002 - Archivo no guardado
+  ER003: Error003 - La duración de la simulación es mayor que 1000000 pasos
+  ER004: Error004 - Prioridad fuera de rango
   ER005: Error005 - Tiempo de ejecución no positivo
-  ER006: Error006 - El tiempo de la petición del recurso es inválido
+  ER006: Error006 - El tiempo de solicitud del recurso no es válido
   ER007: Error007 - Multiplicidad no positiva
-  ER008: Error008 - Ceiling priority out of range
-  ER009: Error009 - Duration of access is not valid
-  language: Lengua
+  ER008: Error008 - Prioridad techo fuera de rango
+  ER009: Error009 - Duración de acceso no válida
+  language: Idioma
   tabbedLayout: "Diseño con pestañas"
-  ER010: Error010 - Acceso incompatible. Vea la tabla
+  ER010: Error010 - Acceso incompatible. Consulte la tabla
   error: Error
-  themes: Tema
+  themes: Temas
   zoom: 'Zoom:'
-  attributedHeld: Asignado (Retenido)
-  requestBlocked: Solicitado (Bloqueado)
-  cpuIdle: CPU Inactiva
-  noContentConfigured: No hay recursos ni procesos configurados.
+  attributedHeld: Asignado (retenido)
+  requestBlocked: Solicitado (bloqueado)
+  cpuIdle: CPU inactiva
+  noContentConfigured: No hay contenido para mostrar
   lockProtocol: Protocolo de bloqueo
   scenarioTitle: Título del escenario
   scenarioDescription: Descripción
@@ -152,35 +152,35 @@ words:
   eventDeadlineMiss: Plazo vencido
   eventDeadlock: Bloqueo mutuo
   exportCsvShort: Exportar CSV
-  contextSwitchCost: Costo cambio de contexto
+  contextSwitchCost: Costo de cambio de contexto
   migrationCost: Costo de migración
   cpuAffinity: Afinidad de CPU
   exportMarkdownShort: Exportar Markdown
-  eventLog: "Registro de Eventos"
-  priorityChartTitle: "Prioridad Activa en el Tiempo"
+  eventLog: "Registro de eventos"
+  priorityChartTitle: "Prioridad activa en el tiempo"
   browseExamples: "Explorar ejemplos..."
-  openRecent: "Abrir Recientes"
+  openRecent: "Abrir recientes"
   exportYamlOutput: "Datos de simulación (YAML)..."
   exportCsvOutput: "Datos de línea de tiempo (CSV)..."
   loadYamlOutput: "Cargar datos de simulación (YAML)"
-  keyboardShortcuts: "Atajos de Teclado"
+  keyboardShortcuts: "Atajos de teclado"
   copyYaml: "Copiar YAML"
-  applySelected: "Aplicar Selección"
-  visualGanttDiff: "Comparación Visual Gantt (A vs. B)"
+  applySelected: "Aplicar selección"
+  visualGanttDiff: "Comparación visual Gantt (A vs. B)"
   cpuUtilization: "Uso de CPU"
   jainsFairness: "Equidad de Jain"
-  contextSwitches: "Cambios de Contexto"
-  readyWait: "Espera Listo"
-  blockedWait: "Espera Bloqueado"
+  contextSwitches: "Cambios de contexto"
+  readyWait: "Espera en listo"
+  blockedWait: "Espera en bloqueado"
   slowdown: "Ralentización"
   preemptions: "Desalojos"
-  aiExamples: "IA y Clústeres GPU"
-  stochasticExamples: "Estocásticos / Aleatorios"
-  diagnosticsExamples: "Diagnósticos y Casos Límite"
-  perfExamples: "Rendimiento y Pruebas de Estrés"
+  aiExamples: "IA y clústeres GPU"
+  stochasticExamples: "Estocásticos / aleatorios"
+  diagnosticsExamples: "Diagnósticos y casos límite"
+  perfExamples: "Rendimiento y pruebas de estrés"
   largeScaleLayout: "Diseño a gran escala"
-  freebsdExamples: "FreeBSD casos reales"
-  minixExamples: "MINIX 3 micronúcleo"
+  freebsdExamples: "Casos reales de FreeBSD"
+  minixExamples: "Micronúcleo MINIX 3"
   saveConfiguration: "Guardar configuración"
   saveConfigurationAs: "Guardar configuración como..."
   exportMenu: "Exportar"

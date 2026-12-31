@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: واگذاری
-  averageResponseTime: مدت زمان پاسخگویی میانگین به دست بیاورید
-  averageTurnAround: Average turn around
-  averageWaitingTime: زمان انتظارمیانگین به دست بیاورید
-  blockedProcesses: فراروندبازداشته شده ها
-  configurationFile: فایل پیکربندی (*.yaml)
-  cpuUsagePercentage: استفاده واحدپردازشگر (%)
-  deadlock: بن بست
-  deadlockSimulationTerminated: بن بستشبیه سازی پایان داد
-  graphOfResourcesAssignment: ازواگذاری منابع به صورت نمودارنشان بدهید
-  graphOfRunningProcesses: به صورت نمودارنشان بدهیدازاداره کردن پیش برود
+  assignment: در اختیار
+  averageResponseTime: میانگین زمان پاسخگویی
+  averageTurnAround: میانگین زمان گردش
+  averageWaitingTime: میانگین زمان انتظار
+  blockedProcesses: صف
+  configurationFile: فایل پیکربندی (*.yaml, *.yml)
+  cpuUsagePercentage: استفاده از پردازنده (%)
+  deadlock: بن‌بست
+  deadlockSimulationTerminated: بن‌بست. شبیه‌سازی پایان یافت
+  graphOfResourcesAssignment: تخصیص منابع
+  graphOfRunningProcesses: خط زمانی اجرا
   process: فرایند
-  processes: جریانها
-  readyQueue: صف حاضر
-  resource: منابع
+  processes: فرایندها
+  readyQueue: صف آماده
+  resource: منبع
   resources: منابع
-  responseTime: مدت زمان پاسخگویی
-  simulationAtInitialState: شبیه سازی در ) به ( وضعیت ابتدائی
-  simulationCompleted: شبیه سازی کامل شده
-  state: ایالت
+  responseTime: زمان پاسخگویی
+  simulationAtInitialState: شبیه‌سازی در وضعیت اولیه
+  simulationCompleted: شبیه‌سازی تکمیل شد
+  state: وضعیت
   statistics: آمار
-  terminated: پایان داده شده
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: زمان منتظر
-  blockedState: بلوک
-  executingState: دراجرا
+  terminated: پایان یافته
+  throughput: توان عملیاتی
+  turnAround: زمان گردش
+  waitingTime: زمان انتظار
+  blockedState: مسدود
+  executingState: در حال اجرا
   readyState: آماده
-  terminatedState: پایان داده شده
-  toActivateState: به فعال می کند
+  terminatedState: پایان یافته
+  toActivateState: در آستانه فعال شدن
   about: 'درباره '
   standardLayout: "چیدمان استاندارد"
-  exit: خارج بشوید
+  exit: خروج
   file: فایل
   help: راهنما
-  modifyConfiguration: اصلاح کنی
+  modifyConfiguration: اصلاح
   newConfiguration: "پیکربندی جدید..."
-  openConfiguration: باز
-  simulation: شبیه سازی
-  views: نظرات
+  openConfiguration: باز کردن
+  simulation: شبیه‌سازی
+  views: نماها
   loadSavedConfigurationTT: "باز کردن پیکربندی یا داده‌های شبیه‌سازی (YAML)"
-  modifyConfigurationTT: بازصفحه پیکربندی که پیکربندی جاری اصلاح می کن
-  moveBackwardStepTT: ماقبل انتقال ازیک مرحله ای
-  moveForwardStepTT: انتقال جلویی ازیک مرحله ای
-  moveToFinalStateTT: انتقال به وضعیت آخری
-  moveToInitialStateTT: انتقال به وضعیت ابتدائی
-  openConfigurationTT: بازصفحه پیکربندی که یک شبیه سازی جدیدشروع می کند
-  playAutomaticAdvancementTT: بازی پیشرفت خودکار
-  saveConfigurationTT: پیکربندی ذخیره بنمایید
-  setDelaySimulationTT: تاخیربرای پیشرفت خودکارشبیه سازی تعیین کنید
+  modifyConfigurationTT: اصلاح پیکربندی جاری
+  moveBackwardStepTT: حرکت به عقب
+  moveForwardStepTT: حرکت به جلو
+  moveToFinalStateTT: رفتن به پایان
+  moveToInitialStateTT: رفتن به ابتدا
+  openConfigurationTT: پیکربندی شبیه‌سازی جدید
+  playAutomaticAdvancementTT: شروع شبیه‌سازی خودکار
+  saveConfigurationTT: ذخیره پیکربندی
+  setDelaySimulationTT: تنظیم گام پیشرفت شبیه‌سازی
   stopAutomaticAdvancementTT: توقف موقت شبیه‌سازی خودکار
-  abort: ناقص بگذارید
-  'no': نه
-  saveQ: شمامی خواهیدکه پیکربندی ؟ذخیره بنمایید
-  submit: ارسال
-  'yes': بلی
-  activationTime: زمان فعال سازی
-  assignmentPolicy: خطمشی واگذاری
+  abort: لغو
+  'no': 'خیر'
+  saveQ: آیا می‌خواهید این پیکربندی را ذخیره کنید؟
+  submit: ثبت
+  'yes': 'بله'
+  activationTime: زمان فعال‌سازی
+  assignmentPolicy: سیاست تخصیص
   basePriority: اولویت پایه
-  ceilingPriority: Ceiling priority
+  ceilingPriority: سقف اولویت
   executionTime: زمان اجرا
   multiplicity: تعدد
   name: نام
   requestTime: زمان درخواست
-  schedulingPolicy: خطمشی زمان بندی
-  dataInput: ورودی داده ها
-  accessesToResources: دستیابی هابه منابع
-  policies: خطمشی
-  add: اضافه بنمایید
-  modify: اصلاح کنی
-  remove: خارج کنید
-  accept: بپذیرید
-  preemptive: انحصاری
+  schedulingPolicy: سیاست زمان‌بندی
+  dataInput: ورودی داده‌ها
+  accessesToResources: استفاده از منابع
+  policies: سیاست‌ها
+  add: افزودن
+  modify: اصلاح
+  remove: حذف
+  accept: تایید
+  preemptive: قبضه‌کننده
   quantum: کوانتوم
   requestDuration: مدت درخواست
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: تنهابرای خطمشی زمان بندی اشتراک زمانی
-  ER001: Error001 - فایل بازشده معیوب بوده شده
-  ER002: Error002 - فایل نه ذخیره نمود
-  ER003: Error003 - مدت شبیه سازی بزرگتراز ۱۰۰۰۰۰۰ نشانه است
-  ER004: Error004 - اولویت ) با ( خارج ازمحدوده
-  ER005: Error005 - زمان اجراهیچ مثبت
-  ER006: Error006 - زمان درخواست ازمنبع معتبرنیست
-  ER007: Error007 - تعددهیچ مثبت
-  ER008: Error008 - Ceiling priority  ) با ( خارج ازمحدوده
-  ER009: Error009 - مدت دستیابی معتبرنیست
+  ICPPTT: پروتکل سقف اولویت فوری
+  onlyForTimeSharingPoliciesTT: فقط برای سیاست‌های زمان‌بندی اشتراک زمانی
+  ER001: خطا001 - فایل بازشده معیوب است
+  ER002: خطا002 - فایل ذخیره نشد
+  ER003: خطا003 - مدت شبیه‌سازی بیشتر از 1000000 گام است
+  ER004: خطا004 - اولویت خارج از محدوده است
+  ER005: خطا005 - زمان اجرا مثبت نیست
+  ER006: خطا006 - زمان درخواست منبع معتبر نیست
+  ER007: خطا007 - تعدد مثبت نیست
+  ER008: خطا008 - سقف اولویت خارج از محدوده است
+  ER009: خطا009 - مدت دسترسی معتبر نیست
   language: زبان
   tabbedLayout: "چیدمان زبانه‌ای"
-  ER010: Error010 - دستیابی ناسازگار. جدول راببینید
+  ER010: خطا010 - دسترسی ناسازگار. جدول را ببینید
   error: خطا
-  themes: موضوع
+  themes: پوسته‌ها
   zoom: 'بزرگنمایی:'
   attributedHeld: تخصیص‌یافته (در اختیار)
   requestBlocked: درخواستی (مسدود)
   cpuIdle: پردازنده بیکار
-  noContentConfigured: منبع یا فرآیندی پیکربندی نشده است.
+  noContentConfigured: محتوایی برای نمایش وجود ندارد
   lockProtocol: پروتکل قفل
   scenarioTitle: عنوان سناریو
   scenarioDescription: توضیحات
@@ -126,7 +126,7 @@ words:
   benchmarkDimension: 'بُعد مقایسه:'
   variantLabel: حالت
   coreLanes: بر اساس هسته
-  processLanes: بر اساس فرآیند
+  processLanes: بر اساس فرایند
   systemTheme: سیستم
   lightTheme: روشن
   darkTheme: تیره
@@ -166,7 +166,7 @@ words:
   keyboardShortcuts: "میانبرهای صفحه‌کلید"
   copyYaml: "کپی YAML"
   applySelected: "اعمال انتخاب‌شده"
-  visualGanttDiff: "مقایسه گانت (A و B)"
+  visualGanttDiff: "مقایسه تصویری گانت (A و B)"
   cpuUtilization: "بهره‌وری پردازنده"
   jainsFairness: "شاخص عدالت جین"
   contextSwitches: "تعویض زمینه"
@@ -179,7 +179,7 @@ words:
   diagnosticsExamples: "عیب‌یابی و موارد مرزی"
   perfExamples: "عملکرد و آزمون فشار"
   largeScaleLayout: "چیدمان مقیاس بزرگ"
-  freebsdExamples: "FreeBSD نمونه‌های واقعی"
+  freebsdExamples: "نمونه‌های واقعی FreeBSD"
   minixExamples: "میکروکرنل MINIX 3"
   saveConfiguration: "ذخیره پیکربندی"
   saveConfigurationAs: "ذخیره پیکربندی با نام..."

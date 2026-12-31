@@ -50,16 +50,16 @@ words:
   playAutomaticAdvancementTT: स्वचालित सिमुलेशन प्रारंभ करें
   saveConfigurationTT: कॉन्फ़िगरेशन सहेजें
   setDelaySimulationTT: सिमुलेशन चरण आकार सेट करें
-  stopAutomaticAdvancementTT: स्वचालित सिमुलेशन रोकें
+  stopAutomaticAdvancementTT: स्वचालित सिमुलेशन विराम दें
   abort: रद्द करें
   'no': 'नहीं'
   saveQ: क्या आप इस कॉन्फ़िगरेशन को सहेजना चाहते हैं?
-  submit: लागू करें
+  submit: जमा करें
   'yes': 'हाँ'
   activationTime: सक्रियण समय
   assignmentPolicy: आवंटन नीति
   basePriority: मूल प्राथमिकता
-  ceilingPriority: अधिकतम प्राथमिकता (सीलिंग)
+  ceilingPriority: सीलिंग प्राथमिकता
   executionTime: निष्पादन समय
   multiplicity: बहुलता
   name: नाम
@@ -75,20 +75,20 @@ words:
   preemptive: प्रीएम्प्टिव
   quantum: क्वांटम
   requestDuration: अनुरोध अवधि
-  ICPPTT: इमीडिएट सीलिंग प्रायोरिटी प्रोटोकॉल
+  ICPPTT: तत्काल सीलिंग प्राथमिकता प्रोटोकॉल
   onlyForTimeSharingPoliciesTT: केवल टाइम-शेयरिंग नीतियों के लिए
-  ER001: Error001 - खोली गई फ़ाइल क्षतिग्रस्त है
-  ER002: Error002 - फ़ाइल सहेजी नहीं गई
-  ER003: Error003 - सिमुलेशन अवधि 1000000 टिक्स से अधिक है
-  ER004: Error004 - प्राथमिकता सीमा से बाहर है
-  ER005: Error005 - निष्पादन समय धनात्मक नहीं है
-  ER006: Error006 - संसाधन अनुरोध समय अमान्य है
-  ER007: Error007 - बहुलता धनात्मक नहीं है
-  ER008: Error008 - सीलिंग प्राथमिकता सीमा से बाहर है
-  ER009: Error009 - एक्सेस अवधि अमान्य है
+  ER001: त्रुटि001 - खोली गई फ़ाइल क्षतिग्रस्त है
+  ER002: त्रुटि002 - फ़ाइल सहेजी नहीं गई
+  ER003: त्रुटि003 - सिमुलेशन अवधि 1000000 टिक्स से अधिक है
+  ER004: त्रुटि004 - प्राथमिकता सीमा से बाहर है
+  ER005: त्रुटि005 - निष्पादन समय धनात्मक नहीं है
+  ER006: त्रुटि006 - संसाधन अनुरोध समय अमान्य है
+  ER007: त्रुटि007 - बहुलता धनात्मक नहीं है
+  ER008: त्रुटि008 - सीलिंग प्राथमिकता सीमा से बाहर है
+  ER009: त्रुटि009 - एक्सेस अवधि अमान्य है
   language: भाषा
   tabbedLayout: "टैब लेआउट"
-  ER010: Error010 - असंगत एक्सेस। तालिका देखें
+  ER010: त्रुटि010 - असंगत एक्सेस। तालिका देखें
   error: त्रुटि
   themes: थीम
   zoom: 'ज़ूम:'
@@ -142,7 +142,7 @@ words:
   statusLoaded: लोड किया गया
   statusSaved: सहेजा गया
   statusExported: निर्यातित
-  deadlineMet: पूर्ण
+  deadlineMet: समय पर
   deadlineMissed: चूक
   statusOk: ठीक
   nextEvent: अगली घटना
@@ -159,7 +159,7 @@ words:
   eventLog: "घटना लॉग"
   priorityChartTitle: "समय के साथ सक्रिय प्राथमिकता"
   browseExamples: "उदाहरण ब्राउज़ करें..."
-  openRecent: "हाल ही की फ़ाइलें"
+  openRecent: "हाल की फ़ाइलें खोलें"
   exportYamlOutput: "सिमुलेशन डेटा (YAML)..."
   exportCsvOutput: "टाइमलाइन डेटा (CSV)..."
   loadYamlOutput: "सिमुलेशन डेटा लोड करें (YAML)"
@@ -167,12 +167,12 @@ words:
   copyYaml: "YAML कॉपी करें"
   applySelected: "चयनित लागू करें"
   visualGanttDiff: "दृश्य गैंट तुलना (A बनाम B)"
-  cpuUtilization: "CPU उपयोगिता"
+  cpuUtilization: "CPU उपयोग"
   jainsFairness: "जैन निष्पक्षता सूचकांक"
   contextSwitches: "कॉन्टेक्स्ट स्विच"
   readyWait: "तैयार प्रतीक्षा"
-  blockedWait: "लॉक प्रतीक्षा"
-  slowdown: "मंदी (स्लोडाउन)"
+  blockedWait: "अवरुद्ध प्रतीक्षा"
+  slowdown: "धीमापन"
   preemptions: "प्रीएम्प्शन"
   aiExamples: "AI और GPU क्लस्टर"
   stochasticExamples: "स्टोकेस्टिक / यादृच्छिक"
@@ -184,5 +184,5 @@ words:
   saveConfiguration: "कॉन्फ़िगरेशन सहेजें"
   saveConfigurationAs: "कॉन्फ़िगरेशन इस रूप में सहेजें..."
   exportMenu: "निर्यात करें"
-  exportProcessMetricsCsv: "प्रोसेस मेट्रिक्स (CSV)..."
+  exportProcessMetricsCsv: "प्रक्रिया मेट्रिक्स (CSV)..."
   rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

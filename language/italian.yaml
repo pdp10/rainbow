@@ -1,16 +1,16 @@
 version: '2.0'
 words:
-  assignment: Assegnazione
+  assignment: Occupata
   averageResponseTime: Tempo medio di risposta
-  averageTurnAround: Tempo medio di turn around
+  averageTurnAround: Tempo di completamento medio
   averageWaitingTime: Tempo medio di attesa
-  blockedProcesses: Processi bloccati
-  configurationFile: File di configurazione (*.yaml)
+  blockedProcesses: Coda
+  configurationFile: File di configurazione (*.yaml, *.yml)
   cpuUsagePercentage: Uso CPU (%)
   deadlock: Stallo
   deadlockSimulationTerminated: Stallo. Simulazione terminata
-  graphOfResourcesAssignment: Grafico dell'assegnazione delle risorse
-  graphOfRunningProcesses: Grafico dei processi in esecuzione
+  graphOfResourcesAssignment: Assegnazione delle risorse
+  graphOfRunningProcesses: Cronologia di esecuzione
   process: Processo
   processes: Processi
   readyQueue: Coda pronti
@@ -22,15 +22,15 @@ words:
   state: Stato
   statistics: Statistiche
   terminated: Terminati
-  throughput: Troughput
-  turnAround: Tempo di Turn around
+  throughput: Throughput
+  turnAround: Tempo di completamento
   waitingTime: Tempo di attesa
   blockedState: Bloccato
   executingState: In esecuzione
   readyState: Pronto
   terminatedState: Terminato
   toActivateState: Da attivare
-  about: 'Riguardo '
+  about: 'Info su '
   standardLayout: "Layout standard"
   exit: Esci
   file: File
@@ -41,32 +41,32 @@ words:
   simulation: Simulazione
   views: Viste
   loadSavedConfigurationTT: "Apri configurazione o dati di simulazione (YAML)"
-  modifyConfigurationTT: Apri il pannello della configurazione per modificare la configurazione corrente
+  modifyConfigurationTT: Modifica la configurazione corrente
   moveBackwardStepTT: Vai indietro di un passo
   moveForwardStepTT: Vai avanti di un passo
   moveToFinalStateTT: Vai allo stato finale
   moveToInitialStateTT: Vai allo stato iniziale
-  openConfigurationTT: Apri il pannello della configurazione per iniziare una nuova simulazione
-  playAutomaticAdvancementTT: Attiva l'avanzamento automatico
+  openConfigurationTT: Configura una nuova simulazione
+  playAutomaticAdvancementTT: Avvia la simulazione automatica
   saveConfigurationTT: Salva la configurazione
-  setDelaySimulationTT: Setta il passo di avanzamento della simulazione
+  setDelaySimulationTT: Imposta il passo di avanzamento della simulazione
   stopAutomaticAdvancementTT: Metti in pausa la simulazione automatica
   abort: Annulla
   'no': 'No'
-  saveQ: Vuoi salvare la configurazione?
+  saveQ: Vuoi salvare questa configurazione?
   submit: Applica
-  'yes': Si
+  'yes': 'Sì'
   activationTime: Tempo di attivazione
   assignmentPolicy: Politica di assegnazione
   basePriority: Priorità base
-  ceilingPriority: Ceiling priority
+  ceilingPriority: Priorità di tetto
   executionTime: Tempo di esecuzione
   multiplicity: Molteplicità
   name: Nome
   requestTime: Tempo di richiesta
-  schedulingPolicy: Politica di ordinamento
+  schedulingPolicy: Politica di scheduling
   dataInput: Inserimento dati
-  accessesToResources: Accessi a risorse
+  accessesToResources: Utilizzo delle risorse
   policies: Politiche
   add: Aggiungi
   modify: Modifica
@@ -75,27 +75,27 @@ words:
   preemptive: Prerilasciabile
   quantum: Quanto
   requestDuration: Durata richiesta
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Solo per le politiche di ordinamento time sharing
-  ER001: Error001 - File aperto corrotto
-  ER002: Error002 - File non salvato
-  ER003: Error003 - Durata simulazione superiore ai 1000000 istanti
-  ER004: Error004 - Priorità non ammissibile
-  ER005: Error005 - Tempo di esecuzione non positivo
-  ER006: Error006 - Tempo di richiesta di risorsa non valido
-  ER007: Error007 - Molteplicità non positiva
-  ER008: Error008 - Ceiling priority non ammissibile
-  ER009: Error009 - Durata di accesso non valido
+  ICPPTT: Protocollo a tetto di priorità immediato
+  onlyForTimeSharingPoliciesTT: Solo per politiche di scheduling time-sharing
+  ER001: Errore001 - Il file aperto è corrotto
+  ER002: Errore002 - File non salvato
+  ER003: Errore003 - La durata della simulazione è superiore a 1000000 tick
+  ER004: Errore004 - Priorità fuori intervallo
+  ER005: Errore005 - Tempo di esecuzione non positivo
+  ER006: Errore006 - Tempo di richiesta della risorsa non valido
+  ER007: Errore007 - Molteplicità non positiva
+  ER008: Errore008 - Priorità di tetto fuori intervallo
+  ER009: Errore009 - Durata di accesso non valida
   language: Lingua
   tabbedLayout: "Layout a schede"
-  ER010: Error010 - Accesso incompatibile. Guarda la tabella
+  ER010: Errore010 - Accesso incompatibile. Guarda la tabella
   error: Errore
   themes: Temi
   zoom: 'Zoom:'
-  attributedHeld: Assegnato (Occupato)
-  requestBlocked: Richiesto (Bloccato)
-  cpuIdle: CPU Inattiva
-  noContentConfigured: Nessuna risorsa o processo configurato.
+  attributedHeld: Assegnato (occupato)
+  requestBlocked: Richiesto (bloccato)
+  cpuIdle: CPU inattiva
+  noContentConfigured: Nessun contenuto da visualizzare
   lockProtocol: Protocollo di lock
   scenarioTitle: Titolo scenario
   scenarioDescription: Descrizione
@@ -106,7 +106,7 @@ words:
   accessMode: Modalità
   cpuCores: Core CPU
   periodicHorizon: Orizzonte periodico
-  priorityBoosted: Priorità Elevata
+  priorityBoosted: Priorità elevata
   icppViolation: Violazione ICPP
   comparePolicies: Confronta politiche...
   pythonPolicy: Politica Python...
@@ -119,14 +119,14 @@ words:
   macosExamples: Casi reali macOS
   realtimeExamples: Tempo reale e sistemi critici
   classicExamples: Scheduling CPU classico
-  resourceExamples: Assegnazione risorse e deadlock
+  resourceExamples: Assegnazione risorse e stallo
   icppExamples: ICPP (Tetto di priorità)
   tickWord: Tick
   ticksUnit: Tick
   benchmarkDimension: 'Dimensione di confronto:'
   variantLabel: Variante
-  coreLanes: Per Core
-  processLanes: Per Processo
+  coreLanes: Per core
+  processLanes: Per processo
   systemTheme: Sistema
   lightTheme: Chiaro
   darkTheme: Scuro
@@ -150,37 +150,37 @@ words:
   eventPriorityBoost: Innalzamento priorità
   eventIcppViolation: Violazione ICPP
   eventDeadlineMiss: Scadenza mancata
-  eventDeadlock: Deadlock
+  eventDeadlock: Stallo
   exportCsvShort: Esporta CSV
   contextSwitchCost: Costo cambio contesto
   migrationCost: Costo migrazione
   cpuAffinity: Affinità CPU
   exportMarkdownShort: Esporta Markdown
-  eventLog: "Registro Eventi"
-  priorityChartTitle: "Priorità Attiva nel Tempo"
+  eventLog: "Registro eventi"
+  priorityChartTitle: "Priorità attiva nel tempo"
   browseExamples: "Sfoglia esempi..."
-  openRecent: "Apri Recenti"
+  openRecent: "Apri recenti"
   exportYamlOutput: "Dati di simulazione (YAML)..."
   exportCsvOutput: "Dati timeline (CSV)..."
   loadYamlOutput: "Carica dati simulazione (YAML)"
-  keyboardShortcuts: "Scorciatoie da Tastiera"
+  keyboardShortcuts: "Scorciatoie da tastiera"
   copyYaml: "Copia YAML"
-  applySelected: "Applica Selezionata"
-  visualGanttDiff: "Confronto Gantt Visivo (A vs. B)"
+  applySelected: "Applica selezionata"
+  visualGanttDiff: "Confronto Gantt visivo (A vs B)"
   cpuUtilization: "Utilizzo CPU"
   jainsFairness: "Equità di Jain"
-  contextSwitches: "Cambi di Contesto"
-  readyWait: "Attesa Pronto"
-  blockedWait: "Attesa Bloccato"
+  contextSwitches: "Cambi di contesto"
+  readyWait: "Attesa pronto"
+  blockedWait: "Attesa bloccato"
   slowdown: "Rallentamento"
   preemptions: "Prelazioni"
-  aiExamples: "AI e Cluster GPU"
-  stochasticExamples: "Stocastici / Randomizzati"
-  diagnosticsExamples: "Diagnostica e Casi Limite"
-  perfExamples: "Prestazioni e Stress Test"
+  aiExamples: "IA e cluster GPU"
+  stochasticExamples: "Stocastici / casuali"
+  diagnosticsExamples: "Diagnostica e casi limite"
+  perfExamples: "Prestazioni e stress test"
   largeScaleLayout: "Layout larga scala"
-  freebsdExamples: "FreeBSD casi reali"
-  minixExamples: "MINIX 3 microkernel"
+  freebsdExamples: "Casi reali FreeBSD"
+  minixExamples: "Microkernel MINIX 3"
   saveConfiguration: "Salva configurazione"
   saveConfigurationAs: "Salva configurazione con nome..."
   exportMenu: "Esporta"

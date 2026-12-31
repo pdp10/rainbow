@@ -7,7 +7,7 @@ words:
   blockedProcesses: Kuyruk
   configurationFile: Yapılandırma dosyası (*.yaml, *.yml)
   cpuUsagePercentage: CPU Kullanımı (%)
-  deadlock: Kilitlenme (Deadlock)
+  deadlock: Kilitlenme
   deadlockSimulationTerminated: Kilitlenme. Simülasyon sonlandırıldı
   graphOfResourcesAssignment: Kaynak ataması
   graphOfRunningProcesses: Yürütme zaman çizelgesi
@@ -75,20 +75,20 @@ words:
   preemptive: Kesilebilir
   quantum: Kuantum
   requestDuration: İstek süresi
-  ICPPTT: Immediate Ceiling Priority Protocol
+  ICPPTT: Anında Tavan Öncelik Protokolü
   onlyForTimeSharingPoliciesTT: Yalnızca zaman paylaşımlı politikalar için
-  ER001: Error001 - Açılan dosya bozuk
-  ER002: Error002 - Dosya kaydedilemedi
-  ER003: Error003 - Simülasyon süresi 1000000 tikten uzun
-  ER004: Error004 - Öncelik aralık dışında
-  ER005: Error005 - Yürütme süresi pozitif değil
-  ER006: Error006 - Kaynak istek zamanı geçersiz
-  ER007: Error007 - Çokluk pozitif değil
-  ER008: Error008 - Tavan önceliği aralık dışında
-  ER009: Error009 - Erişim süresi geçersiz
+  ER001: Hata001 - Açılan dosya bozuk
+  ER002: Hata002 - Dosya kaydedilemedi
+  ER003: Hata003 - Simülasyon süresi 1000000 tikten uzun
+  ER004: Hata004 - Öncelik aralık dışında
+  ER005: Hata005 - Yürütme süresi pozitif değil
+  ER006: Hata006 - Kaynak istek zamanı geçersiz
+  ER007: Hata007 - Çokluk pozitif değil
+  ER008: Hata008 - Tavan önceliği aralık dışında
+  ER009: Hata009 - Erişim süresi geçersiz
   language: Dil
   tabbedLayout: "Sekmeli Düzen"
-  ER010: Error010 - Uyumsuz erişim. Tabloya bakın
+  ER010: Hata010 - Uyumsuz erişim. Tabloya bakın
   error: Hata
   themes: Temalar
   zoom: 'Yakınlaştır:'
@@ -100,11 +100,11 @@ words:
   scenarioTitle: Senaryo başlığı
   scenarioDescription: Açıklama
   schedClass: Sınıf
-  deadline: Son teslim
+  deadline: Zaman sınırı
   period: Periyot
   runtimeBudget: Çalışma bütçesi
   accessMode: Mod
-  cpuCores: CPU çekirdeği
+  cpuCores: CPU çekirdekleri
   periodicHorizon: Periyodik ufuk
   priorityBoosted: Öncelik Artırıldı
   icppViolation: ICPP İhlali
@@ -149,31 +149,31 @@ words:
   eventAny: Herhangi Bir Olay
   eventPriorityBoost: Öncelik Artışı
   eventIcppViolation: ICPP İhlali
-  eventDeadlineMiss: Son Teslim İhlali
+  eventDeadlineMiss: Zaman Sınırı İhlali
   eventDeadlock: Kilitlenme
   exportCsvShort: CSV Dışa Aktar
   contextSwitchCost: Bağlam Değiştirme Maliyeti
   migrationCost: Çekirdek Taşıma Maliyeti
-  cpuAffinity: CPU İlişkisi
+  cpuAffinity: CPU Yakınlığı
   exportMarkdownShort: Markdown Dışa Aktar
   eventLog: "Olay Günlüğü"
   priorityChartTitle: "Zamana Göre Etkin Öncelik"
-  browseExamples: "Örnekleri Gözat..."
+  browseExamples: "Örneklere Göz At..."
   openRecent: "Son Dosyalar"
   exportYamlOutput: "Simülasyon Verileri (YAML)..."
   exportCsvOutput: "Zaman Çizelgesi Verileri (CSV)..."
-  loadYamlOutput: "Simülasyon Verisini Yükle (YAML)"
+  loadYamlOutput: "Simülasyon Verilerini Yükle (YAML)"
   keyboardShortcuts: "Klavye Kısayolları"
   copyYaml: "YAML Kopyala"
   applySelected: "Seçileni Uygula"
-  visualGanttDiff: "Görsel Gantt Karşılaştırması (A - B)"
+  visualGanttDiff: "Görsel Gantt Karşılaştırması (A ve B)"
   cpuUtilization: "CPU Kullanımı"
   jainsFairness: "Jain Adalet İndeksi"
   contextSwitches: "Bağlam Değiştirmeleri"
   readyWait: "Hazır Bekleme"
-  blockedWait: "Kilit Bekleme"
+  blockedWait: "Engelli Bekleme"
   slowdown: "Yavaşlama"
-  preemptions: "Kesmeler"
+  preemptions: "Ön almalar"
   aiExamples: "Yapay Zeka ve GPU Kümeleri"
   stochasticExamples: "Stokastik / Rastgele"
   diagnosticsExamples: "Tanılama ve Uç Durumlar"

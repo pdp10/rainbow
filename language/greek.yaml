@@ -1,108 +1,108 @@
 version: '2.0'
 words:
-  assignment: Ανάθεση
+  assignment: Κατέχεται
   averageResponseTime: Μέσος χρόνος απόκρισης
-  averageTurnAround: Μέση στροφή γύρω
-  averageWaitingTime: Μέσος αναμονής χρόνος
-  blockedProcesses: Παρεμποδισμένες διαδικασίες
-  configurationFile: Αρχείο διαμόρφωσης (*.yaml)
-  cpuUsagePercentage: Χρήση ΚΜΕ (%)
+  averageTurnAround: Μέσος χρόνος διεκπεραίωσης
+  averageWaitingTime: Μέσος χρόνος αναμονής
+  blockedProcesses: Ουρά
+  configurationFile: Αρχείο διαμόρφωσης (*.yaml, *.yml)
+  cpuUsagePercentage: Χρήση CPU (%)
   deadlock: Αδιέξοδο
-  deadlockSimulationTerminated: Αδιέξοδο. Προσομοίωση που ολοκληρώνεται
-  graphOfResourcesAssignment: Γραφική παράσταση της ανάθεσης των πόρων
-  graphOfRunningProcesses: Γραφική παράσταση του τρεξίματος των διαδικασιών
-  process: Διαδικασία
-  processes: Διαδικασίες
-  readyQueue: Αναμείνετε τη σειρά αναμονής
+  deadlockSimulationTerminated: Αδιέξοδο. Η προσομοίωση τερματίστηκε
+  graphOfResourcesAssignment: Ανάθεση πόρων
+  graphOfRunningProcesses: Χρονογραμμή εκτέλεσης
+  process: Διεργασία
+  processes: Διεργασίες
+  readyQueue: Ουρά ετοιμότητας
   resource: Πόρος
   resources: Πόροι
   responseTime: Χρόνος απόκρισης
-  simulationAtInitialState: Προσομοίωση στο αρχικό κράτος
-  simulationCompleted: Προσομοίωση που ολοκληρώνεται
-  state: Κράτος
-  statistics: Στατιστικές
-  terminated: Ολοκληρωμένος
-  throughput: Throughput
-  turnAround: Turn around
-  waitingTime: Αναμονής χρόνος
-  blockedState: Εμποδισμένος
-  executingState: Τρέξιμο
-  readyState: Αναμείνετε
-  terminatedState: Ολοκληρωμένος
-  toActivateState: Για να ενεργοποιήσει
-  about: 'Περίπου '
-  standardLayout: "Τυπική διάταξη"
+  simulationAtInitialState: Προσομοίωση στην αρχική κατάσταση
+  simulationCompleted: Η προσομοίωση ολοκληρώθηκε
+  state: Κατάσταση
+  statistics: Στατιστικά
+  terminated: Ολοκληρώθηκε
+  throughput: Ρυθμός διεκπεραίωσης
+  turnAround: Χρόνος διεκπεραίωσης
+  waitingTime: Χρόνος αναμονής
+  blockedState: Αποκλεισμένη
+  executingState: Εκτελείται
+  readyState: Έτοιμη
+  terminatedState: Ολοκληρώθηκε
+  toActivateState: Προς ενεργοποίηση
+  about: 'Σχετικά με το '
+  standardLayout: Τυπική διάταξη
   exit: Έξοδος
   file: Αρχείο
   help: Βοήθεια
-  modifyConfiguration: Τροποποιήστε
-  newConfiguration: "Νέα διαμόρφωση..."
-  openConfiguration: Ανοικτός
+  modifyConfiguration: Τροποποίηση
+  newConfiguration: Νέα διαμόρφωση...
+  openConfiguration: Άνοιγμα
   simulation: Προσομοίωση
-  views: Απόψεις
-  loadSavedConfigurationTT: "Άνοιγμα διαμόρφωσης ή δεδομένων προσομοίωσης (YAML)"
-  modifyConfigurationTT: Ανοίξτε την επιτροπή διαμόρφωσης για να τροποποιήσετε την τρέχουσα διαμόρφωση
-  moveBackwardStepTT: Κίνηση προς τα πίσω ενός βήματος
-  moveForwardStepTT: Κίνηση προς τα εμπρός ενός βήματος
-  moveToFinalStateTT: Κίνηση προς το τελικό κράτος
-  moveToInitialStateTT: Κίνηση προς το αρχικό κράτος
-  openConfigurationTT: Ανοίξτε την επιτροπή διαμόρφωσης για να αρχίσετε μια νέα προσομοίωση
-  playAutomaticAdvancementTT: Παίξτε την αυτόματη πρόοδο
-  saveConfigurationTT: Εκτός από τη διαμόρφωση
-  setDelaySimulationTT: Θέστε την καθυστέρηση για την αυτόματη πρόοδο της προσομοίωσης
+  views: Προβολές
+  loadSavedConfigurationTT: Άνοιγμα διαμόρφωσης ή δεδομένων προσομοίωσης (YAML)
+  modifyConfigurationTT: Τροποποίηση τρέχουσας διαμόρφωσης
+  moveBackwardStepTT: Μετακίνηση προς τα πίσω
+  moveForwardStepTT: Μετακίνηση προς τα εμπρός
+  moveToFinalStateTT: Μετακίνηση στο τέλος
+  moveToInitialStateTT: Μετακίνηση στην αρχή
+  openConfigurationTT: Ρύθμιση νέας προσομοίωσης
+  playAutomaticAdvancementTT: Έναρξη αυτόματης προσομοίωσης
+  saveConfigurationTT: Αποθήκευση διαμόρφωσης
+  setDelaySimulationTT: Ορισμός βήματος προόδου προσομοίωσης
   stopAutomaticAdvancementTT: Παύση αυτόματης προσομοίωσης
-  abort: Αποβάλτε
-  'no': Αριθ
-  saveQ: Θέλετε να σώσετε τη διαμόρφωση;
-  submit: Υποβάλτε
+  abort: Ματαίωση
+  'no': Όχι
+  saveQ: Θέλετε να αποθηκεύσετε αυτή τη διαμόρφωση;
+  submit: Υποβολή
   'yes': Ναι
   activationTime: Χρόνος ενεργοποίησης
   assignmentPolicy: Πολιτική ανάθεσης
-  basePriority: Προτεραιότητα βάσεων
+  basePriority: Βασική προτεραιότητα
   ceilingPriority: Ανώτατη προτεραιότητα
   executionTime: Χρόνος εκτέλεσης
   multiplicity: Πολλαπλότητα
   name: Όνομα
   requestTime: Χρόνος αιτήματος
-  schedulingPolicy: Σχέδιο της πολιτικής
-  dataInput: Εισαγωγή στοιχείων
-  accessesToResources: Προσβάσεις στους πόρους
+  schedulingPolicy: Πολιτική χρονοπρογραμματισμού
+  dataInput: Εισαγωγή δεδομένων
+  accessesToResources: Χρήση πόρων
   policies: Πολιτικές
-  add: Προσθέστε
-  modify: Τροποποιήστε
-  remove: Αφαιρέστε
-  accept: Δεχτείτε
-  preemptive: Προαγοραστικός
-  quantum: Κβάντο
+  add: Προσθήκη
+  modify: Τροποποίηση
+  remove: Αφαίρεση
+  accept: Αποδοχή
+  preemptive: Προεκτοπιστική
+  quantum: Κβάντο χρόνου
   requestDuration: Διάρκεια αιτήματος
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Μόνο για τον καταμερισμό χρόνου που σχεδιάζει τις πολιτικές
-  ER001: Error001 - Ανοιγμένο αρχείο που αλλοιώνεται
-  ER002: Error002 - Αρχείο σωζόμενο
-  ER003: Error003 - Διάρκεια προσομοίωσης μεγαλύτερη από 1000000 κρότωνες
-  ER004: Error004 - Προτεραιότητα από τη σειρά
-  ER005: Error005 - Χρόνος εκτέλεσης μη θετικός
-  ER006: Error006 - Χρόνος αιτήματος των πόρων μη έγκυρος
-  ER007: Error007 - Πολλαπλότητα μη θετική
-  ER008: Error008 - Ανώτατη προτεραιότητα από τη σειρά
-  ER009: Error009 - Διάρκεια πρόσβασης μη έγκυρη
+  ICPPTT: Πρωτόκολλο άμεσου ανώτατου ορίου προτεραιότητας
+  onlyForTimeSharingPoliciesTT: Μόνο για πολιτικές χρονοπρογραμματισμού καταμερισμού χρόνου
+  ER001: Σφάλμα001 - Το αρχείο που ανοίχτηκε είναι κατεστραμμένο
+  ER002: Σφάλμα002 - Το αρχείο δεν αποθηκεύτηκε
+  ER003: Σφάλμα003 - Η διάρκεια της προσομοίωσης υπερβαίνει τα 1000000 βήματα
+  ER004: Σφάλμα004 - Προτεραιότητα εκτός ορίων
+  ER005: Σφάλμα005 - Ο χρόνος εκτέλεσης δεν είναι θετικός
+  ER006: Σφάλμα006 - Ο χρόνος αιτήματος πόρου δεν είναι έγκυρος
+  ER007: Σφάλμα007 - Η πολλαπλότητα δεν είναι θετική
+  ER008: Σφάλμα008 - Η ανώτατη προτεραιότητα είναι εκτός ορίων
+  ER009: Σφάλμα009 - Η διάρκεια πρόσβασης δεν είναι έγκυρη
   language: Γλώσσα
-  tabbedLayout: "Διάταξη καρτελών"
-  ER010: Error010 - Ασυμβίβαστη πρόσβαση. Δείτε τον πίνακα
-  error: Λάθος
-  themes: θέματα
+  tabbedLayout: Διάταξη καρτελών
+  ER010: Σφάλμα010 - Μη συμβατή πρόσβαση. Δείτε τον πίνακα
+  error: Σφάλμα
+  themes: Θέματα
   zoom: 'Εστίαση:'
-  attributedHeld: Εκχωρήθηκε (Κατέχεται)
-  requestBlocked: Αίτημα (Αποκλεισμένο)
+  attributedHeld: Εκχωρήθηκε (κατέχεται)
+  requestBlocked: Αίτημα (αποκλεισμένο)
   cpuIdle: Αδράνεια CPU
-  noContentConfigured: Δεν έχουν ρυθμιστεί πόροι ή διεργασίες.
+  noContentConfigured: Δεν υπάρχει περιεχόμενο για εμφάνιση
   lockProtocol: Πρωτόκολλο κλειδώματος
   scenarioTitle: Τίτλος σεναρίου
   scenarioDescription: Περιγραφή
   schedClass: Κλάση
   deadline: Προθεσμία
   period: Περίοδος
-  runtimeBudget: Χρόνος εκτέλεσης
+  runtimeBudget: Όριο χρόνου εκτέλεσης
   accessMode: Λειτουργία
   cpuCores: Πυρήνες CPU
   periodicHorizon: Περιοδικός ορίζοντας
@@ -110,17 +110,17 @@ words:
   icppViolation: Παραβίαση ICPP
   comparePolicies: Σύγκριση πολιτικών...
   pythonPolicy: Πολιτική Python...
-  openExample: "Παραδείγματα"
+  openExample: Παραδείγματα
   playSpeed: Διάστημα (s)
   userManual: Εγχειρίδιο χρήστη
   openExternally: Άνοιγμα εξωτερικά
   linuxExamples: Πραγματικά σενάρια Linux
   windowsExamples: Πραγματικά σενάρια Windows
   macosExamples: Πραγματικά σενάρια macOS
-  realtimeExamples: Πραγματικού χρόνου & κρίσιμα ασφαλείας
+  realtimeExamples: Πραγματικού χρόνου και κρίσιμα ασφαλείας
   classicExamples: Κλασικός χρονοπρογραμματισμός CPU
-  resourceExamples: Ανάθεση πόρων & αδιέξοδο
-  icppExamples: ICPP (Ανώτατο όριο προτεραιότητας)
+  resourceExamples: Ανάθεση πόρων και αδιέξοδο
+  icppExamples: ICPP (ανώτατο όριο προτεραιότητας)
   tickWord: Βήμα
   ticksUnit: Βήματα
   benchmarkDimension: 'Διάσταση σύγκρισης:'
@@ -131,7 +131,7 @@ words:
   lightTheme: Φωτεινό
   darkTheme: Σκοτεινό
   colorblindPalette: Παλέτα προσβασιμότητας
-  exportGanttPng: "Στιγμιότυπο χώρου εργασίας (PNG)..."
+  exportGanttPng: Στιγμιότυπο χώρου εργασίας (PNG)...
   yamlEditor: YAML
   applyYaml: Εφαρμογή YAML
   chooseLanguage: Επιλογή γλώσσας...
@@ -156,33 +156,33 @@ words:
   migrationCost: Κόστος μετεγκατάστασης
   cpuAffinity: Συνάφεια CPU
   exportMarkdownShort: Εξαγωγή Markdown
-  eventLog: "Αρχείο Συμβάντων"
-  priorityChartTitle: "Ενεργή Προτεραιότητα στον Χρόνο"
-  browseExamples: "Περιήγηση παραδειγμάτων..."
-  openRecent: "Πρόσφατα Αρχεία"
-  exportYamlOutput: "Δεδομένα προσομοίωσης (YAML)..."
-  exportCsvOutput: "Δεδομένα χρονογραμμής (CSV)..."
-  loadYamlOutput: "Φόρτωση δεδομένων προσομοίωσης (YAML)"
-  keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
-  copyYaml: "Αντιγραφή YAML"
-  applySelected: "Εφαρμογή Επιλεγμένου"
-  visualGanttDiff: "Οπτική Σύγκριση Gantt (A vs. B)"
-  cpuUtilization: "Χρήση CPU"
-  jainsFairness: "Δείκτης Δικαιοσύνης Jain"
-  contextSwitches: "Εναλλαγές Πλαισίου"
-  readyWait: "Αναμονή Ετοιμότητας"
-  blockedWait: "Αναμονή Κλειδώματος"
-  slowdown: "Επιβράδυνση"
-  preemptions: "Προεκτοπίσεις"
-  aiExamples: "Τεχνητή Νοημοσύνη & GPU"
-  stochasticExamples: "Στοχαστικά / Τυχαιοποιημένα"
-  diagnosticsExamples: "Διαγνωστικά & Οριακές Περιπτώσεις"
-  perfExamples: "Επιδόσεις & Δοκιμές Φόρτου"
-  largeScaleLayout: "Διάταξη μεγάλης κλίμακας"
-  freebsdExamples: "FreeBSD πραγματικά παραδείγματα"
-  minixExamples: "MINIX 3 μικροπυρήνας"
-  saveConfiguration: "Αποθήκευση διαμόρφωσης"
-  saveConfigurationAs: "Αποθήκευση διαμόρφωσης ως..."
-  exportMenu: "Εξαγωγή"
-  exportProcessMetricsCsv: "Μετρικές διεργασιών (CSV)..."
-  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
+  eventLog: Αρχείο συμβάντων
+  priorityChartTitle: Ενεργή προτεραιότητα στον χρόνο
+  browseExamples: Περιήγηση παραδειγμάτων...
+  openRecent: Πρόσφατα αρχεία
+  exportYamlOutput: Δεδομένα προσομοίωσης (YAML)...
+  exportCsvOutput: Δεδομένα χρονογραμμής (CSV)...
+  loadYamlOutput: Φόρτωση δεδομένων προσομοίωσης (YAML)
+  keyboardShortcuts: Συντομεύσεις πληκτρολογίου
+  copyYaml: Αντιγραφή YAML
+  applySelected: Εφαρμογή επιλεγμένου
+  visualGanttDiff: Οπτική σύγκριση Gantt (A και B)
+  cpuUtilization: Χρήση CPU
+  jainsFairness: Δείκτης δικαιοσύνης Jain
+  contextSwitches: Εναλλαγές πλαισίου
+  readyWait: Αναμονή ετοιμότητας
+  blockedWait: Αναμονή αποκλεισμού
+  slowdown: Επιβράδυνση
+  preemptions: Προεκτοπίσεις
+  aiExamples: Τεχνητή νοημοσύνη και GPU
+  stochasticExamples: Στοχαστικά / τυχαιοποιημένα
+  diagnosticsExamples: Διαγνωστικά και οριακές περιπτώσεις
+  perfExamples: Επιδόσεις και δοκιμές φόρτου
+  largeScaleLayout: Διάταξη μεγάλης κλίμακας
+  freebsdExamples: Πραγματικά παραδείγματα FreeBSD
+  minixExamples: Μικροπυρήνας MINIX 3
+  saveConfiguration: Αποθήκευση διαμόρφωσης
+  saveConfigurationAs: Αποθήκευση διαμόρφωσης ως...
+  exportMenu: Εξαγωγή
+  exportProcessMetricsCsv: Μετρικές διεργασιών (CSV)...
+  rainbowYamlFiles: Rainbow YAML (*.yaml, *.yml)

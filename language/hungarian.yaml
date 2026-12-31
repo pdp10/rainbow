@@ -1,103 +1,103 @@
 version: '2.0'
 words:
-  assignment: Kinevezés
-  averageResponseTime: Átlag válaszidő
-  averageTurnAround: Átlag turn around
-  averageWaitingTime: Átlagos váró idő
-  blockedProcesses: Zárolt eljárások
-  configurationFile: Konfiguráció kartotékolja (*.yaml)
-  cpuUsagePercentage: CPU használat (%)
-  deadlock: Befagyás
-  deadlockSimulationTerminated: Befagyás. Szimulálást fejeztek be
-  graphOfResourcesAssignment: Az erőforrások kinevezésének a grafikonja
-  graphOfRunningProcesses: A futó eljárások grafikonja
-  process: Eljárás
-  processes: Eljárások
+  assignment: Foglalt
+  averageResponseTime: Átlagos válaszidő
+  averageTurnAround: Átlagos átfutási idő
+  averageWaitingTime: Átlagos várakozási idő
+  blockedProcesses: Sor
+  configurationFile: Konfigurációs fájl (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-használat (%)
+  deadlock: Holtpont
+  deadlockSimulationTerminated: Holtpont. A szimuláció leállt
+  graphOfResourcesAssignment: Erőforrás-hozzárendelés
+  graphOfRunningProcesses: Végrehajtási idővonal
+  process: Folyamat
+  processes: Folyamatok
   readyQueue: Kész sor
   resource: Erőforrás
   resources: Erőforrások
   responseTime: Válaszidő
-  simulationAtInitialState: Szimulálás a kezdőállapotnál
-  simulationCompleted: Szimulálást fejeztek be
-  state: Állam
-  statistics: Statisztika
-  terminated: Véget ért
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Váró idő
-  blockedState: Meggátolták
-  executingState: Végrehajtásban
+  simulationAtInitialState: Szimuláció a kezdőállapotban
+  simulationCompleted: Szimuláció befejeződött
+  state: Állapot
+  statistics: Statisztikák
+  terminated: Befejeződött
+  throughput: Áteresztőképesség
+  turnAround: Átfutási idő
+  waitingTime: Várakozási idő
+  blockedState: Blokkolt
+  executingState: Fut
   readyState: Kész
-  terminatedState: Véget ért
-  toActivateState: Aktiválni
-  about: Körös-körül
-  standardLayout: "Szabványos elrendezés"
-  exit: Kijárat
+  terminatedState: Befejeződött
+  toActivateState: Aktiválás előtt
+  about: 'Névjegy: '
+  standardLayout: Szabványos elrendezés
+  exit: Kilépés
   file: Fájl
-  help: Segít
-  modifyConfiguration: Módosít
-  newConfiguration: "Új konfiguráció..."
-  openConfiguration: Kinyílik
-  simulation: Szimulálás
+  help: Súgó
+  modifyConfiguration: Módosítás
+  newConfiguration: Új konfiguráció...
+  openConfiguration: Megnyitás
+  simulation: Szimuláció
   views: Nézetek
-  loadSavedConfigurationTT: "Konfiguráció vagy szimulációs adatok megnyitása (YAML)"
-  modifyConfigurationTT: Nyisd ki a konfiguráció panelt hogy módosítsd az aktuális konfigurációt
-  moveBackwardStepTT: Hátrafelé mozog egy lépés
-  moveForwardStepTT: Egy lépés lépés csatára
-  moveToFinalStateTT: Költözz el a végső államba
-  moveToInitialStateTT: Költözz el a kezdőállapotba
-  openConfigurationTT: Nyisd ki a konfiguráció panelt hogy indíts el egy új szimulálást
-  playAutomaticAdvancementTT: Játszd az automatikus haladást
-  saveConfigurationTT: Mentsd meg a konfigurációt
-  setDelaySimulationTT: Állítsd be a késedelmet a szimulálás automatikus haladásának
+  loadSavedConfigurationTT: Konfiguráció vagy szimulációs adatok megnyitása (YAML)
+  modifyConfigurationTT: Jelenlegi konfiguráció módosítása
+  moveBackwardStepTT: Lépés hátra
+  moveForwardStepTT: Lépés előre
+  moveToFinalStateTT: Ugrás a végére
+  moveToInitialStateTT: Ugrás az elejére
+  openConfigurationTT: Új szimuláció beállítása
+  playAutomaticAdvancementTT: Automatikus szimuláció indítása
+  saveConfigurationTT: Konfiguráció mentése
+  setDelaySimulationTT: Szimuláció léptetési lépésközének beállítása
   stopAutomaticAdvancementTT: Automatikus szimuláció szüneteltetése
-  abort: Felfüggesztés
+  abort: Megszakítás
   'no': Nem
-  saveQ: Meg akarod menteni a konfigurációt?
-  submit: Engedelmeskedj
+  saveQ: Szeretné menteni ezt a konfigurációt?
+  submit: Küldés
   'yes': Igen
-  activationTime: Aktiválás idő
-  assignmentPolicy: Kinevezés politika
-  basePriority: Közönséges prioritás
-  ceilingPriority: Ceiling priority
-  executionTime: Végrehajtás idő
+  activationTime: Aktiválási idő
+  assignmentPolicy: Hozzárendelési házirend
+  basePriority: Alapprioritás
+  ceilingPriority: Prioritási plafon
+  executionTime: Végrehajtási idő
   multiplicity: Sokaság
   name: Név
-  requestTime: Kérés idő
-  schedulingPolicy: Politikát beütemezni
-  dataInput: Adatinput
-  accessesToResources: Hozzáférések az erőforrásokhoz
-  policies: Politikák
-  add: Adj össze
-  modify: Módosít
-  remove: Költözz ki
-  accept: Fogadd el
-  preemptive: Preemptive
+  requestTime: Kérés ideje
+  schedulingPolicy: Ütemezési házirend
+  dataInput: Adatbevitel
+  accessesToResources: Erőforrás-használat
+  policies: Házirendek
+  add: Hozzáadás
+  modify: Módosítás
+  remove: Eltávolítás
+  accept: Elfogadás
+  preemptive: Preemptív
   quantum: Kvantum
-  requestDuration: A kérés tartama
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Csak időosztásos ütemezés-politikákért
-  ER001: Error001 - Kinyitott fájlt vesztegettek meg
-  ER002: Error002 - Fájl, amit nem mentettek meg
-  ER003: Error003 - A szimulálás tartama nagyobb, mint 1000000 ketyegés
-  ER004: Error004 - Prioritás tartományból
-  ER005: Error005 - Végrehajtás idő nem pozitív
-  ER006: Error006 - Az erőforrás kérés ideje nem érvényes
-  ER007: Error007 - Sokaság nem pozitív
-  ER008: Error008 - Ceiling priority tartományból
-  ER009: Error009 - A hozzáférés tartama nem érvényes
+  requestDuration: Kérés időtartama
+  ICPPTT: Azonnali prioritási plafon protokoll
+  onlyForTimeSharingPoliciesTT: Csak időosztásos ütemezési házirendekhez
+  ER001: Hiba001 - A megnyitott fájl sérült
+  ER002: Hiba002 - A fájl nem lett elmentve
+  ER003: Hiba003 - A szimuláció időtartama meghaladja az 1000000 ütemet
+  ER004: Hiba004 - A prioritás kívül esik a tartományon
+  ER005: Hiba005 - A végrehajtási idő nem pozitív
+  ER006: Hiba006 - Az erőforrás kérésének ideje érvénytelen
+  ER007: Hiba007 - A sokaság nem pozitív
+  ER008: Hiba008 - A prioritási plafon kívül esik a tartományon
+  ER009: Hiba009 - A hozzáférés időtartama érvénytelen
   language: Nyelv
-  tabbedLayout: "Lapfüles elrendezés"
-  ER010: Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt
+  tabbedLayout: Lapfüles elrendezés
+  ER010: Hiba010 - Nem kompatibilis hozzáférés. Lásd a táblázatot
   error: Hiba
-  themes: Téma
+  themes: Témák
   zoom: 'Nagyítás:'
-  attributedHeld: Kiosztva (Foglalt)
-  requestBlocked: Igényelve (Blokkolt)
-  cpuIdle: CPU Tétlen
-  noContentConfigured: Nincs beállított erőforrás vagy folyamat.
+  attributedHeld: Kiosztva (foglalt)
+  requestBlocked: Igényelve (blokkolt)
+  cpuIdle: CPU tétlen
+  noContentConfigured: Nincs megjeleníthető tartalom
   lockProtocol: Zárolási protokoll
-  scenarioTitle: Szituáció címe
+  scenarioTitle: Forgatókönyv címe
   scenarioDescription: Leírás
   schedClass: Osztály
   deadline: Határidő
@@ -107,10 +107,10 @@ words:
   cpuCores: CPU magok
   periodicHorizon: Periodikus horizont
   priorityBoosted: Prioritás megemelve
-  icppViolation: ICPP megsértés
-  comparePolicies: Ütemezők összehasonlítása...
-  pythonPolicy: Python házirend...
-  openExample: "Példák"
+  icppViolation: ICPP-sértés
+  comparePolicies: Házirendek összehasonlítása...
+  pythonPolicy: Python-házirend...
+  openExample: Példák
   playSpeed: Intervallum (s)
   userManual: Felhasználói kézikönyv
   openExternally: Megnyitás külsőleg
@@ -120,7 +120,7 @@ words:
   realtimeExamples: Valós idejű és biztonságkritikus
   classicExamples: Klasszikus CPU-ütemezés
   resourceExamples: Erőforrás-hozzárendelés és holtpont
-  icppExamples: ICPP (Prioritási plafon)
+  icppExamples: ICPP (prioritási plafon)
   tickWord: Ütem
   ticksUnit: Ütemek
   benchmarkDimension: 'Összehasonlítási szempont:'
@@ -131,7 +131,7 @@ words:
   lightTheme: Világos
   darkTheme: Sötét
   colorblindPalette: Színtévesztő paletta
-  exportGanttPng: "Munkaterület képernyőkép (PNG)..."
+  exportGanttPng: Munkaterület képernyőkép (PNG)...
   yamlEditor: YAML
   applyYaml: YAML alkalmazása
   chooseLanguage: Nyelv kiválasztása...
@@ -156,33 +156,33 @@ words:
   migrationCost: Migrációs költség
   cpuAffinity: CPU-affinitás
   exportMarkdownShort: Markdown export
-  eventLog: "Eseménynapló"
-  priorityChartTitle: "Aktív Prioritás Időben"
-  browseExamples: "Példák böngészése..."
-  openRecent: "Legutóbbi Fájlok"
-  exportYamlOutput: "Szimulációs adatok (YAML)..."
-  exportCsvOutput: "Idővonal adatok (CSV)..."
-  loadYamlOutput: "Szimulációs adatok betöltése (YAML)"
-  keyboardShortcuts: "Billentyűparancsok"
-  copyYaml: "YAML Másolása"
-  applySelected: "Kijelölt Alkalmazása"
-  visualGanttDiff: "Vizuális Gantt Összehasonlítás (A vs. B)"
-  cpuUtilization: "CPU Kihasználtság"
-  jainsFairness: "Jain-féle Méltányosság"
-  contextSwitches: "Kontextusváltások"
-  readyWait: "Kész Várakozás"
-  blockedWait: "Blokkolt Várakozás"
-  slowdown: "Lassulás"
-  preemptions: "Megszakítások"
-  aiExamples: "AI és GPU Klaszterek"
-  stochasticExamples: "Sztochasztikus / Véletlenszerű"
-  diagnosticsExamples: "Diagnosztika és szélsőséges esetek"
-  perfExamples: "Teljesítmény és terhelésteszt"
-  largeScaleLayout: "Nagyléptékű elrendezés"
-  freebsdExamples: "FreeBSD valós példák"
-  minixExamples: "MINIX 3 mikrokerneles"
-  saveConfiguration: "Konfiguráció mentése"
-  saveConfigurationAs: "Konfiguráció mentése másként..."
-  exportMenu: "Exportálás"
-  exportProcessMetricsCsv: "Folyamatmetrikák (CSV)..."
-  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
+  eventLog: Eseménynapló
+  priorityChartTitle: Aktív prioritás időben
+  browseExamples: Példák böngészése...
+  openRecent: Legutóbbi fájlok
+  exportYamlOutput: Szimulációs adatok (YAML)...
+  exportCsvOutput: Idővonal adatok (CSV)...
+  loadYamlOutput: Szimulációs adatok betöltése (YAML)
+  keyboardShortcuts: Billentyűparancsok
+  copyYaml: YAML másolása
+  applySelected: Kijelölt alkalmazása
+  visualGanttDiff: Vizuális Gantt-összehasonlítás (A vs. B)
+  cpuUtilization: CPU-kihasználtság
+  jainsFairness: Jain-féle méltányosság
+  contextSwitches: Kontextusváltások
+  readyWait: Kész várakozás
+  blockedWait: Blokkolt várakozás
+  slowdown: Lassulás
+  preemptions: Preempciók
+  aiExamples: AI- és GPU-klaszterek
+  stochasticExamples: Sztochasztikus / véletlenszerű
+  diagnosticsExamples: Diagnosztika és szélsőséges esetek
+  perfExamples: Teljesítmény és terhelésteszt
+  largeScaleLayout: Nagyléptékű elrendezés
+  freebsdExamples: Valós FreeBSD-példák
+  minixExamples: MINIX 3 mikrokernel
+  saveConfiguration: Konfiguráció mentése
+  saveConfigurationAs: Konfiguráció mentése másként...
+  exportMenu: Exportálás
+  exportProcessMetricsCsv: Folyamatmetrikák (CSV)...
+  rainbowYamlFiles: Rainbow YAML (*.yaml, *.yml)

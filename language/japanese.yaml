@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: 割り当て
+  assignment: 保持中
   averageResponseTime: 平均応答時間
-  averageTurnAround: 平均回しなさい
+  averageTurnAround: 平均ターンアラウンド時間
   averageWaitingTime: 平均待ち時間
-  blockedProcesses: 妨げられたプロセス
-  configurationFile: コンフィギュレーション・ファイル(*.yaml)
-  cpuUsagePercentage: CPU の使用法 (%)
-  deadlock: 行き詰まり
-  deadlockSimulationTerminated: 行き詰まり。終わるシミュレーション
-  graphOfResourcesAssignment: 資源の割り当てのグラフ
-  graphOfRunningProcesses: 連続したプロセスのグラフ
+  blockedProcesses: キュー
+  configurationFile: 設定ファイル (*.yaml, *.yml)
+  cpuUsagePercentage: CPU 使用率 (%)
+  deadlock: デッドロック
+  deadlockSimulationTerminated: デッドロック。シミュレーションを終了しました
+  graphOfResourcesAssignment: リソース割り当て
+  graphOfRunningProcesses: 実行タイムライン
   process: プロセス
   processes: プロセス
-  readyQueue: 準備ができた列
-  resource: 資源
-  resources: 資源
+  readyQueue: レディキュー
+  resource: リソース
+  resources: リソース
   responseTime: 応答時間
-  simulationAtInitialState: 初期状態のシミュレーション
-  simulationCompleted: 完了するシミュレーション
-  state: 国家
-  statistics: 統計量
-  terminated: 終えられる
-  throughput: たらいは置いた
-  turnAround: 回しなさい
+  simulationAtInitialState: シミュレーションは初期状態です
+  simulationCompleted: シミュレーションが完了しました
+  state: 状態
+  statistics: 統計
+  terminated: 終了済み
+  throughput: スループット
+  turnAround: ターンアラウンド時間
   waitingTime: 待ち時間
-  blockedState: 妨げられる
-  executingState: 動くこと
-  readyState: 準備ができた
-  terminatedState: 終えられる
-  toActivateState: 活動化するため
-  about: 'について '
+  blockedState: ブロック中
+  executingState: 実行中
+  readyState: 実行可能
+  terminatedState: 終了
+  toActivateState: 起動準備中
+  about: 'バージョン情報: '
   standardLayout: "標準レイアウト"
-  exit: 出口
+  exit: 終了
   file: ファイル
-  help: 助け
-  modifyConfiguration: 変更しなさい
+  help: ヘルプ
+  modifyConfiguration: 編集
   newConfiguration: "新規設定..."
-  openConfiguration: 開いた
+  openConfiguration: 開く
   simulation: シミュレーション
-  views: 眺め
+  views: 表示
   loadSavedConfigurationTT: "設定またはシミュレーションデータを開く (YAML)"
-  modifyConfigurationTT: 現在の構成を変更するために構成パネルを開けなさい
-  moveBackwardStepTT: ステップの後方の移動
-  moveForwardStepTT: ステップの先の移動
-  moveToFinalStateTT: 最終状態への移動
-  moveToInitialStateTT: 初期状態への移動
-  openConfigurationTT: 新しいシミュレーションを始めるために構成パネルを開けなさい
-  playAutomaticAdvancementTT: 自動進歩をしなさい
-  saveConfigurationTT: 構成を除けば
-  setDelaySimulationTT: シミュレーションの自動進歩のための遅れを置きなさい
+  modifyConfigurationTT: 現在の設定を編集
+  moveBackwardStepTT: 1ステップ戻る
+  moveForwardStepTT: 1ステップ進む
+  moveToFinalStateTT: 最後に移動
+  moveToInitialStateTT: 最初に移動
+  openConfigurationTT: 新しいシミュレーションを設定
+  playAutomaticAdvancementTT: 自動シミュレーションを開始
+  saveConfigurationTT: 設定を保存
+  setDelaySimulationTT: シミュレーションの進行ステップを設定
   stopAutomaticAdvancementTT: 自動シミュレーションを一時停止
-  abort: 飛行中止
+  abort: 中止
   'no': いいえ
-  saveQ: 構成を救いたいと思うか。
-  submit: 堤出しなさい
+  saveQ: この設定を保存しますか？
+  submit: 送信
   'yes': はい
-  activationTime: 活発化の時間
-  assignmentPolicy: 割り当ての方針
-  basePriority: 基礎優先順位
-  ceilingPriority: 天井優先順位
+  activationTime: 起動時刻
+  assignmentPolicy: 割り当てポリシー
+  basePriority: 基本優先度
+  ceilingPriority: 上限優先度
   executionTime: 実行時間
-  multiplicity: 多様性
+  multiplicity: 多重度
   name: 名前
-  requestTime: 要求時間
-  schedulingPolicy: 予定の方針
+  requestTime: 要求時刻
+  schedulingPolicy: スケジューリングポリシー
   dataInput: データ入力
-  accessesToResources: 資源へのアクセス
-  policies: 方針
-  add: 加えなさい
-  modify: 変更しなさい
-  remove: 取除きなさい
-  accept: 受容
-  preemptive: 優先
-  quantum: 量
-  requestDuration: 要求持続期間
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: タイムシェアリングの予定の方針のためただ
-  ER001: Error001 - 開けられたファイルは買収した
-  ER002: Error002 - 救われないファイル
-  ER003: Error003 - シミュレーションの持続期間1000000 以上のカチカチ
-  ER004: Error004 - 範囲からの優先順位
-  ER005: Error005 - 肯定的でない実行時間
-  ER006: Error006 - 無効な資源の要求時間
-  ER007: Error007 - 肯定的でない多様性
-  ER008: Error008 - 範囲からの天井優先順位
-  ER009: Error009 - 無効なアクセスの持続期間
+  accessesToResources: リソース使用
+  policies: ポリシー
+  add: 追加
+  modify: 編集
+  remove: 削除
+  accept: 適用
+  preemptive: プリエンプティブ
+  quantum: クオンタム
+  requestDuration: 要求持続時間
+  ICPPTT: 即時上限優先度プロトコル
+  onlyForTimeSharingPoliciesTT: タイムシェアリング型スケジューリングポリシー専用
+  ER001: エラー001 - 開いたファイルが破損しています
+  ER002: エラー002 - ファイルを保存できませんでした
+  ER003: エラー003 - シミュレーション期間が 1000000 ティックを超えています
+  ER004: エラー004 - 優先度が範囲外です
+  ER005: エラー005 - 実行時間は正の値である必要があります
+  ER006: エラー006 - リソースの要求時間が無効です
+  ER007: エラー007 - 多重度は正の値である必要があります
+  ER008: エラー008 - 上限優先度が範囲外です
+  ER009: エラー009 - アクセス持続時間が無効です
   language: 言語
   tabbedLayout: "タブレイアウト"
-  ER010: Error010 - 相容れないアクセス。テーブルを見なさい
-  error: 間違い
-  themes: 主題
+  ER010: エラー010 - 互換性のないアクセスです。表を参照してください
+  error: エラー
+  themes: テーマ
   zoom: '拡大率:'
   attributedHeld: 割り当て済み (保持)
   requestBlocked: 要求中 (ブロック)
   cpuIdle: CPU アイドル
-  noContentConfigured: リソースまたはプロセスが未設定です。
+  noContentConfigured: 表示する内容がありません
   lockProtocol: ロックプロトコル
   scenarioTitle: シナリオ名
   scenarioDescription: 説明
@@ -106,7 +106,7 @@ words:
   accessMode: モード
   cpuCores: CPU コア数
   periodicHorizon: 周期範囲
-  priorityBoosted: 優先度上昇
+  priorityBoosted: 優先度ブースト済み
   icppViolation: ICPP 違反
   comparePolicies: ポリシーを比較...
   pythonPolicy: Python ポリシー...
@@ -133,7 +133,7 @@ words:
   colorblindPalette: 色覚バリアフリー配色
   exportGanttPng: "ワークスペースのスクリーンショット (PNG)..."
   yamlEditor: YAML
-  applyYaml: YAMLを適用
+  applyYaml: YAML を適用
   chooseLanguage: 言語を選択...
   stepLabel: 'ステップ:'
   statusInitial: 初期
@@ -143,11 +143,11 @@ words:
   statusSaved: 保存済
   statusExported: 出力済
   deadlineMet: 達成
-  deadlineMissed: 遅延
+  deadlineMissed: 未達
   statusOk: 正常
   nextEvent: 次のイベント
   eventAny: 任意のイベント
-  eventPriorityBoost: 優先度継承
+  eventPriorityBoost: 優先度ブースト
   eventIcppViolation: ICPP 違反
   eventDeadlineMiss: デッドライン違反
   eventDeadlock: デッドロック
@@ -179,7 +179,7 @@ words:
   diagnosticsExamples: "診断とエッジケース"
   perfExamples: "パフォーマンスと負荷テスト"
   largeScaleLayout: "大規模レイアウト"
-  freebsdExamples: "FreeBSD 実世界"
+  freebsdExamples: "FreeBSD 実例"
   minixExamples: "MINIX 3 マイクロカーネル"
   saveConfiguration: "設定を保存"
   saveConfigurationAs: "名前を付けて設定を保存..."

@@ -1,108 +1,108 @@
 version: '2.0'
 words:
-  assignment: Luovutus
-  averageResponseTime: Määrätä keskiarvo reaktio aika
-  averageTurnAround: Average turn around
-  averageWaitingTime: Määrätä keskiarvo odotus aika
-  blockedProcesses: Blokki jalostaa
-  configurationFile: Kokoonpano arkistoida (*.yaml)
-  cpuUsagePercentage: CPU kielenkäyttö (%)
+  assignment: Varattu
+  averageResponseTime: Keskimääräinen vastausaika
+  averageTurnAround: Keskimääräinen läpimenoaika
+  averageWaitingTime: Keskimääräinen odotusaika
+  blockedProcesses: Jono
+  configurationFile: Kokoonpanotiedosto (*.yaml, *.yml)
+  cpuUsagePercentage: CPU:n käyttö (%)
   deadlock: Lukkiutuma
-  deadlockSimulationTerminated: Lukkiutuma. Simulointi lopettaa
-  graphOfResourcesAssignment: Graafinen -lta luovutus -lta varat
-  graphOfRunningProcesses: Graafinen -lta jatkuva jalostaa
-  process: Jalostaa
-  processes: Jalostaa
-  readyQueue: Valmis jono
-  resource: Varat
-  resources: Varat
-  responseTime: Reaktio aika
-  simulationAtInitialState: Simulointi aikaa alku- juhla-
-  simulationCompleted: Simulointi täysin
-  state: Juhla-
-  statistics: Statistiikka
-  terminated: Lopettaa
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Odotus aika
-  blockedState: Blokki
-  executingState: Kotona esitys
+  deadlockSimulationTerminated: Lukkiutuma. Simulointi lopetettu
+  graphOfResourcesAssignment: Resurssien jako
+  graphOfRunningProcesses: Suorituksen aikajana
+  process: Prosessi
+  processes: Prosessit
+  readyQueue: Valmisjono
+  resource: Resurssi
+  resources: Resurssit
+  responseTime: Vastausaika
+  simulationAtInitialState: Simulointi alkutilassa
+  simulationCompleted: Simulointi valmis
+  state: Tila
+  statistics: Tilastot
+  terminated: Päättynyt
+  throughput: Läpäisykyky
+  turnAround: Läpimenoaika
+  waitingTime: Odotusaika
+  blockedState: Estetty
+  executingState: Suoritetaan
   readyState: Valmis
-  terminatedState: Lopettaa
-  toActivateState: Jotta aktivoida
-  about: 'Jokseenkin '
-  standardLayout: "Vakioasettelu"
-  exit: Ulos
-  file: Arkistoida
-  help: Auttaa
-  modifyConfiguration: Modifioida
-  newConfiguration: "Uusi kokoonpano..."
-  openConfiguration: Auki
+  terminatedState: Päättynyt
+  toActivateState: Aktivoitumassa
+  about: 'Tietoja: '
+  standardLayout: Vakioasettelu
+  exit: Poistu
+  file: Tiedosto
+  help: Ohje
+  modifyConfiguration: Muokkaa
+  newConfiguration: Uusi kokoonpano...
+  openConfiguration: Avaa
   simulation: Simulointi
-  views: Paneeli
-  loadSavedConfigurationTT: "Avaa kokoonpano tai simulointidata (YAML)"
-  modifyConfigurationTT: Auki kokoonpano laudoittaa jotta modifioida ajankohtainen kokoonpano
-  moveBackwardStepTT: Ehdottaa takaperoinen -lta astua
-  moveForwardStepTT: Ehdottaa edistää -lta astua
-  moveToFinalStateTT: Ehdottaa jotta kestää juhla-
-  moveToInitialStateTT: Ehdottaa jotta alku- juhla-
-  openConfigurationTT: Auki kokoonpano laudoittaa jotta alku veres simulointi
-  playAutomaticAdvancementTT: Alku automaattinen edistäminen
-  saveConfigurationTT: Paitsi kokoonpano
-  setDelaySimulationTT: Asento hidastaa ajaksi automaattinen edistäminen -lta simulointi
+  views: Näkymät
+  loadSavedConfigurationTT: Avaa kokoonpano tai simulointidata (YAML)
+  modifyConfigurationTT: Muokkaa nykyistä kokoonpanoa
+  moveBackwardStepTT: Siirry taaksepäin
+  moveForwardStepTT: Siirry eteenpäin
+  moveToFinalStateTT: Siirry loppuun
+  moveToInitialStateTT: Siirry alkuun
+  openConfigurationTT: Määritä uusi simulointi
+  playAutomaticAdvancementTT: Käynnistä automaattinen simulointi
+  saveConfigurationTT: Tallenna kokoonpano
+  setDelaySimulationTT: Aseta simuloinnin etenemisaskel
   stopAutomaticAdvancementTT: Keskeytä automaattinen simulointi
-  abort: Kumoaminen
+  abort: Keskeytä
   'no': Ei
-  saveQ: Ajaa te haluta jotta paitsi kokoonpano?
-  submit: Hyväksyä
-  'yes': Jaa
-  activationTime: Aktivoiminen aika
-  assignmentPolicy: Luovutus linja
-  basePriority: Alku- aiemmuus
-  ceilingPriority: Ceiling priority
-  executionTime: Esitys aika
-  multiplicity: Monimuotoisuus
-  name: Maine
-  requestTime: Anomus aika
-  schedulingPolicy: Ajoittaen linja
-  dataInput: Aineisto syöttää
-  accessesToResources: Pääsy jotta varat
-  policies: Poliisi
-  add: Kartuttaa
-  modify: Modifioida
-  remove: Eliminoida
-  accept: Hyväksyä
-  preemptive: Prelaatti
+  saveQ: Haluatko tallentaa tämän kokoonpanon?
+  submit: Lähetä
+  'yes': Kyllä
+  activationTime: Aktivointiaika
+  assignmentPolicy: Jakokäytäntö
+  basePriority: Perusprioriteetti
+  ceilingPriority: Prioriteettikatto
+  executionTime: Suoritusaika
+  multiplicity: Monikertaisuus
+  name: Nimi
+  requestTime: Pyyntöaika
+  schedulingPolicy: Vuoronnuskäytäntö
+  dataInput: Tiedonsyöttö
+  accessesToResources: Resurssien käyttö
+  policies: Käytännöt
+  add: Lisää
+  modify: Muokkaa
+  remove: Poista
+  accept: Hyväksy
+  preemptive: Ennakoiva
   quantum: Kvantti
-  requestDuration: Aika -lta anomus
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Ainoa ajaksi aika jakaminen ajoittaen poliisi
-  ER001: Error001 - Säilykerasian avaaja arkistoida lahjoa
-  ER002: Error002 - Arkistoida ei paitsi
-  ER003: Error003 - Aika -lta simulointi on erinomainen kuin 1000000 käydä
-  ER004: Error004 - Aiemmuus rikki -lta ala
-  ER005: Error005 - Esitys aika ei ehdoton
-  ER006: Error006 - Anomus aika -lta apulähde on ei hyvin perusteltu
-  ER007: Error007 - Monimuotoisuus ei ehdoton
-  ER008: Error008 - Ceiling priority rikki -lta ala
-  ER009: Error009 - Aika -lta pääsy on ei hyvin perusteltu
+  requestDuration: Pyynnön kesto
+  ICPPTT: Välitön prioriteettikattoprotokolla
+  onlyForTimeSharingPoliciesTT: Vain aikajakavuoronnuskäytännöille
+  ER001: Virhe001 - Avattu tiedosto on vioittunut
+  ER002: Virhe002 - Tiedostoa ei tallennettu
+  ER003: Virhe003 - Simuloinnin kesto ylittää 1000000 askelta
+  ER004: Virhe004 - Prioriteetti on alueen ulkopuolella
+  ER005: Virhe005 - Suoritusaika ei ole positiivinen
+  ER006: Virhe006 - Resurssin pyyntöaika ei kelpaa
+  ER007: Virhe007 - Monikertaisuus ei ole positiivinen
+  ER008: Virhe008 - Prioriteettikatto on alueen ulkopuolella
+  ER009: Virhe009 - Käytön kesto ei kelpaa
   language: Kieli
-  tabbedLayout: "Välilehtiasettelu"
-  ER010: Error010 - Ristiriitainen pääsy. Hiippakunta esittää
-  error: Erehdys
-  themes: Aine
+  tabbedLayout: Välilehtiasettelu
+  ER010: Virhe010 - Yhteensopimaton käyttö. Katso taulukko
+  error: Virhe
+  themes: Teemat
   zoom: 'Zoomaus:'
-  attributedHeld: Varattu (Hallussa)
-  requestBlocked: Pyydetty (Estetty)
-  cpuIdle: CPU Joutilaana
-  noContentConfigured: Resursseja tai prosesseja ei ole määritetty.
+  attributedHeld: Varattu (hallussa)
+  requestBlocked: Pyydetty (estetty)
+  cpuIdle: CPU joutilaana
+  noContentConfigured: Ei näytettävää sisältöä
   lockProtocol: Lukitusprotokolla
   scenarioTitle: Skenaarion otsikko
   scenarioDescription: Kuvaus
   schedClass: Luokka
   deadline: Määräaika
   period: Jakso
-  runtimeBudget: Suoritusaika
+  runtimeBudget: Suoritusbudjetti
   accessMode: Tila
   cpuCores: CPU-ytimet
   periodicHorizon: Jaksollinen horisontti
@@ -110,7 +110,7 @@ words:
   icppViolation: ICPP-rikkomus
   comparePolicies: Vertaa käytäntöjä...
   pythonPolicy: Python-käytäntö...
-  openExample: "Esimerkit"
+  openExample: Esimerkit
   playSpeed: Väli (s)
   userManual: Käyttöopas
   openExternally: Avaa ulkoisesti
@@ -119,8 +119,8 @@ words:
   macosExamples: macOS-tosielämä
   realtimeExamples: Reaaliaikaiset ja turvakriittiset
   classicExamples: Klassinen CPU-vuoronnus
-  resourceExamples: Resurssien jako & lukkiutuma
-  icppExamples: ICPP (Prioriteettikatto)
+  resourceExamples: Resurssien jako ja lukkiutuma
+  icppExamples: ICPP (prioriteettikatto)
   tickWord: Askel
   ticksUnit: Askeleet
   benchmarkDimension: 'Vertailu-ulottuvuus:'
@@ -131,12 +131,12 @@ words:
   lightTheme: Vaalea
   darkTheme: Tumma
   colorblindPalette: Värisokeille sopiva paletti
-  exportGanttPng: "Työtilan kuvakaappaus (PNG)..."
+  exportGanttPng: Työtilan kuvakaappaus (PNG)...
   yamlEditor: YAML
   applyYaml: Käytä YAML:ia
   chooseLanguage: Valitse kieli...
   stepLabel: 'Askel:'
-  statusInitial: Alku
+  statusInitial: Alkutila
   statusRunning: Käynnissä
   statusCompleted: Valmis
   statusLoaded: Ladattu
@@ -156,33 +156,33 @@ words:
   migrationCost: Siirtokustannus
   cpuAffinity: CPU-affiniteetti
   exportMarkdownShort: Vie Markdown
-  eventLog: "Tapahtumaloki"
-  priorityChartTitle: "Aktiivinen Prioriteetti Ajan Suhteen"
-  browseExamples: "Selaa esimerkkejä..."
-  openRecent: "Viimeisimmät Tiedostot"
-  exportYamlOutput: "Simulointidata (YAML)..."
-  exportCsvOutput: "Aikajanadata (CSV)..."
-  loadYamlOutput: "Lataa simulointitiedot (YAML)"
-  keyboardShortcuts: "Pikanäppäimet"
-  copyYaml: "Kopioi YAML"
-  applySelected: "Käytä Valittua"
-  visualGanttDiff: "Visuaalinen Gantt-vertailu (A vs. B)"
-  cpuUtilization: "CPU-käyttöaste"
-  jainsFairness: "Jainin Oikeudenmukaisuus"
-  contextSwitches: "Kontekstinvaihdot"
-  readyWait: "Valmis-odotus"
-  blockedWait: "Estetty-odotus"
-  slowdown: "Hidastuma"
-  preemptions: "Keskeytykset"
-  aiExamples: "Tekoäly ja GPU-klusterit"
-  stochasticExamples: "Stokastiset / Satunnaistetut"
-  diagnosticsExamples: "Diagnostiikka ja ääritapaukset"
-  perfExamples: "Suorituskyky ja rasitustestaus"
-  largeScaleLayout: "Suuren mittakaavan asettelu"
-  freebsdExamples: "FreeBSD käytännön esimerkit"
-  minixExamples: "MINIX 3 mikroydin"
-  saveConfiguration: "Tallenna kokoonpano"
-  saveConfigurationAs: "Tallenna kokoonpano nimellä..."
-  exportMenu: "Vie"
-  exportProcessMetricsCsv: "Prosessimittarit (CSV)..."
-  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
+  eventLog: Tapahtumaloki
+  priorityChartTitle: Aktiivinen prioriteetti ajan suhteen
+  browseExamples: Selaa esimerkkejä...
+  openRecent: Viimeisimmät tiedostot
+  exportYamlOutput: Simulointidata (YAML)...
+  exportCsvOutput: Aikajanadata (CSV)...
+  loadYamlOutput: Lataa simulointitiedot (YAML)
+  keyboardShortcuts: Pikanäppäimet
+  copyYaml: Kopioi YAML
+  applySelected: Käytä valittua
+  visualGanttDiff: Visuaalinen Gantt-vertailu (A vs. B)
+  cpuUtilization: CPU-käyttöaste
+  jainsFairness: Jainin oikeudenmukaisuus
+  contextSwitches: Kontekstinvaihdot
+  readyWait: Valmis-odotus
+  blockedWait: Estetty-odotus
+  slowdown: Hidastuma
+  preemptions: Ennakoinnit
+  aiExamples: Tekoäly ja GPU-klusterit
+  stochasticExamples: Stokastiset / satunnaistetut
+  diagnosticsExamples: Diagnostiikka ja ääritapaukset
+  perfExamples: Suorituskyky ja rasitustestaus
+  largeScaleLayout: Suuren mittakaavan asettelu
+  freebsdExamples: FreeBSD:n käytännön esimerkit
+  minixExamples: MINIX 3 -mikroydin
+  saveConfiguration: Tallenna kokoonpano
+  saveConfigurationAs: Tallenna kokoonpano nimellä...
+  exportMenu: Vie
+  exportProcessMetricsCsv: Prosessimittarit (CSV)...
+  rainbowYamlFiles: Rainbow YAML (*.yaml, *.yml)

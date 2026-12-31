@@ -7,7 +7,7 @@ words:
   blockedProcesses: Hàng đợi
   configurationFile: Tệp cấu hình (*.yaml, *.yml)
   cpuUsagePercentage: Sử dụng CPU (%)
-  deadlock: Bế tắc (Deadlock)
+  deadlock: Bế tắc
   deadlockSimulationTerminated: Bế tắc. Mô phỏng đã kết thúc
   graphOfResourcesAssignment: Phân bổ tài nguyên
   graphOfRunningProcesses: Dòng thời gian thực thi
@@ -30,7 +30,7 @@ words:
   readyState: Sẵn sàng
   terminatedState: Đã kết thúc
   toActivateState: Chuẩn bị kích hoạt
-  about: 'Giới thiệu '
+  about: 'Giới thiệu về '
   standardLayout: "Bố cục tiêu chuẩn"
   exit: Thoát
   file: Tệp
@@ -73,28 +73,28 @@ words:
   remove: Xóa
   accept: Chấp nhận
   preemptive: Có chiếm quyền
-  quantum: Lượng tử
+  quantum: Lượng tử thời gian
   requestDuration: Thời lượng giữ
   ICPPTT: Giao thức Ưu tiên Trần Tức thì (ICPP)
   onlyForTimeSharingPoliciesTT: Chỉ dành cho chính sách chia sẻ thời gian
-  ER001: Error001 - Tệp mở bị hỏng
-  ER002: Error002 - Không thể lưu tệp
-  ER003: Error003 - Thời lượng mô phỏng vượt quá 1000000 nhịp
-  ER004: Error004 - Ưu tiên ngoài phạm vi
-  ER005: Error005 - Thời gian thực thi phải dương
-  ER006: Error006 - Thời điểm yêu cầu tài nguyên không hợp lệ
-  ER007: Error007 - Số lượng đơn vị phải dương
-  ER008: Error008 - Ưu tiên trần ngoài phạm vi
-  ER009: Error009 - Thời lượng truy cập không hợp lệ
+  ER001: Lỗi 001 - Tệp mở bị hỏng
+  ER002: Lỗi 002 - Không thể lưu tệp
+  ER003: Lỗi 003 - Thời lượng mô phỏng vượt quá 1000000 nhịp
+  ER004: Lỗi 004 - Ưu tiên ngoài phạm vi
+  ER005: Lỗi 005 - Thời gian thực thi phải dương
+  ER006: Lỗi 006 - Thời điểm yêu cầu tài nguyên không hợp lệ
+  ER007: Lỗi 007 - Số lượng đơn vị phải dương
+  ER008: Lỗi 008 - Ưu tiên trần ngoài phạm vi
+  ER009: Lỗi 009 - Thời lượng truy cập không hợp lệ
   language: Ngôn ngữ
   tabbedLayout: "Bố cục theo thẻ"
-  ER010: Error010 - Truy cập không tương thích. Xem bảng
+  ER010: Lỗi 010 - Truy cập không tương thích. Xem bảng
   error: Lỗi
   themes: Giao diện
   zoom: 'Thu phóng:'
   attributedHeld: Đã cấp (Đang giữ)
   requestBlocked: Yêu cầu (Bị chặn)
-  cpuIdle: CPU Nhàn rỗi
+  cpuIdle: CPU nhàn rỗi
   noContentConfigured: Không có nội dung để hiển thị
   lockProtocol: Giao thức khóa
   scenarioTitle: Tiêu đề kịch bản
@@ -125,8 +125,8 @@ words:
   ticksUnit: Nhịp
   benchmarkDimension: 'Chiều so sánh:'
   variantLabel: Biến thể
-  coreLanes: Theo Lõi
-  processLanes: Theo Tiến trình
+  coreLanes: Theo lõi
+  processLanes: Theo tiến trình
   systemTheme: Hệ thống
   lightTheme: Sáng
   darkTheme: Tối
@@ -144,7 +144,7 @@ words:
   statusExported: Đã xuất
   deadlineMet: Đạt
   deadlineMissed: Trễ
-  statusOk: Ổn
+  statusOk: OK
   nextEvent: Sự kiện tiếp theo
   eventAny: Mọi sự kiện
   eventPriorityBoost: Nâng ưu tiên
@@ -166,20 +166,20 @@ words:
   keyboardShortcuts: "Phím tắt"
   copyYaml: "Sao chép YAML"
   applySelected: "Áp dụng mục chọn"
-  visualGanttDiff: "So sánh Gantt trực quan (A vs. B)"
-  cpuUtilization: "Hiệu suất CPU"
+  visualGanttDiff: "So sánh Gantt trực quan (A và B)"
+  cpuUtilization: "Mức sử dụng CPU"
   jainsFairness: "Chỉ số công bằng Jain"
   contextSwitches: "Chuyển ngữ cảnh"
   readyWait: "Chờ sẵn sàng"
-  blockedWait: "Chờ khóa"
-  slowdown: "Hệ số trễ"
+  blockedWait: "Chờ bị chặn"
+  slowdown: "Hệ số chậm"
   preemptions: "Chiếm quyền"
   aiExamples: "AI và Cụm GPU"
   stochasticExamples: "Ngẫu nhiên / Xác suất"
   diagnosticsExamples: "Chẩn đoán và Trường hợp biên"
   perfExamples: "Hiệu năng và Kiểm thử tải"
   largeScaleLayout: "Bố cục quy mô lớn"
-  freebsdExamples: "FreeBSD Thực Tế"
+  freebsdExamples: "FreeBSD Thực tế"
   minixExamples: "Vi nhân MINIX 3"
   saveConfiguration: "Lưu cấu hình"
   saveConfigurationAs: "Lưu cấu hình thành..."

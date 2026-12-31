@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Hvervet
-  averageResponseTime: Gennemsnit svartid
-  averageTurnAround: Average turn around
-  averageWaitingTime: Gennemsnit ventetid
-  blockedProcesses: Spærret behandles
-  configurationFile: Konfiguration fil (*.yaml)
-  cpuUsagePercentage: CPU Skik (%)
-  deadlock: Baglås
-  deadlockSimulationTerminated: Baglås. Simulering stoppet
-  graphOfResourcesAssignment: Graf i hvervet i ressourcer
-  graphOfRunningProcesses: Graf i løb behandles
-  process: Processen
-  processes: Behandles
-  readyQueue: Beredvillig kø
-  resource: Hjælpekilde
+  assignment: Tildelt
+  averageResponseTime: Gennemsnitlig svartid
+  averageTurnAround: Gennemsnitlig gennemløbstid
+  averageWaitingTime: Gennemsnitlig ventetid
+  blockedProcesses: Kø
+  configurationFile: Konfigurationsfil (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-udnyttelse (%)
+  deadlock: Deadlock
+  deadlockSimulationTerminated: Deadlock. Simulering afsluttet
+  graphOfResourcesAssignment: Ressourcetildeling
+  graphOfRunningProcesses: Udførelsestidslinje
+  process: Proces
+  processes: Processer
+  readyQueue: Klar-kø
+  resource: Ressource
   resources: Ressourcer
   responseTime: Svartid
-  simulationAtInitialState: Simulering henne ved den begyndende påstå
-  simulationCompleted: Simulering færdig
-  state: Påstå
+  simulationAtInitialState: Simulering i starttilstand
+  simulationCompleted: Simulering fuldført
+  state: Tilstand
   statistics: Statistik
-  terminated: Stoppet
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Wartezeit
-  blockedState: Blokkeret
-  executingState: I effektuering
-  readyState: Beredvillig
-  terminatedState: Stoppet
-  toActivateState: Hen til aktivere
-  about: 'Omkring '
+  terminated: Afsluttet
+  throughput: Gennemstrømning
+  turnAround: Gennemløbstid
+  waitingTime: Ventetid
+  blockedState: Blokeret
+  executingState: Kører
+  readyState: Klar
+  terminatedState: Afsluttet
+  toActivateState: Snart aktiv
+  about: 'Om '
   standardLayout: "Standardlayout"
-  exit: Udgang
+  exit: Afslut
   file: Fil
   help: Hjælp
-  modifyConfiguration: Modificerer
+  modifyConfiguration: Rediger
   newConfiguration: "Ny konfiguration..."
-  openConfiguration: Lukke op
+  openConfiguration: Åbn
   simulation: Simulering
-  views: Panelet
+  views: Visninger
   loadSavedConfigurationTT: "Åbn konfiguration eller simuleringsdata (YAML)"
-  modifyConfigurationTT: Lukke op den konfiguration bedømmelseskomite hen til ændre den indeværende konfiguration
-  moveBackwardStepTT: Skridt tilbage i en skridt
-  moveForwardStepTT: Rykke frem i en skridt
-  moveToFinalStateTT: Skridt hen til den afgørende påstå
-  moveToInitialStateTT: Skridt hen til den begyndende påstå
-  openConfigurationTT: Lukke op den konfiguration bedømmelseskomite for at starte en ny simulering
-  playAutomaticAdvancementTT: Aktivere den automatisk arveforskud
-  saveConfigurationTT: Opspare den konfiguration
-  setDelaySimulationTT: Placere den ophold nemlig den automatisk arveforskud i den simulering
+  modifyConfigurationTT: Rediger nuværende konfiguration
+  moveBackwardStepTT: Gå et trin tilbage
+  moveForwardStepTT: Gå et trin frem
+  moveToFinalStateTT: Gå til slutningen
+  moveToInitialStateTT: Gå til starten
+  openConfigurationTT: Konfigurer ny simulering
+  playAutomaticAdvancementTT: Start automatisk simulering
+  saveConfigurationTT: Gem konfiguration
+  setDelaySimulationTT: Angiv simuleringens fremdriftstrin
   stopAutomaticAdvancementTT: Sæt automatisk simulering på pause
-  abort: Tilintetgøre
-  'no': Ikke
-  saveQ: Lave jer ville gerne opspare den konfiguration?
-  submit: Optage
+  abort: Afbryd
+  'no': Nej
+  saveQ: Vil du gemme denne konfiguration?
+  submit: Indsend
   'yes': Ja
-  activationTime: Aktivisering gang
-  assignmentPolicy: Hvervet politik
-  basePriority: Nedrig prioritet
-  ceilingPriority: Ceiling priority
-  executionTime: Effektuering gang
-  multiplicity: Mangfoldigheden
-  name: Benævne
-  requestTime: Opfordre gang
-  schedulingPolicy: Planlægger politik
-  dataInput: Data inddata
-  accessesToResources: Tilgået hen til ressourcer
-  policies: Politiet
-  add: Indføje
-  modify: Modificerer
-  remove: Ophæve
-  accept: Optage
-  preemptive: Forebyggende
-  quantum: Kvantificere
-  requestDuration: Tidsvarighed i opfordre
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Bare nemlig gang deler planlægger politi
-  ER001: Error001 - Anlagde fil ødelagt
-  ER002: Error002 - Fil ikke oplagt
-  ER003: Error003 - Den tidsvarighed i den simulering er større end 1000000 mærker
-  ER004: Error004 - Prioritet op fra omfang
-  ER005: Error005 - Effektuering gang ikke sikker
-  ER006: Error006 - Opfordre gang i den hjælpekilde er ikke lovlig
-  ER007: Error007 - Mangfoldighed ikke sikker
-  ER008: Error008 - Ceiling priority op fra omfang
-  ER009: Error009 - Tidsvarighed i adgang er ikke lovlig
+  activationTime: Aktiveringstid
+  assignmentPolicy: Tildelingspolitik
+  basePriority: Basisprioritet
+  ceilingPriority: Loftprioritet
+  executionTime: Udførelsestid
+  multiplicity: Multiplicitet
+  name: Navn
+  requestTime: Anmodningstid
+  schedulingPolicy: Planlægningspolitik
+  dataInput: Datainput
+  accessesToResources: Ressourceforbrug
+  policies: Politikker
+  add: Tilføj
+  modify: Rediger
+  remove: Fjern
+  accept: Accepter
+  preemptive: Præemptiv
+  quantum: Kvantum
+  requestDuration: Anmodningsvarighed
+  ICPPTT: Øjeblikkelig loftprioritetsprotokol
+  onlyForTimeSharingPoliciesTT: Kun for tidsdelingspolitikker
+  ER001: Fejl001 - Åbnet fil er beskadiget
+  ER002: Fejl002 - Fil ikke gemt
+  ER003: Fejl003 - Simuleringens varighed er større end 1000000 tik
+  ER004: Fejl004 - Prioritet uden for område
+  ER005: Fejl005 - Udførelsestid er ikke positiv
+  ER006: Fejl006 - Ressourcens anmodningstid er ugyldig
+  ER007: Fejl007 - Multiplicitet er ikke positiv
+  ER008: Fejl008 - Loftprioritet uden for område
+  ER009: Fejl009 - Adgangsvarighed er ugyldig
   language: Sprog
   tabbedLayout: "Fanelayout"
-  ER010: Error010 - Inkompatibel adgang. Se efter den bord
+  ER010: Fejl010 - Inkompatibel adgang. Se tabellen
   error: Fejl
-  themes: Sig
+  themes: Temaer
   zoom: 'Zoom:'
-  attributedHeld: Tildelt (Holdt)
-  requestBlocked: Anmodet (Blokeret)
-  cpuIdle: CPU Inaktiv
-  noContentConfigured: Ingen ressourcer eller processer konfigureret.
+  attributedHeld: Tildelt (holdt)
+  requestBlocked: Anmodet (blokeret)
+  cpuIdle: CPU inaktiv
+  noContentConfigured: Intet indhold at vise
   lockProtocol: Låseprotokol
   scenarioTitle: Scenarietitel
   scenarioDescription: Beskrivelse
@@ -119,8 +119,8 @@ words:
   macosExamples: Virkelige macOS-eksempler
   realtimeExamples: Realtids- og sikkerhedskritiske
   classicExamples: Klassisk CPU-planlægning
-  resourceExamples: Ressourcetildeling & Deadlock
-  icppExamples: ICPP (Prioritetsloft)
+  resourceExamples: Ressourcetildeling & deadlock
+  icppExamples: ICPP (prioritetsloft)
   tickWord: Tik
   ticksUnit: Tik
   benchmarkDimension: 'Benchmark-dimension:'
@@ -157,32 +157,32 @@ words:
   cpuAffinity: CPU-affinitet
   exportMarkdownShort: Eksportér Markdown
   eventLog: "Hændelseslog"
-  priorityChartTitle: "Aktiv Prioritet over Tid"
+  priorityChartTitle: "Aktiv prioritet over tid"
   browseExamples: "Gennemse eksempler..."
-  openRecent: "Åbn Seneste"
+  openRecent: "Åbn seneste"
   exportYamlOutput: "Simuleringsdata (YAML)..."
   exportCsvOutput: "Tidslinjedata (CSV)..."
   loadYamlOutput: "Indlæs simuleringsdata (YAML)"
   keyboardShortcuts: "Tastaturgenveje"
   copyYaml: "Kopiér YAML"
-  applySelected: "Anvend Valgte"
+  applySelected: "Anvend valgte"
   visualGanttDiff: "Visuel Gantt-sammenligning (A vs. B)"
   cpuUtilization: "CPU-udnyttelse"
-  jainsFairness: "Jains Retfærdighed"
+  jainsFairness: "Jains retfærdighed"
   contextSwitches: "Kontekstskift"
   readyWait: "Klar-ventetid"
   blockedWait: "Blokeret ventetid"
   slowdown: "Forsinkelsesfaktor"
-  preemptions: "Afbrydelser"
+  preemptions: "Præemptioner"
   aiExamples: "AI & GPU-klynger"
-  stochasticExamples: "Stokastiske / Tilfældige"
+  stochasticExamples: "Stokastiske / tilfældige"
   diagnosticsExamples: "Diagnostik og grænsetilfælde"
   perfExamples: "Ydeevne og belastningstest"
   largeScaleLayout: "Storskalalayout"
-  freebsdExamples: "FreeBSD virkelige eksempler"
-  minixExamples: "MINIX 3 mikrokerne"
+  freebsdExamples: "Virkelige FreeBSD-eksempler"
+  minixExamples: "MINIX 3-mikrokerne"
   saveConfiguration: "Gem konfiguration"
   saveConfigurationAs: "Gem konfiguration som..."
-  exportMenu: "Eksporter"
+  exportMenu: "Eksportér"
   exportProcessMetricsCsv: "Procesmetrikker (CSV)..."
   rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

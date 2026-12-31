@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Assignment
+  assignment: Zugewiesen
   averageResponseTime: Durchschnittliche Reaktionszeit
-  averageTurnAround: Durchschnittliche umdrehen
+  averageTurnAround: Durchschnittliche Durchlaufzeit
   averageWaitingTime: Durchschnittliche Wartezeit
-  blockedProcesses: Blockierte Prozesse
-  configurationFile: Konfigurationsdatei (*.yaml)
-  cpuUsagePercentage: CPU Auslastung (%)
+  blockedProcesses: Warteschlange
+  configurationFile: Konfigurationsdatei (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-Auslastung (%)
   deadlock: Deadlock
   deadlockSimulationTerminated: Deadlock. Simulation beendet
-  graphOfResourcesAssignment: Grafik der Zuweisung von Ressourcen
-  graphOfRunningProcesses: Grafik der laufenden Prozesse
-  process: Process
-  processes: Processe
-  readyQueue: Ready Queue
+  graphOfResourcesAssignment: Ressourcenzuweisung
+  graphOfRunningProcesses: Ausführungszeitachse
+  process: Prozess
+  processes: Prozesse
+  readyQueue: Bereit-Warteschlange
   resource: Ressource
   resources: Ressourcen
   responseTime: Reaktionszeit
-  simulationAtInitialState: Simulation in der ursprünglichen Zustand
+  simulationAtInitialState: Simulation im Ausgangszustand
   simulationCompleted: Simulation abgeschlossen
-  state: Staat
+  state: Zustand
   statistics: Statistik
-  terminated: Eingestellt
-  throughput: Troughput
-  turnAround: Turn around
+  terminated: Beendet
+  throughput: Durchsatz
+  turnAround: Durchlaufzeit
   waitingTime: Wartezeit
   blockedState: Blockiert
-  executingState: In ausführung
-  readyState: Ready
-  terminatedState: Eingestellt
-  toActivateState: Zu aktivieren
-  about: 'Über uns '
+  executingState: Läuft
+  readyState: Bereit
+  terminatedState: Beendet
+  toActivateState: Kurz vor Aktivierung
+  about: 'Über '
   standardLayout: "Standard-Layout"
-  exit: Exit
+  exit: Beenden
   file: Datei
   help: Hilfe
   modifyConfiguration: Ändern
   newConfiguration: "Neue Konfiguration..."
-  openConfiguration: Offen
+  openConfiguration: Öffnen
   simulation: Simulation
-  views: Diese Seite
+  views: Ansichten
   loadSavedConfigurationTT: "Konfiguration oder Simulationsdaten öffnen (YAML)"
-  modifyConfigurationTT: Öffnen Sie die Konfiguration zu ändern, die aktuelle Konfiguration
-  moveBackwardStepTT: in der ein Schritt rückwärts
-  moveForwardStepTT: in der endgültigen Status
-  moveToFinalStateTT: in der endgültigen Status
-  moveToInitialStateTT: in der ursprünglichen Zustand
-  openConfigurationTT: Öffnen Sie die Konfiguration, den Start einer neuen Simulation
-  playAutomaticAdvancementTT: Spielen Sie das automatische Aufstieg
-  saveConfigurationTT: Speichern der Konfiguration
-  setDelaySimulationTT: Stellen Sie die Verzögerung für die automatische Förderung der Simulation
+  modifyConfigurationTT: Aktuelle Konfiguration ändern
+  moveBackwardStepTT: Einen Schritt zurück
+  moveForwardStepTT: Einen Schritt vorwärts
+  moveToFinalStateTT: Zum Ende springen
+  moveToInitialStateTT: Zum Anfang springen
+  openConfigurationTT: Neue Simulation konfigurieren
+  playAutomaticAdvancementTT: Automatische Simulation starten
+  saveConfigurationTT: Konfiguration speichern
+  setDelaySimulationTT: Fortschrittsschritt der Simulation festlegen
   stopAutomaticAdvancementTT: Automatische Simulation pausieren
   abort: Abbrechen
   'no': Nein
-  saveQ: Wollen Sie die Konfiguration?
+  saveQ: Möchten Sie diese Konfiguration speichern?
   submit: Absenden
   'yes': Ja
-  activationTime: Aktivierung
-  assignmentPolicy: Assignment
-  basePriority: Base Priorität
-  ceilingPriority: Ceiling priority
+  activationTime: Aktivierungszeit
+  assignmentPolicy: Zuweisungsstrategie
+  basePriority: Basispriorität
+  ceilingPriority: Prioritätsgrenze
   executionTime: Ausführungszeit
-  multiplicity: Multiplicity
-  name: Anfrage
-  requestTime: Anfrage
-  schedulingPolicy: Scheduling
+  multiplicity: Multiplizität
+  name: Name
+  requestTime: Anfragezeit
+  schedulingPolicy: Scheduling-Strategie
   dataInput: Dateneingabe
-  accessesToResources: Zugriffe auf Ressourcen
-  policies: Politik
+  accessesToResources: Ressourcennutzung
+  policies: Strategien
   add: Hinzufügen
   modify: Ändern
   remove: Entfernen
-  accept: stimme zu
-  preemptive: Preemptive
-  quantum: Quantum
-  requestDuration: Dauer der Anfrage
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Nur für die Zeit gemeinsame Planung Politik
-  ER001: Error001 - Öffnungszeiten Datei beschädigt
-  ER002: Error002 - Datei nicht gespeichert
-  ER003: Error003 - Die Dauer der Simulation von mehr als 1.000.000 Zecken
-  ER004: Error004 - Schwerpunkte der Reihe
-  ER005: Error005 - Ausführungszeit nicht positiv
-  ER006: Error006 - Antrag Zeitpunkt der Ressource ist nicht gültig
-  ER007: Error007 - Vielfältigkeit nicht positiv
-  ER008: Error008 - Decke Priorität von der Strecke
-  ER009: Error009 - Dauer der Zugang ist nicht gültig
+  accept: Akzeptieren
+  preemptive: Verdrängend
+  quantum: Zeitscheibe
+  requestDuration: Anfragedauer
+  ICPPTT: Sofortiges Prioritätsgrenzprotokoll
+  onlyForTimeSharingPoliciesTT: Nur für Time-Sharing-Strategien
+  ER001: Fehler001 - Geöffnete Datei ist beschädigt
+  ER002: Fehler002 - Datei nicht gespeichert
+  ER003: Fehler003 - Die Simulationsdauer überschreitet 1000000 Takte
+  ER004: Fehler004 - Priorität außerhalb des gültigen Bereichs
+  ER005: Fehler005 - Ausführungszeit nicht positiv
+  ER006: Fehler006 - Anfragezeit der Ressource ist ungültig
+  ER007: Fehler007 - Multiplizität nicht positiv
+  ER008: Fehler008 - Prioritätsgrenze außerhalb des gültigen Bereichs
+  ER009: Fehler009 - Zugriffsdauer ist ungültig
   language: Sprache
   tabbedLayout: "Registerkarten-Layout"
-  ER010: Error010 - Unvereinbare. Finden Sie in der Tabelle
+  ER010: Fehler010 - Inkompatibler Zugriff. Siehe Tabelle
   error: Fehler
-  themes: Themen
+  themes: Designs
   zoom: 'Zoom:'
-  attributedHeld: Zugewiesen (Belegt)
-  requestBlocked: Angefordert (Blockiert)
-  cpuIdle: CPU Leerlauf
-  noContentConfigured: Keine Ressourcen oder Prozesse konfiguriert.
+  attributedHeld: Zugewiesen (belegt)
+  requestBlocked: Angefordert (blockiert)
+  cpuIdle: CPU-Leerlauf
+  noContentConfigured: Keine Inhalte zum Anzeigen
   lockProtocol: Sperrprotokoll
   scenarioTitle: Szenariotitel
   scenarioDescription: Beschreibung
@@ -108,8 +108,8 @@ words:
   periodicHorizon: Periodischer Horizont
   priorityBoosted: Priorität erhöht
   icppViolation: ICPP-Verletzung
-  comparePolicies: Verfahren vergleichen...
-  pythonPolicy: Python-Richtlinie...
+  comparePolicies: Strategien vergleichen...
+  pythonPolicy: Python-Strategie...
   openExample: "Beispiele"
   playSpeed: Intervall (s)
   userManual: Benutzerhandbuch
@@ -117,7 +117,7 @@ words:
   linuxExamples: Linux-Praxisbeispiele
   windowsExamples: Windows-Praxisbeispiele
   macosExamples: macOS-Praxisbeispiele
-  realtimeExamples: Echtzeit & Sicherheitskritisch
+  realtimeExamples: Echtzeit & sicherheitskritisch
   classicExamples: Klassisches CPU-Scheduling
   resourceExamples: Ressourcenzuweisung & Deadlock
   icppExamples: ICPP (Prioritätsgrenze)
@@ -150,7 +150,7 @@ words:
   eventPriorityBoost: Prioritätsschub
   eventIcppViolation: ICPP-Verletzung
   eventDeadlineMiss: Frist verpasst
-  eventDeadlock: Verklemmung
+  eventDeadlock: Deadlock
   exportCsvShort: CSV exportieren
   contextSwitchCost: Kontextwechsel-Kosten
   migrationCost: Migrationskosten
@@ -159,13 +159,13 @@ words:
   eventLog: "Ereignisprotokoll"
   priorityChartTitle: "Aktive Priorität im Zeitverlauf"
   browseExamples: "Beispiele durchsuchen..."
-  openRecent: "Zuletzt Geöffnet"
+  openRecent: "Zuletzt geöffnet"
   exportYamlOutput: "Simulationsdaten (YAML)..."
   exportCsvOutput: "Zeitachsendaten (CSV)..."
   loadYamlOutput: "Simulationsdaten laden (YAML)"
   keyboardShortcuts: "Tastaturkürzel"
-  copyYaml: "YAML Kopieren"
-  applySelected: "Auswahl Anwenden"
+  copyYaml: "YAML kopieren"
+  applySelected: "Auswahl anwenden"
   visualGanttDiff: "Visueller Gantt-Vergleich (A vs. B)"
   cpuUtilization: "CPU-Auslastung"
   jainsFairness: "Jain-Fairness"
@@ -175,12 +175,12 @@ words:
   slowdown: "Verlangsamung"
   preemptions: "Verdrängungen"
   aiExamples: "KI & GPU-Cluster"
-  stochasticExamples: "Stochastisch / Randomisiert"
+  stochasticExamples: "Stochastisch / randomisiert"
   diagnosticsExamples: "Diagnose & Grenzfälle"
   perfExamples: "Leistungs- & Stresstests"
   largeScaleLayout: "Großskaliges Layout"
-  freebsdExamples: "FreeBSD Praxisbeispiele"
-  minixExamples: "MINIX 3 Mikrokernel"
+  freebsdExamples: "FreeBSD-Praxisbeispiele"
+  minixExamples: "MINIX-3-Mikrokernel"
   saveConfiguration: "Konfiguration speichern"
   saveConfigurationAs: "Konfiguration speichern unter..."
   exportMenu: "Exportieren"

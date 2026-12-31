@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: 任务
-  averageResponseTime: 平均回应时间
-  averageTurnAround: 平均转过来
+  assignment: 已持有
+  averageResponseTime: 平均响应时间
+  averageTurnAround: 平均周转时间
   averageWaitingTime: 平均等待时间
-  blockedProcesses: 封锁的过程
-  configurationFile: 配置文件(*.yaml)
-  cpuUsagePercentage: CPU 用法 (%)
-  deadlock: 僵局
-  deadlockSimulationTerminated: 僵局。模仿被终止
-  graphOfResourcesAssignment: 资源任务图表
-  graphOfRunningProcesses: 连续过程图表
-  process: 过程
-  processes: 过程
-  readyQueue: 准备好队列
+  blockedProcesses: 队列
+  configurationFile: 配置文件 (*.yaml, *.yml)
+  cpuUsagePercentage: CPU 使用率 (%)
+  deadlock: 死锁
+  deadlockSimulationTerminated: 死锁。模拟已终止
+  graphOfResourcesAssignment: 资源分配
+  graphOfRunningProcesses: 执行时间线
+  process: 进程
+  processes: 进程
+  readyQueue: 就绪队列
   resource: 资源
   resources: 资源
-  responseTime: 反应时间
-  simulationAtInitialState: 模仿在初始状态
-  simulationCompleted: 模仿被完成
+  responseTime: 响应时间
+  simulationAtInitialState: 模拟处于初始状态
+  simulationCompleted: 模拟已完成
   state: 状态
   statistics: 统计
-  terminated: 终止
-  throughput: 低谷投入了
-  turnAround: 转过来
+  terminated: 已终止
+  throughput: 吞吐量
+  turnAround: 周转时间
   waitingTime: 等待时间
-  blockedState: 阻拦
-  executingState: 跑
-  readyState: 准备好
-  terminatedState: 终止
-  toActivateState: 激活
+  blockedState: 阻塞
+  executingState: 运行中
+  readyState: 就绪
+  terminatedState: 已终止
+  toActivateState: 即将激活
   about: '关于 '
   standardLayout: "标准布局"
-  exit: 出口
+  exit: 退出
   file: 文件
   help: 帮助
   modifyConfiguration: 修改
   newConfiguration: "新建配置..."
-  openConfiguration: 开放
-  simulation: 模仿
-  views: 看法
+  openConfiguration: 打开
+  simulation: 模拟
+  views: 视图
   loadSavedConfigurationTT: "打开配置或模拟数据 (YAML)"
-  modifyConfigurationTT: 打开配置盘区修改当前的配置
-  moveBackwardStepTT: 行动落后步
-  moveForwardStepTT: 前进步
-  moveToFinalStateTT: 行动向最终状态
-  moveToInitialStateTT: 行动向初始状态
-  openConfigurationTT: 打开配置盘区开始新模仿
-  playAutomaticAdvancementTT: 演奏自动推进
-  saveConfigurationTT: 之外配置
-  setDelaySimulationTT: 设置延迟为模仿的自动推进
+  modifyConfigurationTT: 修改当前配置
+  moveBackwardStepTT: 向后一步
+  moveForwardStepTT: 向前一步
+  moveToFinalStateTT: 移至末尾
+  moveToInitialStateTT: 移至开头
+  openConfigurationTT: 配置新模拟
+  playAutomaticAdvancementTT: 开始自动模拟
+  saveConfigurationTT: 保存配置
+  setDelaySimulationTT: 设置模拟推进步长
   stopAutomaticAdvancementTT: 暂停自动模拟
-  abort: 放弃
-  'no': 不
-  saveQ: 您想要保存配置吗?
-  submit: 递交
-  'yes': 是
-  activationTime: 活化作用时间
-  assignmentPolicy: 任务政策
-  basePriority: 基本的优先权
-  ceilingPriority: 天花板优先权
+  abort: 中止
+  'no': '否'
+  saveQ: 您想要保存此配置吗？
+  submit: 提交
+  'yes': '是'
+  activationTime: 激活时间
+  assignmentPolicy: 分配策略
+  basePriority: 基础优先级
+  ceilingPriority: 天花板优先级
   executionTime: 执行时间
-  multiplicity: 多样性
-  name: 名字
+  multiplicity: 实例数
+  name: 名称
   requestTime: 请求时间
-  schedulingPolicy: 预定的政策
+  schedulingPolicy: 调度策略
   dataInput: 数据输入
-  accessesToResources: 对资源的通入
-  policies: 政策
-  add: 增加
+  accessesToResources: 资源使用
+  policies: 策略
+  add: 添加
   modify: 修改
-  remove: 去除
-  accept: 受理
-  preemptive: 先发制人
-  quantum: 量子
-  requestDuration: 请求期间
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: 只为分时预定的政策
-  ER001: Error001 - 被打开的文件腐败
-  ER002: Error002 - 文件没被保存
-  ER003: Error003 - 模仿期间大于1000000 壁虱
-  ER004: Error004 - 优先权超出范围
-  ER005: Error005 - 执行时间不正面
-  ER006: Error006 - 资源请求时间无效
-  ER007: Error007 - 多样性不正面
-  ER008: Error008 - 天花板优先权超出范围
-  ER009: Error009 - 访问期间无效
+  remove: 移除
+  accept: 确定
+  preemptive: 抢占式
+  quantum: 时间片
+  requestDuration: 请求持续时间
+  ICPPTT: 立即天花板优先级协议
+  onlyForTimeSharingPoliciesTT: 仅适用于分时调度策略
+  ER001: 错误001 - 打开的文件已损坏
+  ER002: 错误002 - 文件未保存
+  ER003: 错误003 - 模拟持续时间超过 1000000 个时钟步
+  ER004: 错误004 - 优先级超出范围
+  ER005: 错误005 - 执行时间必须为正数
+  ER006: 错误006 - 资源请求时间无效
+  ER007: 错误007 - 实例数必须为正数
+  ER008: 错误008 - 天花板优先级超出范围
+  ER009: 错误009 - 访问持续时间无效
   language: 语言
   tabbedLayout: "标签页布局"
-  ER010: Error010 - 不相容的通入。 看见桌
+  ER010: 错误010 - 访问不兼容。请参见表格
   error: 错误
-  themes: 题材
-  zoom: '缩放:'
+  themes: 主题
+  zoom: '缩放：'
   attributedHeld: 已分配 (持有)
   requestBlocked: 请求中 (阻塞)
   cpuIdle: CPU 空闲
-  noContentConfigured: 尚未配置资源或进程。
+  noContentConfigured: 无可显示内容
   lockProtocol: 锁协议
   scenarioTitle: 场景标题
   scenarioDescription: 描述
@@ -123,7 +123,7 @@ words:
   icppExamples: ICPP（优先级天花板）
   tickWord: 时钟步
   ticksUnit: 时钟步
-  benchmarkDimension: 基准维度：
+  benchmarkDimension: '基准维度：'
   variantLabel: 变体
   coreLanes: 按核心
   processLanes: 按进程
@@ -135,7 +135,7 @@ words:
   yamlEditor: YAML
   applyYaml: 应用 YAML
   chooseLanguage: 选择语言...
-  stepLabel: '步长:'
+  stepLabel: '步长：'
   statusInitial: 初始
   statusRunning: 运行中
   statusCompleted: 已完成
@@ -148,7 +148,7 @@ words:
   nextEvent: 下一事件
   eventAny: 任意事件
   eventPriorityBoost: 优先级提升
-  eventIcppViolation: ICPP 违例
+  eventIcppViolation: ICPP 违规
   eventDeadlineMiss: 截止期错失
   eventDeadlock: 死锁
   exportCsvShort: 导出 CSV
@@ -179,7 +179,7 @@ words:
   diagnosticsExamples: "诊断与边界案例"
   perfExamples: "性能与压力测试"
   largeScaleLayout: "大规模布局"
-  freebsdExamples: "FreeBSD 真实案例"
+  freebsdExamples: "FreeBSD 实际案例"
   minixExamples: "MINIX 3 微内核"
   saveConfiguration: "保存配置"
   saveConfigurationAs: "配置另存为..."

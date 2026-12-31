@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Uppdrag
-  averageResponseTime: Medel gensvar tid
-  averageTurnAround: Average turn around
-  averageWaitingTime: Medel väntar tid
-  blockedProcesses: Blocked processer
-  configurationFile: Inställning fil (*.yaml)
-  cpuUsagePercentage: CPU Användande (%)
-  deadlock: Baklås
-  deadlockSimulationTerminated: Baklås. Simulation avslutat
-  graphOfResourcesAssignment: Graf av uppdrag av resurser
-  graphOfRunningProcesses: Graf av går processer
-  process: Processe
+  assignment: Tilldelad
+  averageResponseTime: Genomsnittlig svarstid
+  averageTurnAround: Genomsnittlig genomloppstid
+  averageWaitingTime: Genomsnittlig väntetid
+  blockedProcesses: Kö
+  configurationFile: Konfigurationsfil (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-användning (%)
+  deadlock: Dödläge
+  deadlockSimulationTerminated: Dödläge. Simulering avslutad
+  graphOfResourcesAssignment: Resurstilldelning
+  graphOfRunningProcesses: Körningstidslinje
+  process: Process
   processes: Processer
-  readyQueue: Klar köa
+  readyQueue: Redo-kö
   resource: Resurs
   resources: Resurser
-  responseTime: Gensvar tid
-  simulationAtInitialState: Simulation vid den inledande stat
-  simulationCompleted: Simulation färdig
-  state: Stat
+  responseTime: Svarstid
+  simulationAtInitialState: Simulering i starttillstånd
+  simulationCompleted: Simulering slutförd
+  state: Tillstånd
   statistics: Statistik
-  terminated: Avslutat
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: Väntar tid
-  blockedState: Blocked
-  executingState: Går
-  readyState: Klar
-  terminatedState: Avslutat
-  toActivateState: Till aktivera
-  about: Om
+  terminated: Avslutad
+  throughput: Genomströmning
+  turnAround: Genomloppstid
+  waitingTime: Väntetid
+  blockedState: Blockerad
+  executingState: Kör
+  readyState: Redo
+  terminatedState: Avslutad
+  toActivateState: Snart aktiv
+  about: 'Om '
   standardLayout: "Standardlayout"
-  exit: Gå ur
+  exit: Avsluta
   file: Fil
-  help: hjälp
-  modifyConfiguration: Modifiera
+  help: Hjälp
+  modifyConfiguration: Ändra
   newConfiguration: "Ny konfiguration..."
   openConfiguration: Öppna
-  simulation: Simulation
-  views: Ser
+  simulation: Simulering
+  views: Vyer
   loadSavedConfigurationTT: "Öppna konfiguration eller simuleringsdata (YAML)"
-  modifyConfigurationTT: Öppna den inställning ruta till modifiera den nuvarande inställning
-  moveBackwardStepTT: Flytta bakåt av en steg
-  moveForwardStepTT: 'Flytta framåt av en steg '
-  moveToFinalStateTT: Flytta till den slutlig stat
-  moveToInitialStateTT: Flytta till den inledande stat
-  openConfigurationTT: Öppna den inställning ruta till starta en ny simulation
-  playAutomaticAdvancementTT: Spela den automatisk befordran
-  saveConfigurationTT: Spara den inställning
-  setDelaySimulationTT: Sätta den försena för den automatisk befordran av den simulation
+  modifyConfigurationTT: Ändra aktuell konfiguration
+  moveBackwardStepTT: Gå ett steg bakåt
+  moveForwardStepTT: Gå ett steg framåt
+  moveToFinalStateTT: Gå till slutet
+  moveToInitialStateTT: Gå till starten
+  openConfigurationTT: Konfigurera ny simulering
+  playAutomaticAdvancementTT: Starta automatisk simulering
+  saveConfigurationTT: Spara konfiguration
+  setDelaySimulationTT: Ange simuleringens framstegsintervall
   stopAutomaticAdvancementTT: Pausa automatisk simulering
-  abort: Avbryta
-  'no': Inga
-  saveQ: Gör du vill till spara den inställning?
-  submit: Framlägga
+  abort: Avbryt
+  'no': Nej
+  saveQ: Vill du spara den här konfigurationen?
+  submit: Skicka
   'yes': Ja
-  activationTime: Verksamhet tid
-  assignmentPolicy: Uppdrag politik
-  basePriority: Bas prioritet
-  ceilingPriority: Ceiling priority
-  executionTime: Verkställande tid
-  multiplicity: Mångfald
+  activationTime: Aktiveringstid
+  assignmentPolicy: Tilldelningspolicy
+  basePriority: Basprioritet
+  ceilingPriority: Takprioritet
+  executionTime: Exekveringstid
+  multiplicity: Multiplicitet
   name: Namn
-  requestTime: Begäran tid
-  schedulingPolicy: Scheduling politik
-  dataInput: 'Information inmatning '
-  accessesToResources: Accesses till resurser
-  policies: Politik
-  add: Lägga till
-  modify: Modifiera
+  requestTime: Begäranstid
+  schedulingPolicy: Schemaläggningspolicy
+  dataInput: Datainmatning
+  accessesToResources: Resursanvändning
+  policies: Policyer
+  add: Lägg till
+  modify: Ändra
   remove: Ta bort
-  accept: Acceptera
-  preemptive: Preemptive
-  quantum: Mängd
-  requestDuration: Varaktighet av begäran
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Bara för tid delande scheduling taktik
-  ER001: Error001 - Öppnad fil skadade
-  ER002: Error002 - Fil inte sparad
-  ER003: Error003 - Den varaktighet av den simulation är bättre än 1000000 ticks
-  ER004: Error004 - Prioritet ute av omfång
-  ER005: Error005 - Verkställande tid inte positiv
-  ER006: Error006 - Begäran tid av den resurs är inte giltig
-  ER007: Error007 - Mångfald inte positiv
-  ER008: Error008 - Ceiling priority ute av omfång
-  ER009: Error009 - Varaktighet av tillgång är inte giltig
+  accept: Godkänn
+  preemptive: Preemptiv
+  quantum: Kvantum
+  requestDuration: Begärans varaktighet
+  ICPPTT: Omedelbart takprioritetsprotokoll
+  onlyForTimeSharingPoliciesTT: Endast för tidsdelande schemaläggningspolicyer
+  ER001: Fel001 - Öppnad fil är skadad
+  ER002: Fel002 - Fil inte sparad
+  ER003: Fel003 - Simuleringens varaktighet är större än 1000000 tick
+  ER004: Fel004 - Prioritet utanför giltigt intervall
+  ER005: Fel005 - Exekveringstid är inte positiv
+  ER006: Fel006 - Resursens begäranstid är ogiltig
+  ER007: Fel007 - Multiplicitet är inte positiv
+  ER008: Fel008 - Takprioritet utanför giltigt intervall
+  ER009: Fel009 - Åtkomstvaraktighet är ogiltig
   language: Språk
   tabbedLayout: "Fliklayout"
-  ER010: Error010 - Inkompatibel tillträde. Se borden
-  error: Felaktighet
-  themes: Dem
+  ER010: Fel010 - Inkompatibel åtkomst. Se tabellen
+  error: Fel
+  themes: Teman
   zoom: 'Zoom:'
-  attributedHeld: Tilldelad (Hållen)
-  requestBlocked: Begärd (Blockerad)
-  cpuIdle: CPU Inaktiv
-  noContentConfigured: Inga resurser eller processer konfigurerade.
+  attributedHeld: Tilldelad (hållen)
+  requestBlocked: Begärd (blockerad)
+  cpuIdle: CPU inaktiv
+  noContentConfigured: Inget innehåll att visa
   lockProtocol: Låsprotokoll
   scenarioTitle: Scenariotitel
   scenarioDescription: Beskrivning
@@ -108,7 +108,7 @@ words:
   periodicHorizon: Periodisk horisont
   priorityBoosted: Prioritet höjd
   icppViolation: ICPP-överträdelse
-  comparePolicies: Jämför scheman...
+  comparePolicies: Jämför policyer...
   pythonPolicy: Python-policy...
   openExample: "Exempel"
   playSpeed: Intervall (s)
@@ -120,7 +120,7 @@ words:
   realtimeExamples: Realtids- och säkerhetskritiska
   classicExamples: Klassisk CPU-schemaläggning
   resourceExamples: Resurstilldelning & dödläge
-  icppExamples: ICPP (Prioritetstak)
+  icppExamples: ICPP (prioritetstak)
   tickWord: Tick
   ticksUnit: Tick
   benchmarkDimension: 'Jämförelsedimension:'
@@ -150,37 +150,37 @@ words:
   eventPriorityBoost: Prioritetslyft
   eventIcppViolation: ICPP-överträdelse
   eventDeadlineMiss: Deadline missad
-  eventDeadlock: Deadlock
+  eventDeadlock: Dödläge
   exportCsvShort: Exportera CSV
   contextSwitchCost: Kontextväxlingskostnad
   migrationCost: Migreringskostnad
   cpuAffinity: CPU-affinitet
   exportMarkdownShort: Exportera Markdown
   eventLog: "Händelselogg"
-  priorityChartTitle: "Aktiv Prioritet över Tid"
+  priorityChartTitle: "Aktiv prioritet över tid"
   browseExamples: "Bläddra bland exempel..."
-  openRecent: "Öppna Senaste"
+  openRecent: "Öppna senaste"
   exportYamlOutput: "Simuleringsdata (YAML)..."
   exportCsvOutput: "Tidslinjedata (CSV)..."
   loadYamlOutput: "Ladda simuleringsdata (YAML)"
   keyboardShortcuts: "Kortkommandon"
   copyYaml: "Kopiera YAML"
-  applySelected: "Tillämpa Vald"
+  applySelected: "Tillämpa vald"
   visualGanttDiff: "Visuell Gantt-jämförelse (A vs. B)"
   cpuUtilization: "CPU-utnyttjande"
-  jainsFairness: "Jains Rättvisa"
+  jainsFairness: "Jains rättvisa"
   contextSwitches: "Kontextbyten"
   readyWait: "Redo-väntan"
   blockedWait: "Blockerad väntan"
   slowdown: "Fördröjningsfaktor"
-  preemptions: "Avbrott"
+  preemptions: "Preemptioner"
   aiExamples: "AI & GPU-kluster"
-  stochasticExamples: "Stokastiska / Slumpmässiga"
+  stochasticExamples: "Stokastiska / slumpmässiga"
   diagnosticsExamples: "Diagnostik och gränsfall"
   perfExamples: "Prestanda och stresstester"
   largeScaleLayout: "Storskalig layout"
-  freebsdExamples: "FreeBSD verkliga exempel"
-  minixExamples: "MINIX 3 mikrokärna"
+  freebsdExamples: "Verkliga FreeBSD-fall"
+  minixExamples: "MINIX 3-mikrokärna"
   saveConfiguration: "Spara konfiguration"
   saveConfigurationAs: "Spara konfiguration som..."
   exportMenu: "Exportera"

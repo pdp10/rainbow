@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: تنازل
-  averageResponseTime: '[رسبونس تيم] معدّلة'
-  averageTurnAround: Average turn around
-  averageWaitingTime: '[ويت تيم] معدّلة'
-  blockedProcesses: يسدّ عمليات
-  configurationFile: ملف التشكيل (*.yaml)
-  cpuUsagePercentage: '[كبو] إستعمال(%)'
-  deadlock: أزمة
-  deadlockSimulationTerminated: أزمة. محاكاة ينهى
-  graphOfResourcesAssignment: رسم التنازل الموردات
-  graphOfRunningProcesses: رسم من عمليات جارية
+  assignment: محتجز
+  averageResponseTime: متوسط زمن الاستجابة
+  averageTurnAround: متوسط زمن الإنجاز
+  averageWaitingTime: متوسط زمن الانتظار
+  blockedProcesses: الطابور
+  configurationFile: ملف التكوين (*.yaml, *.yml)
+  cpuUsagePercentage: استخدام المعالج (%)
+  deadlock: جمود
+  deadlockSimulationTerminated: جمود. تم إنهاء المحاكاة
+  graphOfResourcesAssignment: تخصيص الموارد
+  graphOfRunningProcesses: الخط الزمني للتنفيذ
   process: عملية
   processes: عمليات
-  readyQueue: '[ردي قويو]'
-  resource: موردة
-  resources: موردات
-  responseTime: '[رسبونس تيم]'
-  simulationAtInitialState: محاكاة في ال [إينيتيل ستت]
-  simulationCompleted: محاكاة يتمّ
-  state: دولة
-  statistics: إحصائيّة
-  terminated: ينهي
-  throughput: Troughput
-  turnAround: Turn around
-  waitingTime: '[ويت تيم]'
-  blockedState: يسدّ
-  executingState: يركض
-  readyState: يتأهّب
-  terminatedState: ينهي
-  toActivateState: أن ينشّط
-  about: حول
+  readyQueue: طابور الجاهزية
+  resource: مورد
+  resources: موارد
+  responseTime: زمن الاستجابة
+  simulationAtInitialState: المحاكاة في الحالة الأولية
+  simulationCompleted: اكتملت المحاكاة
+  state: الحالة
+  statistics: الإحصائيات
+  terminated: منهية
+  throughput: الإنتاجية
+  turnAround: زمن الإنجاز
+  waitingTime: زمن الانتظار
+  blockedState: محجوب
+  executingState: قيد التنفيذ
+  readyState: جاهز
+  terminatedState: منتهٍ
+  toActivateState: على وشك التنشيط
+  about: 'حول '
   standardLayout: "تخطيط قياسي"
-  exit: مخرجة
-  file: مبرد
+  exit: خروج
+  file: ملف
   help: مساعدة
-  modifyConfiguration: عدّلت
+  modifyConfiguration: تعديل
   newConfiguration: "تكوين جديد..."
-  openConfiguration: مفتوحة
+  openConfiguration: فتح
   simulation: محاكاة
-  views: منظرات
+  views: طرق العرض
   loadSavedConfigurationTT: "فتح تكوين أو بيانات محاكاة (YAML)"
-  modifyConfigurationTT: فتحت التشكيل لوح أن يعدّل التشكيل حاليّة
-  moveBackwardStepTT: تحرّكت عكسيّا من خطوة
-  moveForwardStepTT: تحرّكت إلى الأمام من خطوة
-  moveToFinalStateTT: تحرّكت إلى الدولة نهائيّة
-  moveToInitialStateTT: تحرّكت إلى ال [إينيتيل ستت]
-  openConfigurationTT: فتحت التشكيل لوح أن يبدأ محاكاة جديدة
-  playAutomaticAdvancementTT: لعبت التقدم آليّة
-  saveConfigurationTT: باستثناء التشكيل
-  setDelaySimulationTT: ثبتت ال يؤخّر للتقدم آليّة من المحاكاة
+  modifyConfigurationTT: تعديل التكوين الحالي
+  moveBackwardStepTT: التحرك للخلف
+  moveForwardStepTT: التحرك للأمام
+  moveToFinalStateTT: الانتقال إلى النهاية
+  moveToInitialStateTT: الانتقال إلى البداية
+  openConfigurationTT: تكوين محاكاة جديدة
+  playAutomaticAdvancementTT: بدء المحاكاة التلقائية
+  saveConfigurationTT: حفظ التكوين
+  setDelaySimulationTT: ضبط خطوة تقدم المحاكاة
   stopAutomaticAdvancementTT: إيقاف المحاكاة التلقائية مؤقتاً
-  abort: '[أبورت]'
-  'no': رفض
-  saveQ: أنت تريد أن ينقذ التشكيل ؟
-  submit: قدّمت
-  'yes': نعم
-  activationTime: تنشيط وقت
-  assignmentPolicy: تنازل سياسة
-  basePriority: أولوية حقيرة
-  ceilingPriority: Ceiling priority
-  executionTime: '[إإكسكأيشن تيم]'
-  multiplicity: تعدد
-  name: اسم
-  requestTime: طلب وقت
-  schedulingPolicy: '[سكهدولينغ] سياسة'
-  dataInput: '[دتا ينبوت]'
-  accessesToResources: منفذات إلى موردات
-  policies: سياسات
-  add: أضفت
-  modify: عدّلت
-  remove: أزلت
-  accept: قبلت
-  preemptive: وقائيّة
-  quantum: '[قونتثم]'
+  abort: إلغاء
+  'no': 'لا'
+  saveQ: هل تريد حفظ هذا التكوين؟
+  submit: إرسال
+  'yes': 'نعم'
+  activationTime: زمن التنشيط
+  assignmentPolicy: سياسة التخصيص
+  basePriority: الأولوية الأساسية
+  ceilingPriority: سقف الأولوية
+  executionTime: زمن التنفيذ
+  multiplicity: التعددية
+  name: الاسم
+  requestTime: زمن الطلب
+  schedulingPolicy: سياسة الجدولة
+  dataInput: إدخال البيانات
+  accessesToResources: استخدام الموارد
+  policies: السياسات
+  add: إضافة
+  modify: تعديل
+  remove: إزالة
+  accept: قبول
+  preemptive: استباقية
+  quantum: الحصة الزمنية
   requestDuration: مدة الطلب
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: فقط لالتزامن يبرمج سياسات
-  ER001: Error001 - يفتح مبرد يفسد
-  ER002: Error002 - مبرد لا ينقذ
-  ER003: Error003 - المدة من المحاكاة [غرت ثن] 1000000 تكتكة
-  ER004: Error004 - أولوية من مدى
-  ER005: Error005 - [إإكسكأيشن تيم] لا [بوستيف]
-  ER006: Error006 - طلب وقت من الموردة باطلة
-  ER007: Error007 - تعدد لا [بوستيف]
-  ER008: Error008 - Ceiling priority من مدى
-  ER009: Error009 - مدة المنفذة باطلة
-  language: لغة
+  ICPPTT: بروتوكول سقف الأولوية الفوري
+  onlyForTimeSharingPoliciesTT: لسياسات جدولة المشاركة الزمنية فقط
+  ER001: خطأ001 - الملف المفتوح تالف
+  ER002: خطأ002 - لم يتم حفظ الملف
+  ER003: خطأ003 - مدة المحاكاة أكبر من 1000000 نبضة
+  ER004: خطأ004 - الأولوية خارج النطاق
+  ER005: خطأ005 - زمن التنفيذ غير موجب
+  ER006: خطأ006 - زمن طلب المورد غير صالح
+  ER007: خطأ007 - التعددية غير موجبة
+  ER008: خطأ008 - سقف الأولوية خارج النطاق
+  ER009: خطأ009 - مدة الوصول غير صالحة
+  language: اللغة
   tabbedLayout: "تخطيط بعلامات تبويب"
-  ER010: Error010 - منفذة متعارضة. رأيت الطاولة
+  ER010: خطأ010 - وصول غير متوافق. راجع الجدول
   error: خطأ
-  themes: مواضيع
+  themes: السمات
   zoom: 'التكبير:'
   attributedHeld: مخصص (محتجز)
   requestBlocked: مطلوب (محجوب)
   cpuIdle: المعالج خامل
-  noContentConfigured: لا توجد موارد أو عمليات مهيأة.
+  noContentConfigured: لا يوجد محتوى للعرض
   lockProtocol: بروتوكول القفل
   scenarioTitle: عنوان السيناريو
   scenarioDescription: الوصف
@@ -166,12 +166,12 @@ words:
   keyboardShortcuts: "اختصارات لوحة المفاتيح"
   copyYaml: "نسخ YAML"
   applySelected: "تطبيق المحدد"
-  visualGanttDiff: "مقارنة مخطط جانت (A و B)"
+  visualGanttDiff: "مقارنة مخطط جانت المرئية (A مقابل B)"
   cpuUtilization: "استخدام المعالج"
   jainsFairness: "مؤشر عدالة جاين"
   contextSwitches: "تبديلات السياق"
   readyWait: "انتظار الجاهزية"
-  blockedWait: "انتظار الحظر"
+  blockedWait: "انتظار الحجب"
   slowdown: "معدل التباطؤ"
   preemptions: "الاستحواذات"
   aiExamples: "الذكاء الاصطناعي وعناقيد GPU"
@@ -179,7 +179,7 @@ words:
   diagnosticsExamples: "التشخيص وحالات الحد"
   perfExamples: "الأداء واختبار الإجهاد"
   largeScaleLayout: "تخطيط واسع النطاق"
-  freebsdExamples: "FreeBSD العالم الحقيقي"
+  freebsdExamples: "حالات FreeBSD الواقعية"
   minixExamples: "نواة MINIX 3 المصغرة"
   saveConfiguration: "حفظ التكوين"
   saveConfigurationAs: "حفظ التكوين باسم..."

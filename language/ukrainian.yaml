@@ -1,16 +1,16 @@
 version: '2.0'
 words:
-  assignment: Закріплення
+  assignment: Утримується
   averageResponseTime: Середній час відгуку
   averageTurnAround: Середній час циклу обробки
   averageWaitingTime: Середній час очікування
-  blockedProcesses: Заблоковані процеси
-  configurationFile: Файл конфігурації(*.yaml)
-  cpuUsagePercentage: Використання центрального процесора (%)
-  deadlock: Взаємне блокування (deadlock)
-  deadlockSimulationTerminated: Взаємне блокування. Моделювання завершено
-  graphOfResourcesAssignment: Графік розподілу ресурсів
-  graphOfRunningProcesses: Графік поточних процесів
+  blockedProcesses: Черга
+  configurationFile: Файл конфігурації (*.yaml, *.yml)
+  cpuUsagePercentage: Використання ЦП (%)
+  deadlock: Взаємоблокування
+  deadlockSimulationTerminated: Взаємоблокування. Моделювання завершено
+  graphOfResourcesAssignment: Розподіл ресурсів
+  graphOfRunningProcesses: Часова шкала виконання
   process: Процес
   processes: Процеси
   readyQueue: Черга готових процесів
@@ -31,71 +31,71 @@ words:
   terminatedState: Завершений
   toActivateState: До запуску
   about: 'Про програму '
-  standardLayout: "Стандартне компонування"
+  standardLayout: Стандартне компонування
   exit: Вихід
   file: Файл
   help: Довідка
   modifyConfiguration: Змінити
-  newConfiguration: "Нова конфігурація..."
+  newConfiguration: Нова конфігурація...
   openConfiguration: Відкрити
   simulation: Моделювання
   views: Вигляд
-  loadSavedConfigurationTT: "Відкрити конфігурацію або дані симуляції (YAML)"
-  modifyConfigurationTT: Відкрити панель конфігурації для зміни поточного налаштування
-  moveBackwardStepTT: Повернутись на крок назад
-  moveForwardStepTT: Перейти на крок вперед
-  moveToFinalStateTT: Перейти до кінцевого стану
-  moveToInitialStateTT: Перейти до початкового стану
-  openConfigurationTT: Відкрити панель конфігурації для запуску нового сеансу моделювання
-  playAutomaticAdvancementTT: Запустити автоматичне відтворення
+  loadSavedConfigurationTT: Відкрити конфігурацію або дані моделювання (YAML)
+  modifyConfigurationTT: Змінити поточну конфігурацію
+  moveBackwardStepTT: Крок назад
+  moveForwardStepTT: Крок вперед
+  moveToFinalStateTT: Перейти до кінця
+  moveToInitialStateTT: Перейти до початку
+  openConfigurationTT: Налаштувати нове моделювання
+  playAutomaticAdvancementTT: Запустити автоматичне моделювання
   saveConfigurationTT: Зберегти конфігурацію
-  setDelaySimulationTT: Встановити затримку для автоматичного відтворення сеансу моделювання
-  stopAutomaticAdvancementTT: Призупинити автоматичну симуляцію
-  abort: Відміна
+  setDelaySimulationTT: Встановити крок прогресу моделювання
+  stopAutomaticAdvancementTT: Призупинити автоматичне моделювання
+  abort: Скасувати
   'no': Ні
-  saveQ: Зберегти кофігурацію?
-  submit: Гаразд
+  saveQ: Зберегти цю конфігурацію?
+  submit: Надіслати
   'yes': Так
   activationTime: Час активації
   assignmentPolicy: Політика розподілу
   basePriority: Базовий пріоритет
-  ceilingPriority: Граничний пріоритет
+  ceilingPriority: Стеля пріоритету
   executionTime: Час виконання
-  multiplicity: Численність
-  name: Ім’я
+  multiplicity: Кратність
+  name: Ім'я
   requestTime: Час запиту
   schedulingPolicy: Політика планування
   dataInput: Введення даних
-  accessesToResources: Доступ до ресурсів
-  policies: Політика
+  accessesToResources: Використання ресурсів
+  policies: Політики
   add: Додати
   modify: Змінити
   remove: Вилучити
-  accept: Гаразд
-  preemptive: Пріоритетний
+  accept: Прийняти
+  preemptive: Витісняючий
   quantum: Квант
   requestDuration: Тривалість запиту
-  ICPPTT: Immediate Ceiling Priority Protocol
+  ICPPTT: Протокол негайної стелі пріоритету
   onlyForTimeSharingPoliciesTT: Тільки для політик планування з розподілом часу
-  ER001: Error001 - Відкрито зіпсований файл
-  ER002: Error002 - Файл не збережений
-  ER003: Error003 - Тривалість моделювання перевищує 1000000 тактів
-  ER004: Error004 - Пріоритет за межами допустимих значень
-  ER005: Error005 - Значення часу виконання не додатне
-  ER006: Error006 - Не допустиме значення часу запиту ресурсу
-  ER007: Error007 - Значення численності  не додатне
-  ER008: Error008 - Значення граничного пріоритету поза межами допустимого
-  ER009: Error009 - Тривалість доступу поза межами допустимих значень
+  ER001: Помилка 001 - Відкритий файл пошкоджено
+  ER002: Помилка 002 - Файл не збережено
+  ER003: Помилка 003 - Тривалість моделювання перевищує 1000000 тактів
+  ER004: Помилка 004 - Пріоритет за межами допустимого діапазону
+  ER005: Помилка 005 - Час виконання не є додатним
+  ER006: Помилка 006 - Неприпустимий час запиту ресурсу
+  ER007: Помилка 007 - Кратність не є додатною
+  ER008: Помилка 008 - Стеля пріоритету поза межами допустимого діапазону
+  ER009: Помилка 009 - Неприпустима тривалість доступу
   language: Мова
-  tabbedLayout: "Компонування вкладок"
-  ER010: Error010 - Несовместимый доступ. См. таблицу
-  error: блуд
-  themes: Тема
+  tabbedLayout: Компонування вкладок
+  ER010: Помилка 010 - Несумісний доступ. Див. таблицю
+  error: Помилка
+  themes: Теми
   zoom: 'Масштаб:'
-  attributedHeld: Призначено (Утримується)
-  requestBlocked: Запитано (Заблоковано)
+  attributedHeld: Призначено (утримується)
+  requestBlocked: Запитано (заблоковано)
   cpuIdle: Простій ЦП
-  noContentConfigured: Ресурси та процеси не налаштовано.
+  noContentConfigured: Немає вмісту для відображення
   lockProtocol: Протокол блокування
   scenarioTitle: Назва сценарію
   scenarioDescription: Опис
@@ -110,20 +110,20 @@ words:
   icppViolation: Порушення ICPP
   comparePolicies: Порівняти політики...
   pythonPolicy: Політика Python...
-  openExample: "Приклади"
+  openExample: Приклади
   playSpeed: Інтервал (с)
   userManual: Посібник користувача
-  openExternally: Відкрити зовні
+  openExternally: Відкрити у зовнішній програмі
   linuxExamples: Реальні сценарії Linux
   windowsExamples: Реальні сценарії Windows
   macosExamples: Реальні сценарії macOS
   realtimeExamples: Реального часу та критично важливі
-  classicExamples: Класичне планування CPU
+  classicExamples: Класичне планування ЦП
   resourceExamples: Розподіл ресурсів і взаємоблокування
-  icppExamples: ICPP (Стеля пріоритету)
+  icppExamples: ICPP (стеля пріоритету)
   tickWord: Такт
   ticksUnit: Такти
-  benchmarkDimension: 'Вимір порівняння:'
+  benchmarkDimension: 'Критерій порівняння:'
   variantLabel: Варіант
   coreLanes: За ядрами
   processLanes: За процесами
@@ -131,12 +131,12 @@ words:
   lightTheme: Світла
   darkTheme: Темна
   colorblindPalette: Палітра для дальтоніків
-  exportGanttPng: "Знімок робочої області (PNG)..."
+  exportGanttPng: Знімок робочої області (PNG)...
   yamlEditor: YAML
   applyYaml: Застосувати YAML
   chooseLanguage: Вибрати мову...
   stepLabel: 'Крок:'
-  statusInitial: Початок
+  statusInitial: Початковий
   statusRunning: Виконується
   statusCompleted: Завершено
   statusLoaded: Завантажено
@@ -152,37 +152,37 @@ words:
   eventDeadlineMiss: Порушення терміну
   eventDeadlock: Взаємоблокування
   exportCsvShort: Експорт CSV
-  contextSwitchCost: Вартість перемикання
+  contextSwitchCost: Вартість перемикання контексту
   migrationCost: Вартість міграції
-  cpuAffinity: Прив'язка до CPU
+  cpuAffinity: Прив'язка до ЦП
   exportMarkdownShort: Експорт Markdown
-  eventLog: "Журнал Подій"
-  priorityChartTitle: "Активний Пріоритет у Часі"
-  browseExamples: "Огляд прикладів..."
-  openRecent: "Нещодавні Файли"
-  exportYamlOutput: "Дані симуляції (YAML)..."
-  exportCsvOutput: "Дані часової шкали (CSV)..."
-  loadYamlOutput: "Завантажити дані моделювання (YAML)"
-  keyboardShortcuts: "Гарячі Клавіші"
-  copyYaml: "Копіювати YAML"
-  applySelected: "Застосувати Вибране"
-  visualGanttDiff: "Порівняння Ганта (A та B)"
-  cpuUtilization: "Завантаження ЦП"
-  jainsFairness: "Індекс Джайна"
-  contextSwitches: "Перемикання Контексту"
-  readyWait: "Очікування (Готовий)"
-  blockedWait: "Очікування (Блокув.)"
-  slowdown: "Сповільнення"
-  preemptions: "Витіснення"
-  aiExamples: "ШІ та GPU-кластери"
-  stochasticExamples: "Стохастичні / Випадкові"
-  diagnosticsExamples: "Діагностика та граничні випадки"
-  perfExamples: "Продуктивність і стрес-тести"
-  largeScaleLayout: "Масштабне компонування"
-  freebsdExamples: "FreeBSD реальні приклади"
-  minixExamples: "MINIX 3 мікроядро"
-  saveConfiguration: "Зберегти конфігурацію"
-  saveConfigurationAs: "Зберегти конфігурацію як..."
-  exportMenu: "Експорт"
-  exportProcessMetricsCsv: "Метрики процесів (CSV)..."
-  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
+  eventLog: Журнал подій
+  priorityChartTitle: Активний пріоритет у часі
+  browseExamples: Огляд прикладів...
+  openRecent: Нещодавні файли
+  exportYamlOutput: Дані моделювання (YAML)...
+  exportCsvOutput: Дані часової шкали (CSV)...
+  loadYamlOutput: Завантажити дані моделювання (YAML)
+  keyboardShortcuts: Гарячі клавіші
+  copyYaml: Копіювати YAML
+  applySelected: Застосувати вибране
+  visualGanttDiff: Порівняння Ганта (A та B)
+  cpuUtilization: Завантаження ЦП
+  jainsFairness: Індекс Джайна
+  contextSwitches: Перемикання контексту
+  readyWait: Очікування (готовий)
+  blockedWait: Очікування (заблокований)
+  slowdown: Сповільнення
+  preemptions: Витіснення
+  aiExamples: ШІ та GPU-кластери
+  stochasticExamples: Стохастичні / випадкові
+  diagnosticsExamples: Діагностика та граничні випадки
+  perfExamples: Продуктивність і стрес-тести
+  largeScaleLayout: Масштабне компонування
+  freebsdExamples: Реальні приклади FreeBSD
+  minixExamples: Мікроядро MINIX 3
+  saveConfiguration: Зберегти конфігурацію
+  saveConfigurationAs: Зберегти конфігурацію як...
+  exportMenu: Експорт
+  exportProcessMetricsCsv: Метрики процесів (CSV)...
+  rainbowYamlFiles: Rainbow YAML (*.yaml, *.yml)

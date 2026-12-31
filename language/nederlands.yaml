@@ -1,101 +1,101 @@
 version: '2.0'
 words:
-  assignment: Toewijzing
+  assignment: Toegewezen
   averageResponseTime: Gemiddelde responstijd
-  averageTurnAround: Gemiddelde turn around
+  averageTurnAround: Gemiddelde doorlooptijd
   averageWaitingTime: Gemiddelde wachttijd
-  blockedProcesses: Geblokkeerde processen
-  configurationFile: Configuratiebestand (*.yaml)
-  cpuUsagePercentage: CPU gebruik (%)
+  blockedProcesses: Wachtrij
+  configurationFile: Configuratiebestand (*.yaml, *.yml)
+  cpuUsagePercentage: CPU-gebruik (%)
   deadlock: Deadlock
   deadlockSimulationTerminated: Deadlock. Simulatie beëindigd
-  graphOfResourcesAssignment: Grafiek van brontoewijzing
-  graphOfRunningProcesses: Grafiek van lopende processen
+  graphOfResourcesAssignment: Brontoewijzing
+  graphOfRunningProcesses: Uitvoeringstijdlijn
   process: Proces
   processes: Processen
-  readyQueue: Gereed-rij
+  readyQueue: Gereed-wachtrij
   resource: Bron
   resources: Bronnen
   responseTime: Responstijd
-  simulationAtInitialState: Simulatie bij de initiële toestand
+  simulationAtInitialState: Simulatie in begintoestand
   simulationCompleted: Simulatie voltooid
   state: Toestand
   statistics: Statistieken
   terminated: Beëindigd
-  throughput: Troughput
-  turnAround: Turn around
+  throughput: Doorvoer
+  turnAround: Doorlooptijd
   waitingTime: Wachttijd
   blockedState: Geblokkeerd
-  executingState: Lopend
-  readyState: Klaar
+  executingState: Actief
+  readyState: Gereed
   terminatedState: Beëindigd
-  toActivateState: Ter activatie
+  toActivateState: Bijna actief
   about: 'Over '
   standardLayout: "Standaardindeling"
-  exit: Uitgang
+  exit: Afsluiten
   file: Bestand
   help: Hulp
-  modifyConfiguration: Wijzig
+  modifyConfiguration: Wijzigen
   newConfiguration: "Nieuwe configuratie..."
-  openConfiguration: Lading
+  openConfiguration: Openen
   simulation: Simulatie
-  views: Views
+  views: Weergaven
   loadSavedConfigurationTT: "Configuratie of simulatiegegevens openen (YAML)"
-  modifyConfigurationTT: Open het configuratiepaneel om de huidige configuratie te wijzigen
-  moveBackwardStepTT: Ga een stap achteruit
-  moveForwardStepTT: Ga een stap vooruit
-  moveToFinalStateTT: Ga naar de eindtoestand
-  moveToInitialStateTT: Ga naar de begintoestand
-  openConfigurationTT: Open het configuratiepaneel om een nieuwe simulatie te starten
-  playAutomaticAdvancementTT: Ga automatisch verder
-  saveConfigurationTT: Sla de configuratie op
-  setDelaySimulationTT: Stel het delay in voor het automatisch verdergaan van de simulatie
+  modifyConfigurationTT: Huidige configuratie wijzigen
+  moveBackwardStepTT: Stap achteruit
+  moveForwardStepTT: Stap vooruit
+  moveToFinalStateTT: Naar einde gaan
+  moveToInitialStateTT: Naar begin gaan
+  openConfigurationTT: Nieuwe simulatie configureren
+  playAutomaticAdvancementTT: Automatische simulatie starten
+  saveConfigurationTT: Configuratie opslaan
+  setDelaySimulationTT: Stapgrootte voor simulatievoortgang instellen
   stopAutomaticAdvancementTT: Automatische simulatie pauzeren
   abort: Afbreken
   'no': Nee
-  saveQ: Wilt U de configuratie opslaan?
-  submit: Leg voor
+  saveQ: Wilt u deze configuratie opslaan?
+  submit: Indienen
   'yes': Ja
   activationTime: Activatietijd
-  assignmentPolicy: Toewijzings policy
-  basePriority: Grondprioriteit
-  ceilingPriority: Ceiling priority
-  executionTime: Executietijd
+  assignmentPolicy: Toewijzingsbeleid
+  basePriority: Basisprioriteit
+  ceilingPriority: Plafondprioriteit
+  executionTime: Uitvoeringstijd
   multiplicity: Multipliciteit
   name: Naam
-  requestTime: Request tijd
-  schedulingPolicy: Scheduling policy
-  dataInput: Data invoer
-  accessesToResources: Brontoegangen
-  policies: Policies
-  add: Voeg toe
-  modify: Wijzig
-  remove: Verwijder
-  accept: Accepteer
+  requestTime: Aanvraagtijd
+  schedulingPolicy: Planningsbeleid
+  dataInput: Gegevensinvoer
+  accessesToResources: Brongebruik
+  policies: Beleid
+  add: Toevoegen
+  modify: Wijzigen
+  remove: Verwijderen
+  accept: Accepteren
   preemptive: Preëmptief
-  quantum: Quantum
-  requestDuration: Request duur
-  ICPPTT: Immediate Ceiling Priority Protocol
-  onlyForTimeSharingPoliciesTT: Alleen voor time sharing scheduling policies
-  ER001: Error001 - Geopende bestand is corrupt
-  ER002: Error002 - Bestand niet opgeslagen
-  ER003: Error003 - Simulatieduur groter dan 1000000 ticks
-  ER004: Error004 - Prioriteit buiten bereik
-  ER005: Error005 - Executietijd niet positief
-  ER006: Error006 - Bronrequesttijd niet geldig
-  ER007: Error007 - Multipliciteit niet positief
-  ER008: Error008 - Ceiling prioriteit buiten bereik
-  ER009: Error009 - Toegangsduur niet geldig
+  quantum: Kwantum
+  requestDuration: Aanvraagduur
+  ICPPTT: Direct plafondprioriteitsprotocol
+  onlyForTimeSharingPoliciesTT: Alleen voor time-sharing-beleid
+  ER001: Fout001 - Geopend bestand is beschadigd
+  ER002: Fout002 - Bestand niet opgeslagen
+  ER003: Fout003 - De simulatieduur is groter dan 1000000 tikken
+  ER004: Fout004 - Prioriteit buiten bereik
+  ER005: Fout005 - Uitvoeringstijd niet positief
+  ER006: Fout006 - Aanvraagtijd van bron is ongeldig
+  ER007: Fout007 - Multipliciteit niet positief
+  ER008: Fout008 - Plafondprioriteit buiten bereik
+  ER009: Fout009 - Toegangsduur is ongeldig
   language: Taal
   tabbedLayout: "Tabbladindeling"
-  ER010: Error010 - Onverenigbare toegang. Zie de lijst
+  ER010: Fout010 - Incompatibele toegang. Zie de tabel
   error: Fout
-  themes: Thema
+  themes: Thema's
   zoom: 'Zoom:'
-  attributedHeld: Toegewezen (Bezet)
-  requestBlocked: Aangevraagd (Geblokkeerd)
-  cpuIdle: CPU Inactief
-  noContentConfigured: Geen bronnen of processen geconfigureerd.
+  attributedHeld: Toegewezen (bezet)
+  requestBlocked: Aangevraagd (geblokkeerd)
+  cpuIdle: CPU inactief
+  noContentConfigured: Geen inhoud om weer te geven
   lockProtocol: Vergrendelingsprotocol
   scenarioTitle: Scenariotitel
   scenarioDescription: Beschrijving
@@ -119,8 +119,8 @@ words:
   macosExamples: macOS-praktijkcases
   realtimeExamples: Realtime & veiligheidskritisch
   classicExamples: Klassieke CPU-scheduling
-  resourceExamples: Resourcetoewijzing & deadlock
-  icppExamples: ICPP (Prioriteitsplafond)
+  resourceExamples: Brontoewijzing & deadlock
+  icppExamples: ICPP (prioriteitsplafond)
   tickWord: Tik
   ticksUnit: Tikken
   benchmarkDimension: 'Benchmarkdimensie:'
@@ -157,30 +157,30 @@ words:
   cpuAffinity: CPU-affiniteit
   exportMarkdownShort: Markdown exporteren
   eventLog: "Gebeurtenislogboek"
-  priorityChartTitle: "Actieve Prioriteit in de Tijd"
+  priorityChartTitle: "Actieve prioriteit in de tijd"
   browseExamples: "Voorbeelden verkennen..."
-  openRecent: "Recent Geopend"
+  openRecent: "Recent geopend"
   exportYamlOutput: "Simulatiegegevens (YAML)..."
   exportCsvOutput: "Tijdlijngegevens (CSV)..."
   loadYamlOutput: "Simulatiegegevens laden (YAML)"
   keyboardShortcuts: "Sneltoetsen"
-  copyYaml: "YAML Kopiëren"
-  applySelected: "Selectie Toepassen"
+  copyYaml: "YAML kopiëren"
+  applySelected: "Selectie toepassen"
   visualGanttDiff: "Visuele Gantt-vergelijking (A vs. B)"
   cpuUtilization: "CPU-gebruik"
   jainsFairness: "Jain-eerlijkheid"
   contextSwitches: "Contextwissels"
-  readyWait: "Klaar-wachttijd"
+  readyWait: "Gereed-wachttijd"
   blockedWait: "Geblokkeerd-wachttijd"
   slowdown: "Vertraging"
-  preemptions: "Onderbrekingen"
+  preemptions: "Preëmpties"
   aiExamples: "AI & GPU-clusters"
-  stochasticExamples: "Stochastisch / Gerandomiseerd"
-  diagnosticsExamples: "Diagnostiek & Randgevallen"
-  perfExamples: "Prestaties & Stresstests"
+  stochasticExamples: "Stochastisch / gerandomiseerd"
+  diagnosticsExamples: "Diagnostiek & randgevallen"
+  perfExamples: "Prestaties & stresstests"
   largeScaleLayout: "Grootschalige indeling"
-  freebsdExamples: "FreeBSD praktijkvoorbeelden"
-  minixExamples: "MINIX 3 microkernel"
+  freebsdExamples: "FreeBSD-praktijkvoorbeelden"
+  minixExamples: "MINIX 3-microkernel"
   saveConfiguration: "Configuratie opslaan"
   saveConfigurationAs: "Configuratie opslaan als..."
   exportMenu: "Exporteren"
