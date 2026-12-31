@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: تنهابرای خطمشی زمان بندی اشتراک زمانی
   ER001: Error001 - فایل بازشده معیوب بوده شده
   ER002: Error002 - فایل نه ذخیره نمود
-  ER003: Error003 - مدت شبیه سازی بزرگتراز ۱۵۰۰۰ نشانه است
+  ER003: Error003 - مدت شبیه سازی بزرگتراز ۱۰۰۰۰۰۰ نشانه است
   ER004: Error004 - اولویت ) با ( خارج ازمحدوده
   ER005: Error005 - زمان اجراهیچ مثبت
   ER006: Error006 - زمان درخواست ازمنبع معتبرنیست
@@ -112,7 +112,7 @@ words:
   icppViolation: نقض ICPP
   comparePolicies: مقایسه سیاست‌ها...
   pythonPolicy: سیاست پایتون...
-  openExample: باز کردن مثال
+  openExample: "باز کردن پیکربندی (YAML)"
   playSpeed: فاصله (ثانیه)
   userManual: راهنمای کاربر
   openExternally: باز کردن در برنامه بیرونی
@@ -133,7 +133,7 @@ words:
   lightTheme: روشن
   darkTheme: تیره
   colorblindPalette: پالت سازگار با کوررنگی
-  exportGanttPng: "ذخیره تصویر فضای کاری (png)"
+  exportGanttPng: "ذخیره تصویر فضای کاری (PNG)"
   yamlEditor: YAML
   applyYaml: اعمال YAML
   chooseLanguage: انتخاب زبان...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: خروجی Markdown
   eventLog: "گزارش رویدادها"
   priorityChartTitle: "اولویت فعال در طول زمان"
-  browseExamples: "مرور نمونه‌ها..."
+  browseExamples: "مرور پیکربندی‌ها (YAML)..."
   openRecent: "باز کردن موارد اخیر"
-  exportYamlOutput: "خروجی داده‌ها (YAML)..."
+  exportYamlOutput: "خروجی داده‌ها (YAML)"
+  loadYamlOutput: "بارگذاری داده‌های شبیه‌سازی (YAML)"
   keyboardShortcuts: "میانبرهای صفحه‌کلید"
   copyYaml: "کپی YAML"
   applySelected: "اعمال انتخاب‌شده"

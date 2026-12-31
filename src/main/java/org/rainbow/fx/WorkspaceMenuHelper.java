@@ -88,10 +88,10 @@ final class WorkspaceMenuHelper {
 	}
 
 	/**
-	 * Builds the categorized Open Example submenu scanning {@code examples/*.yaml}.
+	 * Builds the categorized Open Configuration (YAML) submenu scanning {@code examples/*.yaml}.
 	 *
-	 * @param onLoadExample callback invoked when an example file is selected
-	 * @return configured Open Example {@link Menu}
+	 * @param onLoadExample callback invoked when a configuration file is selected
+	 * @return configured Open Configuration (YAML) {@link Menu}
 	 */
 	static Menu buildExamplesMenu(Consumer<File> onLoadExample) {
 		Menu examplesMenu = boundMenu(Language::getOpenExample);

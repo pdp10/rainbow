@@ -44,13 +44,10 @@ class SimulationAndStatisticsTest {
 
 	@Test
 	void stateClampsDurationAndStoresCollectionsAndFlags() {
-		State zero = new State(0);
+		State zero = State.ofDuration(0);
 		assertEquals(1, zero.getDuration());
-		State neg = new State(-5);
+		State neg = State.ofDuration(-5);
 		assertEquals(1, neg.getDuration());
-
-		State state = new State(4);
-		assertEquals(4, state.getDuration());
 
 		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 4, 1);
 		SimulatedProcess p2 = new SimulatedProcess("P2", 1, 3, 2);
@@ -60,14 +57,17 @@ class SimulationAndStatisticsTest {
 		ArrayList<ResourceAttribution> attributed = new ArrayList<>();
 		ArrayList<ResourceAttribution> blocked = new ArrayList<>();
 
-		state.setRunning(p1);
-		state.setReady(ready);
-		state.setTerminated(terminated);
-		state.setAttributedResources(attributed);
-		state.setBlocked(blocked);
-		state.setDeadlock(true);
-		state.setPriorityInversion(true);
-		state.setCeilingPriorityViolation(true);
+		State state = State.builder(4)
+				.running(p1)
+				.ready(ready)
+				.terminated(terminated)
+				.attributedResources(attributed)
+				.blocked(blocked)
+				.deadlock(true)
+				.priorityInversion(true)
+				.ceilingPriorityViolation(true)
+				.build();
+		assertEquals(4, state.getDuration());
 
 		assertSame(p1, state.getRunning());
 		assertEquals(ready, state.getReady());
@@ -179,15 +179,16 @@ class SimulationAndStatisticsTest {
 		executed.add(p2);
 		executed.add(p2);
 
-		State finalState = new State(1);
 		ArrayList<SimulatedProcess> ready = new ArrayList<>();
 		ready.add(dummy);
 		ArrayList<SimulatedProcess> terminated = new ArrayList<>();
 		terminated.add(p1);
 		terminated.add(p2);
-		finalState.setReady(ready);
-		finalState.setBlocked(new ArrayList<ResourceAttribution>());
-		finalState.setTerminated(terminated);
+		State finalState = State.builder(1)
+				.ready(ready)
+				.blocked(new ArrayList<>())
+				.terminated(terminated)
+				.build();
 
 		Statistics stats = new Statistics(finalState, executed);
 		assertEquals(2, stats.getProcessesStatistics().size());
@@ -244,7 +245,7 @@ class SimulationAndStatisticsTest {
 		assertEquals(0.0, nullStats.getAverageWaitingTime(), 0.001);
 		assertTrue(nullStats.getProcessesStatistics().isEmpty());
 
-		State bareState = new State(1);
+		State bareState = State.ofDuration(1);
 		Statistics bareStats = new Statistics(bareState, new LinkedList<SimulatedProcess>());
 		assertEquals(0.0, bareStats.getThroughput(), 0.001);
 		assertTrue(bareStats.getProcessesStatistics().isEmpty());
@@ -343,9 +344,9 @@ class SimulationAndStatisticsTest {
 	@Test
 	void simulationYamlExporterProducesCompleteInteroperableYamlAndRejectsNulls() throws Exception {
 		assertThrows(IllegalArgumentException.class,
-				() -> org.rainbow.io.SimulationYamlExporter.toYamlString(null));
+				() -> org.rainbow.io.SimulationYamlExporter.toYamlString((Configuration) null));
 		assertThrows(IllegalArgumentException.class,
-				() -> org.rainbow.io.SimulationYamlExporter.exportYaml(null, null));
+				() -> org.rainbow.io.SimulationYamlExporter.exportYaml((Configuration) null, null));
 
 		ArrayList<SimulatedProcess> procs = new ArrayList<>();
 		SimulatedProcess p1 = new SimulatedProcess("Nav", 0, 3, 10);
@@ -496,11 +497,10 @@ class SimulationAndStatisticsTest {
 				List.of(p1, p2), // t=0: P1 on C0, P2 on C1
 				List.of(p2, p1)  // t=1: P2 migrated to C0, P1 migrated to C1
 		);
-		State finalState = new State(1);
 		ArrayList<SimulatedProcess> term = new ArrayList<>();
 		term.add(p1);
 		term.add(p2);
-		finalState.setTerminated(term);
+		State finalState = State.builder(1).terminated(term).build();
 
 		Statistics smpStats = Statistics.fromMultiCoreTimeline(finalState, smpTimeline, null);
 		assertEquals(100.0, smpStats.getCpuUtilizationPercent(), 0.001);

@@ -4,6 +4,26 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.16] - 2026-12-31
+
+### Added & Changed
+
+- **Immutable In-Memory Trace MVC Model (`SimulationTrace` & Immutable `State`)**:
+  - Refactored `org.rainbow.data.State` into a strictly immutable value object built via fluent `State.builder(duration)` / `toBuilder()` / `ofDuration(duration)` with zero mutable setters and `isEquivalentTo(State)` interval equivalence checks.
+  - Introduced `org.rainbow.data.SimulationTrace` as Rainbow's read-only, run-length-compressed MVC data contract (`O(log K)` binary tick lookup, `O(1)`-memory `expandAllTicks()` random-access view) and `org.rainbow.simulation.SimulationEngine` execution facade.
+  - Updated `Scheduler.run()` and all single-core/SMP scheduler implementations to return `SimulationTrace` directly (replacing legacy `LinkedList<State>`), decoupled `Evolution` and `Simulation` from concrete schedulers, and eliminated redundant double-execution in `SimulationYamlExporter` and `RainbowCli`.
+- **Optional YAML Replay Adapter (`SimulationYamlImporter`) & Direct GUI Replay**:
+  - Added `org.rainbow.io.SimulationYamlImporter` to deserialize exported simulation output YAML v2.0 (`kind: simulation_output`) directly into an immutable `SimulationTrace` (with full invariant verification and backward compatibility for legacy exports without `terminated`) without re-running any scheduler.
+  - Added File → `Load Simulation Data (YAML)` (`Ctrl+Shift+L`) and drag-and-drop / Open Recent auto-detection for exported simulation output files.
+- **1,000,000-Tick Simulation Cap**:
+  - Raised `SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION` from `15,000` to `1,000,000` ticks (and `max_activation_time` / `max_execution_time` schema bounds to `999,997` / `999,998`), enforced cleanly across both single-core and SMP schedulers and localized `ER003` across all 27 language bundles.
+- **Menu & Localization Refinements**:
+  - Renamed `"Open Example"` → `"Open Configuration (YAML)"`, `"Browse Examples..."` → `"Browse Configurations (YAML)..."`, `"Export Simulation Data (YAML)..."` → `"Export Simulation Data (YAML)"`, and `"Save Workspace Screenshot (png)"` → `"Save Workspace Screenshot (PNG)"`, and added localized `"Load Simulation Data (YAML)"` (`loadYamlOutput`) across all 27 language bundles and JSON schemas.
+- **Tests, Documentation & UML**:
+  - Added `SimulationTraceAndReplayTest` covering successful and unsuccessful paths for `SimulationTrace`, `SimulationEngine`, `SimulationYamlExporter`, `SimulationYamlImporter`, and the 1,000,000-tick cap, and refreshed UML diagrams and manuals.
+
+---
+
 ## [4.19.15] - 2026-12-31
 
 ### Fixed

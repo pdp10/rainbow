@@ -328,7 +328,7 @@ public final class Language {
 
 		words.put("ER001", "Error001 - Opened file corrupted");
 		words.put("ER002", "Error002 - File not saved");
-		words.put("ER003", "Error003 - Simulation duration greater than 15000 ticks");
+		words.put("ER003", "Error003 - Simulation duration greater than 1000000 ticks");
 		words.put("ER004", "Error004 - Priority out of range");
 		words.put("ER005", "Error005 - Execution time not positive");
 		words.put("ER006", "Error006 - Resource request time not valid");
@@ -357,7 +357,7 @@ public final class Language {
 		words.put("icppViolation", "ICPP Violation");
 		words.put("comparePolicies", "Compare policies...");
 		words.put("pythonPolicy", "Python Policy...");
-		words.put("openExample", "Open Example");
+		words.put("openExample", "Open Configuration (YAML)");
 		words.put("playSpeed", "Interval (s)");
 		words.put("userManual", "User Manual");
 		words.put("openExternally", "Open Externally");
@@ -380,7 +380,7 @@ public final class Language {
 		words.put("lightTheme", "Light");
 		words.put("darkTheme", "Dark");
 		words.put("colorblindPalette", "Colorblind-Safe Palette");
-		words.put("exportGanttPng", "Save Workspace Screenshot (png)");
+		words.put("exportGanttPng", "Save Workspace Screenshot (PNG)");
 		words.put("yamlEditor", "YAML");
 		words.put("applyYaml", "Apply YAML");
 		words.put("chooseLanguage", "Select Language...");
@@ -407,9 +407,10 @@ public final class Language {
 		words.put("cpuAffinity", "CPU Affinity");
 		words.put("eventLog", "Event Log");
 		words.put("priorityChartTitle", "Active Priority Over Time");
-		words.put("browseExamples", "Browse Examples...");
+		words.put("browseExamples", "Browse Configurations (YAML)...");
 		words.put("openRecent", "Open Recent");
-		words.put("exportYamlOutput", "Export Simulation Data (YAML)...");
+		words.put("exportYamlOutput", "Export Simulation Data (YAML)");
+		words.put("loadYamlOutput", "Load Simulation Data (YAML)");
 		words.put("keyboardShortcuts", "Keyboard Shortcuts");
 		words.put("copyYaml", "Copy YAML");
 		words.put("applySelected", "Apply Selected");
@@ -914,7 +915,7 @@ public final class Language {
 	/** Returns localized Active Priority Over Time chart title.
 	 * @return localized text */
 	public static String getPriorityChartTitle() { return word("priorityChartTitle"); }
-	/** Returns localized Browse Examples dialog menu label.
+	/** Returns localized Browse Configurations (YAML) dialog menu label.
 	 * @return localized text */
 	public static String getBrowseExamples() { return word("browseExamples"); }
 	/** Returns localized Open Recent submenu label.
@@ -923,6 +924,9 @@ public final class Language {
 	/** Returns localized full YAML simulation output export label.
 	 * @return localized text */
 	public static String getExportYamlOutput() { return word("exportYamlOutput"); }
+	/** Returns localized Load Simulation Data (YAML) replay menu label.
+	 * @return localized text */
+	public static String getLoadYamlOutput() { return word("loadYamlOutput"); }
 	/** Returns localized Keyboard Shortcuts menu and dialog title.
 	 * @return localized text */
 	public static String getKeyboardShortcuts() { return word("keyboardShortcuts"); }

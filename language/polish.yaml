@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Tylko dla czasu rozdzielający planujący polisy
   ER001: Error001 - Otwierany fajł zepsuł
   ER002: Error002 - Rejestrują nie oszczędził
-  ER003: Error003 - Czas trwania udawania jest większe niż 15000 tykania
+  ER003: Error003 - Czas trwania udawania jest większe niż 1000000 tykania
   ER004: Error004 - Pierwszeństwo zza szeregu
   ER005: Error005 - Czas wykonania nie pozytywny
   ER006: Error006 - Prośba czas bogactwa nie jest ważny
@@ -112,7 +112,7 @@ words:
   icppViolation: Naruszenie ICPP
   comparePolicies: Porównaj polityki...
   pythonPolicy: Polityka Python...
-  openExample: Otwórz przykład
+  openExample: "Otwórz konfigurację (YAML)"
   playSpeed: Interwał (s)
   userManual: Podręcznik użytkownika
   openExternally: Otwórz zewnętrznie
@@ -133,7 +133,7 @@ words:
   lightTheme: Jasny
   darkTheme: Ciemny
   colorblindPalette: Paleta dla daltonistów
-  exportGanttPng: "Zapisz zrzut obszaru roboczego (png)"
+  exportGanttPng: "Zapisz zrzut obszaru roboczego (PNG)"
   yamlEditor: YAML
   applyYaml: Zastosuj YAML
   chooseLanguage: Wybierz język...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Eksportuj Markdown
   eventLog: "Dziennik Zdarzeń"
   priorityChartTitle: "Aktywny Priorytet w Czasie"
-  browseExamples: "Przeglądaj Przykłady..."
+  browseExamples: "Przeglądaj konfiguracje (YAML)..."
   openRecent: "Ostatnio Otwarte"
-  exportYamlOutput: "Eksportuj Dane (YAML)..."
+  exportYamlOutput: "Eksportuj Dane (YAML)"
+  loadYamlOutput: "Wczytaj dane symulacji (YAML)"
   keyboardShortcuts: "Skróty Klawiszowe"
   copyYaml: "Kopiuj YAML"
   applySelected: "Zastosuj Wybrane"

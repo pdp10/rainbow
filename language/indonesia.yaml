@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Hanya untuk waktu berbagi skeduling policies
   ER001: Error001 - Arsip membuka dirusak
   ER002: Error002 - Arsip tidak menyelamatkan
-  ER003: Error003 - Lamanya pekerjaan tiruan lebih besar dari 15000 detik
+  ER003: Error003 - Lamanya pekerjaan tiruan lebih besar dari 1000000 detik
   ER004: Error004 - Prioritas luar cakupan
   ER005: Error005 - Waktu pelaksanaan tidak positif
   ER006: 'Error006 - Waktu permintaan sumber penghasilan tidak sah '
@@ -112,7 +112,7 @@ words:
   icppViolation: Pelanggaran ICPP
   comparePolicies: Bandingkan kebijakan...
   pythonPolicy: Kebijakan Python...
-  openExample: Buka contoh
+  openExample: "Buka Konfigurasi (YAML)"
   playSpeed: Interval (d)
   userManual: Panduan Pengguna
   openExternally: Buka di luar aplikasi
@@ -133,7 +133,7 @@ words:
   lightTheme: Terang
   darkTheme: Gelap
   colorblindPalette: Palet Ramah Buta Warna
-  exportGanttPng: "Simpan Tangkapan Layar Ruang Kerja (png)"
+  exportGanttPng: "Simpan Tangkapan Layar Ruang Kerja (PNG)"
   yamlEditor: YAML
   applyYaml: Terapkan YAML
   chooseLanguage: Pilih Bahasa...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Ekspor Markdown
   eventLog: "Log Kejadian"
   priorityChartTitle: "Prioritas Aktif Seiring Waktu"
-  browseExamples: "Jelajahi Contoh..."
+  browseExamples: "Jelajahi Konfigurasi (YAML)..."
   openRecent: "Buka Terbaru"
-  exportYamlOutput: "Ekspor Data (YAML)..."
+  exportYamlOutput: "Ekspor Data (YAML)"
+  loadYamlOutput: "Muat Data Simulasi (YAML)"
   keyboardShortcuts: "Pintasan Keyboard"
   copyYaml: "Salin YAML"
   applySelected: "Terapkan Pilihan"

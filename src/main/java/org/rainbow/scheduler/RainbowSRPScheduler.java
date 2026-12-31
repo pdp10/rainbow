@@ -149,15 +149,18 @@ public class RainbowSRPScheduler extends RainbowScheduler {
 	protected State computeState(int duration) {
 		State state = super.computeState(duration);
 		boolean ceilingHeld = currentSystemCeiling() != Integer.MIN_VALUE;
+		State result = state;
 		if (srpBlockingActive || ceilingHeld) {
-			state.setPriorityInversion(true);
 			String base = state.getDecisionReason();
 			String note = srpBlockingActive
 					? "SRP ceiling deferred preemption (level <= system ceiling)"
 					: "SRP system ceiling active";
-			state.setDecisionReason(base.isEmpty() ? note : base + " | " + note);
+			result = state.toBuilder()
+					.priorityInversion(true)
+					.decisionReason(base.isEmpty() ? note : base + " | " + note)
+					.build();
 		}
 		srpBlockingActive = false;
-		return state;
+		return result;
 	}
 }

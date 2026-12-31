@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: فقط لالتزامن يبرمج سياسات
   ER001: Error001 - يفتح مبرد يفسد
   ER002: Error002 - مبرد لا ينقذ
-  ER003: Error003 - المدة من المحاكاة [غرت ثن] 15000 تكتكة
+  ER003: Error003 - المدة من المحاكاة [غرت ثن] 1000000 تكتكة
   ER004: Error004 - أولوية من مدى
   ER005: Error005 - [إإكسكأيشن تيم] لا [بوستيف]
   ER006: Error006 - طلب وقت من الموردة باطلة
@@ -112,7 +112,7 @@ words:
   icppViolation: مخالفة ICPP
   comparePolicies: مقارنة السياسات...
   pythonPolicy: سياسة Python مخصصة...
-  openExample: فتح مثال
+  openExample: "فتح التكوين (YAML)"
   playSpeed: الفاصل (ث)
   userManual: دليل المستخدم
   openExternally: فتح خارجياً
@@ -133,7 +133,7 @@ words:
   lightTheme: فاتح
   darkTheme: داكن
   colorblindPalette: لوحة ألوان ميسرة
-  exportGanttPng: "حفظ لقطة مساحة العمل (png)"
+  exportGanttPng: "حفظ لقطة مساحة العمل (PNG)"
   yamlEditor: YAML
   applyYaml: تطبيق YAML
   chooseLanguage: اختر اللغة...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: تصدير Markdown
   eventLog: "سجل الأحداث"
   priorityChartTitle: "الأولوية النشطة عبر الزمن"
-  browseExamples: "تصفح الأمثلة..."
+  browseExamples: "تصفح التكوينات (YAML)..."
   openRecent: "فتح الملفات الأخيرة"
-  exportYamlOutput: "تصدير البيانات (YAML)..."
+  exportYamlOutput: "تصدير البيانات (YAML)"
+  loadYamlOutput: "تحميل بيانات المحاكاة (YAML)"
   keyboardShortcuts: "اختصارات لوحة المفاتيح"
   copyYaml: "نسخ YAML"
   applySelected: "تطبيق المحدد"

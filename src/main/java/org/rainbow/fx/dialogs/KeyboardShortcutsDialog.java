@@ -53,13 +53,14 @@ public class KeyboardShortcutsDialog extends Dialog<Void> {
 				new ShortcutRow("Ctrl/Cmd + N", Language.getNewConfiguration()),
 				new ShortcutRow("Ctrl/Cmd + O", Language.getOpenConfiguration()),
 				new ShortcutRow("Ctrl/Cmd + Shift + O", Language.getBrowseExamples()),
+				new ShortcutRow("Ctrl/Cmd + Shift + L", Language.getLoadYamlOutput()),
 				new ShortcutRow("Ctrl/Cmd + S", Language.getSave()),
 				new ShortcutRow("Ctrl/Cmd + Shift + E", Language.getExportYamlOutput()),
 				new ShortcutRow("Ctrl/Cmd + E", Language.getComparePolicies()),
 				new ShortcutRow("F1", Language.getKeyboardShortcuts()),
 				new ShortcutRow("Click Gantt Timeline", "Seek simulation directly to clicked tick"),
 				new ShortcutRow("Click Process Label / RAG / Row", "Toggle cross-view process highlight"),
-				new ShortcutRow("Drag & Drop .yaml", "Load scenario directly into workspace"))));
+				new ShortcutRow("Drag & Drop .yaml", "Load configuration or exported simulation data directly"))));
 
 		TableColumn<ShortcutRow, String> cKeys = new TableColumn<ShortcutRow, String>("Shortcut");
 		cKeys.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().keys()));

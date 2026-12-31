@@ -8,33 +8,33 @@ digraph SimulationSequence {
       <TR>
         <TD BGCOLOR="#E2E8F0" BORDER="1" COLOR="#475569"><B>Actor / UI</B><BR/>User</TD>
         <TD BGCOLOR="#DBEAFE" BORDER="1" COLOR="#1D4ED8"><B>Controller</B><BR/>RainbowFXApp</TD>
-        <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Facade</B><BR/>Simulation</TD>
-        <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Timeline</B><BR/>Evolution</TD>
-        <TD BGCOLOR="#FCE7F3" BORDER="1" COLOR="#9D174D"><B>Engine &amp; Contracts</B><BR/>Scheduler / Invariants</TD>
+        <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Playback Controller</B><BR/>Simulation / Evolution</TD>
+        <TD BGCOLOR="#FEF3C7" BORDER="1" COLOR="#B45309"><B>Immutable Model</B><BR/>SimulationTrace</TD>
+        <TD BGCOLOR="#FCE7F3" BORDER="1" COLOR="#9D174D"><B>Producers &amp; Adapters</B><BR/>SimulationEngine / YAML Importer</TD>
         <TD BGCOLOR="#CCFBF1" BORDER="1" COLOR="#0F766E"><B>Views</B><BR/>DockWorkspace (8 Views)</TD>
       </TR>
       <TR><TD COLSPAN="6" HEIGHT="6"></TD></TR>
       <TR>
-        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">1. Open / Create Config</TD>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">1a. Open Config (YAML)</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
         <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">loadSimulation(cfg)</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Simulation(cfg, this)</TD>
+        <TD BGCOLOR="#FDF2F8" BORDER="1" COLOR="#F9A8D4">SimulationEngine.execute(cfg)<BR/>scheduler.run() + checkTrace()</TD>
         <TD></TD>
       </TR>
       <TR>
-        <TD></TD>
-        <TD></TD>
-        <TD></TD>
-        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Evolution(cfg)</TD>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">1b. Load Sim Data (YAML)</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#FDF2F8" BORDER="1" COLOR="#F9A8D4">scheduler.run() + SchedulerInvariants.checkTrace()</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">loadSimulationDataFile(file)</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">SimulationYamlImporter.loadYaml()<BR/>(zero scheduler execution)</TD>
+        <TD></TD>
       </TR>
       <TR>
         <TD></TD>
-        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">initViews &amp; onSimulationReset()</TD>
-        <TD ALIGN="CENTER">&#11013;</TD>
-        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">start() resets tick to -1</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">loadSimulationTrace(trace)</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">new Simulation(trace, this)<BR/>wraps immutable SimulationTrace</TD>
         <TD></TD>
         <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">Initialize Gantt, RAG, Stats, Tables, Event Log</TD>
       </TR>
@@ -45,7 +45,7 @@ digraph SimulationSequence {
         <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">simForward() / advanceToNextEvent()</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
         <TD BGCOLOR="#FFFBEB" BORDER="1" COLOR="#FCD34D">forward() / seekToTick() &amp; statistics()</TD>
-        <TD ALIGN="CENTER">&#10132; evolution.forward()</TD>
+        <TD ALIGN="CENTER">&#10132; trace.getInterval / getStateAtTick</TD>
       </TR>
       <TR>
         <TD></TD>
@@ -73,12 +73,12 @@ digraph SimulationSequence {
       </TR>
       <TR><TD COLSPAN="6" HEIGHT="4"></TD></TR>
       <TR>
-        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">3. Dock / Drag / Max / Float</TD>
+        <TD BGCOLOR="#F8FAFC" BORDER="1" COLOR="#CBD5E1">3. Export Data (YAML)</TD>
         <TD ALIGN="CENTER">&#10132;</TD>
-        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">Views menu &amp; Activity Rail sync</TD>
+        <TD BGCOLOR="#EFF6FF" BORDER="1" COLOR="#93C5FD">exportYamlOutput()</TD>
+        <TD ALIGN="CENTER">&#10132;</TD>
+        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">SimulationYamlExporter.exportYaml(trace, file)</TD>
         <TD></TD>
-        <TD></TD>
-        <TD BGCOLOR="#F0FDFA" BORDER="1" COLOR="#5EEAD4">DockWorkspace moves/minimizes/floats DockableView</TD>
       </TR>
     </TABLE>
   >];

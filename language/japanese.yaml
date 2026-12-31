@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: タイムシェアリングの予定の方針のためただ
   ER001: Error001 - 開けられたファイルは買収した
   ER002: Error002 - 救われないファイル
-  ER003: Error003 - シミュレーションの持続期間15000 以上のカチカチ
+  ER003: Error003 - シミュレーションの持続期間1000000 以上のカチカチ
   ER004: Error004 - 範囲からの優先順位
   ER005: Error005 - 肯定的でない実行時間
   ER006: Error006 - 無効な資源の要求時間
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP 違反
   comparePolicies: ポリシーを比較...
   pythonPolicy: Python ポリシー...
-  openExample: サンプルを開く
+  openExample: "設定を開く (YAML)"
   playSpeed: 間隔 (秒)
   userManual: ユーザーマニュアル
   openExternally: 外部で開く
@@ -133,7 +133,7 @@ words:
   lightTheme: ライト
   darkTheme: ダーク
   colorblindPalette: 色覚バリアフリー配色
-  exportGanttPng: "ワークスペースのスクリーンショットを保存 (png)"
+  exportGanttPng: "ワークスペースのスクリーンショットを保存 (PNG)"
   yamlEditor: YAML
   applyYaml: YAMLを適用
   chooseLanguage: 言語を選択...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown 出力
   eventLog: "イベントログ"
   priorityChartTitle: "アクティブ優先度の推移"
-  browseExamples: "サンプルを参照..."
+  browseExamples: "設定を参照 (YAML)..."
   openRecent: "最近使ったファイル"
-  exportYamlOutput: "データをエクスポート (YAML)..."
+  exportYamlOutput: "データをエクスポート (YAML)"
+  loadYamlOutput: "シミュレーションデータを読み込む (YAML)"
   keyboardShortcuts: "キーボードショートカット"
   copyYaml: "YAML をコピー"
   applySelected: "選択を適用"

@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Seulement pour des politiques d'établissement du programme de répartition du temps
   ER001: Error001 - Le dossier ouvert a corrompu
   ER002: Error002 - Dossier non sauvé
-  ER003: Error003 - Durée de simulation plus grands que 15000 coutils
+  ER003: Error003 - Durée de simulation plus grands que 1000000 coutils
   ER004: Error004 - Priorité hors de gamme
   ER005: Error005 - Temps d'exécution non positif
   ER006: Error006 - Invalide temps de demande de ressource
@@ -112,7 +112,7 @@ words:
   icppViolation: Violation ICPP
   comparePolicies: Comparer les politiques...
   pythonPolicy: Politique Python...
-  openExample: Ouvrir un exemple
+  openExample: "Ouvrir une configuration (YAML)"
   playSpeed: Intervalle (s)
   userManual: Manuel utilisateur
   openExternally: Ouvrir en externe
@@ -133,7 +133,7 @@ words:
   lightTheme: Clair
   darkTheme: Sombre
   colorblindPalette: Palette daltoniens
-  exportGanttPng: "Enregistrer la capture de l'espace de travail (png)"
+  exportGanttPng: "Enregistrer la capture de l'espace de travail (PNG)"
   yamlEditor: YAML
   applyYaml: Appliquer YAML
   chooseLanguage: Choisir la langue...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Exporter Markdown
   eventLog: "Journal des Événements"
   priorityChartTitle: "Priorité Active dans le Temps"
-  browseExamples: "Parcourir les Exemples..."
+  browseExamples: "Parcourir les configurations (YAML)..."
   openRecent: "Ouvrir Récents"
-  exportYamlOutput: "Exporter les Données (YAML)..."
+  exportYamlOutput: "Exporter les Données (YAML)"
+  loadYamlOutput: "Charger les données de simulation (YAML)"
   keyboardShortcuts: "Raccourcis Clavier"
   copyYaml: "Copier YAML"
   applySelected: "Appliquer la Sélection"

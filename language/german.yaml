@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Nur für die Zeit gemeinsame Planung Politik
   ER001: Error001 - Öffnungszeiten Datei beschädigt
   ER002: Error002 - Datei nicht gespeichert
-  ER003: Error003 - Die Dauer der Simulation von mehr als 15.000 Zecken
+  ER003: Error003 - Die Dauer der Simulation von mehr als 1.000.000 Zecken
   ER004: Error004 - Schwerpunkte der Reihe
   ER005: Error005 - Ausführungszeit nicht positiv
   ER006: Error006 - Antrag Zeitpunkt der Ressource ist nicht gültig
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-Verletzung
   comparePolicies: Verfahren vergleichen...
   pythonPolicy: Python-Richtlinie...
-  openExample: Beispiel öffnen
+  openExample: "Konfiguration öffnen (YAML)"
   playSpeed: Intervall (s)
   userManual: Benutzerhandbuch
   openExternally: Extern öffnen
@@ -133,7 +133,7 @@ words:
   lightTheme: Hell
   darkTheme: Dunkel
   colorblindPalette: Farbenblinden-Palette
-  exportGanttPng: "Arbeitsbereich-Screenshot speichern (png)"
+  exportGanttPng: "Arbeitsbereich-Screenshot speichern (PNG)"
   yamlEditor: YAML
   applyYaml: YAML anwenden
   chooseLanguage: Sprache wählen...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown exportieren
   eventLog: "Ereignisprotokoll"
   priorityChartTitle: "Aktive Priorität im Zeitverlauf"
-  browseExamples: "Beispiele Durchsuchen..."
+  browseExamples: "Konfigurationen durchsuchen (YAML)..."
   openRecent: "Zuletzt Geöffnet"
-  exportYamlOutput: "Daten Exportieren (YAML)..."
+  exportYamlOutput: "Daten Exportieren (YAML)"
+  loadYamlOutput: "Simulationsdaten laden (YAML)"
   keyboardShortcuts: "Tastaturkürzel"
   copyYaml: "YAML Kopieren"
   applySelected: "Auswahl Anwenden"

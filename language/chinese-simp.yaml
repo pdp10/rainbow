@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: 只为分时预定的政策
   ER001: Error001 - 被打开的文件腐败
   ER002: Error002 - 文件没被保存
-  ER003: Error003 - 模仿期间大于15000 壁虱
+  ER003: Error003 - 模仿期间大于1000000 壁虱
   ER004: Error004 - 优先权超出范围
   ER005: Error005 - 执行时间不正面
   ER006: Error006 - 资源请求时间无效
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP 违规
   comparePolicies: 对比策略...
   pythonPolicy: Python 自定义策略...
-  openExample: 打开示例
+  openExample: "打开配置 (YAML)"
   playSpeed: 间隔 (秒)
   userManual: 用户手册
   openExternally: 外部打开
@@ -133,7 +133,7 @@ words:
   lightTheme: 浅色
   darkTheme: 深色
   colorblindPalette: 色盲友好调色板
-  exportGanttPng: "保存工作区截图 (png)"
+  exportGanttPng: "保存工作区截图 (PNG)"
   yamlEditor: YAML
   applyYaml: 应用 YAML
   chooseLanguage: 选择语言...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: 导出 Markdown
   eventLog: "事件日志"
   priorityChartTitle: "活动优先级随时间变化"
-  browseExamples: "浏览示例..."
+  browseExamples: "浏览配置 (YAML)..."
   openRecent: "最近打开"
-  exportYamlOutput: "导出数据 (YAML)..."
+  exportYamlOutput: "导出数据 (YAML)"
+  loadYamlOutput: "加载模拟数据 (YAML)"
   keyboardShortcuts: "键盘快捷键"
   copyYaml: "复制 YAML"
   applySelected: "应用所选"

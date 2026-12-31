@@ -6,6 +6,15 @@
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.io;
 
@@ -24,10 +33,11 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
-import org.rainbow.simulation.Evolution;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Simulation;
+import org.rainbow.simulation.SimulationEngine;
 import org.rainbow.simulation.Statistics;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -36,7 +46,7 @@ import org.yaml.snakeyaml.Yaml;
  * Exports a complete, self-contained simulation output document as schema-compliant YAML
  * ({@code schemas/rainbow-simulation-output.schema.json}), consolidating the input configuration,
  * aggregate summary KPIs, per-process metrics, and full tick-by-tick execution trace into a
- * single interoperable file.
+ * single interoperable file that can be reloaded directly via {@link SimulationYamlImporter}.
  */
 public final class SimulationYamlExporter {
 
@@ -46,7 +56,7 @@ public final class SimulationYamlExporter {
 	}
 
 	/**
-	 * Executes {@code configuration} to completion and serializes the full simulation output
+	 * Executes {@code configuration} once and serializes the full simulation output
 	 * (configuration, summary KPIs, per-process statistics, and tick-by-tick timeline) as YAML.
 	 *
 	 * @param configuration simulation configuration to execute and export
@@ -57,83 +67,106 @@ public final class SimulationYamlExporter {
 		if (configuration == null) {
 			throw new IllegalArgumentException("configuration must not be null");
 		}
-		Simulation sim = new Simulation(configuration, null);
-		sim.end();
-		State lastState = sim.getCurrentState();
-		Statistics stats = sim.computeStatistics();
-		Configuration effectiveCfg = sim.getEffectiveConfiguration();
+		return toYamlString(SimulationEngine.execute(configuration));
+	}
 
-		boolean deadlock = (lastState != null && lastState.isDeadlock());
-		int ticks = Math.max(0, sim.getDuration() - 1);
+	/**
+	 * Serializes an already-computed (or replayed) immutable {@link SimulationTrace} as a
+	 * schema-compliant YAML v2.0 simulation output document without re-running any scheduler.
+	 *
+	 * @param trace immutable simulation trace to export
+	 * @return formatted YAML document
+	 * @throws IllegalArgumentException if {@code trace} is {@code null}
+	 */
+	public static String toYamlString(SimulationTrace trace) {
+		if (trace == null) {
+			throw new IllegalArgumentException("trace must not be null");
+		}
+		Simulation sim = new Simulation(trace, null);
+		sim.end();
+		State lastState = trace.getFinalState();
+		Statistics stats = sim.computeStatistics();
+		Configuration baseCfg = trace.getConfiguration();
+		Configuration effectiveCfg = trace.getEffectiveConfiguration();
+
+		boolean deadlock = lastState.isDeadlock();
+		int ticks = Math.max(0, trace.getTotalDuration() - 1);
 
 		Map<Integer, String> idToName = new LinkedHashMap<>();
 		for (SimulatedProcess p : effectiveCfg.getProcesses()) {
 			idToName.put(p.getId(), p.getName());
 		}
 
-		Evolution evo = new Evolution(configuration);
-		evo.start();
-		List<Map<String, Object>> timeline = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> timeline = new ArrayList<>(trace.getTotalDuration());
 		int priorityBoostTicks = 0;
 		int icppViolationTicks = 0;
 		int deadlineMissTicks = 0;
 		int tick = 0;
-		State s;
-		while ((s = evo.forward()) != null) {
+		for (State s : trace.getIntervals()) {
+			int duration = s.getDuration();
 			if (s.isPriorityInversion()) {
-				priorityBoostTicks++;
+				priorityBoostTicks += duration;
 			}
 			if (s.isCeilingPriorityViolation()) {
-				icppViolationTicks++;
+				icppViolationTicks += duration;
 			}
 			if (s.isDeadlineMissed()) {
-				deadlineMissTicks++;
+				deadlineMissTicks += duration;
 			}
-			Map<String, Object> entry = new LinkedHashMap<>();
-			entry.put("tick", tick);
-			entry.put("running", s.getRunning() != null ? s.getRunning().getName() : null);
-
+			String runningName = (s.getRunning() != null) ? s.getRunning().getName() : null;
 			List<String> cores = new ArrayList<>();
 			for (SimulatedProcess cp : s.getRunningProcesses()) {
 				cores.add(cp != null ? cp.getName() : null);
 			}
-			entry.put("runningCores", cores);
-
 			List<String> ready = new ArrayList<>();
-			if (s.getReady() != null) {
-				for (SimulatedProcess p : s.getReady()) {
-					if (p != null && p.getActivationTime() != -1) {
-						ready.add(p.getName());
-					}
+			for (SimulatedProcess p : s.getReady()) {
+				if (p != null && p.getActivationTime() != -1) {
+					ready.add(p.getName());
 				}
 			}
-			entry.put("ready", ready);
-
+			List<String> terminated = new ArrayList<>();
+			for (SimulatedProcess p : s.getTerminated()) {
+				if (p != null) {
+					terminated.add(p.getName());
+				}
+			}
 			Map<String, List<String>> attributed = toResourceMap(s.getAttributedResources());
-			if (!attributed.isEmpty()) {
-				entry.put("attributed", attributed);
-			}
 			Map<String, List<String>> blocked = toResourceMap(s.getBlockedQueues());
-			if (!blocked.isEmpty()) {
-				entry.put("blocked", blocked);
-			}
 			Map<String, Integer> activePrios = new LinkedHashMap<>();
 			for (Map.Entry<Integer, Integer> pe : s.getActivePriorities().entrySet()) {
 				String pName = idToName.getOrDefault(pe.getKey(), "P#" + pe.getKey());
 				activePrios.put(pName, pe.getValue());
 			}
-			if (!activePrios.isEmpty()) {
-				entry.put("activePriorities", activePrios);
+			String decisionReason = s.getDecisionReason();
+
+			for (int d = 0; d < duration; d++) {
+				Map<String, Object> entry = new LinkedHashMap<>();
+				entry.put("tick", tick);
+				entry.put("running", runningName);
+				entry.put("runningCores", new ArrayList<>(cores));
+				entry.put("ready", new ArrayList<>(ready));
+				if (!terminated.isEmpty()) {
+					entry.put("terminated", new ArrayList<>(terminated));
+				}
+				if (!attributed.isEmpty()) {
+					entry.put("attributed", copyResourceMap(attributed));
+				}
+				if (!blocked.isEmpty()) {
+					entry.put("blocked", copyResourceMap(blocked));
+				}
+				if (!activePrios.isEmpty()) {
+					entry.put("activePriorities", new LinkedHashMap<>(activePrios));
+				}
+				entry.put("priorityBoosted", s.isPriorityInversion());
+				entry.put("icppViolation", s.isCeilingPriorityViolation());
+				entry.put("deadlineMissed", s.isDeadlineMissed());
+				entry.put("deadlock", s.isDeadlock());
+				if (!decisionReason.isBlank()) {
+					entry.put("decisionReason", decisionReason);
+				}
+				timeline.add(entry);
+				tick++;
 			}
-			entry.put("priorityBoosted", s.isPriorityInversion());
-			entry.put("icppViolation", s.isCeilingPriorityViolation());
-			entry.put("deadlineMissed", s.isDeadlineMissed());
-			entry.put("deadlock", s.isDeadlock());
-			if (!s.getDecisionReason().isBlank()) {
-				entry.put("decisionReason", s.getDecisionReason());
-			}
-			timeline.add(entry);
-			tick++;
 		}
 
 		Map<String, Object> summary = new LinkedHashMap<>();
@@ -174,7 +207,7 @@ public final class SimulationYamlExporter {
 		summary.put("icppViolationTicks", icppViolationTicks);
 		summary.put("deadlineMissTicks", deadlineMissTicks);
 
-		List<Map<String, Object>> processMetrics = new ArrayList<Map<String, Object>>();
+		List<Map<String, Object>> processMetrics = new ArrayList<>();
 		for (ProcessStatistics ps : stats.getProcessesStatistics()) {
 			Map<String, Object> pm = new LinkedHashMap<>();
 			SimulatedProcess sp = ps.getProcess();
@@ -209,7 +242,7 @@ public final class SimulationYamlExporter {
 		root.put("kind", "simulation_output");
 		root.put("generatedBy", RainbowConfig.DEFAULT_APPLICATION_NAME);
 		root.put("generatedAt", ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
-		root.put("configuration", cfgSvc.toYamlMap(configuration));
+		root.put("configuration", cfgSvc.toYamlMap(baseCfg));
 		root.put("summary", summary);
 		root.put("processes", processMetrics);
 		root.put("timeline", timeline);
@@ -236,7 +269,23 @@ public final class SimulationYamlExporter {
 		if (configuration == null || file == null) {
 			throw new IllegalArgumentException("configuration and file must not be null");
 		}
-		String body = toYamlString(configuration);
+		exportYaml(SimulationEngine.execute(configuration), file);
+	}
+
+	/**
+	 * Writes an already-computed (or replayed) {@link SimulationTrace} as a full simulation output
+	 * YAML document to {@code file} without re-running any scheduler.
+	 *
+	 * @param trace immutable simulation trace to export
+	 * @param file  destination YAML ({@code .yaml}) file
+	 * @throws IOException              if writing fails
+	 * @throws IllegalArgumentException if {@code trace} or {@code file} is {@code null}
+	 */
+	public static void exportYaml(SimulationTrace trace, File file) throws IOException {
+		if (trace == null || file == null) {
+			throw new IllegalArgumentException("trace and file must not be null");
+		}
+		String body = toYamlString(trace);
 		try (Writer out = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
 			out.write("# Rainbow Simulation Output Report (YAML v2.0)\n");
 			out.write(body);
@@ -244,7 +293,7 @@ public final class SimulationYamlExporter {
 	}
 
 	private static Map<String, List<String>> toResourceMap(List<ResourceAttribution> attrs) {
-		Map<String, List<String>> map = new LinkedHashMap<String, List<String>>();
+		Map<String, List<String>> map = new LinkedHashMap<>();
 		if (attrs == null) {
 			return map;
 		}
@@ -263,6 +312,14 @@ public final class SimulationYamlExporter {
 			}
 		}
 		return map;
+	}
+
+	private static Map<String, List<String>> copyResourceMap(Map<String, List<String>> source) {
+		Map<String, List<String>> copy = new LinkedHashMap<>(source.size());
+		for (Map.Entry<String, List<String>> entry : source.entrySet()) {
+			copy.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+		}
+		return copy;
 	}
 
 	private static double round4(double v) {

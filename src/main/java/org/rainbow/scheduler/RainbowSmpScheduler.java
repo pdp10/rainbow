@@ -18,6 +18,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.PCB;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 
 /**
@@ -140,8 +141,8 @@ public class RainbowSmpScheduler extends Scheduler {
 	}
 
 	@Override
-	public LinkedList<State> run() {
-		LinkedList<State> history = new LinkedList<>();
+	public SimulationTrace run() {
+		List<State> history = new ArrayList<>();
 		int maxTicks = Math.max(100, RainbowConfig.getMaxLengthSimulation());
 
 		try (SchedulingPolicy _ = schedulingPolicy) {
@@ -150,9 +151,12 @@ public class RainbowSmpScheduler extends Scheduler {
 				if (!hasActiveOrSwitchingCore() && schedulingPolicy.size() == 0 && !createdProcesses.isEmpty()) {
 					int nextAt = createdProcesses.getFirst().getActivationTime();
 					if (nextAt > currentTime) {
-						int idleDur = nextAt - currentTime;
-						currentTime = nextAt;
+						int idleDur = Math.min(nextAt - currentTime, maxTicks - currentTime);
+						currentTime += idleDur;
 						SmpStateHistory.appendMergedState(history, computeSmpState(idleDur));
+						if (currentTime >= maxTicks) {
+							break;
+						}
 					}
 				}
 
@@ -174,15 +178,19 @@ public class RainbowSmpScheduler extends Scheduler {
 				advanceOneTickAcrossCores();
 			}
 
-			State finalState = computeSmpState(1);
-			if (!pcbTable.isEmpty()) {
-				finalState.setDeadlock(true);
-				finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
+			boolean cappedWithPendingWork = currentTime >= maxTicks
+					&& (!createdProcesses.isEmpty() || schedulingPolicy.size() > 0 || hasActiveOrSwitchingCore());
+			State.Builder finalBuilder = computeSmpState(1).toBuilder();
+			if (cappedWithPendingWork) {
+				finalBuilder.decisionReason("Simulation tick cap reached (" + maxTicks + " ticks)");
+			} else if (!pcbTable.isEmpty()) {
+				finalBuilder.deadlock(true)
+						.decisionReason("Deadlock: circular wait among blocked processes");
 			} else {
-				finalState.setDecisionReason("All processes terminated");
+				finalBuilder.decisionReason("All processes terminated");
 			}
-			history.add(finalState);
-			return history;
+			history.add(finalBuilder.build());
+			return SimulationTrace.of(configuration, history);
 		}
 	}
 
@@ -443,25 +451,17 @@ public class RainbowSmpScheduler extends Scheduler {
 
 	private State computeSmpState(int duration) {
 		currentPcb = null;
-		State state = super.computeState(duration);
+		State baseState = super.computeState(duration);
 		List<SimulatedProcess> perCore = new ArrayList<>(coreCount);
 		for (int c = 0; c < coreCount; c++) {
 			perCore.add(cores[c] != null ? cores[c].getSimulatedProcess() : null);
 		}
-		state.setRunningProcesses(perCore);
 		boolean violationFlag = protocolController.isIcppViolated();
-		if (violationFlag) {
-			state.setCeilingPriorityViolation(true);
-		}
 		boolean anyBoosted = protocolController.hasAnyActiveBoost();
-		if (anyBoosted) {
-			state.setPriorityInversion(true);
-		}
 		boolean boostFlag = violationFlag || anyBoosted;
 		protocolController.resetTickFlags();
 		int checkEndTick = currentTime + (hasActiveOrSwitchingCore() ? duration : 0);
-		state.setDeadlineMissed(hasMissedExplicitDeadline(checkEndTick));
-		state.setDecisionReason(SmpStateHistory.buildDecisionReason(
+		String reason = SmpStateHistory.buildDecisionReason(
 				schedulingPolicyName,
 				cores,
 				pendingCorePcb,
@@ -469,8 +469,14 @@ public class RainbowSmpScheduler extends Scheduler {
 				stepNotes,
 				boostFlag,
 				violationFlag,
-				schedulingPolicy.getStatusNote()));
+				schedulingPolicy.getStatusNote());
 		stepNotes.clear();
-		return state;
+		return baseState.toBuilder()
+				.runningProcesses(perCore)
+				.ceilingPriorityViolation(violationFlag)
+				.priorityInversion(anyBoosted)
+				.deadlineMissed(hasMissedExplicitDeadline(checkEndTick))
+				.decisionReason(reason)
+				.build();
 	}
 }

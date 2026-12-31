@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +50,7 @@ class SchedulingPoliciesTest {
 		Configuration cfg = new Configuration(
 				"First In First Out", schedulingPolicy, procList, new ArrayList<Resource>(), timeslice);
 		RainbowScheduler scheduler = new RainbowScheduler(cfg);
-		LinkedList<State> states = scheduler.run();
+		List<State> states = scheduler.run().getIntervals();
 		List<String> timeline = new ArrayList<>();
 		for (State s : states) {
 			for (int t = 0; t < s.getDuration(); t++) {
@@ -513,7 +512,7 @@ class SchedulingPoliciesTest {
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(List.of(partA, partB, partC));
 		Configuration cfg = new Configuration(
 				"First In First Out", "ARINC 653 Partitioned (TDMA)", procs, new ArrayList<Resource>(), 3);
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		List<State> states = new RainbowScheduler(cfg).run().getIntervals();
 		List<String> tickByTick = new ArrayList<>();
 		for (State s : states) {
 			for (int t = 0; t < s.getDuration(); t++) {
@@ -616,13 +615,13 @@ class SchedulingPoliciesTest {
 				"AI Gang Co-Scheduling (Distributed Training)",
 				procs, new ArrayList<Resource>(), 2);
 		cfg.setCpuCores(2);
-		LinkedList<State> states = new RainbowSmpScheduler(cfg).run();
-		assertFalse(states.isEmpty());
-		assertFalse(states.getLast().isDeadlock());
-		assertEquals(4, states.getLast().getTerminated().size());
+		org.rainbow.data.SimulationTrace trace = new RainbowSmpScheduler(cfg).run();
+		assertFalse(trace.getIntervals().isEmpty());
+		assertFalse(trace.isDeadlocked());
+		assertEquals(4, trace.getFinalState().getTerminated().size());
 
 		// Tick 0 should co-schedule both workers from the same gang together on Core 0 and Core 1!
-		List<SimulatedProcess> tick0Cores = states.getFirst().getRunningProcesses();
+		List<SimulatedProcess> tick0Cores = trace.getInterval(0).getRunningProcesses();
 		assertEquals(2, tick0Cores.size());
 		assertNotNull(tick0Cores.get(0));
 		assertNotNull(tick0Cores.get(1));
@@ -770,7 +769,7 @@ class SchedulingPoliciesTest {
 		@Override
 		public State increaseSchedulerTime(int t) {
 			time += t;
-			return new State(t);
+			return State.ofDuration(t);
 		}
 
 		@Override

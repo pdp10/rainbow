@@ -124,19 +124,22 @@ class GanttViewModelTest {
 		NoPreemptiveResource res = new NoPreemptiveResource("DbLock", 1, 12);
 		assertTrue(p1.getId() >= 128 && p2.getId() >= 128);
 
-		State s0 = new State(1);
-		s0.setRunning(p1);
-		s0.setReady(List.of(p2));
-		s0.setActivePriorities(Map.of(p1.getId(), 12));
-		s0.setDecisionReason("ICPP ceiling elevation");
+		State s0 = State.builder(1)
+				.running(p1)
+				.ready(List.of(p2))
+				.activePriorities(Map.of(p1.getId(), 12))
+				.decisionReason("ICPP ceiling elevation")
+				.build();
 
-		State s1 = new State(1);
-		s1.setRunning(p2);
-		s1.setBlocked(List.of(new ResourceAttribution(res, List.of(p1))));
-		s1.setAttributedResources(List.of(new ResourceAttribution(res, List.of(p2))));
+		State s1 = State.builder(1)
+				.running(p2)
+				.blocked(List.of(new ResourceAttribution(res, List.of(p1))))
+				.attributedResources(List.of(new ResourceAttribution(res, List.of(p2))))
+				.build();
 
-		State s2 = new State(1);
-		s2.setTerminated(List.of(p1, p2));
+		State s2 = State.builder(1)
+				.terminated(List.of(p1, p2))
+				.build();
 
 		int[] timeline = { 0, 1, 0 };
 		assertEquals(3, GanttTimelineModel.findCompletionTick(

@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Bare for tid deler berammelsespolitikker
   ER001: Error001 - åPnet arkiv korrumpert
   ER002: Error002 - Arkiverer ikke spart
-  ER003: Error003 - Varighet av simuleringen er større enn 15000 ticks
+  ER003: Error003 - Varighet av simuleringen er større enn 1000000 ticks
   ER004: Error004 - Prioritet ut av rekkevidde
   ER005: Error005 - Utførelsestid ikke positiv
   ER006: Error006 - Ressursanmodningstid ikke gyldig
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-brudd
   comparePolicies: Sammenlign retningslinjer...
   pythonPolicy: Python-policy...
-  openExample: Åpne eksempel
+  openExample: "Åpne konfigurasjon (YAML)"
   playSpeed: Intervall (s)
   userManual: Brukerhåndbok
   openExternally: Åpne eksternt
@@ -133,7 +133,7 @@ words:
   lightTheme: Lys
   darkTheme: Mørk
   colorblindPalette: Fargeblindvennlig palett
-  exportGanttPng: "Lagre skjermbilde av arbeidsområde (png)"
+  exportGanttPng: "Lagre skjermbilde av arbeidsområde (PNG)"
   yamlEditor: YAML
   applyYaml: Bruk YAML
   chooseLanguage: Velg språk...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Eksporter Markdown
   eventLog: "Hendelseslogg"
   priorityChartTitle: "Aktiv Prioritet over Tid"
-  browseExamples: "Bla gjennom Eksempler..."
+  browseExamples: "Bla gjennom konfigurasjoner (YAML)..."
   openRecent: "Åpne Nylige"
-  exportYamlOutput: "Eksporter Data (YAML)..."
+  exportYamlOutput: "Eksporter Data (YAML)"
+  loadYamlOutput: "Last inn simuleringsdata (YAML)"
   keyboardShortcuts: "Tastatursnarveier"
   copyYaml: "Kopier YAML"
   applySelected: "Bruk Valgt"

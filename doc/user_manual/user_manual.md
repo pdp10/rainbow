@@ -1,4 +1,4 @@
-# Rainbow 4.19.15 — User Manual
+# Rainbow 4.19.16 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| Document Version | 4.19.15 |
-| Software Release | Rainbow 4.19.15 (JavaFX 27 Edition) |
+| Document Version | 4.19.16 |
+| Software Release | Rainbow 4.19.16 (JavaFX 27 Edition) |
 | Release Date | December 30, 2026 |
 | Primary Author | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | Repository | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,16 +18,16 @@
 
 ## 1. Overview & Quick Start
 
-Rainbow 4.19.15 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+Rainbow 4.19.16 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
 1. **Launch Rainbow:** Run `./rainbow.sh` on Linux/macOS or `rainbow.bat` on Windows.
-2. **Load an example scenario:** Press `Ctrl+Shift+O` (or click the Search icon on the Left Activity Rail) to open the searchable Example Browser containing 86 curated scenarios across Linux, Windows, macOS, FreeBSD, MINIX 3, Real-Time & Safety-Critical, AI & GPU Clusters, Stochastic / Randomized, Classic, Resource Allocation & Deadlock, ICPP, Diagnostics & Edge Cases, and Performance & Stress Testing.
+2. **Load a configuration scenario:** Press `Ctrl+Shift+O` (or click the Search icon on the Left Activity Rail) to open Browse Configurations (YAML)... containing 86 dynamically discovered scenarios across Linux, Windows, macOS, FreeBSD, MINIX 3, Real-Time & Safety-Critical, AI & GPU Clusters, Stochastic / Randomized, Classic, Resource Allocation & Deadlock, ICPP, Diagnostics & Edge Cases, and Performance & Stress Testing.
 3. **Run and inspect:** Press `Space` to play/pause, `←` / `→` to step tick-by-tick, or `End` to jump to completion. Click directly on any tick in the Execution timeline to seek to that instant.
 4. **Hover for telemetry:** Move your cursor over any process bar or left-axis label in the Execution timeline to inspect live state, active vs. base priority, execution progress, wait split, slowdown, preemptions, and deadline margin. Tooltips stay visible until your cursor moves away.
 5. **Experiment live:** Change the Scheduling Policy, Assignment Policy, Lock Protocol, CPU Cores, Quantum, or Context-Switch Cost directly in the Quick Policy Bar (hover the Scheduling Policy dropdown for policy and scenario descriptions), or press `Ctrl+E` to benchmark multiple policies side by side in Compare Policies.
-6. **Export for external analysis:** Use File → Export Simulation Data (YAML)... (`Ctrl+Shift+E`) to export configuration, summary KPIs, per-process metrics, and the full tick-by-tick trace into one interoperable YAML v2.0 file.
+6. **Export or replay simulation data:** Use File → Export Simulation Data (YAML) (`Ctrl+Shift+E`) to export configuration, summary KPIs, per-process metrics, and the full tick-by-tick trace into one interoperable YAML v2.0 file—or use File → Load Simulation Data (YAML) (`Ctrl+Shift+L`) to reload and replay any exported simulation data file directly without re-running the scheduler.
 
 ---
 
@@ -54,7 +54,7 @@ Rainbow runs natively on Linux, macOS, and Windows.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar
 ```
 
 ---
@@ -90,7 +90,7 @@ The slim left icon rail toggles every view with active highlights and provides q
   - **Event Log:** Searchable, filterable tick-by-tick trace (`All`, `Context Switches`, `Priority Boosts`, `Deadline Misses`, `Alerts`) with color-coded State (`Dispatch`, `Running`, `Idle`, `BOOST`, `MISS`, `ICPP`, `DEADLOCK`) and click-to-seek.
   - **Resources:** Tabular view of resource type, multiplicity, ceiling, Held holders, and Queue waiters.
   - **Ready queue & Terminated:** Live ready-queue ordering and completed processes.
-- **Quick tools (bottom group):** Toggle Quick Policy Bar, Browse Examples, Compare Policies, Custom Python Policy, and Keyboard Shortcuts.
+- **Quick tools (bottom group):** Toggle Quick Policy Bar, Browse Configurations (YAML)..., Compare Policies, Custom Python Policy, and Keyboard Shortcuts.
 - **Docking controls:** Every tab supports drag-and-drop across 4 quadrants, Minimize (`_`), Maximize (`□` or double-click tab), Undock to floating window (`↗`), and layout presets under Views (Default layout, 4-Quadrant layout, Maximum layout).
 
 ### Themes, Palette & Persistent Settings
@@ -108,10 +108,12 @@ The slim left icon rail toggles every view with active highlights and provides q
 - **Create or edit (`Ctrl+N` / Simulation → Modify):** Use the 5-tab Configuration Editor (Policies including Scenario Title & Description, Processes, Resources, Resource Usage, and live YAML source editor with 1-click Copy YAML and Apply YAML). Supports configurable Context-Switch Cost, SMP Migration Cost, and per-process Period with a 1-click `Auto LCM` hyperperiod calculator.
 - **Synthetic Workload Generator (File → Generate Workload…, `Ctrl+G`, or toolbar dice icon):** Reproducibly generate seeded scenarios across 7 curated archetypes (CPU-Bound vs. Interactive Mix, Real-Time Deadline Suite with Target Utilization U, Priority Inversion Stress Test, Circular Resource Deadlock, Heavy Lock Contention, AI Prefill + Decode Burst, and General Random Workload) with inline guidance and live preview.
 - **Guided OS Labs (Help → Guided OS Labs…):** Non-modal interactive companion with 5 hands-on university case studies (FCFS Convoy, Mars Pathfinder Priority Inversion & ICPP, Breaking RMS with EDF, Circular Deadlock Diagnosis, and AI Prefill vs. Decode Serving).
-- **Schema-validated YAML v2.0:** Scenarios validate against `schemas/rainbow-configuration.schema.json`. Drag-and-drop any `.yaml` / `.yml` file directly onto the Rainbow window to load it.
-- **Recent files:** Quickly reopen scenarios via File → Open Recent.
-- **Export Simulation Data (File → Export Simulation Data (YAML)..., `Ctrl+Shift+E`):** Exports the complete input configuration, summary KPIs, per-process statistics, and full tick-by-tick state trace into a single YAML v2.0 file validated by `schemas/rainbow-simulation-output.schema.json`.
-- **Workspace Screenshot (File → Save Workspace Screenshot (png)):** Saves a 2× HiDPI lossless PNG screenshot of the entire Rainbow workspace (policy bar, Execution timeline, Resource assignment, Statistics, and status bar). Individual views can also be exported or copied to the clipboard via each view's `⚙` menu.
+- **Schema-validated YAML v2.0:** Configuration files validate against `schemas/rainbow-configuration.schema.json`, and simulations scale up to 1,000,000 ticks. Drag-and-drop any configuration or exported simulation data `.yaml` / `.yml` file directly onto the Rainbow window to load it.
+- **Browse & open configurations:** Use File → Browse Configurations (YAML)... (`Ctrl+Shift+O`) or File → Open Configuration (YAML) to load scenarios dynamically discovered from `examples/`.
+- **Load Simulation Data (File → Load Simulation Data (YAML), `Ctrl+Shift+L`):** Loads an exported simulation output YAML v2.0 file (`kind: simulation_output`) directly into Rainbow's immutable trace player without re-running any scheduler—allowing exact, deterministic inspection and replay of CLI, Python SDK, or archived simulation runs.
+- **Recent files:** Quickly reopen recent configurations or exported simulation traces via File → Open Recent.
+- **Export Simulation Data (File → Export Simulation Data (YAML), `Ctrl+Shift+E`):** Exports the complete input configuration, summary KPIs, per-process statistics, and full tick-by-tick state trace from the active trace into a single YAML v2.0 file validated by `schemas/rainbow-simulation-output.schema.json`.
+- **Workspace Screenshot (File → Save Workspace Screenshot (PNG)):** Saves a 2× HiDPI lossless PNG screenshot of the entire Rainbow workspace (policy bar, Execution timeline, Resource assignment, Statistics, and status bar). Individual views can also be exported or copied to the clipboard via each view's `⚙` menu.
 
 ---
 
@@ -169,20 +171,20 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml -o report.yaml
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -213,7 +215,7 @@ Install locally (`pip install -e ./python`) or add `python/` to `PYTHONPATH`:
 | Overhead | Context Switches / Preemptions / Migrations | Core owner transitions, involuntary preemptions before completion, and cross-core SMP migrations. |
 | Real-Time | Deadlines Met (SLO %) & Max Tardiness | Percentage of deadline-constrained jobs finishing `<= absoluteDeadline` and worst-case overrun (`+t`). |
 
-### Automated Diagnostics Edge-Case Examples (File → Open Example → Diagnostics & Edge Cases)
+### Automated Diagnostics Edge-Case Examples (File → Open Configuration (YAML) → Diagnostics & Edge Cases)
 
 Rainbow bundles 11 dedicated edge-case YAML scenarios (also searchable under Diagnostics & Edge Cases in `Ctrl+Shift+O`) designed to trigger every root-cause detector in Statistics → Insights:
 
@@ -231,7 +233,7 @@ Rainbow bundles 11 dedicated edge-case YAML scenarios (also searchable under Dia
 | `diagnostics-smp_frequent_migrations.yaml` | `INFO` SMP Migrations | Unpinned tasks thrashing across 2 cores under `Round Robin (q=1)`. Raise Migration Cost in the Quick Policy Bar to measure cache impact. |
 | `diagnostics-healthy_balanced_baseline.yaml` | `OK` Health | Balanced 2-core EEVDF workload with 0 deadlocks, 0 deadline misses, and low contention — clean reference baseline. |
 
-### Performance & Stress Testing Suite (File → Open Example → Performance & Stress Testing)
+### Performance & Stress Testing Suite (File → Open Configuration (YAML) → Performance & Stress Testing)
 
 Rainbow also includes 5 high-load benchmark scenarios (`examples/perf-*.yaml`) designed to stress the scheduler, Gantt virtualization, Event Log, RAG rendering, and RLE charts:
 
@@ -256,7 +258,8 @@ Rainbow also includes 5 high-load benchmark scenarios (`examples/perf-*.yaml`) d
 | `Home` / `End` | Jump to Initial State / Final State |
 | `Ctrl+N` / `Ctrl+O` / `Ctrl+S` | New / Open / Save Scenario |
 | `Ctrl+G` | Open Synthetic Workload Generator |
-| `Ctrl+Shift+O` | Open Searchable Example Browser |
+| `Ctrl+Shift+O` | Browse Configurations (YAML)... |
+| `Ctrl+Shift+L` | Load Simulation Data (YAML) |
 | `Ctrl+E` | Compare Policies & Visual Diff Dialog |
 | `Ctrl+Shift+E` | Export Simulation Data (YAML) |
 | `Esc` | Clear Timeline Drag Selection or Process Highlighting |
@@ -268,7 +271,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.15`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes`, `max_number_resources`, `max_quantum`, etc.) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.16`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

@@ -29,6 +29,7 @@ import org.rainbow.data.Configuration;
 import org.rainbow.data.PeriodicWorkloadExpander;
 import org.rainbow.data.SchedulingClass;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 import org.rainbow.io.ConfigurationFileService;
 import org.rainbow.io.SimulationYamlExporter;
@@ -36,7 +37,6 @@ import org.rainbow.scheduler.SchedulingPolicyType;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 import org.rainbow.simulation.DiagnosticsAnalyzer;
 import org.rainbow.simulation.DiagnosticsAnalyzer.DiagnosticFinding;
-import org.rainbow.simulation.Evolution;
 import org.rainbow.simulation.PolicyComparator;
 import org.rainbow.simulation.ProcessStatistics;
 import org.rainbow.simulation.Simulation;
@@ -399,7 +399,7 @@ public final class RainbowCli {
 		}
 
 		if ("yaml".equals(format) || "yml".equals(format)) {
-			return SimulationYamlExporter.toYamlString(cfg);
+			return SimulationYamlExporter.toYamlString(sim.getTrace());
 		}
 		if ("csv".equals(format)) {
 			return singleRunToCsv(stats);
@@ -503,19 +503,16 @@ public final class RainbowCli {
 
 		if (includeTimeline) {
 			sb.append(",\"timeline\":");
-			appendTimelineJson(sb, cfg);
+			appendTimelineJson(sb, sim.getTrace());
 		}
 		sb.append('}');
 		return sb.toString();
 	}
 
-	private static void appendTimelineJson(StringBuilder sb, Configuration cfg) {
-		Evolution evo = new Evolution(cfg);
-		evo.start();
+	private static void appendTimelineJson(StringBuilder sb, SimulationTrace trace) {
 		sb.append('[');
 		int tick = 0;
-		State s;
-		while ((s = evo.forward()) != null) {
+		for (State s : trace.expandAllTicks()) {
 			if (tick > 0) {
 				sb.append(',');
 			}

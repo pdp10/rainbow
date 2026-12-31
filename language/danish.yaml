@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Bare nemlig gang deler planlægger politi
   ER001: Error001 - Anlagde fil ødelagt
   ER002: Error002 - Fil ikke oplagt
-  ER003: Error003 - Den tidsvarighed i den simulering er større end 15000 mærker
+  ER003: Error003 - Den tidsvarighed i den simulering er større end 1000000 mærker
   ER004: Error004 - Prioritet op fra omfang
   ER005: Error005 - Effektuering gang ikke sikker
   ER006: Error006 - Opfordre gang i den hjælpekilde er ikke lovlig
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-overtrædelse
   comparePolicies: Sammenlign politikker...
   pythonPolicy: Python-politik...
-  openExample: Åbn eksempel
+  openExample: "Åbn konfiguration (YAML)"
   playSpeed: Interval (s)
   userManual: Brugermanual
   openExternally: Åbn eksternt
@@ -133,7 +133,7 @@ words:
   lightTheme: Lys
   darkTheme: Mørk
   colorblindPalette: Farveblind-palet
-  exportGanttPng: "Gem arbejdsområde-skærmbillede (png)"
+  exportGanttPng: "Gem arbejdsområde-skærmbillede (PNG)"
   yamlEditor: YAML
   applyYaml: Anvend YAML
   chooseLanguage: Vælg sprog...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Eksportér Markdown
   eventLog: "Hændelseslog"
   priorityChartTitle: "Aktiv Prioritet over Tid"
-  browseExamples: "Gennemse Eksempler..."
+  browseExamples: "Gennemse konfigurationer (YAML)..."
   openRecent: "Åbn Seneste"
-  exportYamlOutput: "Eksporter Data (YAML)..."
+  exportYamlOutput: "Eksporter Data (YAML)"
+  loadYamlOutput: "Indlæs simuleringsdata (YAML)"
   keyboardShortcuts: "Tastaturgenveje"
   copyYaml: "Kopiér YAML"
   applySelected: "Anvend Valgte"

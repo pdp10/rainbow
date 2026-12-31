@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Bara för tid delande scheduling taktik
   ER001: Error001 - Öppnad fil skadade
   ER002: Error002 - Fil inte sparad
-  ER003: Error003 - Den varaktighet av den simulation är bättre än 15000 ticks
+  ER003: Error003 - Den varaktighet av den simulation är bättre än 1000000 ticks
   ER004: Error004 - Prioritet ute av omfång
   ER005: Error005 - Verkställande tid inte positiv
   ER006: Error006 - Begäran tid av den resurs är inte giltig
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-överträdelse
   comparePolicies: Jämför scheman...
   pythonPolicy: Python-policy...
-  openExample: Öppna exempel
+  openExample: "Öppna konfiguration (YAML)"
   playSpeed: Intervall (s)
   userManual: Användarhandbok
   openExternally: Öppna externt
@@ -133,7 +133,7 @@ words:
   lightTheme: Ljus
   darkTheme: Mörk
   colorblindPalette: Färgblindanpassad palett
-  exportGanttPng: "Spara arbetsyte-skärmdump (png)"
+  exportGanttPng: "Spara arbetsyte-skärmdump (PNG)"
   yamlEditor: YAML
   applyYaml: Använd YAML
   chooseLanguage: Välj språk...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Exportera Markdown
   eventLog: "Händelselogg"
   priorityChartTitle: "Aktiv Prioritet över Tid"
-  browseExamples: "Bläddra bland Exempel..."
+  browseExamples: "Bläddra bland konfigurationer (YAML)..."
   openRecent: "Öppna Senaste"
-  exportYamlOutput: "Exportera Data (YAML)..."
+  exportYamlOutput: "Exportera Data (YAML)"
+  loadYamlOutput: "Ladda simuleringsdata (YAML)"
   keyboardShortcuts: "Kortkommandon"
   copyYaml: "Kopiera YAML"
   applySelected: "Tillämpa Vald"

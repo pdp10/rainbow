@@ -184,13 +184,16 @@ public class RainbowWindowsAutoBoostScheduler extends RainbowScheduler {
 				}
 			}
 		}
+		State result = state;
 		if (anyBoosted) {
-			state.setPriorityInversion(true);
 			String base = state.getDecisionReason();
-			state.setDecisionReason(base.isEmpty() ? "Windows AutoBoost priority elevation active"
-					: base + " | Windows AutoBoost active");
+			result = state.toBuilder()
+					.priorityInversion(true)
+					.decisionReason(base.isEmpty() ? "Windows AutoBoost priority elevation active"
+							: base + " | Windows AutoBoost active")
+					.build();
 		}
 		autoBoostEvent = false;
-		return state;
+		return result;
 	}
 }

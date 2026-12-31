@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Ainoa ajaksi aika jakaminen ajoittaen poliisi
   ER001: Error001 - Säilykerasian avaaja arkistoida lahjoa
   ER002: Error002 - Arkistoida ei paitsi
-  ER003: Error003 - Aika -lta simulointi on erinomainen kuin 15000 käydä
+  ER003: Error003 - Aika -lta simulointi on erinomainen kuin 1000000 käydä
   ER004: Error004 - Aiemmuus rikki -lta ala
   ER005: Error005 - Esitys aika ei ehdoton
   ER006: Error006 - Anomus aika -lta apulähde on ei hyvin perusteltu
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-rikkomus
   comparePolicies: Vertaa käytäntöjä...
   pythonPolicy: Python-käytäntö...
-  openExample: Avaa esimerkki
+  openExample: "Avaa kokoonpano (YAML)"
   playSpeed: Väli (s)
   userManual: Käyttöopas
   openExternally: Avaa ulkoisesti
@@ -133,7 +133,7 @@ words:
   lightTheme: Vaalea
   darkTheme: Tumma
   colorblindPalette: Värisokeille sopiva paletti
-  exportGanttPng: "Tallenna työtilan kuvakaappaus (png)"
+  exportGanttPng: "Tallenna työtilan kuvakaappaus (PNG)"
   yamlEditor: YAML
   applyYaml: Käytä YAML:ia
   chooseLanguage: Valitse kieli...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Vie Markdown
   eventLog: "Tapahtumaloki"
   priorityChartTitle: "Aktiivinen Prioriteetti Ajan Suhteen"
-  browseExamples: "Selaa Esimerkkejä..."
+  browseExamples: "Selaa kokoonpanoja (YAML)..."
   openRecent: "Viimeisimmät Tiedostot"
-  exportYamlOutput: "Vie Tiedot (YAML)..."
+  exportYamlOutput: "Vie Tiedot (YAML)"
+  loadYamlOutput: "Lataa simulointitiedot (YAML)"
   keyboardShortcuts: "Pikanäppäimet"
   copyYaml: "Kopioi YAML"
   applySelected: "Käytä Valittua"

@@ -262,6 +262,8 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getConfigurationFile().isEmpty());
 			assertNotNull(Language.getExportYamlOutput());
 			assertFalse(Language.getExportYamlOutput().isEmpty());
+			assertNotNull(Language.getLoadYamlOutput());
+			assertFalse(Language.getLoadYamlOutput().isEmpty());
 			assertNotNull(Language.getExportMarkdownShort());
 			assertFalse(Language.getExportMarkdownShort().isEmpty());
 			assertNotNull(Language.getUserManual());
@@ -388,7 +390,30 @@ class ConfigurationAndValidationTest {
 				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 10, 0, 5, 15000).findFirstInvalidField());
 		assertEquals("number_levels_MF_policies",
 				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 10, 10, 0, 15000).findFirstInvalidField());
+		assertEquals("max_activation_time",
+				new SystemBounds(10, 10, 10, SystemBounds.MAX_ACTIVATION_TIME_LIMIT + 1, 10, -50, 50, 0, 99, 10, 10, 5, 1_000_000)
+						.findFirstInvalidField());
+		assertEquals("max_execution_time",
+				new SystemBounds(10, 10, 10, 10, SystemBounds.MAX_EXECUTION_TIME_LIMIT + 1, -50, 50, 0, 99, 10, 10, 5, 1_000_000)
+						.findFirstInvalidField());
+		assertEquals("max_length_simulation",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 10, 10, 5, 0).findFirstInvalidField());
+		assertEquals("max_length_simulation",
+				new SystemBounds(10, 10, 10, 10, 10, -50, 50, 0, 99, 10, 10, 5, 1_000_001).findFirstInvalidField());
+		assertNull(new SystemBounds(
+				10, 10, 10, SystemBounds.MAX_ACTIVATION_TIME_LIMIT, SystemBounds.MAX_EXECUTION_TIME_LIMIT,
+				-50, 50, 0, 99, 10, 10, 5, 1_000_000).findFirstInvalidField());
+		assertEquals(1_000_000, SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION);
 		assertNull(SystemBounds.defaults().findFirstInvalidField());
+
+		// Verify renamed English UI menu labels and ER003 1M tick message
+		Language.setLanguage("English");
+		assertEquals("Open Configuration (YAML)", Language.getOpenExample());
+		assertEquals("Browse Configurations (YAML)...", Language.getBrowseExamples());
+		assertEquals("Load Simulation Data (YAML)", Language.getLoadYamlOutput());
+		assertEquals("Export Simulation Data (YAML)", Language.getExportYamlOutput());
+		assertEquals("Save Workspace Screenshot (PNG)", Language.getExportGanttPng());
+		assertTrue(Language.getER003().contains("1000000"));
 
 		// RainbowConfig saveConfiguration rejects invalid bounds without corrupting defaults
 		assertTrue(RainbowConfig.saveConfiguration("Bad", 0, 10, 10, 10, 10, -10, 10, 0, 10, 5, 5, 5));

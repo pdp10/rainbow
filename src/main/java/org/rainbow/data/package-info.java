@@ -8,6 +8,7 @@
  * (at your option) any later version.
  */
 /**
- * Core domain model representing simulated processes, PCBs, resources, accesses, and system configuration.
+ * Core domain model representing simulated processes, PCBs, resources, accesses, immutable state
+ * snapshots, immutable compressed simulation traces, and system configuration.
  */
 package org.rainbow.data;

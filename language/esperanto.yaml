@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Tempo por dividi temptabelanta politikoj nur
   ER001: Eraro001 - Inaŭgurita dosiero koruptita
   ER002: Eraro002 - Dosiero ne savitaj
-  ER003: Eraro003 - La daŭro de la simulado estas pli granda ol 15000 iksodojn
+  ER003: Eraro003 - La daŭro de la simulado estas pli granda ol 1000000 iksodojn
   ER004: Eraro004 - Prioritato el gamo
   ER005: Eraro005 - Ekzekuto tempo ne pozitiva
   ER006: Eraro006 - Peto tempo de rimedo estas ne valida
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-malobservo
   comparePolicies: Kompari politikojn...
   pythonPolicy: Python-politiko...
-  openExample: Malfermi ekzemplon
+  openExample: "Malfermi agordon (YAML)"
   playSpeed: Intervalo (s)
   userManual: Uzantmanlibro
   openExternally: Malfermi ekstere
@@ -133,7 +133,7 @@ words:
   lightTheme: Hela
   darkTheme: Malhela
   colorblindPalette: Daltonisma paletro
-  exportGanttPng: "Konservi ekrankopion de laborspaco (png)"
+  exportGanttPng: "Konservi ekrankopion de laborspaco (PNG)"
   yamlEditor: YAML
   applyYaml: Apliki YAML
   chooseLanguage: Elekti lingvon...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Eksporti Markdown
   eventLog: "Eventoprotokolo"
   priorityChartTitle: "Aktiva Prioritato laŭ Tempo"
-  browseExamples: "Foliumi Ekzemplojn..."
+  browseExamples: "Foliumi agordojn (YAML)..."
   openRecent: "Malfermi Lastajn"
-  exportYamlOutput: "Eksporti Datumojn (YAML)..."
+  exportYamlOutput: "Eksporti Datumojn (YAML)"
+  loadYamlOutput: "Ŝargi simuladajn datumojn (YAML)"
   keyboardShortcuts: "Klavkombinoj"
   copyYaml: "Kopii YAML"
   applySelected: "Apliki Elektitan"

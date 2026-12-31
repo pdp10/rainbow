@@ -131,6 +131,29 @@ public class ConfigurationFileService {
 			Yaml yaml = new Yaml(new SafeConstructor(loaderOptions));
 			Object parsed = yaml.load(reader);
 			Map<String, Object> root = requireMap(parsed, "root document");
+			return fromYamlMap(root, sourceLabel);
+		} catch (IOException e) {
+			throw e;
+		} catch (Exception e) {
+			throw new IOException("Failed to parse YAML configuration file: " + sourceLabel, e);
+		}
+	}
+
+	/**
+	 * Parses and validates a {@link Configuration} from an already-decoded YAML mapping
+	 * conforming to {@code schemas/rainbow-configuration.schema.json} (used both for
+	 * standalone configuration files and embedded simulation output configurations).
+	 *
+	 * @param root        decoded YAML key-value mapping
+	 * @param sourceLabel descriptive source label for error diagnostics
+	 * @return validated {@link Configuration}
+	 * @throws IOException if the mapping violates schema or domain constraints
+	 */
+	public Configuration fromYamlMap(Map<String, Object> root, String sourceLabel) throws IOException {
+		if (root == null) {
+			throw new IOException("Configuration mapping must not be null: " + sourceLabel);
+		}
+		try {
 			rejectUnknownKeys(root, ROOT_KEYS, "root document");
 
 			String version = requireString(root, "version", "root document");
@@ -237,7 +260,7 @@ public class ConfigurationFileService {
 		} catch (IOException e) {
 			throw e;
 		} catch (Exception e) {
-			throw new IOException("Failed to parse YAML configuration file: " + sourceLabel, e);
+			throw new IOException("Failed to parse YAML configuration: " + sourceLabel, e);
 		}
 	}
 
@@ -540,7 +563,7 @@ public class ConfigurationFileService {
 		String yamlBody = toYamlString(configuration);
 		String timestamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 		try (Writer output = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
-			output.write("# Rainbow 4.19.15 Configuration\n");
+			output.write("# Rainbow 4.19.16 Configuration\n");
 			output.write("# Created on: " + timestamp + "\n");
 			output.write(yamlBody);
 		}

@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Alleen voor time sharing scheduling policies
   ER001: Error001 - Geopende bestand is corrupt
   ER002: Error002 - Bestand niet opgeslagen
-  ER003: Error003 - Simulatieduur groter dan 15000 ticks
+  ER003: Error003 - Simulatieduur groter dan 1000000 ticks
   ER004: Error004 - Prioriteit buiten bereik
   ER005: Error005 - Executietijd niet positief
   ER006: Error006 - Bronrequesttijd niet geldig
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-schending
   comparePolicies: Beleid vergelijken...
   pythonPolicy: Python-beleid...
-  openExample: Voorbeeld openen
+  openExample: "Configuratie openen (YAML)"
   playSpeed: Interval (s)
   userManual: Gebruikershandleiding
   openExternally: Extern openen
@@ -133,7 +133,7 @@ words:
   lightTheme: Licht
   darkTheme: Donker
   colorblindPalette: Kleurenblind-palet
-  exportGanttPng: "Werkruimte-schermafbeelding opslaan (png)"
+  exportGanttPng: "Werkruimte-schermafbeelding opslaan (PNG)"
   yamlEditor: YAML
   applyYaml: YAML toepassen
   chooseLanguage: Taal kiezen...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown exporteren
   eventLog: "Gebeurtenislogboek"
   priorityChartTitle: "Actieve Prioriteit in de Tijd"
-  browseExamples: "Voorbeelden Bladeren..."
+  browseExamples: "Configuraties bladeren (YAML)..."
   openRecent: "Recent Geopend"
-  exportYamlOutput: "Gegevens Exporteren (YAML)..."
+  exportYamlOutput: "Gegevens Exporteren (YAML)"
+  loadYamlOutput: "Simulatiegegevens laden (YAML)"
   keyboardShortcuts: "Sneltoetsen"
   copyYaml: "YAML Kopiëren"
   applySelected: "Selectie Toepassen"

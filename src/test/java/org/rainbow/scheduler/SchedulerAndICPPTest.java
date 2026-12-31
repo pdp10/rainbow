@@ -17,7 +17,7 @@ package org.rainbow.scheduler;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -29,6 +29,7 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 
 /**
@@ -54,7 +55,7 @@ class SchedulerAndICPPTest {
 				"First In First Out", "First In First Out",
 				procs, new ArrayList<Resource>());
 
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		List<State> states = new RainbowScheduler(cfg).run().getIntervals();
 		int totalTicks = 0;
 		int idleTicks = 0;
 		int p1Ticks = 0;
@@ -101,9 +102,9 @@ class SchedulerAndICPPTest {
 		Configuration cfg = new Configuration(
 				"First In First Out", "Round Robin", procs, resources, 1);
 
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
-		assertFalse(states.isEmpty());
-		assertTrue(states.getLast().isDeadlock(), "Final state should flag deadlock");
+		SimulationTrace trace = new RainbowScheduler(cfg).run();
+		assertFalse(trace.getIntervals().isEmpty());
+		assertTrue(trace.isDeadlocked(), "Final state should flag deadlock");
 	}
 
 	@Test
@@ -125,8 +126,8 @@ class SchedulerAndICPPTest {
 		Configuration cfg = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
 
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
-		State last = states.getLast();
+		SimulationTrace trace = new RainbowScheduler(cfg).run();
+		State last = trace.getFinalState();
 		assertFalse(last.isDeadlock());
 		assertEquals(2, last.getTerminated().size());
 	}
@@ -154,8 +155,8 @@ class SchedulerAndICPPTest {
 		Configuration cfg = new Configuration(
 				"Highest Priority First", "Round Robin", procs, resources, 1);
 
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
-		State last = states.getLast();
+		SimulationTrace trace = new RainbowScheduler(cfg).run();
+		State last = trace.getFinalState();
 		assertFalse(last.isDeadlock());
 		assertEquals(3, last.getTerminated().size());
 		// MidWaiter has higher priority than LowWaiter so it finishes before LowWaiter
@@ -178,7 +179,7 @@ class SchedulerAndICPPTest {
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
-		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
+		List<State> states = new RainbowICPPScheduler(cfg).run().getIntervals();
 		boolean sawViolation = false;
 		for (State s : states) {
 			if (s.isCeilingPriorityViolation()) {
@@ -208,7 +209,7 @@ class SchedulerAndICPPTest {
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
-		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
+		List<State> states = new RainbowICPPScheduler(cfg).run().getIntervals();
 		ArrayList<String> timeline = new ArrayList<>();
 		for (State s : states) {
 			for (int i = 0; i < s.getDuration(); i++) {
@@ -230,16 +231,16 @@ class SchedulerAndICPPTest {
 		Configuration empty = new Configuration(
 				"First In First Out", "First In First Out",
 				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>());
-		LinkedList<State> emptyStates = new RainbowScheduler(empty).run();
-		assertEquals(1, emptyStates.size());
-		assertFalse(emptyStates.getFirst().isDeadlock());
+		SimulationTrace emptyTrace = new RainbowScheduler(empty).run();
+		assertEquals(1, emptyTrace.getIntervalCount());
+		assertFalse(emptyTrace.isDeadlocked());
 
 		ArrayList<SimulatedProcess> procs = new ArrayList<>();
 		procs.add(new SimulatedProcess("P1", 0, 2, 1));
 		procs.add(new SimulatedProcess("P2", 0, 2, 1));
 		Configuration zeroQuantum = new Configuration(
 				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 0);
-		LinkedList<State> rrStates = new RainbowScheduler(zeroQuantum).run();
+		List<State> rrStates = new RainbowScheduler(zeroQuantum).run().getIntervals();
 		ArrayList<String> timeline = new ArrayList<>();
 		for (State s : rrStates) {
 			for (int i = 0; i < s.getDuration(); i++) {
@@ -273,8 +274,8 @@ class SchedulerAndICPPTest {
 				"First In First Out", "Preemptive Highest Priority First", procs, resources);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
 
-		LinkedList<State> states = new RainbowICPPScheduler(cfg).run();
-		State last = states.getLast();
+		SimulationTrace trace = new RainbowICPPScheduler(cfg).run();
+		State last = trace.getFinalState();
 		assertFalse(last.isDeadlock(), "Blocked contender must be woken when holder releases resource");
 		assertEquals(2, last.getTerminated().size());
 
@@ -290,9 +291,9 @@ class SchedulerAndICPPTest {
 		Configuration cfg80 = new Configuration(
 				"First In First Out", "Preemptive Highest Priority First", pList, rList);
 		cfg80.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
-		LinkedList<State> states80 = new RainbowICPPScheduler(cfg80).run();
-		assertFalse(states80.getLast().isDeadlock());
-		assertEquals(2, states80.getLast().getTerminated().size());
+		SimulationTrace trace80 = new RainbowICPPScheduler(cfg80).run();
+		assertFalse(trace80.isDeadlocked());
+		assertEquals(2, trace80.getFinalState().getTerminated().size());
 	}
 
 	@Test
@@ -317,10 +318,10 @@ class SchedulerAndICPPTest {
 				"Highest Priority First", "Linux SCHED_FIFO (Real-Time)", procs, resources);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.PRIORITY_INHERITANCE);
 
-		LinkedList<State> states = new RainbowPIScheduler(cfg).run();
+		SimulationTrace trace = new RainbowPIScheduler(cfg).run();
 		ArrayList<String> timeline = new ArrayList<>();
 		boolean sawPiFlag = false;
-		for (State s : states) {
+		for (State s : trace.getIntervals()) {
 			if (s.isPriorityInversion()) {
 				sawPiFlag = true;
 			}
@@ -331,7 +332,7 @@ class SchedulerAndICPPTest {
 			}
 		}
 		assertTrue(sawPiFlag, "PI scheduler should report active priority inheritance boost");
-		assertFalse(states.getLast().isDeadlock());
+		assertFalse(trace.isDeadlocked());
 		// t=0: Low acquires mutex; t=1: High preempts & blocks on mutex -> Low boosted to 20!
 		// t=1..3: Low finishes critical section (Med at t=2 cannot preempt boosted Low).
 		// t=3: Low releases mutex -> High wakes & finishes t=3..6, then Med t=6..8, then Low finishes t=8..10!
@@ -358,13 +359,13 @@ class SchedulerAndICPPTest {
 
 		Configuration cfg = new Configuration(
 				"Writer-Preferring RW", "Round Robin", procs, resources, 1);
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
-		assertFalse(states.getLast().isDeadlock());
-		assertEquals(3, states.getLast().getTerminated().size());
+		SimulationTrace trace = new RainbowScheduler(cfg).run();
+		assertFalse(trace.isDeadlocked());
+		assertEquals(3, trace.getFinalState().getTerminated().size());
 
 		// Both Reader1 and Reader2 hold CacheRW concurrently during time-slicing!
 		boolean sawConcurrentReaders = false;
-		for (State s : states) {
+		for (State s : trace.getIntervals()) {
 			if (s.getAttributedResources() != null && !s.getAttributedResources().isEmpty()
 					&& s.getAttributedResources().get(0).getProcessList().size() >= 2) {
 				sawConcurrentReaders = true;
@@ -424,7 +425,7 @@ class SchedulerAndICPPTest {
 				"First In First Out", "Round Robin", procs, new ArrayList<Resource>(), 2);
 		cfg.setContextSwitchCost(2);
 
-		LinkedList<State> states = new RainbowScheduler(cfg).run();
+		List<State> states = new RainbowScheduler(cfg).run().getIntervals();
 		int totalTicks = 0;
 		int switchOverheadTicks = 0;
 		boolean sawMiss = false;
@@ -461,7 +462,7 @@ class SchedulerAndICPPTest {
 		cfg.setContextSwitchCost(1);
 		cfg.setMigrationCost(2);
 
-		LinkedList<State> states = new RainbowSmpScheduler(cfg).run();
+		List<State> states = new RainbowSmpScheduler(cfg).run().getIntervals();
 		boolean ranP0OnCore0 = false;
 		boolean ranP1OnCore1 = false;
 		for (State s : states) {
@@ -503,9 +504,9 @@ class SchedulerAndICPPTest {
 				"Highest Priority First", "Windows NT Priority (32-Level)", procs, resources, 3);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.WINDOWS_AUTOBOOST);
 
-		LinkedList<State> states = new RainbowWindowsAutoBoostScheduler(cfg).run();
+		SimulationTrace trace = new RainbowWindowsAutoBoostScheduler(cfg).run();
 		boolean sawBoost = false;
-		for (State s : states) {
+		for (State s : trace.getIntervals()) {
 			if (s.isPriorityInversion() && s.getDecisionReason().contains("AutoBoost")) {
 				sawBoost = true;
 			}
@@ -516,8 +517,8 @@ class SchedulerAndICPPTest {
 			}
 		}
 		assertTrue(sawBoost, "Expected Windows AutoBoost priority elevation");
-		assertFalse(states.getLast().isDeadlock());
-		assertEquals(3, states.getLast().getTerminated().size());
+		assertFalse(trace.isDeadlocked());
+		assertEquals(3, trace.getFinalState().getTerminated().size());
 	}
 
 	@Test
@@ -543,7 +544,7 @@ class SchedulerAndICPPTest {
 				"EDF (Earliest Deadline First)", "Linux SCHED_DEADLINE (EDF)", procs, resources, 1);
 		srpCfg.setConcurrencyProtocol(ConcurrencyProtocol.SRP);
 
-		LinkedList<State> srpStates = new RainbowSRPScheduler(srpCfg).run();
+		List<State> srpStates = new RainbowSRPScheduler(srpCfg).run().getIntervals();
 		ArrayList<String> srpTimeline = new ArrayList<>();
 		boolean sawSrpFlag = false;
 		for (State s : srpStates) {
@@ -566,7 +567,7 @@ class SchedulerAndICPPTest {
 				"EDF (Earliest Deadline First)", "Linux SCHED_DEADLINE (EDF)", procs, resources, 1);
 		npcsCfg.setConcurrencyProtocol(ConcurrencyProtocol.NPCS);
 
-		LinkedList<State> npcsStates = new RainbowNPCSScheduler(npcsCfg).run();
+		List<State> npcsStates = new RainbowNPCSScheduler(npcsCfg).run().getIntervals();
 		ArrayList<String> npcsTimeline = new ArrayList<>();
 		boolean sawNpcsFlag = false;
 		for (State s : npcsStates) {
@@ -606,9 +607,9 @@ class SchedulerAndICPPTest {
 				"Highest Priority First", "Windows NT Priority (32-Level)", procs, resources, 3);
 		cfg.setConcurrencyProtocol(ConcurrencyProtocol.WINDOWS_AUTOBOOST);
 
-		LinkedList<State> states = new RainbowWindowsAutoBoostScheduler(cfg).run();
+		SimulationTrace trace = new RainbowWindowsAutoBoostScheduler(cfg).run();
 		int maxObservedLowPrio = 0;
-		for (State s : states) {
+		for (State s : trace.getIntervals()) {
 			Integer lowPrio = s.getActivePriorities().get(lowVar.getId());
 			if (lowPrio != null) {
 				maxObservedLowPrio = Math.max(maxObservedLowPrio, lowPrio);
@@ -618,8 +619,8 @@ class SchedulerAndICPPTest {
 		}
 		assertEquals(RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING, maxObservedLowPrio,
 				"Variable holder should be boosted to exactly ceiling 15 against RT waiter");
-		assertFalse(states.getLast().isDeadlock());
-		assertEquals(2, states.getLast().getTerminated().size());
+		assertFalse(trace.isDeadlocked());
+		assertEquals(2, trace.getFinalState().getTerminated().size());
 	}
 
 	@Test
@@ -633,9 +634,9 @@ class SchedulerAndICPPTest {
 				"First In First Out", "First In First Out",
 				new ArrayList<SimulatedProcess>(), new ArrayList<Resource>(), 2);
 		emptySmp.setCpuCores(2);
-		LinkedList<State> emptyStates = new RainbowSmpScheduler(emptySmp).run();
-		assertEquals(1, emptyStates.size());
-		assertFalse(emptyStates.getFirst().isDeadlock());
+		SimulationTrace emptyTrace = new RainbowSmpScheduler(emptySmp).run();
+		assertEquals(1, emptyTrace.getIntervalCount());
+		assertFalse(emptyTrace.isDeadlocked());
 
 		// Circular deadlock across 2 SMP cores
 		NoPreemptiveResource r1 = new NoPreemptiveResource("R1", 1, 10);
@@ -657,9 +658,9 @@ class SchedulerAndICPPTest {
 		Configuration deadlockSmp = new Configuration(
 				"First In First Out", "Round Robin", procs, resources, 1);
 		deadlockSmp.setCpuCores(2);
-		LinkedList<State> dlStates = new RainbowSmpScheduler(deadlockSmp).run();
-		assertFalse(dlStates.isEmpty());
-		assertTrue(dlStates.getLast().isDeadlock(), "SMP scheduler must detect circular deadlock");
+		SimulationTrace dlTrace = new RainbowSmpScheduler(deadlockSmp).run();
+		assertFalse(dlTrace.getIntervals().isEmpty());
+		assertTrue(dlTrace.isDeadlocked(), "SMP scheduler must detect circular deadlock");
 	}
 
 	@Test
@@ -685,18 +686,18 @@ class SchedulerAndICPPTest {
 		Configuration bankersSmp = new Configuration(
 				"Banker's Algorithm (Deadlock Avoidance)", "Round Robin", procs, resources, 1);
 		bankersSmp.setCpuCores(2);
-		LinkedList<State> bStates = new RainbowSmpScheduler(bankersSmp).run();
-		assertFalse(bStates.getLast().isDeadlock(), "Banker's Algorithm must avoid circular deadlock on 2-core SMP");
-		assertEquals(2, bStates.getLast().getTerminated().size());
+		SimulationTrace bTrace = new RainbowSmpScheduler(bankersSmp).run();
+		assertFalse(bTrace.isDeadlocked(), "Banker's Algorithm must avoid circular deadlock on 2-core SMP");
+		assertEquals(2, bTrace.getFinalState().getTerminated().size());
 
 		// Happy path 2: Wait-Die prevents deadlock on 2-core SMP and restores ICPP priority after rollback
 		Configuration waitDieSmp = new Configuration(
 				"Wait-Die (Deadlock Prevention)", "Round Robin", procs, resources, 1);
 		waitDieSmp.setCpuCores(2);
 		waitDieSmp.setConcurrencyProtocol(ConcurrencyProtocol.ICPP);
-		LinkedList<State> wdStates = new RainbowSmpScheduler(waitDieSmp).run();
-		assertFalse(wdStates.getLast().isDeadlock(), "Wait-Die must break circular deadlock on 2-core SMP");
-		assertEquals(2, wdStates.getLast().getTerminated().size());
+		SimulationTrace wdTrace = new RainbowSmpScheduler(waitDieSmp).run();
+		assertFalse(wdTrace.isDeadlocked(), "Wait-Die must break circular deadlock on 2-core SMP");
+		assertEquals(2, wdTrace.getFinalState().getTerminated().size());
 
 		// Happy path 3: Windows AutoBoost works on 2-core SMP even when contention triggers preemption
 		NoPreemptiveResource lock = new NoPreemptiveResource("Shared", 1, 15);
@@ -715,8 +716,8 @@ class SchedulerAndICPPTest {
 				"Highest Priority First", "Preemptive Highest Priority First", abProcs, abRes, 2);
 		abSmp.setCpuCores(2);
 		abSmp.setConcurrencyProtocol(ConcurrencyProtocol.WINDOWS_AUTOBOOST);
-		LinkedList<State> abStates = new RainbowSmpScheduler(abSmp).run();
-		assertFalse(abStates.getLast().isDeadlock());
-		assertEquals(3, abStates.getLast().getTerminated().size());
+		SimulationTrace abTrace = new RainbowSmpScheduler(abSmp).run();
+		assertFalse(abTrace.isDeadlocked());
+		assertEquals(3, abTrace.getFinalState().getTerminated().size());
 	}
 }

@@ -24,10 +24,11 @@
     <Or>
       <And>
         <Class name="org.rainbow.data.State"/>
-        <Or>
-          <Method name="getRunning"/>
-          <Method name="setRunning"/>
-        </Or>
+        <Method name="getRunning"/>
+      </And>
+      <And>
+        <Class name="org.rainbow.data.State$Builder"/>
+        <Method name="running"/>
       </And>
       <And>
         <Class name="org.rainbow.data.ResourceAttribution"/>

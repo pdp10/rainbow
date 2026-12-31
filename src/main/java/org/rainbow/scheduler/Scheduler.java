@@ -105,6 +105,9 @@ public abstract class Scheduler {
 	 */
 	protected int currentTime = 0;
 
+	/** The effective configuration simulated by this scheduler instance. */
+	protected final Configuration configuration;
+
 	/** Configured single/SMP context-switch penalty in ticks ({@code 0} disables). */
 	protected final int contextSwitchCost;
 
@@ -131,6 +134,7 @@ public abstract class Scheduler {
 			throw new IllegalArgumentException("configuration must not be null");
 		}
 
+		this.configuration = configuration;
 		this.contextSwitchCost = configuration.getContextSwitchCost();
 		this.migrationCost = configuration.getMigrationCost();
 		this.schedulingPolicyName = (configuration.getSchedulingPolicy() != null)
@@ -219,39 +223,35 @@ public abstract class Scheduler {
 
 	/**
 	 * This is the core of the discrete simulation of processes. An execution
-	 * terminates when there are only blocked and terminated processes. An
-	 * iteration provides to extract a ready process and to run it until the
-	 * inner scheduler state doesn't change. Every process is extracted by using
-	 * a proper scheduling algorithm. The execution of the extracted process is
-	 * upper bound by the time of the first next event that occurs in the
-	 * scheduler. This method is able to notify a deadlock if it rises.
+	 * terminates when there are only blocked and terminated processes or when the
+	 * configured simulation tick cap is reached. Every process is extracted using
+	 * the configured scheduling policy, and execution is bounded by the earliest
+	 * upcoming scheduler event.
 	 *
-	 * @return the history of the simulation.
+	 * @return immutable, compressed {@link SimulationTrace} of the completed run
 	 */
-	public abstract LinkedList<State> run();
+	public abstract SimulationTrace run();
 
 	/**
-	 * It creates object of type State. It store the inner state of the
-	 * scheduler.
+	 * Creates an immutable {@link State} snapshot capturing the current scheduler state.
 	 *
-	 * @param duration
-	 *            the duration of the state
-	 * @return an object State.
+	 * @param duration the duration of the state
+	 * @return immutable {@link State} snapshot
 	 */
 	protected State computeState(int duration) {
-		State state = new State(duration);
 		SimulatedProcess runningProcess = (currentPcb != null)
 				? currentPcb.getSimulatedProcess()
 				: null;
-		state.setRunning(runningProcess);
-		state.setReady(schedulingPolicy.getReadyQueue());
-		state.setTerminated(new ArrayList<SimulatedProcess>(terminatedProcesses));
+		State.Builder builder = State.builder(duration)
+				.running(runningProcess)
+				.ready(schedulingPolicy.getReadyQueue())
+				.terminated(new ArrayList<>(terminatedProcesses));
 		if (pcbTable != null && !pcbTable.isEmpty()) {
 			Map<Integer, Integer> prioMap = new HashMap<>(pcbTable.size());
 			for (Map.Entry<Integer, PCB> e : pcbTable.entrySet()) {
 				prioMap.put(e.getKey(), Integer.valueOf(e.getValue().getActivePriority()));
 			}
-			state.setActivePriorities(prioMap);
+			builder.activePriorities(prioMap);
 		}
 		ArrayList<ResourceAttribution> attribution = new ArrayList<>();
 		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<>();
@@ -288,12 +288,13 @@ public abstract class Scheduler {
 				}
 			}
 		}
-		state.setAttributedResources(attribution);
-		state.setBlocked(blockedQueues);
 		int checkEndTick = (currentPcb != null) ? (currentTime + duration) : currentTime;
-		state.setDeadlineMissed(hasMissedExplicitDeadline(checkEndTick));
-		state.setDecisionReason(buildDefaultDecisionReason(runningProcess));
-		return state;
+		return builder
+				.attributedResources(attribution)
+				.blocked(blockedQueues)
+				.deadlineMissed(hasMissedExplicitDeadline(checkEndTick))
+				.decisionReason(buildDefaultDecisionReason(runningProcess))
+				.build();
 	}
 
 	/** Checks whether any active PCB has passed an explicit configured deadline at {@code endTick}.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-language.schema.json",
-  "title": "Rainbow 4.19.15 UI Language Bundle",
+  "title": "Rainbow 4.19.16 UI Language Bundle",
   "description": "Schema for localized UI strings in language/*.yaml.",
   "type": "object",
   "required": [
@@ -180,6 +180,7 @@
         "browseExamples",
         "openRecent",
         "exportYamlOutput",
+        "loadYamlOutput",
         "keyboardShortcuts",
         "copyYaml",
         "applySelected",
@@ -850,6 +851,10 @@
           "minLength": 1
         },
         "exportYamlOutput": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loadYamlOutput": {
           "type": "string",
           "minLength": 1
         },

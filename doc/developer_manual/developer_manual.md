@@ -1,4 +1,4 @@
-# Rainbow 4.19.15 — Developer Manual & Architecture Guide
+# Rainbow 4.19.16 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.15.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.16.
 
 ---
 
@@ -55,24 +55,24 @@ org.rainbow.main  (Entry point & Headless CLI)
    │       ├──► org.rainbow.fx.views    (Timeline, Resource Assignment, Statistics, Tables, Event Log)
    │       ├──► org.rainbow.fx.dialogs  (Help Center, Config Editor, Compare, Python Policy, About)
    │       └──► org.rainbow.fx.util     (I18n Reactive Binding, SVG FxIcons, ProcessColorPalette)
-   └──► org.rainbow.simulation          (Evolution, Simulation, Statistics, Diagnostics, PolicyComparator)
+   └──► org.rainbow.simulation          (SimulationEngine, Evolution, Simulation, Statistics, Diagnostics, PolicyComparator)
            ├──► org.rainbow.scheduler   (Discrete-Event Engines, PolicyFactory, 48 CPU Policies + Python)
            │       └──► org.rainbow.scheduler.assignment  (17 Resource Assignment Policies)
-           ├──► org.rainbow.io          (YAML v2.0 Config & Full Simulation Output Exporter)
+           ├──► org.rainbow.io          (YAML v2.0 Config, Simulation Output Exporter & Replay Importer)
            ├──► org.rainbow.config      (RainbowConfig, SystemBounds, UiSettings, InputControl)
            ├──► org.rainbow.language    (27-Locale YAML Bundle Loader)
-           └──► org.rainbow.data        (Domain Model: Process, Resource, Access, State, Configuration)
+           └──► org.rainbow.data        (Domain Model: Process, Resource, Access, State, SimulationTrace, Configuration)
 ```
 
 | Package | Responsibility |
 | --- | --- |
 | `org.rainbow.main` | Entry point (`Rainbow`) dispatching GUI launch to `RainbowFXApp` or headless/batch JSON/YAML execution to `RainbowCli`. |
 | `org.rainbow.config` | Immutable `SystemBounds` record, `RainbowConfig` system settings, `UiSettings` cross-platform JSON preferences (`~/.local/rainbow/settings.json`), and `InputControl` validation. |
-| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, `State`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
-| `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`), `SchedulingPolicyType`, `PolicyFactory`, and 48 CPU/accelerator scheduling policies (including stochastic policies and `PythonScriptScheduling`). |
+| `org.rainbow.data` | Pure domain model (`SimulatedProcess`, `PCB`, `Resource`, `PreemptiveResource`, `NoPreemptiveResource`, `Access`, `Request`, immutable `State` with `State.Builder`, immutable run-length-compressed `SimulationTrace`, `ConcurrencyProtocol`, `SchedulingClass`, `AccessMode`, `Configuration`, `PeriodicWorkloadExpander`). |
+| `org.rainbow.scheduler` | Discrete-event simulation engines (`Scheduler`, `RainbowScheduler`, `RainbowICPPScheduler`, `RainbowPIScheduler`, `RainbowWindowsAutoBoostScheduler`, `RainbowSRPScheduler`, `RainbowNPCSScheduler`, `RainbowSmpScheduler`) returning immutable `SimulationTrace` instances (capped at 1,000,000 ticks), `SchedulingPolicyType`, `PolicyFactory`, and 48 CPU/accelerator scheduling policies (including stochastic policies and `PythonScriptScheduling`). |
 | `org.rainbow.scheduler.assignment` | Blocked-queue wakeup and RW lock policies (`AssignmentPolicy`, `AbstractOrderedAssign`, `AssignmentPolicyType`, 17 concrete policies including `WindowsSRWLockAssign`, `MacOSUnfairLockAssign`, `MacOSQoSRWLockAssign`, `EDFAssign`, `DominantResourceFairnessAssign`, `BankersAssign`, `AgingHPFAssign`, `WaitDieAssign`, `LotteryAssign`, and `PowerOfTwoChoicesAssign`). |
-| `org.rainbow.simulation` | UI-independent timeline navigation (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), automated diagnostics (`SimulationDiagnostics`), and side-by-side policy benchmarking (`PolicyComparator`). |
-| `org.rainbow.io` | Schema-validated YAML v2.0 scenario load/save (`ConfigurationFileService`) and full simulation output exporter (`SimulationYamlExporter`). |
+| `org.rainbow.simulation` | UI-independent execution facade (`SimulationEngine`), trace playback controller (`Evolution`, `Simulation`, `SimulationListener`), analytics (`Statistics`, `ProcessStatistics`), automated diagnostics (`DiagnosticsAnalyzer`), and side-by-side policy benchmarking (`PolicyComparator`). |
+| `org.rainbow.io` | Schema-validated YAML v2.0 scenario load/save (`ConfigurationFileService`), full simulation output exporter (`SimulationYamlExporter`), and optional trace replay adapter (`SimulationYamlImporter`) loading exported YAML directly into `SimulationTrace` without re-running any scheduler. |
 | `org.rainbow.language` | Multi-language YAML bundle loader (`Language`) covering 27 locales with classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application (`RainbowFXApp`), `QuickPolicyBar`, `ActivityRailBuilder`, `WorkspaceMenuHelper`, JavaFX-free `SimulationEventMatcher`, and OS-native Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | Reactive localization bindings (`I18n`), non-auto-hiding tooltip configuration, HiDPI vector `SVGPath` icons (`FxIcons`), `FxSnapshot`, and Okabe-Ito `ProcessColorPalette`. |
@@ -111,11 +111,11 @@ Rainbow's maintainability across 150+ source files relies on well-defined classi
 - **Why:** Keeps `org.rainbow.simulation` 100% free of JavaFX dependencies while pushing state transitions, timeline updates, statistics snapshots, and termination events cleanly to any attached UI.
 - **How:** `Simulation` accepts an optional `SimulationListener` (pass `null` for headless CLI/batch execution) and invokes lifecycle callbacks (`onSimulationReset`, `onStateChanged`, `onRunningTimelineUpdated`, `onMultiCoreTimelineUpdated`, `onStateTimelineUpdated`, `onStatisticsUpdated`, `onSimulationTerminated`).
 
-### 5.5 Memento / Compressed Event-Sourcing Pattern (`Evolution` & `State`)
+### 5.5 Immutable In-Memory Trace (MVC Read Model) & Optional Replay Adapter (`SimulationTrace`, `State`, `SimulationEngine`, `SimulationYamlImporter`)
 
-- **Where:** `org.rainbow.simulation.Evolution` and `org.rainbow.data.State`.
-- **Why:** Interactive forward/backward stepping, arbitrary timeline scrubbing (`seekToTick`), and instant Event Log loading require deterministic random-access history without duplicating full process/resource snapshots at every tick of a 15,000-tick run.
-- **How:** `Evolution` precomputes the run once, verifies trace-wide formal invariants via `SchedulerInvariants` when assertions are enabled, and stores run-length-compressed `State` intervals (with defensively copied unmodifiable collection snapshots on `State` and `ResourceAttribution`) paired with a monotonic `intervalEndTicks[]` array. Stepping forward/backward runs in amortized $O(1)$ time, and `expandAllStates()` exposes the exact trace to `EventLogPane` with zero redundant re-simulation.
+- **Where:** `org.rainbow.data.SimulationTrace`, `org.rainbow.data.State`, `org.rainbow.simulation.SimulationEngine`, `org.rainbow.simulation.Evolution`, `org.rainbow.simulation.Simulation`, and `org.rainbow.io.SimulationYamlImporter`.
+- **Why:** Strictly separates internal scheduler execution from UI presentation without paying temporary-file I/O or serialization latency during interactive stepping, scrubbing, or multi-policy benchmarking—while scaling comfortably up to 1,000,000 simulation ticks.
+- **How:** Schedulers produce an immutable, run-length-compressed `SimulationTrace` composed of immutable `State` snapshots (`State.builder(duration)` / `toBuilder()`, zero mutable setters) paired with a cumulative `intervalEndTicks[]` index supporting $O(\log K)$ random tick lookup and an $O(1)$-memory `expandAllTicks()` random-access view. `SimulationEngine.execute(Configuration)` expands periodic workloads, invokes the selected scheduler, and verifies formal invariants via `SchedulerInvariants.checkTrace(trace)`. Downstream, `Evolution` and `Simulation` consume *any* `SimulationTrace`—whether produced live by `SimulationEngine` or loaded directly from an exported simulation output YAML file via `SimulationYamlImporter` without re-executing any scheduler. Likewise, `SimulationYamlExporter` serializes an existing `SimulationTrace` directly without redundant re-simulation.
 
 ### 5.6 Adapter & Process-IPC Bridge Pattern (`PythonScriptScheduling` & `RainbowClient`)
 

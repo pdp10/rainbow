@@ -4,11 +4,11 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-orange.svg)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776ab.svg)
-![Version 4.19.15](https://img.shields.io/badge/Version-4.19.15-2563eb.svg)
+![Version 4.19.16](https://img.shields.io/badge/Version-4.19.16-2563eb.svg)
 
-Rainbow 4.19.15 is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, deadlock prevention and avoidance, and priority-inversion protocols across single-core and SMP multi-core (`1..16` CPUs) systems. It combines an interactive JavaFX 27 desktop workspace (with light/dark themes and 27 languages) with a headless CLI and a zero-dependency Python 3.13+ SDK for automated benchmarking and custom scheduler prototyping.
+Rainbow 4.19.16 is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, deadlock prevention and avoidance, and priority-inversion protocols across single-core and SMP multi-core (`1..16` CPUs) systems. It combines an interactive JavaFX 27 desktop workspace (with light/dark themes and 27 languages) with a headless CLI and a zero-dependency Python 3.13+ SDK for automated benchmarking and custom scheduler prototyping.
 
-![Rainbow 4.19.15 in execution: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
+![Rainbow 4.19.16 in execution: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
 
 ---
 
@@ -32,8 +32,8 @@ Rainbow 4.19.15 is an open-source operating system simulator for studying CPU pr
 
 - **Dockable workspace (8 views)**: Opens with a focused 3-view default layout — Execution timeline, Resource assignment (Cards and Graph modes with deadlock cycle highlighting), and Statistics (Summary, Processes, Time Breakdown, Active Priority, and automated root-cause Insights) — plus a left activity rail to toggle Processes, Event Log, Resources, Ready queue, and Terminated across a persisted 4-quadrant layout.
 - **Timeline & policy comparison**: Supports By Process and By Core lanes, ready/blocked wait bands, deadline and preemption markers, lock-handoff arrows, drag-to-measure time windows, click-to-seek, a live Scheduler Decision Explainer, conditional Next Event stepping (Priority Boost, ICPP Violation, Deadline Miss, Deadlock), and side-by-side Compare Policies (`Ctrl+E`: Benchmark Table, scrollable horizontal Benchmark Chart, and Visual Gantt Diff).
-- **Scenarios, generators & guided labs**: Includes 86 curated scenarios under [`examples/`](examples/) organized by suite (Linux, Windows, macOS, FreeBSD, MINIX 3, Real-Time & Safety-Critical, AI & GPU Clusters, Stochastic / Randomized, Classic, Resource Assignment & Deadlock, ICPP, Diagnostics & Edge Cases, Performance & Stress Testing) with a searchable Example Browser (`Ctrl+Shift+O`), a seeded Synthetic Workload Generator (`Ctrl+G`), and interactive Guided OS Labs.
-- **Import, export & accessibility**: Schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`) with drag-and-drop loading, full Simulation Data YAML export (`schemas/rainbow-simulation-output.schema.json`), 2× HiDPI workspace screenshots (`.png`) and clipboard copy, CSV/Markdown comparison and CLI reports, live switching across 27 languages, light/dark/system themes, and an Okabe-Ito colorblind-safe palette.
+- **Scenarios, generators & guided labs**: Includes 86 curated scenarios under [`examples/`](examples/) organized by suite (Linux, Windows, macOS, FreeBSD, MINIX 3, Real-Time & Safety-Critical, AI & GPU Clusters, Stochastic / Randomized, Classic, Resource Assignment & Deadlock, ICPP, Diagnostics & Edge Cases, Performance & Stress Testing) dynamically discovered via Browse Configurations (YAML)... (`Ctrl+Shift+O`), a seeded Synthetic Workload Generator (`Ctrl+G`), and interactive Guided OS Labs.
+- **Import, replay, export & accessibility**: Schema-validated `.yaml` configurations (`schemas/rainbow-configuration.schema.json`) with drag-and-drop loading, immutable in-memory traces scaling up to 1,000,000 ticks, direct Simulation Data YAML export and zero-regeneration replay (`schemas/rainbow-simulation-output.schema.json`, `Ctrl+Shift+E` / `Ctrl+Shift+L`), 2× HiDPI workspace screenshots (`.png`) and clipboard copy, CSV/Markdown comparison and CLI reports, live switching across 27 languages, light/dark/system themes, and an Okabe-Ito colorblind-safe palette.
 
 ---
 
@@ -52,7 +52,7 @@ Prebuilt archives for Linux, macOS, and Windows are published on the [GitHub Rel
 ### Build and Run Tests
 
 ```bash
-# Compile, run the JUnit 6 test suite (126 tests), verify JaCoCo coverage, and package the runnable JAR
+# Compile, run the JUnit 6 test suite, verify JaCoCo coverage, and package the runnable JAR
 ./mvnw -B verify
 
 # Generate strict Javadoc HTML documentation (-Xdoclint:all)
@@ -62,7 +62,7 @@ Prebuilt archives for Linux, macOS, and Windows are published on the [GitHub Rel
 python3 -W error -m unittest discover -s python/tests -v
 ```
 
-### Launch Rainbow 4.19.15
+### Launch Rainbow 4.19.16
 
 ```bash
 # Desktop GUI (Linux / macOS)
@@ -72,18 +72,18 @@ python3 -W error -m unittest discover -s python/tests -v
 rainbow.bat
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar
 ```
 
 ### Headless CLI Quick Start
 
 ```bash
 # Run a scenario headlessly with diagnostics and full YAML output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar \
   --headless examples/linux-periodic_edf_rt_control.yaml --diagnostics --format yaml
 
 # Benchmark all 48 CPU policies + a custom Python policy
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.15-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.16-jar-with-dependencies.jar \
   --headless examples/realtime-nasa_mars_pathfinder_rms_pi.yaml \
   --compare-cpu --python-policy python/examples/custom_policies/stride_scheduling.py
 ```

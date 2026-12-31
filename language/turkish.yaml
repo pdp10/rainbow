@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Yalnızca zaman paylaşımlı politikalar için
   ER001: Error001 - Açılan dosya bozuk
   ER002: Error002 - Dosya kaydedilemedi
-  ER003: Error003 - Simülasyon süresi 15000 tikten uzun
+  ER003: Error003 - Simülasyon süresi 1000000 tikten uzun
   ER004: Error004 - Öncelik aralık dışında
   ER005: Error005 - Yürütme süresi pozitif değil
   ER006: Error006 - Kaynak istek zamanı geçersiz
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP İhlali
   comparePolicies: Politikaları karşılaştır...
   pythonPolicy: Python Politikası...
-  openExample: Örnek Aç
+  openExample: "Yapılandırma Aç (YAML)"
   playSpeed: Aralık (sn)
   userManual: Kullanım Kılavuzu
   openExternally: Harici Aç
@@ -133,7 +133,7 @@ words:
   lightTheme: Açık
   darkTheme: Koyu
   colorblindPalette: Renk Körlüğüne Uygun Palet
-  exportGanttPng: "Çalışma Alanı Ekran Görüntüsünü Kaydet (png)"
+  exportGanttPng: "Çalışma Alanı Ekran Görüntüsünü Kaydet (PNG)"
   yamlEditor: YAML
   applyYaml: YAML Uygula
   chooseLanguage: Dil Seç...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown Dışa Aktar
   eventLog: "Olay Günlüğü"
   priorityChartTitle: "Zamana Göre Etkin Öncelik"
-  browseExamples: "Örneklere Göz At..."
+  browseExamples: "Yapılandırmalara Göz At (YAML)..."
   openRecent: "Son Dosyalar"
-  exportYamlOutput: "Simülasyon Verisini Dışa Aktar (YAML)..."
+  exportYamlOutput: "Simülasyon Verisini Dışa Aktar (YAML)"
+  loadYamlOutput: "Simülasyon Verisini Yükle (YAML)"
   keyboardShortcuts: "Klavye Kısayolları"
   copyYaml: "YAML Kopyala"
   applySelected: "Seçileni Uygula"

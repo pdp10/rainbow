@@ -16,7 +16,7 @@ package org.rainbow.scheduler;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.rainbow.data.NoPreemptiveResource;
@@ -36,29 +36,32 @@ class SmpHelpersTest {
 		SimulatedProcess p2 = new SimulatedProcess("B", 0, 5, 5);
 		NoPreemptiveResource lock = new NoPreemptiveResource("M", 1, 12);
 
-		State s1 = new State(1);
-		s1.setRunningProcesses(List.of(p1, p2));
-		s1.setAttributedResources(List.of(new ResourceAttribution(lock, List.of(p1))));
-		s1.setDecisionReason("SMP -> C0:A, C1:B");
+		State s1 = State.builder(1)
+				.runningProcesses(List.of(p1, p2))
+				.attributedResources(List.of(new ResourceAttribution(lock, List.of(p1))))
+				.decisionReason("SMP -> C0:A, C1:B")
+				.build();
 
-		State s2 = new State(1);
-		s2.setRunningProcesses(List.of(p1, p2));
-		s2.setAttributedResources(List.of(new ResourceAttribution(lock, List.of(p1))));
-		s2.setDecisionReason("SMP -> C0:A, C1:B");
+		State s2 = State.builder(1)
+				.runningProcesses(List.of(p1, p2))
+				.attributedResources(List.of(new ResourceAttribution(lock, List.of(p1))))
+				.decisionReason("SMP -> C0:A, C1:B")
+				.build();
 
-		State s3 = new State(1);
-		s3.setRunningProcesses(List.of(p1, p2));
-		s3.setAttributedResources(List.of(new ResourceAttribution(lock, List.of(p2))));
-		s3.setDecisionReason("SMP -> C0:A, C1:B");
+		State s3 = State.builder(1)
+				.runningProcesses(List.of(p1, p2))
+				.attributedResources(List.of(new ResourceAttribution(lock, List.of(p2))))
+				.decisionReason("SMP -> C0:A, C1:B")
+				.build();
 
-		LinkedList<State> history = new LinkedList<>();
+		List<State> history = new ArrayList<>();
 		SmpStateHistory.appendMergedState(history, s1);
 		SmpStateHistory.appendMergedState(history, s2);
 		SmpStateHistory.appendMergedState(history, s3);
 
 		assertEquals(2, history.size());
-		assertEquals(2, history.getFirst().getDuration());
-		assertEquals(1, history.getLast().getDuration());
+		assertEquals(2, history.get(0).getDuration());
+		assertEquals(1, history.get(1).getDuration());
 	}
 
 	@Test

@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Тільки для політик планування з розподілом часу
   ER001: Error001 - Відкрито зіпсований файл
   ER002: Error002 - Файл не збережений
-  ER003: Error003 - Тривалість моделювання перевищує 15000 тактів
+  ER003: Error003 - Тривалість моделювання перевищує 1000000 тактів
   ER004: Error004 - Пріоритет за межами допустимих значень
   ER005: Error005 - Значення часу виконання не додатне
   ER006: Error006 - Не допустиме значення часу запиту ресурсу
@@ -112,7 +112,7 @@ words:
   icppViolation: Порушення ICPP
   comparePolicies: Порівняти політики...
   pythonPolicy: Політика Python...
-  openExample: Відкрити приклад
+  openExample: "Відкрити конфігурацію (YAML)"
   playSpeed: Інтервал (с)
   userManual: Посібник користувача
   openExternally: Відкрити зовні
@@ -133,7 +133,7 @@ words:
   lightTheme: Світла
   darkTheme: Темна
   colorblindPalette: Палітра для дальтоніків
-  exportGanttPng: "Зберегти знімок робочої області (png)"
+  exportGanttPng: "Зберегти знімок робочої області (PNG)"
   yamlEditor: YAML
   applyYaml: Застосувати YAML
   chooseLanguage: Вибрати мову...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Експорт Markdown
   eventLog: "Журнал Подій"
   priorityChartTitle: "Активний Пріоритет у Часі"
-  browseExamples: "Огляд Прикладів..."
+  browseExamples: "Огляд конфігурацій (YAML)..."
   openRecent: "Нещодавні Файли"
-  exportYamlOutput: "Експорт Даних (YAML)..."
+  exportYamlOutput: "Експорт Даних (YAML)"
+  loadYamlOutput: "Завантажити дані моделювання (YAML)"
   keyboardShortcuts: "Гарячі Клавіші"
   copyYaml: "Копіювати YAML"
   applySelected: "Застосувати Вибране"

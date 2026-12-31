@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Μόνο για τον καταμερισμό χρόνου που σχεδιάζει τις πολιτικές
   ER001: Error001 - Ανοιγμένο αρχείο που αλλοιώνεται
   ER002: Error002 - Αρχείο σωζόμενο
-  ER003: Error003 - Διάρκεια προσομοίωσης μεγαλύτερη από 15000 κρότωνες
+  ER003: Error003 - Διάρκεια προσομοίωσης μεγαλύτερη από 1000000 κρότωνες
   ER004: Error004 - Προτεραιότητα από τη σειρά
   ER005: Error005 - Χρόνος εκτέλεσης μη θετικός
   ER006: Error006 - Χρόνος αιτήματος των πόρων μη έγκυρος
@@ -112,7 +112,7 @@ words:
   icppViolation: Παραβίαση ICPP
   comparePolicies: Σύγκριση πολιτικών...
   pythonPolicy: Πολιτική Python...
-  openExample: Άνοιγμα παραδείγματος
+  openExample: "Άνοιγμα διαμόρφωσης (YAML)"
   playSpeed: Διάστημα (s)
   userManual: Εγχειρίδιο χρήστη
   openExternally: Άνοιγμα εξωτερικά
@@ -133,7 +133,7 @@ words:
   lightTheme: Φωτεινό
   darkTheme: Σκοτεινό
   colorblindPalette: Παλέτα προσβασιμότητας
-  exportGanttPng: "Αποθήκευση στιγμιότυπου χώρου εργασίας (png)"
+  exportGanttPng: "Αποθήκευση στιγμιότυπου χώρου εργασίας (PNG)"
   yamlEditor: YAML
   applyYaml: Εφαρμογή YAML
   chooseLanguage: Επιλογή γλώσσας...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Εξαγωγή Markdown
   eventLog: "Αρχείο Συμβάντων"
   priorityChartTitle: "Ενεργή Προτεραιότητα στον Χρόνο"
-  browseExamples: "Περιήγηση Παραδειγμάτων..."
+  browseExamples: "Περιήγηση διαμορφώσεων (YAML)..."
   openRecent: "Πρόσφατα Αρχεία"
-  exportYamlOutput: "Εξαγωγή Δεδομένων (YAML)..."
+  exportYamlOutput: "Εξαγωγή Δεδομένων (YAML)"
+  loadYamlOutput: "Φόρτωση δεδομένων προσομοίωσης (YAML)"
   keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
   copyYaml: "Αντιγραφή YAML"
   applySelected: "Εφαρμογή Επιλεγμένου"

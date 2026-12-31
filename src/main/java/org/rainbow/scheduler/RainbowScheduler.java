@@ -19,6 +19,8 @@
 package org.rainbow.scheduler;
 
 import java.util.*;
+import org.rainbow.config.RainbowConfig;
+import org.rainbow.config.SystemBounds;
 import org.rainbow.data.*;
 
 /**
@@ -52,6 +54,9 @@ public class RainbowScheduler extends Scheduler {
 
 	/** True while {@link ProcessDispatcher#removeCurrentPcb()} is executing so release hooks avoid double-enqueue. */
 	protected boolean removingCurrentPcb = false;
+
+	/** Active simulation tick cap enforced by {@link #run()}. */
+	protected int maxSimulationTicks = SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION;
 
 	class ProcessDispatcher implements ProcessDispatcherInterface {
 
@@ -217,10 +222,14 @@ public class RainbowScheduler extends Scheduler {
 	 *
 	 * @param history accumulated simulation state list
 	 */
-	protected void handleProcessActivationEvent(LinkedList<State> history) {
+	protected void handleProcessActivationEvent(List<State> history) {
 		if (schedulingPolicy.size() == 0 && currentPcb == null
 				&& eventTable[EVENT_ACTIVATE_PROCESS] > 0) {
-			int idleDuration = eventTable[EVENT_ACTIVATE_PROCESS];
+			int remainingBudget = Math.max(0, maxSimulationTicks - currentTime);
+			if (remainingBudget == 0) {
+				return;
+			}
+			int idleDuration = Math.min(eventTable[EVENT_ACTIVATE_PROCESS], remainingBudget);
 			increaseCurrentTime(idleDuration);
 			history.add(computeState(idleDuration));
 		}
@@ -235,7 +244,7 @@ public class RainbowScheduler extends Scheduler {
 	 *
 	 * @param history accumulated simulation state list
 	 */
-	protected void handleProcessExtractionEvent(LinkedList<State> history) {
+	protected void handleProcessExtractionEvent(List<State> history) {
 		if (currentPcb == null) {
 			PCB extracted = schedulingPolicy.extract();
 			if (extracted == null) {
@@ -245,20 +254,25 @@ public class RainbowScheduler extends Scheduler {
 				String fromName = lastExecutedPcb.getSimulatedProcess().getName();
 				String toName = extracted.getSimulatedProcess().getName();
 				int remainingSwitch = contextSwitchCost;
-				while (remainingSwitch > 0) {
-					int step = remainingSwitch;
+				while (remainingSwitch > 0 && currentTime < maxSimulationTicks) {
+					int step = Math.min(remainingSwitch, maxSimulationTicks - currentTime);
 					if (eventTable[EVENT_ACTIVATE_PROCESS] > 0 && eventTable[EVENT_ACTIVATE_PROCESS] < step) {
 						step = eventTable[EVENT_ACTIVATE_PROCESS];
 					}
 					increaseCurrentTime(step);
-					State switchState = computeState(step);
-					switchState.setDecisionReason("Context switch overhead (" + fromName + " -> "
-							+ toName + ", " + contextSwitchCost + " ticks)");
+					State switchState = computeState(step).toBuilder()
+							.decisionReason("Context switch overhead (" + fromName + " -> "
+									+ toName + ", " + contextSwitchCost + " ticks)")
+							.build();
 					history.add(switchState);
 					remainingSwitch -= step;
 					if (eventTable[EVENT_ACTIVATE_PROCESS] == 0) {
 						activate();
 					}
+				}
+				if (currentTime >= maxSimulationTicks) {
+					schedulingPolicy.insert(extracted);
+					return;
 				}
 				if (schedulingPolicy instanceof Preemptive pre) {
 					PCB top = schedulingPolicy.peekReady();
@@ -313,10 +327,13 @@ public class RainbowScheduler extends Scheduler {
 	 *
 	 * @param history accumulated simulation state list
 	 */
-	protected void handleSchedulerAdvancementEvent(LinkedList<State> history) {
+	protected void handleSchedulerAdvancementEvent(List<State> history) {
+		if (currentTime >= maxSimulationTicks) {
+			return;
+		}
 		if (currentPcb != null) {
 			lastExecutedPcb = currentPcb;
-			nextEventTime = nextEventTime();
+			nextEventTime = Math.min(nextEventTime(), maxSimulationTicks - currentTime);
 			history.add(schedulingPolicy.execute(nextEventTime));
 			enforceLockPriorityFloors();
 		} else {
@@ -346,26 +363,39 @@ public class RainbowScheduler extends Scheduler {
 	}
 
 	@Override
-	public LinkedList<State> run() {
-		LinkedList<State> history = new LinkedList<>();
+	public SimulationTrace run() {
+		List<State> history = new ArrayList<>();
+		maxSimulationTicks = Math.max(100, RainbowConfig.getMaxLengthSimulation());
 		try (SchedulingPolicy _ = schedulingPolicy) {
-			while (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
-					|| currentPcb != null) {
+			while (currentTime < maxSimulationTicks
+					&& (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
+							|| currentPcb != null)) {
 				handleProcessActivationEvent(history);
+				if (currentTime >= maxSimulationTicks) {
+					break;
+				}
 				handleProcessExtractionEvent(history);
+				if (currentTime >= maxSimulationTicks) {
+					break;
+				}
 				handleSchedulerAdvancementEvent(history);
 				handleProcessTerminationEvent();
 				handleResourceReleaseEvent();
 			}
-			State finalState = computeState(1);
-			if (pcbTable.size() > 0) {
-				finalState.setDeadlock(true);
-				finalState.setDecisionReason("Deadlock: circular wait among blocked processes");
+			boolean cappedWithPendingWork = currentTime >= maxSimulationTicks
+					&& (schedulingPolicy.size() > 0 || eventTable[EVENT_ACTIVATE_PROCESS] > -1
+							|| currentPcb != null);
+			State.Builder finalBuilder = computeState(1).toBuilder();
+			if (cappedWithPendingWork) {
+				finalBuilder.decisionReason("Simulation tick cap reached (" + maxSimulationTicks + " ticks)");
+			} else if (!pcbTable.isEmpty()) {
+				finalBuilder.deadlock(true)
+						.decisionReason("Deadlock: circular wait among blocked processes");
 			} else {
-				finalState.setDecisionReason("All processes terminated");
+				finalBuilder.decisionReason("All processes terminated");
 			}
-			history.add(finalState);
-			return history;
+			history.add(finalBuilder.build());
+			return SimulationTrace.of(configuration, history);
 		}
 	}
 }

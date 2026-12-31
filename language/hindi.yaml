@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: केवल टाइम-शेयरिंग नीतियों के लिए
   ER001: Error001 - खोली गई फ़ाइल क्षतिग्रस्त है
   ER002: Error002 - फ़ाइल सहेजी नहीं गई
-  ER003: Error003 - सिमुलेशन अवधि 15000 टिक्स से अधिक है
+  ER003: Error003 - सिमुलेशन अवधि 1000000 टिक्स से अधिक है
   ER004: Error004 - प्राथमिकता सीमा से बाहर है
   ER005: Error005 - निष्पादन समय धनात्मक नहीं है
   ER006: Error006 - संसाधन अनुरोध समय अमान्य है
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP उल्लंघन
   comparePolicies: नीतियों की तुलना करें...
   pythonPolicy: Python नीति...
-  openExample: उदाहरण खोलें
+  openExample: "कॉन्फ़िगरेशन खोलें (YAML)"
   playSpeed: अंतराल (से.)
   userManual: उपयोगकर्ता पुस्तिका
   openExternally: बाहर खोलें
@@ -133,7 +133,7 @@ words:
   lightTheme: हल्का
   darkTheme: गहरा
   colorblindPalette: कलरब्लाइंड-सुरक्षित पैलेट
-  exportGanttPng: "कार्यक्षेत्र स्क्रीनशॉट सहेजें (png)"
+  exportGanttPng: "कार्यक्षेत्र स्क्रीनशॉट सहेजें (PNG)"
   yamlEditor: YAML
   applyYaml: YAML लागू करें
   chooseLanguage: भाषा चुनें...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown निर्यात
   eventLog: "घटना लॉग"
   priorityChartTitle: "समय के साथ सक्रिय प्राथमिकता"
-  browseExamples: "उदाहरण ब्राउज़ करें..."
+  browseExamples: "कॉन्फ़िगरेशन ब्राउज़ करें (YAML)..."
   openRecent: "हाल ही की फ़ाइलें"
-  exportYamlOutput: "सिमुलेशन डेटा निर्यात करें (YAML)..."
+  exportYamlOutput: "सिमुलेशन डेटा निर्यात करें (YAML)"
+  loadYamlOutput: "सिमुलेशन डेटा लोड करें (YAML)"
   keyboardShortcuts: "कीबोर्ड शॉर्टकट"
   copyYaml: "YAML कॉपी करें"
   applySelected: "चयनित लागू करें"

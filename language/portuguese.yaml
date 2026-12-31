@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Apenas para tempo repartido plano atitudes
   ER001: Error001 - Aberto ficheiro corrupto
   ER002: Error002 - Ficheiro não salvar
-  ER003: Error003 - A duração do simulação é maior que 15000 marca
+  ER003: Error003 - A duração do simulação é maior que 1000000 marca
   ER004: Error004 - Prioridade ausente de alcance
   ER005: Error005 - Tempo de execução não absoluto
   ER006: Error006 - Requisição tempo do recurso não é válido
@@ -112,7 +112,7 @@ words:
   icppViolation: Violação ICPP
   comparePolicies: Comparar políticas...
   pythonPolicy: Política Python...
-  openExample: Abrir exemplo
+  openExample: "Abrir configuração (YAML)"
   playSpeed: Intervalo (s)
   userManual: Manual do utilizador
   openExternally: Abrir externamente
@@ -133,7 +133,7 @@ words:
   lightTheme: Claro
   darkTheme: Escuro
   colorblindPalette: Paleta acessível
-  exportGanttPng: "Salvar captura da área de trabalho (png)"
+  exportGanttPng: "Salvar captura da área de trabalho (PNG)"
   yamlEditor: YAML
   applyYaml: Aplicar YAML
   chooseLanguage: Selecionar idioma...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Exportar Markdown
   eventLog: "Registro de Eventos"
   priorityChartTitle: "Prioridade Ativa ao Longo do Tempo"
-  browseExamples: "Explorar Exemplos..."
+  browseExamples: "Explorar configurações (YAML)..."
   openRecent: "Abrir Recentes"
-  exportYamlOutput: "Exportar Dados (YAML)..."
+  exportYamlOutput: "Exportar Dados (YAML)"
+  loadYamlOutput: "Carregar dados da simulação (YAML)"
   keyboardShortcuts: "Atalhos de Teclado"
   copyYaml: "Copiar YAML"
   applySelected: "Aplicar Selecionada"

@@ -8,6 +8,7 @@
  * (at your option) any later version.
  */
 /**
- * Simulation execution engine, timeline evolution, state snapshots, event listener callbacks, and performance statistics.
+ * Simulation execution facade, immutable trace playback navigation, event listener callbacks,
+ * automated diagnostics, policy comparison, and performance statistics.
  */
 package org.rainbow.simulation;

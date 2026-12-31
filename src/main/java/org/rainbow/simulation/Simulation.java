@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 
 /**
@@ -34,19 +35,61 @@ public class Simulation {
 	private int stepSize = 1;
 
 	/**
-	 * Creates a simulation controller for the given configuration and optional observer.
+	 * Creates a simulation playback controller backed by a precomputed or replayed
+	 * immutable {@link SimulationTrace} without invoking any scheduler.
+	 *
+	 * @param trace    immutable simulation trace
+	 * @param listener observer notified on state, timeline, and statistics updates,
+	 *                 or {@code null} for headless runs
+	 * @throws IllegalArgumentException if {@code trace} is {@code null}
+	 */
+	public Simulation(SimulationTrace trace, SimulationListener listener) {
+		this.listener = listener;
+		this.currentState = null;
+		this.executingProcesses = new ArrayList<>();
+		this.multiCoreTimeline = new ArrayList<List<SimulatedProcess>>();
+		this.stateTimeline = new ArrayList<>();
+		this.evolution = new Evolution(trace);
+	}
+
+	/**
+	 * Executes {@code configuration} via {@link SimulationEngine#execute(Configuration)} and
+	 * creates a simulation controller for the resulting trace and optional observer.
 	 *
 	 * @param configuration simulation configuration
 	 * @param listener      observer notified on state, timeline, and statistics updates,
 	 *                      or {@code null} for headless runs
 	 */
 	public Simulation(Configuration configuration, SimulationListener listener) {
-		this.listener = listener;
-		this.currentState = null;
-		this.executingProcesses = new ArrayList<>();
-		this.multiCoreTimeline = new ArrayList<List<SimulatedProcess>>();
-		this.stateTimeline = new ArrayList<>();
-		this.evolution = new Evolution(configuration);
+		this(SimulationEngine.execute(configuration), listener);
+	}
+
+	/**
+	 * Returns the underlying immutable {@link SimulationTrace}.
+	 *
+	 * @return immutable simulation trace
+	 */
+	public SimulationTrace getTrace() {
+		return evolution.getTrace();
+	}
+
+	/**
+	 * Returns the original input configuration associated with this simulation.
+	 *
+	 * @return input configuration
+	 */
+	public Configuration getConfiguration() {
+		return evolution.getConfiguration();
+	}
+
+	/**
+	 * Returns whether this simulation is replaying a pre-recorded external trace rather
+	 * than one generated live by a scheduler.
+	 *
+	 * @return {@code true} if backed by a replayed trace
+	 */
+	public boolean isReplayed() {
+		return evolution.getTrace().isReplayed();
 	}
 
 	/**
@@ -299,9 +342,9 @@ public class Simulation {
 	/**
 	 * Returns the full precomputed tick-by-tick state trace for this exact simulation run.
 	 *
-	 * @return unmodifiable list of {@link State} snapshots covering ticks {@code 1..getDuration()}
+	 * @return unmodifiable list of {@link State} snapshots covering ticks {@code 0..getDuration()-1}
 	 */
 	public List<State> getFullStateTrace() {
-		return Collections.unmodifiableList(evolution.expandAllStates());
+		return evolution.expandAllStates();
 	}
 }

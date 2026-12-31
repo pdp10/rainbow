@@ -1,79 +1,81 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.simulation;
 
-import java.util.LinkedList;
+import java.util.List;
 import org.rainbow.data.Configuration;
-import org.rainbow.data.PeriodicWorkloadExpander;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
-import org.rainbow.scheduler.RainbowICPPScheduler;
-import org.rainbow.scheduler.RainbowNPCSScheduler;
-import org.rainbow.scheduler.RainbowPIScheduler;
-import org.rainbow.scheduler.RainbowSRPScheduler;
-import org.rainbow.scheduler.RainbowScheduler;
-import org.rainbow.scheduler.RainbowSmpScheduler;
-import org.rainbow.scheduler.RainbowWindowsAutoBoostScheduler;
-import org.rainbow.scheduler.Scheduler;
-import org.rainbow.scheduler.SchedulerInvariants;
 
 /**
- * Stores compressed simulation intervals supporting constant-time forward,
- * backward, and reset navigation without replicating state references per tick.
+ * Stateful playback cursor over an immutable {@link SimulationTrace}, supporting constant-time
+ * forward, backward, and reset navigation without replicating state references per tick or
+ * coupling navigation directly to scheduler implementations.
  *
  * @author Bertolin Stefano
  * @author Dalle Pezze Piero
  */
 public class Evolution {
 
+	private final SimulationTrace trace;
 	private int currentTick = -1;
 	private int intervalIndex = 0;
-	private final int totalDuration;
-	private final int[] intervalEndTicks;
-	private final State[] intervalStates;
-	private final Configuration effectiveConfiguration;
 
 	/**
-	 * Precomputes the complete simulation intervals for the supplied configuration,
-	 * expanding periodic job templates when configured and selecting single-core or SMP execution.
+	 * Creates a playback cursor over a precomputed or replayed immutable {@link SimulationTrace}.
+	 *
+	 * @param trace immutable simulation trace
+	 * @throws IllegalArgumentException if {@code trace} is {@code null}
+	 */
+	public Evolution(SimulationTrace trace) {
+		if (trace == null) {
+			throw new IllegalArgumentException("trace must not be null");
+		}
+		this.trace = trace;
+	}
+
+	/**
+	 * Executes {@code configuration} via {@link SimulationEngine#execute(Configuration)} and
+	 * wraps the resulting immutable {@link SimulationTrace}.
 	 *
 	 * @param configuration validated simulation configuration
 	 */
 	public Evolution(Configuration configuration) {
-		this.effectiveConfiguration = PeriodicWorkloadExpander.expandIfPeriodic(configuration);
-		Scheduler scheduler = (effectiveConfiguration.getCpuCores() > 1)
-				? new RainbowSmpScheduler(effectiveConfiguration)
-				: switch (effectiveConfiguration.getConcurrencyProtocol()) {
-					case ICPP -> new RainbowICPPScheduler(effectiveConfiguration);
-					case PRIORITY_INHERITANCE -> new RainbowPIScheduler(effectiveConfiguration);
-					case WINDOWS_AUTOBOOST -> new RainbowWindowsAutoBoostScheduler(effectiveConfiguration);
-					case SRP -> new RainbowSRPScheduler(effectiveConfiguration);
-					case NPCS -> new RainbowNPCSScheduler(effectiveConfiguration);
-					case NONE -> new RainbowScheduler(effectiveConfiguration);
-				};
+		this(SimulationEngine.execute(configuration));
+	}
 
-		LinkedList<State> compressedHistory = scheduler.run();
-		assert SchedulerInvariants.checkTrace(
-				compressedHistory, effectiveConfiguration.getConcurrencyProtocol());
-		int count = compressedHistory.size();
-		this.intervalEndTicks = new int[count];
-		this.intervalStates = new State[count];
+	/**
+	 * Returns the underlying immutable {@link SimulationTrace}.
+	 *
+	 * @return immutable simulation trace
+	 */
+	public SimulationTrace getTrace() {
+		return trace;
+	}
 
-		int cumulative = 0;
-		int idx = 0;
-		for (State state : compressedHistory) {
-			cumulative += state.getDuration();
-			intervalEndTicks[idx] = cumulative;
-			intervalStates[idx] = state;
-			idx++;
-		}
-		this.totalDuration = cumulative;
+	/**
+	 * Returns the original input configuration associated with the trace.
+	 *
+	 * @return input configuration
+	 */
+	public Configuration getConfiguration() {
+		return trace.getConfiguration();
 	}
 
 	/**
@@ -82,7 +84,7 @@ public class Evolution {
 	 * @return effective simulation configuration
 	 */
 	public Configuration getEffectiveConfiguration() {
-		return effectiveConfiguration;
+		return trace.getEffectiveConfiguration();
 	}
 
 	/**
@@ -99,13 +101,13 @@ public class Evolution {
 	 * @return the {@link State} at the new tick, or {@code null} if the simulation has ended
 	 */
 	public synchronized State forward() {
-		if (currentTick < totalDuration - 1) {
+		if (currentTick < trace.getTotalDuration() - 1) {
 			currentTick++;
-			while (intervalIndex < intervalStates.length - 1
-					&& currentTick >= intervalEndTicks[intervalIndex]) {
+			while (intervalIndex < trace.getIntervalCount() - 1
+					&& currentTick >= trace.getIntervalEndTick(intervalIndex)) {
 				intervalIndex++;
 			}
-			return intervalStates[intervalIndex];
+			return trace.getInterval(intervalIndex);
 		}
 		return null;
 	}
@@ -122,38 +124,28 @@ public class Evolution {
 			return null;
 		}
 		currentTick--;
-		while (intervalIndex > 0 && currentTick < intervalEndTicks[intervalIndex - 1]) {
+		while (intervalIndex > 0 && currentTick < trace.getIntervalEndTick(intervalIndex - 1)) {
 			intervalIndex--;
 		}
-		return intervalStates[intervalIndex];
+		return trace.getInterval(intervalIndex);
 	}
 
 	/**
-	 * Returns the total number of ticks in the precomputed simulation.
+	 * Returns the total number of ticks in the trace.
 	 *
 	 * @return simulation duration in ticks
 	 */
 	public synchronized int getDuration() {
-		return totalDuration;
+		return trace.getTotalDuration();
 	}
 
 	/**
-	 * Expands the precomputed compressed intervals into a tick-ordered list of states
-	 * matching this exact simulation run without re-running the scheduler.
+	 * Returns an immutable, {@code O(1)}-memory tick-ordered list of states matching this exact
+	 * simulation run without re-running the scheduler.
 	 *
-	 * @return list of {@link State} snapshots of length {@link #getDuration()}
+	 * @return unmodifiable list of {@link State} snapshots of length {@link #getDuration()}
 	 */
-	public synchronized java.util.List<State> expandAllStates() {
-		java.util.ArrayList<State> all = new java.util.ArrayList<State>(totalDuration);
-		int prevEnd = 0;
-		for (int i = 0; i < intervalStates.length; i++) {
-			State st = intervalStates[i];
-			int end = intervalEndTicks[i];
-			for (int t = prevEnd; t < end; t++) {
-				all.add(st);
-			}
-			prevEnd = end;
-		}
-		return all;
+	public synchronized List<State> expandAllStates() {
+		return trace.expandAllTicks();
 	}
 }

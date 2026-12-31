@@ -14,12 +14,8 @@
  */
 package org.rainbow.scheduler;
 
-import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
-import java.util.Objects;
 import org.rainbow.data.PCB;
-import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.State;
 
 /**
@@ -78,60 +74,22 @@ final class SmpStateHistory {
 		return sb.toString();
 	}
 
-	static void appendMergedState(LinkedList<State> history, State candidate) {
+	static void appendMergedState(List<State> history, State candidate) {
 		if (history.isEmpty()) {
 			history.add(candidate);
 			return;
 		}
-		State last = history.getLast();
+		int lastIdx = history.size() - 1;
+		State last = history.get(lastIdx);
 		if (statesEquivalent(last, candidate)) {
-			State merged = new State(last.getDuration() + candidate.getDuration());
-			merged.setRunningProcesses(last.getRunningProcesses());
-			merged.setReady(last.getReady());
-			merged.setAttributedResources(last.getAttributedResources());
-			merged.setBlocked(last.getBlockedQueues());
-			merged.setTerminated(last.getTerminated());
-			merged.setActivePriorities(last.getActivePriorities());
-			merged.setDeadlock(last.isDeadlock());
-			merged.setCeilingPriorityViolation(last.isCeilingPriorityViolation());
-			merged.setPriorityInversion(last.isPriorityInversion());
-			merged.setDeadlineMissed(last.isDeadlineMissed());
-			merged.setDecisionReason(last.getDecisionReason());
-			history.set(history.size() - 1, merged);
+			State merged = last.toBuilder(last.getDuration() + candidate.getDuration()).build();
+			history.set(lastIdx, merged);
 		} else {
 			history.add(candidate);
 		}
 	}
 
 	static boolean statesEquivalent(State a, State b) {
-		return a.isDeadlock() == b.isDeadlock()
-				&& a.isCeilingPriorityViolation() == b.isCeilingPriorityViolation()
-				&& a.isPriorityInversion() == b.isPriorityInversion()
-				&& a.isDeadlineMissed() == b.isDeadlineMissed()
-				&& Objects.equals(a.getDecisionReason(), b.getDecisionReason())
-				&& Arrays.equals(a.getRunningProcesses().toArray(), b.getRunningProcesses().toArray())
-				&& Objects.equals(a.getReady(), b.getReady())
-				&& Objects.equals(a.getTerminated(), b.getTerminated())
-				&& Objects.equals(a.getActivePriorities(), b.getActivePriorities())
-				&& attributionNamesEqual(a.getAttributedResources(), b.getAttributedResources())
-				&& attributionNamesEqual(a.getBlockedQueues(), b.getBlockedQueues());
-	}
-
-	private static boolean attributionNamesEqual(
-			List<ResourceAttribution> l1,
-			List<ResourceAttribution> l2) {
-		if (l1 == l2) {
-			return true;
-		}
-		if (l1 == null || l2 == null || l1.size() != l2.size()) {
-			return false;
-		}
-		for (int i = 0; i < l1.size(); i++) {
-			if (!Objects.equals(l1.get(i).getResource(), l2.get(i).getResource())
-					|| !Objects.equals(l1.get(i).getProcessList(), l2.get(i).getProcessList())) {
-				return false;
-			}
-		}
-		return true;
+		return a != null && a.isEquivalentTo(b);
 	}
 }

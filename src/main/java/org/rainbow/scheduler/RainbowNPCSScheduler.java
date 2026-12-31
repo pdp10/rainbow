@@ -75,15 +75,18 @@ public class RainbowNPCSScheduler extends RainbowScheduler {
 	protected State computeState(int duration) {
 		State state = super.computeState(duration);
 		boolean locked = holdsNonPreemptiveLock(currentPcb);
+		State result = state;
 		if (deferredPreemption || locked) {
-			state.setPriorityInversion(true);
 			String base = state.getDecisionReason();
 			String note = deferredPreemption
 					? "NPCS critical section deferred preemption"
 					: "NPCS non-preemptive lock held";
-			state.setDecisionReason(base.isEmpty() ? note : base + " | " + note);
+			result = state.toBuilder()
+					.priorityInversion(true)
+					.decisionReason(base.isEmpty() ? note : base + " | " + note)
+					.build();
 		}
 		deferredPreemption = false;
-		return state;
+		return result;
 	}
 }

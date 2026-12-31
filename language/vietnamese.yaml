@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Chỉ dành cho chính sách chia sẻ thời gian
   ER001: Error001 - Tệp mở bị hỏng
   ER002: Error002 - Không thể lưu tệp
-  ER003: Error003 - Thời lượng mô phỏng vượt quá 15000 nhịp
+  ER003: Error003 - Thời lượng mô phỏng vượt quá 1000000 nhịp
   ER004: Error004 - Ưu tiên ngoài phạm vi
   ER005: Error005 - Thời gian thực thi phải dương
   ER006: Error006 - Thời điểm yêu cầu tài nguyên không hợp lệ
@@ -112,7 +112,7 @@ words:
   icppViolation: Vi phạm ICPP
   comparePolicies: So sánh chính sách...
   pythonPolicy: Chính sách Python...
-  openExample: Mở ví dụ
+  openExample: "Mở cấu hình (YAML)"
   playSpeed: Khoảng cách (giây)
   userManual: Hướng dẫn sử dụng
   openExternally: Mở bên ngoài
@@ -133,7 +133,7 @@ words:
   lightTheme: Sáng
   darkTheme: Tối
   colorblindPalette: Bảng màu cho người mù màu
-  exportGanttPng: "Lưu ảnh chụp không gian làm việc (png)"
+  exportGanttPng: "Lưu ảnh chụp không gian làm việc (PNG)"
   yamlEditor: YAML
   applyYaml: Áp dụng YAML
   chooseLanguage: Chọn ngôn ngữ...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Xuất Markdown
   eventLog: "Nhật ký sự kiện"
   priorityChartTitle: "Ưu tiên hoạt động theo thời gian"
-  browseExamples: "Duyệt ví dụ..."
+  browseExamples: "Duyệt cấu hình (YAML)..."
   openRecent: "Tệp gần đây"
-  exportYamlOutput: "Xuất dữ liệu mô phỏng (YAML)..."
+  exportYamlOutput: "Xuất dữ liệu mô phỏng (YAML)"
+  loadYamlOutput: "Tải dữ liệu mô phỏng (YAML)"
   keyboardShortcuts: "Phím tắt"
   copyYaml: "Sao chép YAML"
   applySelected: "Áp dụng mục chọn"

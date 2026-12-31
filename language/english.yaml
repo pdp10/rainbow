@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Time sharing scheduling policies only
   ER001: Error001 - Opened file is corrupted
   ER002: Error002 - File not saved
-  ER003: Error003 - The duration of the simulation is greater than 15000 ticks
+  ER003: Error003 - The duration of the simulation is greater than 1000000 ticks
   ER004: Error004 - Priority out of range
   ER005: Error005 - Execution time not positive
   ER006: Error006 - Request time of resource is not valid
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP Violation
   comparePolicies: Compare policies...
   pythonPolicy: Python Policy...
-  openExample: Open Example
+  openExample: "Open Configuration (YAML)"
   playSpeed: Interval (s)
   userManual: User Manual
   openExternally: Open Externally
@@ -133,7 +133,7 @@ words:
   lightTheme: Light
   darkTheme: Dark
   colorblindPalette: Colorblind-Safe Palette
-  exportGanttPng: "Save Workspace Screenshot (png)"
+  exportGanttPng: "Save Workspace Screenshot (PNG)"
   yamlEditor: YAML
   applyYaml: Apply YAML
   chooseLanguage: Select Language...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Export Markdown
   eventLog: "Event Log"
   priorityChartTitle: "Active Priority Over Time"
-  browseExamples: "Browse Examples..."
+  browseExamples: "Browse Configurations (YAML)..."
   openRecent: "Open Recent"
-  exportYamlOutput: "Export Simulation Data (YAML)..."
+  exportYamlOutput: "Export Simulation Data (YAML)"
+  loadYamlOutput: "Load Simulation Data (YAML)"
   keyboardShortcuts: "Keyboard Shortcuts"
   copyYaml: "Copy YAML"
   applySelected: "Apply Selected"

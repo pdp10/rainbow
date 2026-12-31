@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: 단 시분할 계획 방침을 위해
   ER001: Error001 - 타락시키는 열n 파일
   ER002: Error002 - 저장하지 않는 파일
-  ER003: Error003 - 가장 내구 보다 큰15000의 진드기
+  ER003: Error003 - 가장 내구 보다 큰1000000의 진드기
   ER004: Error004 - 범위에서 우선권
   ER005: Error005 - 긍정 실행 시간
   ER006: Error006 - 부당한 자원 요구 시간
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP 위반
   comparePolicies: 정책 비교...
   pythonPolicy: Python 정책...
-  openExample: 예제 열기
+  openExample: "구성 열기 (YAML)"
   playSpeed: 간격 (초)
   userManual: 사용자 매뉴얼
   openExternally: 외부에서 열기
@@ -133,7 +133,7 @@ words:
   lightTheme: 라이트
   darkTheme: 다크
   colorblindPalette: 색약 친화 색상
-  exportGanttPng: "작업 영역 스크린샷 저장 (png)"
+  exportGanttPng: "작업 영역 스크린샷 저장 (PNG)"
   yamlEditor: YAML
   applyYaml: YAML 적용
   chooseLanguage: 언어 선택...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown 내보내기
   eventLog: "이벤트 로그"
   priorityChartTitle: "시간별 활성 우선순위"
-  browseExamples: "예제 찾아보기..."
+  browseExamples: "구성 찾아보기 (YAML)..."
   openRecent: "최근 파일 열기"
-  exportYamlOutput: "데이터 내보내기 (YAML)..."
+  exportYamlOutput: "데이터 내보내기 (YAML)"
+  loadYamlOutput: "시뮬레이션 데이터 불러오기 (YAML)"
   keyboardShortcuts: "키보드 단축키"
   copyYaml: "YAML 복사"
   applySelected: "선택 항목 적용"

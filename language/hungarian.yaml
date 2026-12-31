@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Csak időosztásos ütemezés-politikákért
   ER001: Error001 - Kinyitott fájlt vesztegettek meg
   ER002: Error002 - Fájl, amit nem mentettek meg
-  ER003: Error003 - A szimulálás tartama nagyobb, mint 15000 ketyegés
+  ER003: Error003 - A szimulálás tartama nagyobb, mint 1000000 ketyegés
   ER004: Error004 - Prioritás tartományból
   ER005: Error005 - Végrehajtás idő nem pozitív
   ER006: Error006 - Az erőforrás kérés ideje nem érvényes
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP megsértés
   comparePolicies: Ütemezők összehasonlítása...
   pythonPolicy: Python házirend...
-  openExample: Példa megnyitása
+  openExample: "Konfiguráció megnyitása (YAML)"
   playSpeed: Intervallum (s)
   userManual: Felhasználói kézikönyv
   openExternally: Megnyitás külsőleg
@@ -133,7 +133,7 @@ words:
   lightTheme: Világos
   darkTheme: Sötét
   colorblindPalette: Színtévesztő paletta
-  exportGanttPng: "Munkaterület képernyőkép mentése (png)"
+  exportGanttPng: "Munkaterület képernyőkép mentése (PNG)"
   yamlEditor: YAML
   applyYaml: YAML alkalmazása
   chooseLanguage: Nyelv kiválasztása...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Markdown export
   eventLog: "Eseménynapló"
   priorityChartTitle: "Aktív Prioritás Időben"
-  browseExamples: "Példák Böngészése..."
+  browseExamples: "Konfigurációk böngészése (YAML)..."
   openRecent: "Legutóbbi Fájlok"
-  exportYamlOutput: "Adatok Exportálása (YAML)..."
+  exportYamlOutput: "Adatok Exportálása (YAML)"
+  loadYamlOutput: "Szimulációs adatok betöltése (YAML)"
   keyboardShortcuts: "Billentyűparancsok"
   copyYaml: "YAML Másolása"
   applySelected: "Kijelölt Alkalmazása"

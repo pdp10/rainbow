@@ -17,7 +17,7 @@ package org.rainbow.scheduler;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
+import org.rainbow.data.SimulationTrace;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.rainbow.data.Configuration;
@@ -25,7 +25,6 @@ import org.rainbow.data.Id;
 import org.rainbow.data.PCB;
 import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
-import org.rainbow.data.State;
 
 /**
  * Unit tests for {@link PythonScriptScheduling} covering both successful custom-hook
@@ -236,10 +235,10 @@ class PythonScriptSchedulingTest {
 				"First In First Out", "Custom Policy (Python)", procs, new ArrayList<Resource>(), 2);
 		goodCfg.setPythonPolicy("prio.py",
 				"def select_next(ready, tick, ctx):\n    return max(range(len(ready)), key=lambda i: ready[i]['activePriority'])\n");
-		LinkedList<State> states = new RainbowScheduler(goodCfg).run();
-		assertFalse(states.isEmpty());
-		assertFalse(states.getLast().isDeadlock());
-		assertEquals(2, states.getLast().getTerminated().size());
+		SimulationTrace trace = new RainbowScheduler(goodCfg).run();
+		assertFalse(trace.getIntervals().isEmpty());
+		assertFalse(trace.isDeadlocked());
+		assertEquals(2, trace.getFinalState().getTerminated().size());
 	}
 
 	@Test

@@ -88,18 +88,23 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 	@Override
 	protected State computeState(int duration) {
 		State state = super.computeState(duration);
+		State result = state;
 		if (icppViolated) {
-			state.setCeilingPriorityViolation(true);
-			state.setDecisionReason("ICPP violation: active priority exceeds resource ceiling");
+			result = state.toBuilder()
+					.ceilingPriorityViolation(true)
+					.decisionReason("ICPP violation: active priority exceeds resource ceiling")
+					.build();
 		} else if (priorityInversion) {
-			state.setPriorityInversion(true);
 			String base = state.getDecisionReason();
-			state.setDecisionReason(base.isEmpty() ? "ICPP ceiling elevation active"
-					: base + " | ICPP ceiling elevation");
+			result = state.toBuilder()
+					.priorityInversion(true)
+					.decisionReason(base.isEmpty() ? "ICPP ceiling elevation active"
+							: base + " | ICPP ceiling elevation")
+					.build();
 		}
 		priorityInversion = false;
 		icppViolated = false;
-		return state;
+		return result;
 	}
 
 	@Override

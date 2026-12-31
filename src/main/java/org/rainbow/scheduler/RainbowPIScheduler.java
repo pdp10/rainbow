@@ -168,13 +168,16 @@ public class RainbowPIScheduler extends RainbowScheduler {
 				}
 			}
 		}
+		State result = state;
 		if (anyBoosted) {
-			state.setPriorityInversion(true);
 			String base = state.getDecisionReason();
-			state.setDecisionReason(base.isEmpty() ? "Linux rt_mutex Priority Inheritance boost active"
-					: base + " | PI priority boost active");
+			result = state.toBuilder()
+					.priorityInversion(true)
+					.decisionReason(base.isEmpty() ? "Linux rt_mutex Priority Inheritance boost active"
+							: base + " | PI priority boost active")
+					.build();
 		}
 		piEvent = false;
-		return state;
+		return result;
 	}
 }

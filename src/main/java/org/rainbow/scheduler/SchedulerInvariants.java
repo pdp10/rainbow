@@ -25,6 +25,7 @@ import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.Resource;
 import org.rainbow.data.ResourceAttribution;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 
 /**
@@ -306,6 +307,32 @@ public final class SchedulerInvariants {
 			}
 			prevTerminated = currentTerminated;
 		}
+	}
+
+	/**
+	 * Verifies every interval in an immutable {@link SimulationTrace} using the trace's
+	 * effective concurrency protocol.
+	 *
+	 * @param trace immutable simulation trace to verify
+	 * @throws IllegalStateException if {@code trace} is {@code null} or any invariant is violated
+	 */
+	public static void verifyTrace(SimulationTrace trace) {
+		if (trace == null) {
+			throw new IllegalStateException("Scheduler invariant violation: trace must not be null");
+		}
+		verifyTrace(trace.getIntervals(), trace.getEffectiveConfiguration().getConcurrencyProtocol());
+	}
+
+	/**
+	 * Assertion helper invoking {@link #verifyTrace(SimulationTrace)} and returning
+	 * {@code true} when all invariants hold. Intended for {@code assert} statements.
+	 *
+	 * @param trace immutable simulation trace to verify
+	 * @return {@code true} if all invariants hold
+	 */
+	public static boolean checkTrace(SimulationTrace trace) {
+		verifyTrace(trace);
+		return true;
 	}
 
 	/**

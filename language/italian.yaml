@@ -80,7 +80,7 @@ words:
   onlyForTimeSharingPoliciesTT: Solo per le politiche di ordinamento time sharing
   ER001: Error001 - File aperto corrotto
   ER002: Error002 - File non salvato
-  ER003: Error003 - Durata simulazione superiore ai 15000 istanti
+  ER003: Error003 - Durata simulazione superiore ai 1000000 istanti
   ER004: Error004 - Priorità non ammissibile
   ER005: Error005 - Tempo di esecuzione non positivo
   ER006: Error006 - Tempo di richiesta di risorsa non valido
@@ -112,7 +112,7 @@ words:
   icppViolation: Violazione ICPP
   comparePolicies: Confronta politiche...
   pythonPolicy: Politica Python...
-  openExample: Apri esempio
+  openExample: "Apri configurazione (YAML)"
   playSpeed: Intervallo (s)
   userManual: Manuale utente
   openExternally: Apri esternamente
@@ -133,7 +133,7 @@ words:
   lightTheme: Chiaro
   darkTheme: Scuro
   colorblindPalette: Tavolozza accessibile
-  exportGanttPng: "Salva schermata area di lavoro (png)"
+  exportGanttPng: "Salva schermata area di lavoro (PNG)"
   yamlEditor: YAML
   applyYaml: Applica YAML
   chooseLanguage: Seleziona lingua...
@@ -160,9 +160,10 @@ words:
   exportMarkdownShort: Esporta Markdown
   eventLog: "Registro Eventi"
   priorityChartTitle: "Priorità Attiva nel Tempo"
-  browseExamples: "Sfoglia Esempi..."
+  browseExamples: "Sfoglia configurazioni (YAML)..."
   openRecent: "Apri Recenti"
-  exportYamlOutput: "Esporta Dati (YAML)..."
+  exportYamlOutput: "Esporta Dati (YAML)"
+  loadYamlOutput: "Carica dati simulazione (YAML)"
   keyboardShortcuts: "Scorciatoie da Tastiera"
   copyYaml: "Copia YAML"
   applySelected: "Applica Selezionata"

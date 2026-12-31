@@ -52,30 +52,13 @@ class SimulationEventMatcherTest {
 		SimulatedProcess p1 = new SimulatedProcess("P1", 0, 4, 5);
 		SimulatedProcess p2 = new SimulatedProcess("P2", 0, 4, 10);
 
-		State sNormal = new State(1);
-		sNormal.setRunning(p1);
-
-		State sSwitch = new State(1);
-		sSwitch.setRunning(p2);
-
-		State sBoost = new State(1);
-		sBoost.setRunning(p1);
-		sBoost.setPriorityInversion(true);
-
-		State sBoostContinued = new State(1);
-		sBoostContinued.setRunning(p1);
-		sBoostContinued.setPriorityInversion(true);
-
-		State sDeadline = new State(1);
-		sDeadline.setRunning(p1);
-		sDeadline.setDeadlineMissed(true);
-
-		State sIcpp = new State(1);
-		sIcpp.setRunning(p1);
-		sIcpp.setCeilingPriorityViolation(true);
-
-		State sDeadlock = new State(1);
-		sDeadlock.setDeadlock(true);
+		State sNormal = State.builder(1).running(p1).build();
+		State sSwitch = State.builder(1).running(p2).build();
+		State sBoost = State.builder(1).running(p1).priorityInversion(true).build();
+		State sBoostContinued = State.builder(1).running(p1).priorityInversion(true).build();
+		State sDeadline = State.builder(1).running(p1).deadlineMissed(true).build();
+		State sIcpp = State.builder(1).running(p1).ceilingPriorityViolation(true).build();
+		State sDeadlock = State.builder(1).deadlock(true).build();
 
 		// Null guards
 		assertFalse(SimulationEventMatcher.matches(EventFilter.ANY, sNormal, null));
@@ -109,12 +92,11 @@ class SimulationEventMatcherTest {
 	@Test
 	void runningSignatureYamlLookupSpeedClampingAndPolicyTooltipsHandleEdgeCases() throws Exception {
 		SimulatedProcess p1 = new SimulatedProcess("Core0Job", 0, 3, 5);
-		State idle = new State(1);
+		State idle = State.ofDuration(1);
 		assertEquals("-", SimulationEventMatcher.runningSignature(idle));
 		assertEquals("-", SimulationEventMatcher.runningSignature(null));
 
-		State smp = new State(1);
-		smp.setRunningProcesses(Arrays.asList(p1, null));
+		State smp = State.builder(1).runningProcesses(Arrays.asList(p1, null)).build();
 		assertEquals("Core0Job,-,", SimulationEventMatcher.runningSignature(smp));
 
 		// Play interval clamping

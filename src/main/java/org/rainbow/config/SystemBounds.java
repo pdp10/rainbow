@@ -42,8 +42,14 @@ public record SystemBounds(
 		int maxLevelInMFpolicies,
 		int maxLengthSimulation) {
 
-	/** Default simulation duration cap in ticks. */
-	public static final int DEFAULT_MAX_LENGTH_SIMULATION = 15000;
+	/** Default simulation duration cap in ticks (1,000,000 ticks). */
+	public static final int DEFAULT_MAX_LENGTH_SIMULATION = 1_000_000;
+
+	/** Maximum admissible process activation time bound ({@code DEFAULT_MAX_LENGTH_SIMULATION - 3}). */
+	public static final int MAX_ACTIVATION_TIME_LIMIT = DEFAULT_MAX_LENGTH_SIMULATION - 3;
+
+	/** Maximum admissible process execution time bound ({@code DEFAULT_MAX_LENGTH_SIMULATION - 2}). */
+	public static final int MAX_EXECUTION_TIME_LIMIT = DEFAULT_MAX_LENGTH_SIMULATION - 2;
 
 	/**
 	 * Returns default system bounds matching Rainbow's factory configuration.
@@ -73,10 +79,10 @@ public record SystemBounds(
 		if (maxAccessesNumber <= 0 || maxAccessesNumber > 20000) {
 			return "max_number_accesses";
 		}
-		if (maxActivationTime <= 0 || maxActivationTime > 14997) {
+		if (maxActivationTime <= 0 || maxActivationTime > MAX_ACTIVATION_TIME_LIMIT) {
 			return "max_activation_time";
 		}
-		if (maxExecutionTime <= 0 || maxExecutionTime > 14998) {
+		if (maxExecutionTime <= 0 || maxExecutionTime > MAX_EXECUTION_TIME_LIMIT) {
 			return "max_execution_time";
 		}
 		if (minPriority <= -200 || minPriority > 0) {
@@ -99,6 +105,9 @@ public record SystemBounds(
 		}
 		if (maxLevelInMFpolicies <= 0 || maxLevelInMFpolicies > 100) {
 			return "number_levels_MF_policies";
+		}
+		if (maxLengthSimulation <= 0 || maxLengthSimulation > DEFAULT_MAX_LENGTH_SIMULATION) {
+			return "max_length_simulation";
 		}
 		return null;
 	}

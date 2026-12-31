@@ -8,6 +8,7 @@
  * (at your option) any later version.
  */
 /**
- * Persistence services for loading, saving, importing, and exporting simulation configurations.
+ * Persistence services for loading and saving YAML v2.0 configurations, exporting full simulation
+ * output reports, and directly replaying exported simulation traces without re-running schedulers.
  */
 package org.rainbow.io;
