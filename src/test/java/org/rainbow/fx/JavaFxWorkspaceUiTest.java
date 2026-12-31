@@ -1,0 +1,276 @@
+/*
+ * Rainbow - A simulator of processes and resources in a multitasking computer.
+ * Copyright (C) 2006-2026 Rainbow Team
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ */
+package org.rainbow.fx;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import javafx.application.Platform;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.util.Duration;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.rainbow.config.UiSettings;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
+import org.rainbow.fx.dock.DockWorkspace;
+import org.rainbow.fx.dock.DockWorkspace.ZoneSlot;
+import org.rainbow.fx.util.FxIcons;
+import org.rainbow.fx.util.I18n;
+import org.rainbow.fx.views.EventLogPane;
+import org.rainbow.fx.views.ResourcesGraphPane;
+import org.rainbow.fx.views.RunningGraphPane;
+import org.rainbow.fx.views.SimulationTables;
+import org.rainbow.fx.views.StatisticsPane;
+import org.rainbow.io.ConfigurationFileService;
+import org.rainbow.language.Language;
+import org.rainbow.simulation.DiagnosticsAnalyzer;
+import org.rainbow.simulation.Simulation;
+
+/**
+ * Real JavaFX scene-graph integration tests verifying {@link DockWorkspace} layout persistence,
+ * {@link QuickPolicyBar}, {@link ActivityRailBuilder}, {@link I18n} tooltips, and live rendering
+ * across {@link RunningGraphPane}, {@link ResourcesGraphPane}, {@link StatisticsPane},
+ * {@link SimulationTables}, and {@link EventLogPane}. Automatically skipped if no graphics
+ * display is available (runs under {@code xvfb-run} in headless CI).
+ */
+class JavaFxWorkspaceUiTest {
+
+	private static final AtomicBoolean FX_AVAILABLE = new AtomicBoolean(false);
+
+	@BeforeAll
+	static void startJavaFxToolkitIfAvailable() {
+		try {
+			CountDownLatch latch = new CountDownLatch(1);
+			try {
+				Platform.startup(latch::countDown);
+				if (latch.await(5, TimeUnit.SECONDS)) {
+					FX_AVAILABLE.set(true);
+				}
+			} catch (IllegalStateException alreadyStarted) {
+				FX_AVAILABLE.set(true);
+			}
+		} catch (Throwable unavailable) {
+			FX_AVAILABLE.set(false);
+		}
+		Assumptions.assumeTrue(FX_AVAILABLE.get(),
+				"Skipping JavaFX scene-graph tests: no display / toolkit available");
+	}
+
+	private static void runOnFxThread(Runnable task) throws Exception {
+		CountDownLatch done = new CountDownLatch(1);
+		AtomicReference<Throwable> failure = new AtomicReference<>();
+		Platform.runLater(() -> {
+			try {
+				task.run();
+			} catch (Throwable t) {
+				failure.set(t);
+			} finally {
+				done.countDown();
+			}
+		});
+		assertTrue(done.await(15, TimeUnit.SECONDS), "Timed out waiting for FX Application Thread");
+		if (failure.get() != null) {
+			throw new AssertionError("FX task failed", failure.get());
+		}
+	}
+
+	@Test
+	void dockWorkspaceLayoutPresetsAndPersistenceHandleValidAndInvalidFiles() throws Exception {
+		Path tmpDir = Files.createTempDirectory("rainbow-dock-test-");
+		Path layoutFile = tmpDir.resolve("layout.properties");
+		Path corruptFile = tmpDir.resolve("stale.properties");
+		Files.writeString(corruptFile, "layout.version=1\nsplit.main=not-a-number\n");
+
+		try {
+			runOnFxThread(() -> {
+				DockWorkspace ws = new DockWorkspace();
+				ws.registerView("running", Language::getGraphOfRunningProcesses,
+						() -> FxIcons.vector("gantt", 15), new Label("Gantt"), ZoneSlot.TOP_LEFT, true);
+				ws.registerView("rag", Language::getGraphOfResourcesAssignment,
+						() -> FxIcons.vector("graph", 15), new Label("RAG"), ZoneSlot.TOP_RIGHT, true);
+				ws.registerView("stats", Language::getStatistics,
+						() -> FxIcons.vector("stats", 15), new Label("Stats"), ZoneSlot.BOTTOM_LEFT, true);
+				ws.registerView("log", Language::getEventLog,
+						() -> FxIcons.vector("log", 15), new Label("Log"), ZoneSlot.BOTTOM_RIGHT, false);
+
+				assertTrue(ws.isViewOpen("running"));
+				assertFalse(ws.isViewOpen("log"));
+
+				ws.setViewOpen("log", true);
+				assertTrue(ws.isViewOpen("log"));
+				ws.setViewOpen("rag", false);
+				assertFalse(ws.isViewOpen("rag"));
+
+				try {
+					ws.saveLayout(layoutFile);
+				} catch (Exception ex) {
+					throw new RuntimeException(ex);
+				}
+				assertTrue(Files.isRegularFile(layoutFile));
+
+				// Restore into fresh workspace
+				DockWorkspace restored = new DockWorkspace();
+				restored.registerView("running", Language::getGraphOfRunningProcesses,
+						() -> FxIcons.vector("gantt", 15), new Label("Gantt"), ZoneSlot.TOP_LEFT, true);
+				restored.registerView("rag", Language::getGraphOfResourcesAssignment,
+						() -> FxIcons.vector("graph", 15), new Label("RAG"), ZoneSlot.TOP_RIGHT, true);
+				restored.registerView("stats", Language::getStatistics,
+						() -> FxIcons.vector("stats", 15), new Label("Stats"), ZoneSlot.BOTTOM_LEFT, true);
+				restored.registerView("log", Language::getEventLog,
+						() -> FxIcons.vector("log", 15), new Label("Log"), ZoneSlot.BOTTOM_RIGHT, false);
+
+				assertTrue(restored.loadLayout(layoutFile));
+				assertTrue(restored.isViewOpen("log"));
+				assertFalse(restored.isViewOpen("rag"));
+
+				// Layout presets & unsuccessful load paths
+				restored.applyDefaultLayout();
+				assertTrue(restored.isViewOpen("running"));
+				assertTrue(restored.isViewOpen("rag"));
+				assertFalse(restored.isViewOpen("log"));
+				restored.applyFourQuadrantLayout("log");
+				assertTrue(restored.isViewOpen("log"));
+				restored.applyMaximumLayout();
+
+				assertFalse(restored.loadLayout(null));
+				assertFalse(restored.loadLayout(tmpDir.resolve("missing.properties")));
+				assertFalse(restored.loadLayout(corruptFile));
+				restored.closeFloatingWindows();
+			});
+		} finally {
+			Files.walk(tmpDir)
+					.sorted((a, b) -> b.compareTo(a))
+					.map(Path::toFile)
+					.forEach(File::delete);
+		}
+	}
+
+	@Test
+	void visualizationViewsQuickPolicyBarAndActivityRailRenderRealSingleAndSmpSimulations() throws Exception {
+		ConfigurationFileService svc = new ConfigurationFileService();
+		Configuration piCfg = svc.loadYaml(new File("examples/realtime-nasa_mars_pathfinder_rms_pi.yaml"));
+		Configuration smpCfg = svc.loadYaml(new File("examples/freebsd-ule_smp_load_balance.yaml"));
+
+		runOnFxThread(() -> {
+			Language.setLanguage("English");
+			I18n.refresh();
+
+			// Verify I18n non-auto-hiding tooltip configuration
+			Tooltip tt = I18n.tooltip(Language::getStatistics);
+			assertEquals(Duration.INDEFINITE, tt.getShowDuration());
+			assertEquals(Language.getStatistics(), tt.getText());
+
+			// ActivityRailBuilder + QuickPolicyBar wiring
+			Map<String, Button> viewButtons = new HashMap<>();
+			List<String> toggled = new ArrayList<>();
+			ActivityRailBuilder.RailNodes rail = ActivityRailBuilder.build(
+					viewButtons,
+					toggled::add,
+					() -> { },
+					() -> { },
+					() -> { },
+					() -> { },
+					() -> { });
+			assertEquals(8, viewButtons.size());
+			assertNotNull(rail.rail());
+			assertNotNull(rail.policyBarButton());
+			assertNotNull(rail.compareButton());
+			viewButtons.get("running").fire();
+			assertEquals(List.of("running"), toggled);
+
+			AtomicReference<Configuration> activeCfg = new AtomicReference<>(piCfg);
+			QuickPolicyBar policyBar = new QuickPolicyBar(activeCfg::get, activeCfg::set);
+			policyBar.syncFromConfiguration(piCfg);
+			policyBar.updateTooltip(piCfg, "RMS -> High");
+			policyBar.setVisible(true);
+			assertTrue(policyBar.getToolBar().isVisible());
+
+			// Views wired to real single-core PI simulation
+			UiSettings settings = new UiSettings();
+			RunningGraphPane gantt = new RunningGraphPane();
+			gantt.bindSettings(settings, () -> { });
+			ResourcesGraphPane rag = new ResourcesGraphPane();
+			rag.bindSettings(settings, () -> { });
+			StatisticsPane statsPane = new StatisticsPane();
+			SimulationTables tables = new SimulationTables();
+			EventLogPane logPane = new EventLogPane();
+			logPane.bindSettings(settings, () -> { });
+
+			Simulation piSim = new Simulation(piCfg, null);
+			piSim.end();
+			List<State> piStates = piSim.getFullStateTrace();
+			List<SimulatedProcess> piRunning = new ArrayList<>(piStates.size());
+			for (State st : piStates) {
+				piRunning.add(st.getRunning());
+			}
+			gantt.initialize(piCfg.getProcesses());
+			gantt.setTotalDuration(piSim.getDuration());
+			gantt.updateTimeline(piRunning);
+			gantt.updateStateTimeline(piStates);
+			gantt.updateStatistics(piSim.computeStatistics());
+			gantt.setCurrentTick(piSim.getCurrentTick());
+			gantt.setHighlightedProcess(piCfg.getProcesses().get(0).getName());
+			gantt.setDarkMode(true);
+			gantt.setDarkMode(false);
+			gantt.setCompactMode(true);
+			gantt.clearSelection();
+			assertFalse(gantt.hasSelection());
+
+			rag.initialize(piCfg.getResources(), piCfg.getProcesses());
+			rag.updateState(piSim.getCurrentState());
+			rag.setDarkMode(true);
+
+			tables.initialize(piCfg.getProcesses(), piCfg.getResources());
+			tables.updateState(piSim.getCurrentState());
+
+			statsPane.updateStatistics(piSim.computeStatistics());
+			statsPane.updateDiagnostics(DiagnosticsAnalyzer.analyze(
+					piSim.getEffectiveConfiguration(), piStates, piSim.computeStatistics()));
+			statsPane.clear();
+
+			logPane.setFullTrace(piStates);
+			logPane.highlightTick(2);
+			logPane.clear();
+
+			// Multi-core SMP simulation through RunningGraphPane
+			Simulation smpSim = new Simulation(smpCfg, null);
+			smpSim.end();
+			List<State> smpStates = smpSim.getFullStateTrace();
+			List<List<SimulatedProcess>> perTick = new ArrayList<>(smpStates.size());
+			for (State st : smpStates) {
+				perTick.add(st.getRunningProcesses());
+			}
+			gantt.initialize(smpCfg.getProcesses());
+			gantt.updateMultiCoreTimeline(perTick);
+			gantt.updateStateTimeline(smpStates);
+			gantt.updateStatistics(smpSim.computeStatistics());
+		});
+	}
+}

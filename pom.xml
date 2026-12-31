@@ -16,7 +16,7 @@
   </properties>
   <!-- Output to jar format -->
   <packaging>jar</packaging>
-  <version>4.19.12</version>
+  <version>4.19.13</version>
   <name>Rainbow</name>
   <description>An interactive JavaFX simulator of OS process scheduling and resource allocation policies</description>
   <url>https://github.com/pdp10/rainbow</url>
@@ -119,7 +119,7 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.7.0</version>
         <configuration>
-          <argLine>@{argLine} -Djava.awt.headless=true</argLine>
+          <argLine>@{argLine} -Djava.awt.headless=true --enable-native-access=ALL-UNNAMED</argLine>
         </configuration>
       </plugin>
       <plugin>

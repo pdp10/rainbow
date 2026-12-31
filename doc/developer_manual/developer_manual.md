@@ -1,4 +1,4 @@
-# Rainbow 4.19.12 — Developer Manual & Architecture Guide
+# Rainbow 4.19.13 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.12.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.13.
 
 ---
 
@@ -201,7 +201,7 @@ All UML diagrams (and their Graphviz `.dot` sources under `doc/uml_class_diagram
 ## 8. Continuous Integration, Testing & Contribution Workflow
 
 - **Consolidated Pre-Commit, Formatting, Security & Static Analysis (`scripts/verify_repo.py`, Spotless, Checkstyle, PMD, SpotBugs, Ruff, mypy, ShellCheck, actionlint, gitleaks, markdownlint):** Shared across `.pre-commit-config.yaml`, `.githooks/pre-commit`, `pom.xml`, and `.github/workflows/ci.yml`. Java formatting (`spotless:check` / `spotless:apply`) and static/bytecode analysis (`checkstyle:check` via `config/checkstyle.xml`, `pmd:check` via `config/pmd-ruleset.xml`, `spotbugs:check` via `config/spotbugs-exclude.xml`) run during `./mvnw -B verify` and pre-commit/pre-push; Python linting and static typing run via Ruff and mypy (`python/pyproject.toml`); shell scripts, GitHub Actions workflows, secrets, and Markdown docs are verified via ShellCheck, actionlint, gitleaks, and markdownlint-cli2 (`.markdownlint.json`); `scripts/verify_repo.py` enforces unused Java imports, GPLv3 license headers across all Java sources, the 13-package acyclic DAG, the scheduler-kernel DIP guard, `.editorconfig` formatting, YAML JSON schemas across all 27 language bundles and examples, and `Language.java` key parity.
-- **`.github/workflows/ci.yml`:** Runs `scripts/verify_repo.py --all`, Ruff, mypy, ShellCheck, actionlint, gitleaks, and markdownlint-cli2, compiles on JDK 25, runs `./mvnw -B verify` (JUnit 6 + Spotless + Checkstyle + PMD + SpotBugs + JaCoCo) and Python 3.13+ SDK tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks via `xvfb-run`.
+- **`.github/workflows/ci.yml`:** Runs `scripts/verify_repo.py --all`, Ruff, mypy, ShellCheck, actionlint, gitleaks, and markdownlint-cli2, compiles on JDK 25, runs `./mvnw -B verify` under `xvfb-run` (141 JUnit 6 unit, formal invariant, headless view-model & JavaFX scene-graph UI tests + Spotless + Checkstyle + PMD + SpotBugs + JaCoCo) and Python 3.13+ SDK tests, validates strict Javadocs (`-Xdoclint:all`), verifies assembly JAR packaging, and runs headless GUI smoke checks.
 - **`.github/workflows/release.yml`:** Automatically packages `.tar.gz` and `.zip` distributions on pushed `v*` tags and attaches them to GitHub Releases.
 - **Test Standards:** Every feature must cover both happy paths and unsuccessful/error paths (invalid inputs, corrupt files, null arguments, boundary clamping).
 

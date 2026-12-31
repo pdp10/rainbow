@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.13] - 2026-12-31
+
+### Added
+
+- **Headless view-model & JavaFX scene-graph UI test suites**:
+  - Added `GanttViewModelTest` covering `GanttTimelineModel` (coordinate/row hit-testing, single-core and SMP drag-selection metrics, completion ticks above the `Integer` cache boundary, resource/blocked set helpers) and `GanttTooltipFormatter` across nominal and invalid/null inputs.
+  - Added `SimulationEventMatcherTest` covering `SimulationEventMatcher` (`EventFilter` rising edges, context switches, SMP signatures, YAML drop filtering, play-interval clamping, policy tooltip formatting) and reactive `I18n` locale bindings.
+  - Added `SmpHelpersTest` covering `SmpStateHistory` interval merging and SMP decision-reason formatting.
+  - Added `JavaFxWorkspaceUiTest` executing real JavaFX 27 scene-graph tests (dock workspace layout persistence & presets, `QuickPolicyBar`, `ActivityRailBuilder`, `I18n` tooltips, and live rendering across `RunningGraphPane`, `ResourcesGraphPane`, `StatisticsPane`, `SimulationTables`, and `EventLogPane`), wired into GitHub Actions CI under `xvfb-run` with `--enable-native-access=ALL-UNNAMED`.
+
+---
+
 ## [4.19.12] - 2026-12-31
 
 ### Changed

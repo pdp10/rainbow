@@ -8,6 +8,6 @@
  * (at your option) any later version.
  */
 /**
- * Application entry point for launching Rainbow 4.19.12.
+ * Application entry point for launching Rainbow 4.19.13.
  */
 package org.rainbow.main;
