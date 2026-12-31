@@ -23,7 +23,7 @@ import javafx.scene.text.FontWeight;
 /**
  * Canvas renderer for {@link RunningGraphPane}'s Heatmap mode, visualizing per-core CPU
  * utilization density, ready-queue pressure, lock-blocked contention, and protocol/deadline/deadlock
- * alert strips across long or high-process-count simulations.
+ * alert strips across long or high-process-count simulations with zoom and horizontal panning.
  */
 final class GanttHeatmapRenderer {
 
@@ -34,18 +34,21 @@ final class GanttHeatmapRenderer {
 	}
 
 	/**
-	 * Renders the complete heatmap overview onto {@code gc}.
+	 * Renders the heatmap overview onto {@code gc}, supporting zoom ({@code contentW >= plotW})
+	 * and horizontal scrolling ({@code scrollX}).
 	 *
-	 * @param gc             canvas graphics context
-	 * @param buckets        pre-binned heatmap buckets
-	 * @param coreCount      number of configured CPU cores
-	 * @param totalTicks     total trace duration in ticks
-	 * @param currentTick    active playback cursor tick
-	 * @param hoveredBucket  currently hovered bucket index, or {@code -1}
-	 * @param leftMargin     left label gutter width in pixels
-	 * @param canvasW        canvas width in pixels
-	 * @param canvasH        canvas height in pixels
-	 * @param darkMode       {@code true} for dark palette, {@code false} for light palette
+	 * @param gc            canvas graphics context
+	 * @param buckets       pre-binned heatmap buckets
+	 * @param coreCount     number of configured CPU cores
+	 * @param totalTicks    total trace duration in ticks
+	 * @param currentTick   active playback cursor tick
+	 * @param hoveredBucket currently hovered bucket index, or {@code -1}
+	 * @param leftMargin    left label gutter width in pixels
+	 * @param contentW      total zoomed heatmap width in pixels
+	 * @param scrollX       horizontal scroll offset in pixels
+	 * @param canvasW       canvas width in pixels
+	 * @param canvasH       canvas height in pixels
+	 * @param darkMode      {@code true} for dark palette, {@code false} for light palette
 	 */
 	static void render(
 			GraphicsContext gc,
@@ -55,6 +58,8 @@ final class GanttHeatmapRenderer {
 			int currentTick,
 			int hoveredBucket,
 			double leftMargin,
+			double contentW,
+			double scrollX,
 			double canvasW,
 			double canvasH,
 			boolean darkMode) {
@@ -64,6 +69,7 @@ final class GanttHeatmapRenderer {
 
 		double plotLeft = leftMargin;
 		double plotW = Math.max(40.0, canvasW - plotLeft - 14.0);
+		double effectiveContentW = Math.max(plotW, contentW);
 		double plotTop = LEGEND_HEIGHT + 6.0;
 		double plotBottom = Math.max(plotTop + 40.0, canvasH - AXIS_HEIGHT);
 		double plotH = plotBottom - plotTop;
@@ -77,7 +83,6 @@ final class GanttHeatmapRenderer {
 			return;
 		}
 
-		// Compute global peak ready/blocked for normalized color scaling
 		double peakReady = 1.0;
 		double peakBlocked = 1.0;
 		for (GanttHeatmapBucket b : buckets) {
@@ -97,59 +102,55 @@ final class GanttHeatmapRenderer {
 		double startY = plotTop + Math.max(0.0, (plotH - usedH) * 0.35);
 
 		Font labelFont = Font.font("SansSerif", FontWeight.SEMI_BOLD, Math.min(11.5, Math.max(9.0, rowH * 0.55)));
-		double cellW = plotW / buckets.size();
+		double cellW = effectiveContentW / buckets.size();
+		int firstVis = Math.max(0, (int) Math.floor(scrollX / cellW) - 1);
+		int lastVis = Math.min(buckets.size() - 1, (int) Math.ceil((scrollX + plotW) / cellW) + 1);
 
-		// Draw per-core CPU utilization rows
+		// Draw left row labels (unclipped)
+		gc.setFont(labelFont);
+		gc.setFill(textColor);
 		for (int c = 0; c < cores; c++) {
 			double y = startY + c * (rowH + rowGap);
-			gc.setFont(labelFont);
-			gc.setFill(textColor);
 			gc.fillText("Core " + c, 10, y + rowH * 0.72);
-			for (int i = 0; i < buckets.size(); i++) {
+		}
+		double readyY = startY + cores * (rowH + rowGap);
+		double blockedY = startY + (cores + 1) * (rowH + rowGap);
+		double alertY = startY + (cores + 2) * (rowH + rowGap);
+		gc.fillText("Ready Queue", 10, readyY + rowH * 0.72);
+		gc.fillText("Lock Blocked", 10, blockedY + rowH * 0.72);
+		gc.fillText("Alerts", 10, alertY + rowH * 0.72);
+
+		// Clip heatmap strips to the visible plot viewport
+		gc.save();
+		gc.beginPath();
+		gc.rect(plotLeft, startY - 3, plotW, usedH + 6);
+		gc.clip();
+
+		for (int c = 0; c < cores; c++) {
+			double y = startY + c * (rowH + rowGap);
+			for (int i = firstVis; i <= lastVis; i++) {
 				GanttHeatmapBucket b = buckets.get(i);
 				double u = c < b.coreUtilization().size() ? b.coreUtilization().get(c).doubleValue() : 0.0;
 				gc.setFill(cpuUtilizationColor(u, darkMode));
-				double x = plotLeft + i * cellW;
+				double x = plotLeft + i * cellW - scrollX;
 				gc.fillRect(x, y, Math.max(1.0, cellW + 0.35), rowH);
 			}
-			gc.setStroke(gridColor);
-			gc.setLineWidth(0.6);
-			gc.strokeRect(plotLeft, y, plotW, rowH);
 		}
 
-		// Row: Ready Queue pressure
-		double readyY = startY + cores * (rowH + rowGap);
-		gc.setFont(labelFont);
-		gc.setFill(textColor);
-		gc.fillText("Ready Queue", 10, readyY + rowH * 0.72);
-		for (int i = 0; i < buckets.size(); i++) {
+		for (int i = firstVis; i <= lastVis; i++) {
 			double ratio = Math.min(1.0, buckets.get(i).avgReadyCount() / peakReady);
 			gc.setFill(readyPressureColor(ratio, darkMode));
-			gc.fillRect(plotLeft + i * cellW, readyY, Math.max(1.0, cellW + 0.35), rowH);
+			gc.fillRect(plotLeft + i * cellW - scrollX, readyY, Math.max(1.0, cellW + 0.35), rowH);
 		}
-		gc.setStroke(gridColor);
-		gc.strokeRect(plotLeft, readyY, plotW, rowH);
 
-		// Row: Lock Blocked contention
-		double blockedY = startY + (cores + 1) * (rowH + rowGap);
-		gc.setFont(labelFont);
-		gc.setFill(textColor);
-		gc.fillText("Lock Blocked", 10, blockedY + rowH * 0.72);
-		for (int i = 0; i < buckets.size(); i++) {
+		for (int i = firstVis; i <= lastVis; i++) {
 			double ratio = Math.min(1.0, buckets.get(i).avgBlockedCount() / peakBlocked);
 			gc.setFill(blockedContentionColor(ratio, darkMode));
-			gc.fillRect(plotLeft + i * cellW, blockedY, Math.max(1.0, cellW + 0.35), rowH);
+			gc.fillRect(plotLeft + i * cellW - scrollX, blockedY, Math.max(1.0, cellW + 0.35), rowH);
 		}
-		gc.setStroke(gridColor);
-		gc.strokeRect(plotLeft, blockedY, plotW, rowH);
 
-		// Row: Protocol Boost / Deadline Miss / Deadlock Alerts
-		double alertY = startY + (cores + 2) * (rowH + rowGap);
-		gc.setFont(labelFont);
-		gc.setFill(textColor);
-		gc.fillText("Alerts", 10, alertY + rowH * 0.72);
 		Color emptyCell = darkMode ? Color.web("#252526") : Color.web("#f1f5f9");
-		for (int i = 0; i < buckets.size(); i++) {
+		for (int i = firstVis; i <= lastVis; i++) {
 			GanttHeatmapBucket b = buckets.get(i);
 			Color c = emptyCell;
 			if (b.deadlockPresent()) {
@@ -160,30 +161,38 @@ final class GanttHeatmapRenderer {
 				c = Color.web("#9333ea", 0.35 + 0.65 * b.boostFraction());
 			}
 			gc.setFill(c);
-			gc.fillRect(plotLeft + i * cellW, alertY, Math.max(1.0, cellW + 0.35), rowH);
+			gc.fillRect(plotLeft + i * cellW - scrollX, alertY, Math.max(1.0, cellW + 0.35), rowH);
 		}
-		gc.setStroke(gridColor);
-		gc.strokeRect(plotLeft, alertY, plotW, rowH);
 
-		// Hovered bucket highlight column
 		if (hoveredBucket >= 0 && hoveredBucket < buckets.size()) {
-			double hx = plotLeft + hoveredBucket * cellW;
+			double hx = plotLeft + hoveredBucket * cellW - scrollX;
 			gc.setStroke(darkMode ? Color.web("#f8fafc", 0.85) : Color.web("#0f172a", 0.85));
 			gc.setLineWidth(1.4);
 			gc.strokeRect(hx, startY - 1, Math.max(2.0, cellW), usedH + 2);
 		}
 
-		// Active playhead cursor
 		if (totalTicks > 0 && currentTick >= 0) {
 			double frac = Math.max(0.0, Math.min(1.0, (double) currentTick / totalTicks));
-			double cx = plotLeft + frac * plotW;
+			double cx = plotLeft + frac * effectiveContentW - scrollX;
 			gc.setStroke(Color.web("#ef4444"));
 			gc.setLineWidth(1.6);
 			gc.strokeLine(cx, startY - 2, cx, startY + usedH + 2);
 		}
 
-		// Time axis labels
-		drawAxis(gc, plotLeft, plotW, startY + usedH + 4, totalTicks, mutedColor, gridColor);
+		gc.restore();
+
+		// Draw crisp borders around each strip in the viewport
+		gc.setStroke(gridColor);
+		gc.setLineWidth(0.6);
+		for (int c = 0; c < cores; c++) {
+			gc.strokeRect(plotLeft, startY + c * (rowH + rowGap), plotW, rowH);
+		}
+		gc.strokeRect(plotLeft, readyY, plotW, rowH);
+		gc.strokeRect(plotLeft, blockedY, plotW, rowH);
+		gc.strokeRect(plotLeft, alertY, plotW, rowH);
+
+		// Plain numeric X-axis labels (consistent with By Process / By Core views)
+		drawAxis(gc, plotLeft, plotW, effectiveContentW, scrollX, startY + usedH + 4, totalTicks, mutedColor, gridColor);
 	}
 
 	private static void drawLegend(
@@ -233,6 +242,8 @@ final class GanttHeatmapRenderer {
 			GraphicsContext gc,
 			double plotLeft,
 			double plotW,
+			double contentW,
+			double scrollX,
 			double axisY,
 			int totalTicks,
 			Color axisColor,
@@ -245,12 +256,13 @@ final class GanttHeatmapRenderer {
 		gc.setFont(Font.font("SansSerif", 10.5));
 		gc.setFill(axisColor);
 		for (int m = 0; m <= marks; m++) {
-			double frac = m / (double) marks;
-			double tx = plotLeft + frac * plotW;
-			int tickVal = (int) Math.round(frac * Math.max(0, totalTicks - 1));
+			double viewFrac = m / (double) marks;
+			double tx = plotLeft + viewFrac * plotW;
+			double contentFrac = Math.max(0.0, Math.min(1.0, (scrollX + viewFrac * plotW) / contentW));
+			int tickVal = (int) Math.round(contentFrac * Math.max(0, totalTicks - 1));
 			gc.strokeLine(tx, axisY, tx, axisY + 4);
-			String lbl = "t" + tickVal;
-			double offset = (m == marks) ? -Math.max(24, lbl.length() * 6.0) : (m == 0 ? 0 : -14);
+			String lbl = String.valueOf(tickVal);
+			double offset = (m == marks) ? -Math.max(20, lbl.length() * 6.0) : (m == 0 ? 0 : -12);
 			gc.fillText(lbl, tx + offset, axisY + 15);
 		}
 	}
@@ -260,7 +272,6 @@ final class GanttHeatmapRenderer {
 		if (clamped <= 0.001) {
 			return darkMode ? Color.web("#252526") : Color.web("#f1f5f9");
 		}
-		// Smooth teal -> emerald -> amber -> crimson ramp
 		if (clamped < 0.5) {
 			double t = clamped / 0.5;
 			Color low = darkMode ? Color.web("#0f4c5c") : Color.web("#bae6fd");

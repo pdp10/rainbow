@@ -154,6 +154,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Spinner<Double> speedSpinner;
 	private ComboBox<SimulationEventFilter> nextEventCombo;
 	private Button btnNextEvent;
+	private Button btnDescribeConfig;
 
 	private Button btnSave;
 	private Button btnModify;
@@ -512,13 +513,19 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		I18n.bind(btnNextEvent.textProperty(), Language::getNextEvent);
 		btnNextEvent.setOnAction(e -> advanceToNextEvent());
 
+		btnDescribeConfig = new Button("?");
+		btnDescribeConfig.setFocusTraversable(false);
+		btnDescribeConfig.setStyle("-fx-font-weight: bold; -fx-min-width: 28; -fx-background-radius: 14; -fx-border-radius: 14;");
+		btnDescribeConfig.setTooltip(I18n.tooltip("Describe current configuration"));
+		btnDescribeConfig.setOnAction(e -> showConfigurationDescriptionDialog());
+
 		return new ToolBar(
 				btnNew, btnOpen, btnSave, btnModify, btnGenerate,
 				new Separator(),
 				btnStart, btnBack, btnPlayStop, btnForward, btnEnd,
 				stepLbl, stepSpinner, speedLbl, speedSpinner,
 				new Separator(),
-				nextEventCombo, btnNextEvent);
+				nextEventCombo, btnNextEvent, btnDescribeConfig);
 	}
 
 	private Menu buildLanguageMenu() {
@@ -613,6 +620,26 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void openExampleBrowser() {
 		ExampleBrowserDialog.browse(primaryStage).ifPresent(this::loadExampleFile);
+	}
+
+	private void showConfigurationDescriptionDialog() {
+		if (configuration == null) {
+			return;
+		}
+		Alert dialog = new Alert(Alert.AlertType.INFORMATION);
+		dialog.initOwner(primaryStage);
+		dialog.setTitle("Configuration Description");
+		dialog.setHeaderText(!configuration.getTitle().isBlank()
+				? configuration.getTitle()
+				: "Current Configuration");
+		javafx.scene.control.TextArea area = new javafx.scene.control.TextArea(
+				SimulationEventMatcher.buildConfigurationDescription(configuration, loadedConfigFile));
+		area.setEditable(false);
+		area.setWrapText(true);
+		area.setPrefSize(520, 240);
+		dialog.getDialogPane().setContent(area);
+		dialog.setResizable(true);
+		dialog.showAndWait();
 	}
 
 	private void showKeyboardShortcuts() {
@@ -1290,6 +1317,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 		if (btnNextEvent != null) {
 			btnNextEvent.setDisable(atEnd);
+		}
+		if (btnDescribeConfig != null) {
+			btnDescribeConfig.setDisable(!hasConf);
 		}
 		if (nextEventCombo != null) {
 			nextEventCombo.setDisable(!hasConf);

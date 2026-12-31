@@ -177,6 +177,33 @@ public enum AssignmentPolicyType {
 	}
 
 	/**
+	 * Returns a concise educational description of this resource assignment policy.
+	 *
+	 * @return policy description
+	 */
+	public String getDescription() {
+		return switch (this) {
+		case FIFO -> "Wakes blocked waiters strictly in arrival (First-In, First-Out) order for fairness and zero starvation.";
+		case RANDOM -> "Selects the next blocked waiter uniformly at random using the configured deterministic PRNG seed.";
+		case HIGHEST_PRIORITY_FIRST -> "Wakes the blocked waiter with the highest active priority first (FIFO tie-breaking).";
+		case CFS_FAIR -> "Prioritizes the waiter with the lowest accumulated CPU execution time and virtual runtime.";
+		case SRTF -> "Wakes the waiter with the shortest remaining execution time first to reduce lock convoys.";
+		case READER_PREFERRING_RW -> "Allows concurrent shared readers immediately; exclusive writers wait until all readers drain.";
+		case WRITER_PREFERRING_RW -> "Linux rw_semaphore-style lock that gates new readers behind queued writers to prevent writer starvation.";
+		case WINDOWS_SRW_LOCK -> "Windows Slim Reader/Writer lock alternating fairly between waiting reader batches and exclusive writers.";
+		case MACOS_UNFAIR_LOCK -> "Apple os_unfair_lock waking highest-QoS/priority waiters to minimize lock convoys and tail latency.";
+		case MACOS_QOS_RW -> "Apple XNU QoS-ordered reader/writer lock scheduling concurrent readers and writers by QoS priority.";
+		case EDF -> "Wakes the waiter with the earliest absolute deadline first for real-time resource sharing.";
+		case AI_DRF -> "Dominant Resource Fairness wakes waiters with the lowest dominant resource share across multi-resource clusters.";
+		case BANKERS_AVOIDANCE -> "Dijkstra's Banker's Algorithm checks system safety before granting resources to avoid deadlock states.";
+		case AGING_PRIORITY -> "Boosts effective priority of long-waiting blocked tasks so low-priority waiters never starve.";
+		case WAIT_DIE -> "Rosenkrantz timestamp deadlock prevention: older tasks wait while younger conflicting tasks roll back.";
+		case LOTTERY -> "Probabilistic proportional-share lock wakeup assigning lottery tickets based on active priority.";
+		case POWER_OF_TWO_CHOICES -> "Samples two blocked waiters at random and wakes the higher-priority / shorter-remaining candidate.";
+		};
+	}
+
+	/**
 	 * Instantiates a fresh {@link AssignmentPolicy} queue implementation.
 	 *
 	 * @return new policy instance

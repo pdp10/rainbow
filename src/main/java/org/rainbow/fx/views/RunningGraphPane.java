@@ -114,6 +114,7 @@ public class RunningGraphPane extends BorderPane {
 	private List<GanttHeatmapBucket> cachedHeatmapBuckets = List.of();
 	private int cachedHeatmapBucketCount = -1;
 	private double lastHeatmapPlotW = 400.0;
+	private double lastHeatmapContentW = 400.0;
 	private int hoveredHeatmapBucket = -1;
 	private UiSettings uiSettings = new UiSettings();
 	private Runnable onSettingsChanged;
@@ -474,7 +475,12 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private void handleHeatmapClick(double mx, boolean drillDown) {
-		int idx = GanttHeatmapModel.bucketIndexFromX(mx, leftMargin, lastHeatmapPlotW, cachedHeatmapBuckets.size());
+		double hmScrollX = hScroll.isVisible() ? hScroll.getValue() : 0.0;
+		if (mx < leftMargin || mx >= leftMargin + lastHeatmapPlotW) {
+			return;
+		}
+		int idx = GanttHeatmapModel.bucketIndexFromX(
+				mx + hmScrollX, leftMargin, lastHeatmapContentW, cachedHeatmapBuckets.size());
 		if (idx < 0 || idx >= cachedHeatmapBuckets.size()) {
 			return;
 		}
@@ -685,6 +691,10 @@ public class RunningGraphPane extends BorderPane {
 	}
 
 	private void fitZoomToViewport() {
+		if (getViewMode() == TimelineViewMode.HEATMAP) {
+			zoomSlider.setValue(1.0);
+			return;
+		}
 		int maxTicks = Math.max(12, Math.max(totalDuration,
 				(configuredCores > 1 && !multiCoreRows.isEmpty()) ? multiCoreRows.size() : timeline.length) + 1);
 		double availW = Math.max(80.0, (canvasHolder.getWidth() > 1 ? canvasHolder.getWidth() : 600.0) - leftMargin - 24.0);
@@ -992,11 +1002,14 @@ public class RunningGraphPane extends BorderPane {
 		if (getViewMode() == TimelineViewMode.HEATMAP) {
 			leftMargin = 96.0;
 			double hmPlotW = Math.max(40.0, canvasW - leftMargin - 14.0);
+			double hmContentW = Math.max(hmPlotW, hmPlotW * zoom);
 			lastHeatmapPlotW = hmPlotW;
+			lastHeatmapContentW = hmContentW;
 			lastContentTop = GanttHeatmapRenderer.LEGEND_HEIGHT + 6.0;
 			lastPlotBottom = Math.max(lastContentTop + 40.0, canvasH - GanttHeatmapRenderer.AXIS_HEIGHT);
-			updateScrollBarRanges(hmPlotW, 0, plotH, 0);
-			int targetBuckets = Math.max(24, Math.min(240, (int) Math.floor(hmPlotW / 3.0)));
+			updateScrollBarRanges(hmPlotW, hmContentW, plotH, 0);
+			double hmScrollX = hScroll.isVisible() ? hScroll.getValue() : 0.0;
+			int targetBuckets = Math.max(24, Math.min(480, (int) Math.floor(hmContentW / 3.0)));
 			List<State> hmTrace = activeHeatmapTrace();
 			if (cachedHeatmapBucketCount != targetBuckets || cachedHeatmapBuckets.isEmpty()) {
 				cachedHeatmapBuckets = GanttHeatmapModel.buildBuckets(
@@ -1011,6 +1024,8 @@ public class RunningGraphPane extends BorderPane {
 					currentTick,
 					hoveredHeatmapBucket,
 					leftMargin,
+					hmContentW,
+					hmScrollX,
 					canvasW,
 					canvasH,
 					darkMode);
@@ -1321,7 +1336,9 @@ public class RunningGraphPane extends BorderPane {
 
 	private void updateHoverTooltip(double mx, double my, double screenX, double screenY) {
 		if (getViewMode() == TimelineViewMode.HEATMAP) {
-			if (my < lastContentTop || my > lastPlotBottom || cachedHeatmapBuckets.isEmpty()) {
+			if (my < lastContentTop || my > lastPlotBottom
+					|| mx < leftMargin || mx >= leftMargin + lastHeatmapPlotW
+					|| cachedHeatmapBuckets.isEmpty()) {
 				if (hoveredHeatmapBucket >= 0) {
 					hoveredHeatmapBucket = -1;
 					redraw();
@@ -1329,8 +1346,9 @@ public class RunningGraphPane extends BorderPane {
 				hoverTooltip.hide();
 				return;
 			}
+			double hmScrollX = hScroll.isVisible() ? hScroll.getValue() : 0.0;
 			int idx = GanttHeatmapModel.bucketIndexFromX(
-					mx, leftMargin, lastHeatmapPlotW, cachedHeatmapBuckets.size());
+					mx + hmScrollX, leftMargin, lastHeatmapContentW, cachedHeatmapBuckets.size());
 			if (idx != hoveredHeatmapBucket) {
 				hoveredHeatmapBucket = idx;
 				redraw();

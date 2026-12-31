@@ -46,6 +46,7 @@ final class QuickPolicyBar {
 	private final Spinner<Integer> ctxSwitchSpinner;
 	private final Spinner<Integer> migrationSpinner;
 	private final Tooltip schedTooltip;
+	private final Tooltip assignTooltip;
 	private final Supplier<Configuration> configurationSupplier;
 	private final Consumer<Configuration> onConfigurationUpdated;
 	private boolean syncing = false;
@@ -60,6 +61,8 @@ final class QuickPolicyBar {
 		schedCombo.getItems().setAll(SchedulingPolicyType.selectableDisplayNames());
 		schedCombo.setPrefWidth(220);
 		this.schedTooltip = I18n.tooltip(Language.getSchedulingPolicy());
+		this.schedTooltip.setWrapText(true);
+		this.schedTooltip.setMaxWidth(420);
 		schedCombo.setTooltip(schedTooltip);
 		schedCombo.setCellFactory(listView -> new ListCell<String>() {
 			@Override
@@ -70,8 +73,10 @@ final class QuickPolicyBar {
 					setTooltip(null);
 				} else {
 					setText(item);
-					SchedulingPolicyType type = SchedulingPolicyType.fromName(item);
-					setTooltip(I18n.tooltip(item + "\n" + type.getDescription()));
+					Tooltip cellTip = I18n.tooltip(SimulationEventMatcher.buildSchedulingPolicyTooltip(null, item));
+					cellTip.setWrapText(true);
+					cellTip.setMaxWidth(420);
+					setTooltip(cellTip);
 				}
 			}
 		});
@@ -80,7 +85,26 @@ final class QuickPolicyBar {
 		this.assignCombo = new ComboBox<>();
 		assignCombo.getItems().setAll(AssignmentPolicyType.displayNames());
 		assignCombo.setPrefWidth(185);
-		assignCombo.setTooltip(I18n.tooltip(Language::getAssignmentPolicy));
+		this.assignTooltip = I18n.tooltip(Language.getAssignmentPolicy());
+		this.assignTooltip.setWrapText(true);
+		this.assignTooltip.setMaxWidth(420);
+		assignCombo.setTooltip(assignTooltip);
+		assignCombo.setCellFactory(listView -> new ListCell<String>() {
+			@Override
+			protected void updateItem(String item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+					setTooltip(null);
+				} else {
+					setText(item);
+					Tooltip cellTip = I18n.tooltip(SimulationEventMatcher.buildAssignmentPolicyTooltip(null, item));
+					cellTip.setWrapText(true);
+					cellTip.setMaxWidth(420);
+					setTooltip(cellTip);
+				}
+			}
+		});
 		assignCombo.setOnAction(e -> applyOverride());
 
 		this.protocolCombo = new ComboBox<>();
@@ -165,11 +189,14 @@ final class QuickPolicyBar {
 		} finally {
 			syncing = false;
 		}
+		updateTooltip(configuration, null);
 	}
 
 	void updateTooltip(Configuration configuration, String lastDecisionReason) {
-		schedTooltip.setText(SimulationEventMatcher.buildPolicyTooltipText(
-				configuration, schedCombo.getValue(), lastDecisionReason));
+		schedTooltip.setText(SimulationEventMatcher.buildSchedulingPolicyTooltip(
+				configuration, schedCombo.getValue()));
+		assignTooltip.setText(SimulationEventMatcher.buildAssignmentPolicyTooltip(
+				configuration, assignCombo.getValue()));
 	}
 
 	private void applyOverride() {

@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.31] - 2026-12-31
+
+### Fixed & Improved
+
+- **Execution Timeline Heatmap Zoom & Consistent Plain X-Axis Ticks (`RunningGraphPane`, `GanttHeatmapRenderer`)**:
+  - Wired the Zoom slider and horizontal scrollbar into **Heatmap** mode (`100%` fits the full trace; zooming up to `250%` magnifies bucket density with clipped horizontal panning and synchronized mouse hover/click hit-testing).
+  - Removed the inconsistent `"t"` prefix from Heatmap X-axis labels so ticks display as plain integers matching **By Process** and **By Core** views.
+- **Clean Policy Configuration Bar Tooltips (`QuickPolicyBar`, `AssignmentPolicyType`, `SimulationEventMatcher`)**:
+  - Added descriptions for all 17 resource assignment policies in `AssignmentPolicyType.getDescription()`.
+  - Updated both the **Scheduling Policy** and **Assignment Policy** ComboBox tooltips to show the policy category header on Row 1 (`Scheduling Policy` / `Assignment Policy`) followed cleanly by the selected policy's description—removing `"Current tick"` and scenario descriptions from the policy tooltips.
+- **Configuration Description `(?)` Button (`RainbowFXApp`)**:
+  - Added a `(?)` button immediately to the right of **Next Event** in the main toolbar (with hover tooltip `"Describe current configuration"`) that opens a dedicated dialog displaying the loaded configuration's title, category, description, policies, and source file path.
+
+---
+
 ## [4.19.30] - 2026-12-31
 
 ### Fixed & Improved

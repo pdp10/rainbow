@@ -24,6 +24,7 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.language.Language;
 import org.rainbow.scheduler.SchedulingPolicyType;
+import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 
 /**
  * JavaFX-free helper encapsulating conditional event-stepping filters, playback speed
@@ -118,18 +119,15 @@ public final class SimulationEventMatcher {
 	}
 
 	/**
-	 * Formats the rich scheduling-policy tooltip combining the active policy description,
-	 * scenario metadata, and current-tick decision explainer note.
+	 * Formats the clean Scheduling Policy ComboBox tooltip: Row 1 shows the localized
+	 * {@code "Scheduling Policy"} header, followed by the selected policy name and description
+	 * (excluding current-tick logs and configuration descriptions).
 	 *
 	 * @param configuration      active configuration (may be {@code null})
 	 * @param fallbackPolicyName fallback policy name when {@code configuration} is unset
-	 * @param lastDecisionReason current tick decision explanation (may be {@code null} or blank)
-	 * @return formatted tooltip text
+	 * @return formatted scheduling-policy tooltip text
 	 */
-	public static String buildPolicyTooltipText(
-			Configuration configuration,
-			String fallbackPolicyName,
-			String lastDecisionReason) {
+	public static String buildSchedulingPolicyTooltip(Configuration configuration, String fallbackPolicyName) {
 		String policyName = (configuration != null && configuration.getSchedulingPolicy() != null)
 				? configuration.getSchedulingPolicy()
 				: fallbackPolicyName;
@@ -137,32 +135,81 @@ public final class SimulationEventMatcher {
 			return Language.getSchedulingPolicy();
 		}
 		SchedulingPolicyType type = SchedulingPolicyType.fromName(policyName);
-		StringBuilder sb = new StringBuilder();
-		sb.append(policyName).append('\n').append(type.getDescription());
-		if (configuration != null) {
-			boolean hasTitle = !configuration.getTitle().isBlank();
-			boolean hasDesc = !configuration.getDescription().isBlank();
-			boolean hasCat = !configuration.getCategory().isBlank();
-			if (hasTitle || hasDesc) {
-				sb.append("\n\n");
-				if (hasCat) {
-					sb.append('[').append(configuration.getCategory()).append("] ");
-				}
-				if (hasTitle) {
-					sb.append(configuration.getTitle());
-				}
-				if (hasDesc) {
-					if (hasTitle || hasCat) {
-						sb.append('\n');
-					}
-					sb.append(configuration.getDescription());
-				}
-			}
+		return Language.getSchedulingPolicy() + "\n" + policyName + ": " + type.getDescription();
+	}
+
+	/**
+	 * Formats the clean Assignment Policy ComboBox tooltip: Row 1 shows the localized
+	 * {@code "Assignment Policy"} header, followed by the selected policy name and description.
+	 *
+	 * @param configuration      active configuration (may be {@code null})
+	 * @param fallbackPolicyName fallback policy name when {@code configuration} is unset
+	 * @return formatted assignment-policy tooltip text
+	 */
+	public static String buildAssignmentPolicyTooltip(Configuration configuration, String fallbackPolicyName) {
+		String policyName = (configuration != null && configuration.getAssignmentPolicy() != null)
+				? configuration.getAssignmentPolicy()
+				: fallbackPolicyName;
+		if (policyName == null || policyName.isBlank()) {
+			return Language.getAssignmentPolicy();
 		}
-		if (lastDecisionReason != null && !lastDecisionReason.isBlank()) {
-			sb.append("\n\nCurrent tick: ").append(lastDecisionReason);
+		AssignmentPolicyType type = AssignmentPolicyType.fromName(policyName);
+		return Language.getAssignmentPolicy() + "\n" + policyName + ": " + type.getDescription();
+	}
+
+	/**
+	 * Formats a concise human-readable description of {@code configuration} for the
+	 * toolbar {@code (?)} configuration inspector dialog.
+	 *
+	 * @param configuration active configuration (may be {@code null})
+	 * @param loadedFile    optional backing YAML file (may be {@code null})
+	 * @return formatted multi-line description
+	 */
+	public static String buildConfigurationDescription(Configuration configuration, File loadedFile) {
+		if (configuration == null) {
+			return "No configuration is currently loaded.";
+		}
+		StringBuilder sb = new StringBuilder(256);
+		if (!configuration.getTitle().isBlank()) {
+			sb.append(configuration.getTitle());
+			if (!configuration.getCategory().isBlank()) {
+				sb.append("  [").append(configuration.getCategory()).append(']');
+			}
+			sb.append("\n\n");
+		}
+		if (!configuration.getDescription().isBlank()) {
+			sb.append(configuration.getDescription()).append("\n\n");
+		} else {
+			sb.append("No description provided for this configuration.\n\n");
+		}
+		sb.append("Scheduling Policy: ").append(configuration.getSchedulingPolicy()).append('\n');
+		sb.append("Assignment Policy: ").append(configuration.getAssignmentPolicy()).append('\n');
+		sb.append("Lock Protocol:     ").append(configuration.getConcurrencyProtocol().getDisplayName()).append('\n');
+		sb.append("CPU Cores:         ").append(configuration.getCpuCores())
+				.append("  |  Time Slice: ").append(configuration.getTimeSlice()).append('\n');
+		sb.append("Processes:         ").append(configuration.getProcesses().size())
+				.append("  |  Resources: ").append(configuration.getResources().size());
+		if (loadedFile != null) {
+			sb.append("\nSource File:       ").append(
+					abbreviateHome(loadedFile.toPath().toAbsolutePath().normalize().toString(),
+							System.getProperty("user.home")));
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * Formats the scheduling-policy tooltip text.
+	 *
+	 * @param configuration      active configuration (may be {@code null})
+	 * @param fallbackPolicyName fallback policy name when {@code configuration} is unset
+	 * @param lastDecisionReason unused legacy parameter retained for API compatibility
+	 * @return formatted tooltip text
+	 */
+	public static String buildPolicyTooltipText(
+			Configuration configuration,
+			String fallbackPolicyName,
+			String lastDecisionReason) {
+		return buildSchedulingPolicyTooltip(configuration, fallbackPolicyName);
 	}
 
 	/**

@@ -121,19 +121,38 @@ class SimulationEventMatcherTest {
 					.forEach(File::delete);
 		}
 
-		// Policy tooltip formatting
+		// Clean Policy ComboBox tooltips (Row 1 = Policy type header, then policy description only)
 		assertEquals(Language.getSchedulingPolicy(),
-				SimulationEventMatcher.buildPolicyTooltipText(null, null, null));
+				SimulationEventMatcher.buildSchedulingPolicyTooltip(null, null));
+		assertEquals(Language.getAssignmentPolicy(),
+				SimulationEventMatcher.buildAssignmentPolicyTooltip(null, null));
 		Configuration cfg = new Configuration(
 				"First In First Out", "Round Robin", new ArrayList<SimulatedProcess>(), new ArrayList<Resource>(), 2);
 		cfg.setCategory("Classic");
 		cfg.setTitle("Demo Scenario");
 		cfg.setDescription("Demonstrates Round Robin fairness.");
-		String tip = SimulationEventMatcher.buildPolicyTooltipText(cfg, "FIFO", "Round Robin -> P1");
-		assertTrue(tip.contains("Round Robin"));
-		assertTrue(tip.contains("[Classic] Demo Scenario"));
-		assertTrue(tip.contains("Demonstrates Round Robin fairness."));
-		assertTrue(tip.contains("Current tick: Round Robin -> P1"));
+
+		String schedTip = SimulationEventMatcher.buildSchedulingPolicyTooltip(cfg, "FIFO");
+		assertTrue(schedTip.startsWith(Language.getSchedulingPolicy() + "\n"));
+		assertTrue(schedTip.contains("Round Robin"));
+		assertFalse(schedTip.contains("Current tick"), "Scheduling tooltip must not contain Current tick");
+		assertFalse(schedTip.contains("Demonstrates Round Robin fairness"),
+				"Scheduling tooltip must not contain scenario description");
+
+		String assignTip = SimulationEventMatcher.buildAssignmentPolicyTooltip(cfg, "Random");
+		assertTrue(assignTip.startsWith(Language.getAssignmentPolicy() + "\n"));
+		assertTrue(assignTip.contains("First In First Out"));
+
+		String descText = SimulationEventMatcher.buildConfigurationDescription(cfg, null);
+		assertTrue(descText.contains("Demo Scenario"));
+		assertTrue(descText.contains("Demonstrates Round Robin fairness."));
+		assertTrue(SimulationEventMatcher.buildConfigurationDescription(null, null).contains("No configuration"));
+
+		// Every AssignmentPolicyType has a non-blank description
+		for (org.rainbow.scheduler.assignment.AssignmentPolicyType t
+				: org.rainbow.scheduler.assignment.AssignmentPolicyType.values()) {
+			assertFalse(t.getDescription().isBlank(), "Missing description for " + t);
+		}
 
 		// Window title formatting with home-directory abbreviation and unsaved fallback
 		File homeCfg = new File("/home/alice/local_software/rainbow/examples/scheduler-fifo.yaml");
