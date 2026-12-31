@@ -163,6 +163,7 @@ words:
   browseExamples: "Bläddra bland konfigurationer (YAML)..."
   openRecent: "Öppna Senaste"
   exportYamlOutput: "Exportera Data (YAML)"
+  exportCsvOutput: "Exportera tidslinjedata (CSV)"
   loadYamlOutput: "Ladda simuleringsdata (YAML)"
   keyboardShortcuts: "Kortkommandon"
   copyYaml: "Kopiera YAML"

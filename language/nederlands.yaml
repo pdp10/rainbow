@@ -163,6 +163,7 @@ words:
   browseExamples: "Configuraties bladeren (YAML)..."
   openRecent: "Recent Geopend"
   exportYamlOutput: "Gegevens Exporteren (YAML)"
+  exportCsvOutput: "Tijdlijngegevens exporteren (CSV)"
   loadYamlOutput: "Simulatiegegevens laden (YAML)"
   keyboardShortcuts: "Sneltoetsen"
   copyYaml: "YAML Kopiëren"

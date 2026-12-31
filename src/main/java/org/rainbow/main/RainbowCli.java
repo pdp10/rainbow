@@ -32,6 +32,7 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 import org.rainbow.io.ConfigurationFileService;
+import org.rainbow.io.SimulationCsvExporter;
 import org.rainbow.io.SimulationYamlExporter;
 import org.rainbow.scheduler.SchedulingPolicyType;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
@@ -403,8 +404,16 @@ public final class RainbowCli {
 		if ("yaml".equals(format) || "yml".equals(format)) {
 			return SimulationYamlExporter.toYamlString(sim.getTrace());
 		}
+		if ("timeline-csv".equals(format)) {
+			return SimulationCsvExporter.toTimelineCsv(sim.getTrace());
+		}
+		if ("processes-csv".equals(format)) {
+			return SimulationCsvExporter.toProcessMetricsCsv(sim.getTrace());
+		}
 		if ("csv".equals(format)) {
-			return singleRunToCsv(stats);
+			return includeTimeline
+					? SimulationCsvExporter.toTimelineCsv(sim.getTrace())
+					: singleRunToCsv(stats);
 		}
 		if ("markdown".equals(format) || "md".equals(format)) {
 			return singleRunToMarkdown(cfg, ticks, deadlock, stats, deadlinesMet, deadlinesTotal);
@@ -696,7 +705,7 @@ public final class RainbowCli {
 		out.println("  --headless [file]          Run in headless mode without JavaFX UI");
 		out.println("  --input, -i <file | ->     Input YAML file (or '-' to read YAML from stdin)");
 		out.println("  --compare <mode>           Benchmark variants: cpu | assignment | protocols | smp");
-		out.println("  --format, -f <fmt>         Output format: json (default) | yaml | csv | markdown");
+		out.println("  --format, -f <fmt>         Output format: json (default) | yaml | csv | timeline-csv | processes-csv | markdown");
 		out.println("  --scheduling <name>        Override CPU scheduling policy");
 		out.println("  --assignment <name>        Override resource assignment policy");
 		out.println("  --protocol <token>         Override lock protocol (NONE, ICPP, PRIORITY_INHERITANCE, WINDOWS_AUTOBOOST, SRP, NPCS)");
@@ -708,7 +717,7 @@ public final class RainbowCli {
 		out.println("  --seed <N>                   Override deterministic PRNG seed for stochastic policies");
 		out.println("  --periodic-horizon <N|auto>  Override periodic job release horizon ('auto' computes LCM)");
 		out.println("  --diagnostics                Include automated root-cause diagnostics in JSON output");
-		out.println("  --timeline                   Include tick-by-tick execution timeline in JSON output");
+		out.println("  --timeline                   Include execution timeline in JSON output (or emit timeline CSV with --format csv)");
 		out.println("  --list-policies            Print all supported policies, protocols, and classes as JSON");
 		out.println("  --batch-stdin              Stream JSONL requests on stdin for high-throughput batch sweeps");
 		out.println("  --version, -v              Print application version");

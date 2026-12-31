@@ -163,6 +163,7 @@ words:
   browseExamples: "Gennemse konfigurationer (YAML)..."
   openRecent: "Åbn Seneste"
   exportYamlOutput: "Eksporter Data (YAML)"
+  exportCsvOutput: "Eksporter tidslinjedata (CSV)"
   loadYamlOutput: "Indlæs simuleringsdata (YAML)"
   keyboardShortcuts: "Tastaturgenveje"
   copyYaml: "Kopiér YAML"

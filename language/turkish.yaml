@@ -163,6 +163,7 @@ words:
   browseExamples: "Yapılandırmalara Göz At (YAML)..."
   openRecent: "Son Dosyalar"
   exportYamlOutput: "Simülasyon Verisini Dışa Aktar (YAML)"
+  exportCsvOutput: "Zaman Çizelgesi Verilerini Dışa Aktar (CSV)"
   loadYamlOutput: "Simülasyon Verisini Yükle (YAML)"
   keyboardShortcuts: "Klavye Kısayolları"
   copyYaml: "YAML Kopyala"

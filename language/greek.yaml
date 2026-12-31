@@ -163,6 +163,7 @@ words:
   browseExamples: "Περιήγηση διαμορφώσεων (YAML)..."
   openRecent: "Πρόσφατα Αρχεία"
   exportYamlOutput: "Εξαγωγή Δεδομένων (YAML)"
+  exportCsvOutput: "Εξαγωγή δεδομένων χρονολογίου (CSV)"
   loadYamlOutput: "Φόρτωση δεδομένων προσομοίωσης (YAML)"
   keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
   copyYaml: "Αντιγραφή YAML"

@@ -163,6 +163,7 @@ words:
   browseExamples: "Explorar configurações (YAML)..."
   openRecent: "Abrir Recentes"
   exportYamlOutput: "Exportar Dados (YAML)"
+  exportCsvOutput: "Exportar Dados da Linha do Tempo (CSV)"
   loadYamlOutput: "Carregar dados da simulação (YAML)"
   keyboardShortcuts: "Atalhos de Teclado"
   copyYaml: "Copiar YAML"

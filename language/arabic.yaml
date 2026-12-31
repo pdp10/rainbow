@@ -163,6 +163,7 @@ words:
   browseExamples: "تصفح التكوينات (YAML)..."
   openRecent: "فتح الملفات الأخيرة"
   exportYamlOutput: "تصدير البيانات (YAML)"
+  exportCsvOutput: "تصدير بيانات الجدول الزمني (CSV)"
   loadYamlOutput: "تحميل بيانات المحاكاة (YAML)"
   keyboardShortcuts: "اختصارات لوحة المفاتيح"
   copyYaml: "نسخ YAML"

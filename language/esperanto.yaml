@@ -163,6 +163,7 @@ words:
   browseExamples: "Foliumi agordojn (YAML)..."
   openRecent: "Malfermi Lastajn"
   exportYamlOutput: "Eksporti Datumojn (YAML)"
+  exportCsvOutput: "Eksporti templiniajn datumojn (CSV)"
   loadYamlOutput: "Ŝargi simuladajn datumojn (YAML)"
   keyboardShortcuts: "Klavkombinoj"
   copyYaml: "Kopii YAML"

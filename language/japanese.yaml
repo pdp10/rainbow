@@ -163,6 +163,7 @@ words:
   browseExamples: "設定を参照 (YAML)..."
   openRecent: "最近使ったファイル"
   exportYamlOutput: "データをエクスポート (YAML)"
+  exportCsvOutput: "タイムラインデータをエクスポート (CSV)"
   loadYamlOutput: "シミュレーションデータを読み込む (YAML)"
   keyboardShortcuts: "キーボードショートカット"
   copyYaml: "YAML をコピー"

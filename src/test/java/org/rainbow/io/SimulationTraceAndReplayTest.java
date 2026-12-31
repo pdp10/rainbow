@@ -452,4 +452,116 @@ class SimulationTraceAndReplayTest {
 		assertEquals(10, extended.getDuration());
 		assertTrue(original.isEquivalentTo(extended));
 	}
+
+	@Test
+	void compressedIntervalYamlRoundTripsLongTracesAndRejectsInvalidDurations() throws Exception {
+		// 1. Explicit compressed-interval round-trip on a short trace
+		Configuration shortCfg = simpleFifoConfig();
+		SimulationTrace shortTrace = SimulationEngine.execute(shortCfg);
+		String compressedShort = SimulationYamlExporter.toYamlString(shortTrace, true);
+		assertTrue(compressedShort.contains("duration:"), "Expected run-length duration key in compressed YAML");
+		SimulationTrace replayedShort = SimulationYamlImporter.fromYamlString(compressedShort, "compressed.yaml");
+		assertEquals(shortTrace.getTotalDuration(), replayedShort.getTotalDuration());
+		for (int t = 0; t < shortTrace.getTotalDuration(); t++) {
+			assertEquals(
+					shortTrace.getStateAtTick(t).getRunning() != null ? shortTrace.getStateAtTick(t).getRunning().getName() : null,
+					replayedShort.getStateAtTick(t).getRunning() != null ? replayedShort.getStateAtTick(t).getRunning().getName() : null);
+		}
+
+		// 2. Automatic compression above AUTO_COMPRESS_TICK_THRESHOLD (5,000 ticks)
+		ArrayList<SimulatedProcess> longProcs = new ArrayList<>();
+		longProcs.add(new SimulatedProcess("BatchA", 0, 5_000, 5));
+		longProcs.add(new SimulatedProcess("BatchB", 0, 5_000, 5));
+		Configuration longCfg = new Configuration(
+				"First In First Out", "First In First Out", longProcs, new ArrayList<Resource>(), 1);
+		SimulationTrace longTrace = SimulationEngine.execute(longCfg);
+		assertEquals(10_001, longTrace.getTotalDuration());
+		assertTrue(longTrace.getTotalDuration() > SimulationYamlExporter.AUTO_COMPRESS_TICK_THRESHOLD);
+
+		File autoFile = tempDir.resolve("long_auto_compressed.yaml").toFile();
+		SimulationYamlExporter.exportYaml(longTrace, autoFile);
+		String autoYaml = Files.readString(autoFile.toPath(), StandardCharsets.UTF_8);
+		assertTrue(autoYaml.contains("duration: 5000"), "Expected auto-compressed interval duration: 5000");
+		assertTrue(autoYaml.length() < 8_000,
+				"Auto-compressed 10,001-tick YAML must stay compact, was " + autoYaml.length() + " chars");
+
+		SimulationTrace replayedLong = SimulationYamlImporter.loadYaml(autoFile);
+		assertEquals(10_001, replayedLong.getTotalDuration());
+		assertEquals(3, replayedLong.getIntervalCount());
+		assertEquals("BatchA", replayedLong.getStateAtTick(0).getRunning().getName());
+		assertEquals("BatchA", replayedLong.getStateAtTick(4_999).getRunning().getName());
+		assertEquals("BatchB", replayedLong.getStateAtTick(5_000).getRunning().getName());
+		assertEquals("BatchB", replayedLong.getStateAtTick(9_999).getRunning().getName());
+		assertEquals(2, replayedLong.getFinalState().getTerminated().size());
+
+		// 3. Unsuccessful paths: invalid duration values and null arguments
+		assertThrows(IllegalArgumentException.class, () -> SimulationYamlExporter.toYamlString(null, true));
+		assertThrows(IllegalArgumentException.class, () -> SimulationYamlExporter.exportYaml(null, autoFile, true));
+		assertThrows(IllegalArgumentException.class, () -> SimulationYamlExporter.exportYaml(shortTrace, null, true));
+
+		String zeroDur = compressedShort.replaceFirst("duration: \\d+", "duration: 0");
+		assertThrows(IOException.class, () -> SimulationYamlImporter.fromYamlString(zeroDur));
+
+		String negDur = compressedShort.replaceFirst("duration: \\d+", "duration: -2");
+		assertThrows(IOException.class, () -> SimulationYamlImporter.fromYamlString(negDur));
+
+		String badDurType = compressedShort.replaceFirst("duration: \\d+", "duration: not_a_number");
+		assertThrows(IOException.class, () -> SimulationYamlImporter.fromYamlString(badDurType));
+
+		String overflowDur = compressedShort.replaceFirst("duration: \\d+", "duration: 2000000");
+		assertThrows(IOException.class, () -> SimulationYamlImporter.fromYamlString(overflowDur));
+	}
+
+	@Test
+	void csvExporterProducesRfc4180TimelineAndProcessMetricsAndRejectsNulls() throws Exception {
+		// 1. Single-core CSV export with special characters (comma + quotes) for RFC-4180 escaping
+		ArrayList<SimulatedProcess> procs = new ArrayList<>();
+		SimulatedProcess quotedProc = new SimulatedProcess("Task,\"A\"", 0, 3, 5);
+		procs.add(quotedProc);
+		Configuration quotedCfg = new Configuration(
+				"First In First Out", "First In First Out", procs, new ArrayList<Resource>(), 1);
+		State st0 = State.builder(3).running(quotedProc).decisionReason("Dispatch, \"quoted\"").build();
+		State st1 = State.builder(1).terminated(List.of(quotedProc)).decisionReason("Done").build();
+		SimulationTrace customTrace = SimulationTrace.of(quotedCfg, List.of(st0, st1));
+
+		File tlFile = tempDir.resolve("timeline.csv").toFile();
+		SimulationCsvExporter.exportTimelineCsv(customTrace, tlFile);
+		String tlCsv = Files.readString(tlFile.toPath(), StandardCharsets.UTF_8);
+		String[] tlLines = tlCsv.trim().split("\\R");
+		assertEquals(3, tlLines.length);
+		assertTrue(tlLines[0].startsWith("start_tick,end_tick,duration,core,process,"));
+		assertTrue(tlLines[1].contains("\"Task,\"\"A\"\"\""), "Process name must be RFC-4180 quoted: " + tlLines[1]);
+		assertTrue(tlLines[1].contains("\"Dispatch, \"\"quoted\"\"\""), "Reason must be RFC-4180 quoted: " + tlLines[1]);
+		assertTrue(tlLines[1].startsWith("0,3,3,0,"), tlLines[1]);
+
+		// 2. SMP scenario emits one row per core per interval
+		ConfigurationFileService cfgSvc = new ConfigurationFileService();
+		Configuration smpCfg = cfgSvc.loadYaml(new File("examples/linux-smp_2core_rwsem.yaml"));
+		SimulationTrace smpTrace = SimulationEngine.execute(smpCfg);
+		String smpTlCsv = SimulationCsvExporter.toTimelineCsv(smpTrace);
+		String[] smpLines = smpTlCsv.trim().split("\\R");
+		assertEquals(1 + smpTrace.getIntervalCount() * 2, smpLines.length,
+				"2-core SMP trace must emit 2 rows per compressed interval");
+		assertTrue(smpTlCsv.contains(",0,"), "Expected core 0 rows");
+		assertTrue(smpTlCsv.contains(",1,"), "Expected core 1 rows");
+
+		// 3. Process metrics CSV export (including configured deadlines)
+		Configuration rtCfg = cfgSvc.loadYaml(new File("examples/realtime-nasa_mars_pathfinder_rms_pi.yaml"));
+		SimulationTrace rtTrace = SimulationEngine.execute(rtCfg);
+		File pmFile = tempDir.resolve("processes.csv").toFile();
+		SimulationCsvExporter.exportProcessMetricsCsv(rtTrace, pmFile);
+		String pmCsv = Files.readString(pmFile.toPath(), StandardCharsets.UTF_8);
+		String[] pmLines = pmCsv.trim().split("\\R");
+		assertEquals(1 + rtTrace.getEffectiveConfiguration().getProcesses().size(), pmLines.length);
+		assertTrue(pmLines[0].startsWith("process,activation_time,execution_time,base_priority,scheduling_class,"));
+		assertTrue(pmCsv.contains(",true,"), "Expected deadlineConfigured=true rows for Pathfinder scenario");
+
+		// 4. Unsuccessful paths: null arguments
+		assertThrows(IllegalArgumentException.class, () -> SimulationCsvExporter.toTimelineCsv(null));
+		assertThrows(IllegalArgumentException.class, () -> SimulationCsvExporter.exportTimelineCsv(null, tlFile));
+		assertThrows(IllegalArgumentException.class, () -> SimulationCsvExporter.exportTimelineCsv(customTrace, null));
+		assertThrows(IllegalArgumentException.class, () -> SimulationCsvExporter.toProcessMetricsCsv(null));
+		assertThrows(IllegalArgumentException.class, () -> SimulationCsvExporter.exportProcessMetricsCsv(null, pmFile));
+		assertThrows(IllegalArgumentException.class, () -> SimulationCsvExporter.exportProcessMetricsCsv(customTrace, null));
+	}
 }

@@ -163,6 +163,7 @@ words:
   browseExamples: "구성 찾아보기 (YAML)..."
   openRecent: "최근 파일 열기"
   exportYamlOutput: "데이터 내보내기 (YAML)"
+  exportCsvOutput: "타임라인 데이터 내보내기 (CSV)"
   loadYamlOutput: "시뮬레이션 데이터 불러오기 (YAML)"
   keyboardShortcuts: "키보드 단축키"
   copyYaml: "YAML 복사"

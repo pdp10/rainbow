@@ -362,6 +362,7 @@ public final class Language {
 		words.put("browseExamples", "Browse Configurations (YAML)...");
 		words.put("openRecent", "Open Recent");
 		words.put("exportYamlOutput", "Export Simulation Data (YAML)");
+		words.put("exportCsvOutput", "Export Timeline Data (CSV)");
 		words.put("loadYamlOutput", "Load Simulation Data (YAML)");
 		words.put("keyboardShortcuts", "Keyboard Shortcuts");
 		words.put("copyYaml", "Copy YAML");
@@ -876,6 +877,9 @@ public final class Language {
 	/** Returns localized full YAML simulation output export label.
 	 * @return localized text */
 	public static String getExportYamlOutput() { return word("exportYamlOutput"); }
+	/** Returns localized CSV timeline data export label.
+	 * @return localized text */
+	public static String getExportCsvOutput() { return word("exportCsvOutput"); }
 	/** Returns localized Load Simulation Data (YAML) replay menu label.
 	 * @return localized text */
 	public static String getLoadYamlOutput() { return word("loadYamlOutput"); }

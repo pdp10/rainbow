@@ -163,6 +163,7 @@ words:
   browseExamples: "مرور پیکربندی‌ها (YAML)..."
   openRecent: "باز کردن موارد اخیر"
   exportYamlOutput: "خروجی داده‌ها (YAML)"
+  exportCsvOutput: "خروجی داده‌های خط زمانی (CSV)"
   loadYamlOutput: "بارگذاری داده‌های شبیه‌سازی (YAML)"
   keyboardShortcuts: "میانبرهای صفحه‌کلید"
   copyYaml: "کپی YAML"

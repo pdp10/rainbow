@@ -4,6 +4,21 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.20] - 2026-12-31
+
+### Added & Improved
+
+- **RFC-4180 `pandas`-Ready CSV Timeline & Process Metrics Export (`SimulationCsvExporter`)**:
+  - Added `org.rainbow.io.SimulationCsvExporter` exporting run-length-compressed execution timelines (`start_tick,end_tick,duration,core,process,ready_count,blocked_count,terminated_count,priority_boosted,icpp_violation,deadline_missed,deadlock,decision_reason`) and per-process KPI metrics tables ready for direct ingestion by `pandas`, R, Julia, or spreadsheet tools.
+  - Added **File → Export Timeline Data (CSV)** in `RainbowFXApp`, localized across all 27 `language/*.yaml` bundles (`exportCsvOutput`, validated by `schemas/rainbow-language.schema.json`).
+  - Added headless CLI formats `--format timeline-csv`, `--format processes-csv`, and `--format csv --timeline` in `RainbowCli`.
+- **Automatic Compressed-Interval YAML Export & Replay (Scaling to 1,000,000 Ticks)**:
+  - Extended `schemas/rainbow-simulation-output.schema.json` with an optional `duration` integer (`>= 1`) per timeline entry, preserving 100% backward compatibility with tick-by-tick v2.0 YAML exports.
+  - Updated `SimulationYamlExporter` with `AUTO_COMPRESS_TICK_THRESHOLD = 5,000` and explicit `compressIntervals` overloads so long traces emit compact run-length intervals (`tick` + `duration`) instead of hundreds of thousands of repetitive entries.
+  - Updated `SimulationYamlImporter` to validate and replay both tick-by-tick and interval-compressed YAML outputs directly into `SimulationTrace` without re-running any scheduler.
+
+---
+
 ## [4.19.19] - 2026-12-31
 
 ### Fixed & Optimized

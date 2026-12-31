@@ -163,6 +163,7 @@ words:
   browseExamples: "Konfigurációk böngészése (YAML)..."
   openRecent: "Legutóbbi Fájlok"
   exportYamlOutput: "Adatok Exportálása (YAML)"
+  exportCsvOutput: "Idővonal adatok exportálása (CSV)"
   loadYamlOutput: "Szimulációs adatok betöltése (YAML)"
   keyboardShortcuts: "Billentyűparancsok"
   copyYaml: "YAML Másolása"

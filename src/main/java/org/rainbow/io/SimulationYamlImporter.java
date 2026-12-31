@@ -189,13 +189,25 @@ public final class SimulationYamlImporter {
 
 			List<State> tickStates = new ArrayList<>(rawTimeline.size());
 			Map<Integer, Integer> executedTicks = new HashMap<>();
-			for (int expectedTick = 0; expectedTick < rawTimeline.size(); expectedTick++) {
-				String ctx = "timeline[" + expectedTick + "]";
-				Map<String, Object> entry = requireMap(rawTimeline.get(expectedTick), ctx);
+			int expectedTick = 0;
+			for (int idx = 0; idx < rawTimeline.size(); idx++) {
+				String ctx = "timeline[" + idx + "]";
+				Map<String, Object> entry = requireMap(rawTimeline.get(idx), ctx);
 				int tick = requireInt(entry, "tick", ctx);
 				if (tick != expectedTick) {
 					throw new IOException("Non-sequential tick index in " + ctx
 							+ ": expected " + expectedTick + ", got " + tick);
+				}
+				int duration = 1;
+				if (entry.containsKey("duration") && entry.get("duration") != null) {
+					duration = requireInt(entry, "duration", ctx);
+					if (duration < 1) {
+						throw new IOException("Interval duration must be >= 1 in " + ctx + ": " + duration);
+					}
+				}
+				if ((long) expectedTick + duration > maxAllowedEntries) {
+					throw new IOException("Simulation output timeline length (" + ((long) expectedTick + duration)
+							+ ") exceeds maximum supported cap (" + maxAllowedEntries + ").");
 				}
 
 				SimulatedProcess running = resolveOptionalProcess(entry.get("running"), processByName, ctx + ".running");
@@ -232,7 +244,7 @@ public final class SimulationYamlImporter {
 				boolean deadlock = requireBoolean(entry, "deadlock", ctx);
 				String decisionReason = optionalString(entry, "decisionReason", ctx);
 
-				StateBuilder builder = State.builder(1)
+				StateBuilder builder = State.builder(duration)
 						.ready(ready)
 						.attributedResources(attributed)
 						.blocked(blocked)
@@ -250,18 +262,19 @@ public final class SimulationYamlImporter {
 				}
 				tickStates.add(builder.build());
 
-				// Advance executed tick counters for non-terminal ticks (used for AccessMode/legacy terminated inference)
-				if (expectedTick < rawTimeline.size() - 1) {
+				// Advance executed tick counters for non-terminal intervals (used for AccessMode/legacy terminated inference)
+				if (idx < rawTimeline.size() - 1) {
 					if (!runningCores.isEmpty()) {
 						for (SimulatedProcess cp : runningCores) {
 							if (cp != null) {
-								executedTicks.merge(cp.getId(), 1, Integer::sum);
+								executedTicks.merge(cp.getId(), duration, Integer::sum);
 							}
 						}
 					} else if (running != null) {
-						executedTicks.merge(running.getId(), 1, Integer::sum);
+						executedTicks.merge(running.getId(), duration, Integer::sum);
 					}
 				}
+				expectedTick += duration;
 			}
 
 			SimulationTrace trace = SimulationTrace.fromTickSnapshots(

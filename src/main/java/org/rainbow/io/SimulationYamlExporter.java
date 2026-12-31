@@ -36,7 +36,6 @@ import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 import org.rainbow.simulation.ProcessStatistics;
-import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationEngine;
 import org.rainbow.simulation.Statistics;
 import org.yaml.snakeyaml.DumperOptions;
@@ -51,6 +50,9 @@ import org.yaml.snakeyaml.Yaml;
 public final class SimulationYamlExporter {
 
 	private static final String SCHEMA_VERSION = "2.0";
+
+	/** Trace durations above this threshold automatically emit compressed interval entries in YAML. */
+	public static final int AUTO_COMPRESS_TICK_THRESHOLD = 5_000;
 
 	private SimulationYamlExporter() {
 	}
@@ -73,6 +75,8 @@ public final class SimulationYamlExporter {
 	/**
 	 * Serializes an already-computed (or replayed) immutable {@link SimulationTrace} as a
 	 * schema-compliant YAML v2.0 simulation output document without re-running any scheduler.
+	 * Traces longer than {@value #AUTO_COMPRESS_TICK_THRESHOLD} ticks automatically emit
+	 * run-length-compressed interval entries ({@code tick} + {@code duration}).
 	 *
 	 * @param trace immutable simulation trace to export
 	 * @return formatted YAML document
@@ -82,10 +86,26 @@ public final class SimulationYamlExporter {
 		if (trace == null) {
 			throw new IllegalArgumentException("trace must not be null");
 		}
-		Simulation sim = new Simulation(trace, null);
-		sim.end();
+		return toYamlString(trace, trace.getTotalDuration() > AUTO_COMPRESS_TICK_THRESHOLD);
+	}
+
+	/**
+	 * Serializes an already-computed (or replayed) immutable {@link SimulationTrace} as a
+	 * schema-compliant YAML v2.0 simulation output document with explicit control over
+	 * run-length interval compression.
+	 *
+	 * @param trace             immutable simulation trace to export
+	 * @param compressIntervals {@code true} to emit one interval entry ({@code tick} + {@code duration})
+	 *                          per compressed state, or {@code false} to expand one entry per tick
+	 * @return formatted YAML document
+	 * @throws IllegalArgumentException if {@code trace} is {@code null}
+	 */
+	public static String toYamlString(SimulationTrace trace, boolean compressIntervals) {
+		if (trace == null) {
+			throw new IllegalArgumentException("trace must not be null");
+		}
 		State lastState = trace.getFinalState();
-		Statistics stats = sim.computeStatistics();
+		Statistics stats = Statistics.fromTrace(trace);
 		Configuration baseCfg = trace.getConfiguration();
 		Configuration effectiveCfg = trace.getEffectiveConfiguration();
 
@@ -97,7 +117,8 @@ public final class SimulationYamlExporter {
 			idToName.put(p.getId(), p.getName());
 		}
 
-		List<Map<String, Object>> timeline = new ArrayList<>(trace.getTotalDuration());
+		List<Map<String, Object>> timeline = new ArrayList<>(
+				compressIntervals ? trace.getIntervalCount() : trace.getTotalDuration());
 		int priorityBoostTicks = 0;
 		int icppViolationTicks = 0;
 		int deadlineMissTicks = 0;
@@ -139,23 +160,26 @@ public final class SimulationYamlExporter {
 			}
 			String decisionReason = s.getDecisionReason();
 
-			for (int d = 0; d < duration; d++) {
+			if (compressIntervals) {
 				Map<String, Object> entry = new LinkedHashMap<>();
 				entry.put("tick", tick);
+				if (duration > 1) {
+					entry.put("duration", duration);
+				}
 				entry.put("running", runningName);
-				entry.put("runningCores", new ArrayList<>(cores));
-				entry.put("ready", new ArrayList<>(ready));
+				entry.put("runningCores", cores);
+				entry.put("ready", ready);
 				if (!terminated.isEmpty()) {
-					entry.put("terminated", new ArrayList<>(terminated));
+					entry.put("terminated", terminated);
 				}
 				if (!attributed.isEmpty()) {
-					entry.put("attributed", copyResourceMap(attributed));
+					entry.put("attributed", attributed);
 				}
 				if (!blocked.isEmpty()) {
-					entry.put("blocked", copyResourceMap(blocked));
+					entry.put("blocked", blocked);
 				}
 				if (!activePrios.isEmpty()) {
-					entry.put("activePriorities", new LinkedHashMap<>(activePrios));
+					entry.put("activePriorities", activePrios);
 				}
 				entry.put("priorityBoosted", s.isPriorityInversion());
 				entry.put("icppViolation", s.isCeilingPriorityViolation());
@@ -165,7 +189,36 @@ public final class SimulationYamlExporter {
 					entry.put("decisionReason", decisionReason);
 				}
 				timeline.add(entry);
-				tick++;
+				tick += duration;
+			} else {
+				for (int d = 0; d < duration; d++) {
+					Map<String, Object> entry = new LinkedHashMap<>();
+					entry.put("tick", tick);
+					entry.put("running", runningName);
+					entry.put("runningCores", new ArrayList<>(cores));
+					entry.put("ready", new ArrayList<>(ready));
+					if (!terminated.isEmpty()) {
+						entry.put("terminated", new ArrayList<>(terminated));
+					}
+					if (!attributed.isEmpty()) {
+						entry.put("attributed", copyResourceMap(attributed));
+					}
+					if (!blocked.isEmpty()) {
+						entry.put("blocked", copyResourceMap(blocked));
+					}
+					if (!activePrios.isEmpty()) {
+						entry.put("activePriorities", new LinkedHashMap<>(activePrios));
+					}
+					entry.put("priorityBoosted", s.isPriorityInversion());
+					entry.put("icppViolation", s.isCeilingPriorityViolation());
+					entry.put("deadlineMissed", s.isDeadlineMissed());
+					entry.put("deadlock", s.isDeadlock());
+					if (!decisionReason.isBlank()) {
+						entry.put("decisionReason", decisionReason);
+					}
+					timeline.add(entry);
+					tick++;
+				}
 			}
 		}
 
@@ -285,7 +338,24 @@ public final class SimulationYamlExporter {
 		if (trace == null || file == null) {
 			throw new IllegalArgumentException("trace and file must not be null");
 		}
-		String body = toYamlString(trace);
+		exportYaml(trace, file, trace.getTotalDuration() > AUTO_COMPRESS_TICK_THRESHOLD);
+	}
+
+	/**
+	 * Writes an already-computed (or replayed) {@link SimulationTrace} as a full simulation output
+	 * YAML document to {@code file} with explicit control over run-length interval compression.
+	 *
+	 * @param trace             immutable simulation trace to export
+	 * @param file              destination YAML ({@code .yaml}) file
+	 * @param compressIntervals {@code true} to emit compressed interval entries ({@code tick} + {@code duration})
+	 * @throws IOException              if writing fails
+	 * @throws IllegalArgumentException if {@code trace} or {@code file} is {@code null}
+	 */
+	public static void exportYaml(SimulationTrace trace, File file, boolean compressIntervals) throws IOException {
+		if (trace == null || file == null) {
+			throw new IllegalArgumentException("trace and file must not be null");
+		}
+		String body = toYamlString(trace, compressIntervals);
 		try (Writer out = Files.newBufferedWriter(file.toPath(), StandardCharsets.UTF_8)) {
 			out.write("# Rainbow Simulation Output Report (YAML v2.0)\n");
 			out.write(body);

@@ -163,6 +163,7 @@ words:
   browseExamples: "瀏覽設定 (YAML)..."
   openRecent: "最近開啟"
   exportYamlOutput: "匯出資料 (YAML)"
+  exportCsvOutput: "匯出時間線資料 (CSV)"
   loadYamlOutput: "載入模擬資料 (YAML)"
   keyboardShortcuts: "鍵盤快捷鍵"
   copyYaml: "複製 YAML"

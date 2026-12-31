@@ -163,6 +163,7 @@ words:
   browseExamples: "Duyệt cấu hình (YAML)..."
   openRecent: "Tệp gần đây"
   exportYamlOutput: "Xuất dữ liệu mô phỏng (YAML)"
+  exportCsvOutput: "Xuất dữ liệu dòng thời gian (CSV)"
   loadYamlOutput: "Tải dữ liệu mô phỏng (YAML)"
   keyboardShortcuts: "Phím tắt"
   copyYaml: "Sao chép YAML"

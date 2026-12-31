@@ -163,6 +163,7 @@ words:
   browseExamples: "Обзор конфигураций (YAML)..."
   openRecent: "Недавние Файлы"
   exportYamlOutput: "Экспорт Данных (YAML)"
+  exportCsvOutput: "Экспорт данных временной шкалы (CSV)"
   loadYamlOutput: "Загрузить данные моделирования (YAML)"
   keyboardShortcuts: "Горячие Клавиши"
   copyYaml: "Копировать YAML"

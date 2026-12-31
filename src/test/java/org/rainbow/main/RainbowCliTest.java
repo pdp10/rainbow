@@ -266,4 +266,27 @@ class RainbowCliTest {
 		assertEquals(1, badHor.exitCode());
 		assertTrue(badHor.stderr().contains("--periodic-horizon"));
 	}
+
+	@Test
+	void cliExportsTimelineCsvAndProcessMetricsCsv() {
+		CliOutput timelineCsv = invoke(null,
+				"--headless", "examples/linux-smp_2core_rwsem.yaml",
+				"--format", "timeline-csv");
+		assertEquals(0, timelineCsv.exitCode(), timelineCsv.stderr());
+		assertTrue(timelineCsv.stdout().startsWith("start_tick,end_tick,duration,core,process,"), timelineCsv.stdout());
+		assertTrue(timelineCsv.stdout().contains(",0,") && timelineCsv.stdout().contains(",1,"));
+
+		CliOutput csvWithTimelineFlag = invoke(null,
+				"--headless", "examples/scheduler-fifo.yaml",
+				"--format", "csv", "--timeline");
+		assertEquals(0, csvWithTimelineFlag.exitCode(), csvWithTimelineFlag.stderr());
+		assertTrue(csvWithTimelineFlag.stdout().startsWith("start_tick,end_tick,duration,core,process,"));
+
+		CliOutput processesCsv = invoke(null,
+				"--headless", "examples/realtime-nasa_mars_pathfinder_rms_pi.yaml",
+				"--format", "processes-csv");
+		assertEquals(0, processesCsv.exitCode(), processesCsv.stderr());
+		assertTrue(processesCsv.stdout().startsWith(
+				"process,activation_time,execution_time,base_priority,scheduling_class,"));
+	}
 }

@@ -163,6 +163,7 @@ words:
   browseExamples: "Огляд конфігурацій (YAML)..."
   openRecent: "Нещодавні Файли"
   exportYamlOutput: "Експорт Даних (YAML)"
+  exportCsvOutput: "Експорт даних часової шкали (CSV)"
   loadYamlOutput: "Завантажити дані моделювання (YAML)"
   keyboardShortcuts: "Гарячі Клавіші"
   copyYaml: "Копіювати YAML"

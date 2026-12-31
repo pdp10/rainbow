@@ -93,6 +93,7 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.UiSettings;
 import org.rainbow.language.Language;
 import org.rainbow.io.ConfigurationFileService;
+import org.rainbow.io.SimulationCsvExporter;
 import org.rainbow.simulation.DiagnosticsAnalyzer;
 import org.rainbow.simulation.Simulation;
 import org.rainbow.simulation.SimulationEngine;
@@ -161,6 +162,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 	private Menu recentMenu;
 	private MenuItem mniSave;
 	private MenuItem mniExportYaml;
+	private MenuItem mniExportCsv;
 	private MenuItem mniExportPng;
 	private MenuItem mniModify;
 	private MenuItem mniCompare;
@@ -352,6 +354,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 		mniExportYaml = boundMenuItem(Language::getExportYamlOutput, FxIcons.vector("export", 15), e -> exportYamlOutput());
 		mniExportYaml.setAccelerator(new KeyCodeCombination(KeyCode.E, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
+		mniExportCsv = boundMenuItem(Language::getExportCsvOutput, FxIcons.vector("export", 15), e -> exportCsvOutput());
 		mniExportPng = boundMenuItem(Language::getExportGanttPng, FxIcons.vector("image", 15), e -> exportWorkspaceScreenshot());
 
 		MenuItem mniExit = boundMenuItem(Language::getExit, FxIcons.vector("exit", 15), e -> {
@@ -370,7 +373,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniGenerateWorkload.setOnAction(e -> openWorkloadGenerator());
 		fileMenu.getItems().addAll(mniNew, mniGenerateWorkload, mniOpen, mniBrowseExamples, mniExamples,
 				mniLoadYaml, recentMenu, mniSave,
-				new SeparatorMenuItem(), mniExportYaml, mniExportPng,
+				new SeparatorMenuItem(), mniExportYaml, mniExportCsv, mniExportPng,
 				new SeparatorMenuItem(), mniExit);
 
 		Menu simMenu = boundMenu(Language::getSimulation);
@@ -777,6 +780,31 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		}
 	}
 
+	private void exportCsvOutput() {
+		if (configuration == null || simulation == null) {
+			return;
+		}
+		FileChooser chooser = new FileChooser();
+		chooser.setTitle(Language.getExportCsvOutput());
+		chooser.getExtensionFilters().add(
+				new FileChooser.ExtensionFilter(Language.getExportCsvOutput(), "*.csv"));
+		File chosen = chooser.showSaveDialog(primaryStage);
+		if (chosen == null) {
+			return;
+		}
+		String lower = chosen.getName().toLowerCase(Locale.ROOT);
+		if (!lower.endsWith(".csv")) {
+			chosen = new File(chosen.getAbsolutePath() + ".csv");
+		}
+		try {
+			SimulationCsvExporter.exportTimelineCsv(simulation.getTrace(), chosen);
+			setStatus(Language.getExportCsvOutput() + ": " + chosen.getName(),
+					"status-pill-ok", Language.getStatusExported());
+		} catch (IOException ex) {
+			showError(Language.getER002(), ex.getMessage());
+		}
+	}
+
 	private void exportWorkspaceScreenshot() {
 		if (primaryStage == null || configuration == null) {
 			return;
@@ -1151,6 +1179,9 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniSave.setDisable(!hasConf);
 		if (mniExportYaml != null) {
 			mniExportYaml.setDisable(!hasConf);
+		}
+		if (mniExportCsv != null) {
+			mniExportCsv.setDisable(!hasConf);
 		}
 		if (mniExportPng != null) {
 			mniExportPng.setDisable(!hasConf);

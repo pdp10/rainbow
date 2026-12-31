@@ -163,6 +163,7 @@ words:
   browseExamples: "Jelajahi Konfigurasi (YAML)..."
   openRecent: "Buka Terbaru"
   exportYamlOutput: "Ekspor Data (YAML)"
+  exportCsvOutput: "Ekspor Data Linimasa (CSV)"
   loadYamlOutput: "Muat Data Simulasi (YAML)"
   keyboardShortcuts: "Pintasan Keyboard"
   copyYaml: "Salin YAML"

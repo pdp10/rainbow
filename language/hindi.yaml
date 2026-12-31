@@ -163,6 +163,7 @@ words:
   browseExamples: "कॉन्फ़िगरेशन ब्राउज़ करें (YAML)..."
   openRecent: "हाल ही की फ़ाइलें"
   exportYamlOutput: "सिमुलेशन डेटा निर्यात करें (YAML)"
+  exportCsvOutput: "टाइमलाइन डेटा निर्यात करें (CSV)"
   loadYamlOutput: "सिमुलेशन डेटा लोड करें (YAML)"
   keyboardShortcuts: "कीबोर्ड शॉर्टकट"
   copyYaml: "YAML कॉपी करें"

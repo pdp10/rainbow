@@ -163,6 +163,7 @@ words:
   browseExamples: "Selaa kokoonpanoja (YAML)..."
   openRecent: "Viimeisimmät Tiedostot"
   exportYamlOutput: "Vie Tiedot (YAML)"
+  exportCsvOutput: "Vie aikajanatiedot (CSV)"
   loadYamlOutput: "Lataa simulointitiedot (YAML)"
   keyboardShortcuts: "Pikanäppäimet"
   copyYaml: "Kopioi YAML"
