@@ -92,6 +92,7 @@ public class RainbowPIScheduler extends RainbowScheduler {
 		if (attributedList != null) {
 			attributedList.remove(pcb);
 		}
+		markHeldResourceDirty(resource);
 		int oldPrio = pcb.getActivePriority();
 		int newPrio = computeEffectivePriority(pcb);
 		if (oldPrio != newPrio) {
@@ -128,6 +129,7 @@ public class RainbowPIScheduler extends RainbowScheduler {
 					AssignmentPolicy parentPolicy = assignment.get(parentResource);
 					if (parentPolicy != null) {
 						parentPolicy.refreshPriority(holder.getSimulatedProcess().getId(), targetPrio);
+						markBlockedResourceDirty(parentResource);
 					}
 					propagateBoost(parentResource);
 				}

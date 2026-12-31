@@ -455,7 +455,7 @@ public class RainbowSmpScheduler extends Scheduler {
 				}
 				releaseAllResources(pcb);
 				pcbTable.remove(pcb.getSimulatedProcess().getId());
-				terminatedProcesses.add(pcb.getSimulatedProcess());
+				recordTerminatedProcess(pcb.getSimulatedProcess());
 			} else if (sliced && cores[c] == pcb
 					&& coreSliceTicks[c] >= schedulingPolicy.sliceFor(pcb, defaultSlice)) {
 				coreSliceTicks[c] = 0;
@@ -477,6 +477,7 @@ public class RainbowSmpScheduler extends Scheduler {
 			if (holders != null) {
 				holders.remove(pcb);
 			}
+			markHeldResourceDirty(released);
 			protocolController.recomputePriorityOnRelease(pcb);
 			signalNextWaitingProcess(released);
 			released = pcb.getReleasedResource();
@@ -494,6 +495,9 @@ public class RainbowSmpScheduler extends Scheduler {
 
 	private StateBuilder computeSmpStateBuilder(int duration) {
 		currentPcb = null;
+		for (Resource reordered : protocolController.drainReorderedBlockedResources()) {
+			markBlockedResourceDirty(reordered);
+		}
 		StateBuilder builder = super.createStateBuilder(duration);
 		List<SimulatedProcess> perCore = new ArrayList<>(coreCount);
 		for (int c = 0; c < coreCount; c++) {

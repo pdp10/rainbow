@@ -53,7 +53,7 @@ public final class State {
 		this.duration = builder.duration;
 		this.deadlock = builder.deadlock;
 		this.attributedResources = (builder.attributedResources != null && !builder.attributedResources.isEmpty())
-				? Collections.unmodifiableList(new ArrayList<>(builder.attributedResources))
+				? List.copyOf(builder.attributedResources)
 				: Collections.emptyList();
 		this.running = builder.running;
 		this.runningProcesses = (builder.runningProcesses != null && !builder.runningProcesses.isEmpty())
@@ -67,14 +67,18 @@ public final class State {
 		this.deadlineMissed = builder.deadlineMissed;
 		this.decisionReason = builder.decisionReason;
 		this.readyQueue = (builder.readyQueue != null && !builder.readyQueue.isEmpty())
-				? Collections.unmodifiableList(new ArrayList<>(builder.readyQueue))
+				? List.copyOf(builder.readyQueue)
 				: Collections.emptyList();
 		this.blockedQueues = (builder.blockedQueues != null && !builder.blockedQueues.isEmpty())
-				? Collections.unmodifiableList(new ArrayList<>(builder.blockedQueues))
+				? List.copyOf(builder.blockedQueues)
 				: Collections.emptyList();
-		this.terminatedProcesses = (builder.terminatedProcesses != null && !builder.terminatedProcesses.isEmpty())
-				? Collections.unmodifiableList(new ArrayList<>(builder.terminatedProcesses))
-				: Collections.emptyList();
+		if (builder.terminatedProcesses instanceof ImmutablePrefixList<SimulatedProcess> prefix) {
+			this.terminatedProcesses = Collections.unmodifiableList(prefix);
+		} else if (builder.terminatedProcesses != null && !builder.terminatedProcesses.isEmpty()) {
+			this.terminatedProcesses = Collections.unmodifiableList(new ArrayList<>(builder.terminatedProcesses));
+		} else {
+			this.terminatedProcesses = Collections.emptyList();
+		}
 	}
 
 	/**

@@ -325,7 +325,7 @@ public class RainbowScheduler extends Scheduler {
 			resetProcessEvents();
 			releaseAllResources(terminated);
 			pcbTable.remove(terminated.getSimulatedProcess().getId());
-			terminatedProcesses.add(terminated.getSimulatedProcess());
+			recordTerminatedProcess(terminated.getSimulatedProcess());
 		}
 	}
 

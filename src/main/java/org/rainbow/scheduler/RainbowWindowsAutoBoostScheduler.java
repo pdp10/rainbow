@@ -100,6 +100,7 @@ public class RainbowWindowsAutoBoostScheduler extends RainbowScheduler {
 		if (attributedList != null) {
 			attributedList.remove(pcb);
 		}
+		markHeldResourceDirty(resource);
 		int oldPrio = pcb.getActivePriority();
 		int newPrio = computeAutoBoostPriority(pcb);
 		if (oldPrio != newPrio) {
@@ -139,6 +140,7 @@ public class RainbowWindowsAutoBoostScheduler extends RainbowScheduler {
 					AssignmentPolicy parentPolicy = assignment.get(parentResource);
 					if (parentPolicy != null) {
 						parentPolicy.refreshPriority(holder.getSimulatedProcess().getId(), targetPrio);
+						markBlockedResourceDirty(parentResource);
 					}
 					propagateAutoBoost(parentResource);
 				}

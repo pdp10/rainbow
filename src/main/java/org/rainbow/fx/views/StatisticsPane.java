@@ -636,6 +636,8 @@ public class StatisticsPane extends BorderPane {
 
 		// Single pass over distinct state intervals (skipping repeated State references in O(1))
 		int totalStates = lastPriorityStates.size();
+		java.util.Set<Integer> terminatedIds = new java.util.HashSet<>();
+		int prevTermSize = 0;
 		int t = 0;
 		while (t < totalStates) {
 			State st = lastPriorityStates.get(t);
@@ -644,13 +646,28 @@ public class StatisticsPane extends BorderPane {
 				runEnd++;
 			}
 			int endTick = runEnd - 1;
-			if (st != null && !st.getActivePriorities().isEmpty()) {
+			if (st != null) {
 				Map<Integer, Integer> prios = st.getActivePriorities();
+				List<SimulatedProcess> termList = st.getTerminated();
+				if (termList.size() < prevTermSize) {
+					terminatedIds.clear();
+					prevTermSize = 0;
+				}
+				for (int ti = prevTermSize; ti < termList.size(); ti++) {
+					SimulatedProcess tp = termList.get(ti);
+					if (tp != null) {
+						terminatedIds.add(tp.getId());
+					}
+				}
+				prevTermSize = termList.size();
 				for (SimulatedProcess p : candidates) {
 					Integer pid = p.getId();
 					Integer active = prios.get(pid);
 					if (active == null) {
-						continue;
+						if (t < p.getActivationTime() || terminatedIds.contains(pid)) {
+							continue;
+						}
+						active = Integer.valueOf(p.getInitialPriority());
 					}
 					int val = active.intValue();
 					List<int[]> pts = compressedByPid.get(pid);

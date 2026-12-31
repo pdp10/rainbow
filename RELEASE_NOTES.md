@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.19] - 2026-12-31
+
+### Fixed & Optimized
+
+- **Eliminated `OutOfMemoryError` on 10,000-Task Synthetic Workload Generator Runs**:
+  - **Sparse `activePriorities` in `Scheduler` & `State`**: Only records priority entries when `activePriority != initialPriority`, eliminating gigabytes of redundant `HashMap` allocations across long traces while preserving exact priority charts (`StatisticsPane`) and protocol verification (`SchedulerInvariants`).
+  - **Zero-Copy Structural Sharing for `terminated` (`ImmutablePrefixList<E>`)**: Added `org.rainbow.data.ImmutablePrefixList` backed by append-only 256-element chunks so every `State` shares `terminated` prefixes in `O(1)` memory instead of copying growing lists across tens of thousands of transitions.
+  - **Per-Resource Structural Sharing for Held & Blocked Lock Snapshots**: Cached immutable `ResourceAttribution` entries and `List.copyOf(...)` snapshots in `Scheduler` (rebuilding only dirty locks per tick and reusing unchanged `List.copyOf` references zero-copy in `State.<init>`), plus reused shared attribution lists in `DiagnosticsAnalyzer` and incremental terminated tracking in `StatisticsPane`.
+  - **Calibrated High-Scale Synthetic Generator & Defensive GUI/Launcher Memory Handling**: Scaled `WorkloadGenerator` quantum and arrival spread smoothly for large `n > 100..200` (keeping `n <= 100` identical), added a graceful `OutOfMemoryError` dialog handler in `RainbowFXApp.loadSimulation(...)`, and defaulted `rainbow.sh` / `rainbow.bat` to `-XX:MaxRAMPercentage=50.0` (overridable via `JAVA_OPTS`).
+
+---
+
 ## [4.19.18] - 2026-12-31
 
 ### Added & Improved

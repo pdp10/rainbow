@@ -411,4 +411,49 @@ class HeavyLoadScalabilityTest {
 		assertEquals(RainbowConfig.getMaxResourcesNumber(), clamped.getResources().size());
 		assertEquals(16, clamped.getCpuCores());
 	}
+
+	@Test
+	void immutablePrefixListAndSparsePrioritiesPreventMemoryExplosionAtTenThousandTasks() {
+		// 1. Direct unit test for ImmutablePrefixList (valid + invalid paths)
+		assertThrows(IllegalArgumentException.class, () -> new org.rainbow.data.ImmutablePrefixList<>(null, -1));
+		assertThrows(IllegalArgumentException.class, () -> new org.rainbow.data.ImmutablePrefixList<>(null, 1));
+		org.rainbow.data.ImmutablePrefixList<String> empty = new org.rainbow.data.ImmutablePrefixList<>(null, 0);
+		assertTrue(empty.isEmpty());
+		assertEquals(List.of(), empty);
+
+		Object[][] chunks = new Object[2][];
+		chunks[0] = new Object[org.rainbow.data.ImmutablePrefixList.CHUNK_SIZE];
+		chunks[1] = new Object[org.rainbow.data.ImmutablePrefixList.CHUNK_SIZE];
+		for (int i = 0; i < 300; i++) {
+			chunks[i >>> org.rainbow.data.ImmutablePrefixList.CHUNK_SHIFT][i & (org.rainbow.data.ImmutablePrefixList.CHUNK_SIZE - 1)] =
+					"Item" + i;
+		}
+		org.rainbow.data.ImmutablePrefixList<String> p260 = new org.rainbow.data.ImmutablePrefixList<>(chunks, 260);
+		org.rainbow.data.ImmutablePrefixList<String> p300 = new org.rainbow.data.ImmutablePrefixList<>(chunks, 300);
+		assertEquals(260, p260.size());
+		assertEquals("Item0", p260.get(0));
+		assertEquals("Item259", p260.get(259));
+		assertEquals("Item299", p300.get(299));
+		assertNotEquals(p260, p300);
+		assertEquals(p260, new org.rainbow.data.ImmutablePrefixList<>(chunks, 260));
+		assertThrows(IndexOutOfBoundsException.class, () -> p260.get(260));
+		assertThrows(UnsupportedOperationException.class, () -> p260.add("X"));
+
+		// 2. Generated 5,000-task Mixed Interactive/Batch & Deadlock presets run cleanly with sparse activePriorities
+		Configuration mixed = WorkloadGenerator.generate(
+				WorkloadPreset.MIXED_INTERACTIVE_BATCH, 42L, 5_000, 0, 4, 0.85);
+		SimulationTrace mixedTrace = SimulationEngine.execute(mixed);
+		assertFalse(mixedTrace.isDeadlocked());
+		assertEquals(5_000, Statistics.fromTrace(mixedTrace).getCompletedProcesses());
+		// No priority boosts occurred, so sparse activePriorities stays empty (zero HashMap bloat)
+		for (State interval : mixedTrace.getIntervals()) {
+			assertTrue(interval.getActivePriorities().isEmpty());
+		}
+
+		Configuration dlBig = WorkloadGenerator.generate(
+				WorkloadPreset.DEADLOCK_CYCLE, 42L, 2_000, 0, 4, 0.85);
+		SimulationTrace dlBigTrace = SimulationEngine.execute(dlBig);
+		assertTrue(dlBigTrace.isDeadlocked());
+		assertDoesNotThrow(() -> SchedulerInvariants.verifyTrace(dlBigTrace));
+	}
 }

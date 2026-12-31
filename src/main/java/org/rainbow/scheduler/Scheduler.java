@@ -82,6 +82,24 @@ public abstract class Scheduler {
 	 */
 	protected final Set<Resource> activeBlockedResources = new LinkedHashSet<>();
 
+	/** Structural-sharing cache of immutable held-resource attributions keyed by resource. */
+	private final Map<Resource, ResourceAttribution> liveHeldAttrs = new LinkedHashMap<>();
+
+	/** Resources whose held attribution changed since the previous state snapshot. */
+	private final Set<Resource> dirtyHeldResources = new LinkedHashSet<>();
+
+	/** Last immutable held-resource snapshot list (reused zero-copy when {@link #dirtyHeldResources} is empty). */
+	private List<ResourceAttribution> cachedHeldSnapshot = List.of();
+
+	/** Structural-sharing cache of immutable blocked-queue attributions keyed by resource. */
+	private final Map<Resource, ResourceAttribution> liveBlockedAttrs = new LinkedHashMap<>();
+
+	/** Resources whose blocked queue changed since the previous state snapshot. */
+	private final Set<Resource> dirtyBlockedResources = new LinkedHashSet<>();
+
+	/** Last immutable blocked-queue snapshot list (reused zero-copy when {@link #dirtyBlockedResources} is empty). */
+	private List<ResourceAttribution> cachedBlockedSnapshot = List.of();
+
 	/**
 	 * The process that is executing at the current time.
 	 */
@@ -102,6 +120,12 @@ public abstract class Scheduler {
 	 * The list of terminated processes.
 	 */
 	protected ArrayList<SimulatedProcess> terminatedProcesses;
+
+	/** Append-only chunk table backing zero-copy {@link ImmutablePrefixList} terminated snapshots. */
+	private Object[][] terminatedChunks = new Object[1][];
+
+	/** Cached immutable terminated prefix snapshot reused across states when no new process terminated. */
+	private List<SimulatedProcess> cachedTerminatedSnapshot = Collections.emptyList();
 
 	/**
 	 * The list of the available resources when this class is instanced.
@@ -249,6 +273,137 @@ public abstract class Scheduler {
 	}
 
 	/**
+	 * Records {@code process} as terminated in both {@link #terminatedProcesses} and the
+	 * append-only chunk buffer backing zero-copy {@link ImmutablePrefixList} snapshots.
+	 *
+	 * @param process terminated process
+	 */
+	protected void recordTerminatedProcess(SimulatedProcess process) {
+		if (process == null) {
+			return;
+		}
+		int idx = terminatedProcesses.size();
+		terminatedProcesses.add(process);
+		int chunkIdx = idx >>> ImmutablePrefixList.CHUNK_SHIFT;
+		int offset = idx & (ImmutablePrefixList.CHUNK_SIZE - 1);
+		if (chunkIdx >= terminatedChunks.length) {
+			terminatedChunks = Arrays.copyOf(terminatedChunks, Math.max(chunkIdx + 1, terminatedChunks.length * 2));
+		}
+		if (terminatedChunks[chunkIdx] == null) {
+			terminatedChunks[chunkIdx] = new Object[ImmutablePrefixList.CHUNK_SIZE];
+		}
+		terminatedChunks[chunkIdx][offset] = process;
+	}
+
+	private List<SimulatedProcess> snapshotTerminatedProcesses() {
+		int count = terminatedProcesses.size();
+		if (count == 0) {
+			return Collections.emptyList();
+		}
+		if (cachedTerminatedSnapshot.size() == count) {
+			return cachedTerminatedSnapshot;
+		}
+		int neededChunks = ((count - 1) >>> ImmutablePrefixList.CHUNK_SHIFT) + 1;
+		// Defensive fallback if a custom subclass mutated terminatedProcesses directly
+		if (neededChunks > terminatedChunks.length || terminatedChunks[neededChunks - 1] == null) {
+			cachedTerminatedSnapshot = List.copyOf(terminatedProcesses);
+		} else {
+			cachedTerminatedSnapshot = new ImmutablePrefixList<>(terminatedChunks, count);
+		}
+		return cachedTerminatedSnapshot;
+	}
+
+	/**
+	 * Marks {@code resource}'s held-attribution snapshot as dirty so only changed locks
+	 * are rebuilt into immutable {@link ResourceAttribution} entries on the next state.
+	 *
+	 * @param resource resource whose holder set changed
+	 */
+	protected void markHeldResourceDirty(Resource resource) {
+		if (resource != null) {
+			dirtyHeldResources.add(resource);
+		}
+	}
+
+	/**
+	 * Marks {@code resource}'s blocked-queue snapshot as dirty so only changed wait queues
+	 * are rebuilt into immutable {@link ResourceAttribution} entries on the next state.
+	 *
+	 * @param resource resource whose blocked wait queue changed
+	 */
+	protected void markBlockedResourceDirty(Resource resource) {
+		if (resource != null) {
+			dirtyBlockedResources.add(resource);
+		}
+	}
+
+	private List<ResourceAttribution> snapshotHeldResources() {
+		if (dirtyHeldResources.isEmpty()) {
+			return cachedHeldSnapshot;
+		}
+		for (Resource resource : dirtyHeldResources) {
+			LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
+			if (attributedPcbs == null || attributedPcbs.isEmpty()) {
+				liveHeldAttrs.remove(resource);
+				activeHeldResources.remove(resource);
+				continue;
+			}
+			activeHeldResources.add(resource);
+			ArrayList<SimulatedProcess> processQueue = new ArrayList<>(attributedPcbs.size());
+			ArrayList<AccessMode> heldModes = new ArrayList<>(attributedPcbs.size());
+			for (PCB attributed : attributedPcbs) {
+				processQueue.add(attributed.getSimulatedProcess());
+				AccessMode mode = AccessMode.EXCLUSIVE;
+				for (UseResource use : attributed.getActiveResourceUses()) {
+					if (resource.equals(use.getResource())) {
+						mode = use.getMode();
+						break;
+					}
+				}
+				heldModes.add(mode);
+			}
+			liveHeldAttrs.put(resource, new ResourceAttribution(resource, processQueue, heldModes));
+		}
+		dirtyHeldResources.clear();
+		cachedHeldSnapshot = liveHeldAttrs.isEmpty() ? List.of() : List.copyOf(liveHeldAttrs.values());
+		return cachedHeldSnapshot;
+	}
+
+	private List<ResourceAttribution> snapshotBlockedResources() {
+		if (dirtyBlockedResources.isEmpty()) {
+			return cachedBlockedSnapshot;
+		}
+		for (Resource resource : dirtyBlockedResources) {
+			AssignmentPolicy policy = assignment.get(resource);
+			if (policy == null || policy.size() <= 0) {
+				liveBlockedAttrs.remove(resource);
+				activeBlockedResources.remove(resource);
+				continue;
+			}
+			ArrayList<Request> requests = policy.getRequestsQueue();
+			ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<>(requests.size());
+			ArrayList<AccessMode> blockedModes = new ArrayList<>(requests.size());
+			for (Request req : requests) {
+				PCB waiting = pcbTable.get(req.getId());
+				if (waiting != null) {
+					waitingProcesses.add(waiting.getSimulatedProcess());
+					blockedModes.add(req.getMode());
+				}
+			}
+			if (waitingProcesses.isEmpty()) {
+				liveBlockedAttrs.remove(resource);
+				activeBlockedResources.remove(resource);
+			} else {
+				activeBlockedResources.add(resource);
+				liveBlockedAttrs.put(resource, new ResourceAttribution(resource, waitingProcesses, blockedModes));
+			}
+		}
+		dirtyBlockedResources.clear();
+		cachedBlockedSnapshot = liveBlockedAttrs.isEmpty() ? List.of() : List.copyOf(liveBlockedAttrs.values());
+		return cachedBlockedSnapshot;
+	}
+
+	/**
 	 * Populates a {@link StateBuilder} capturing the current scheduler queues, resource
 	 * attributions, active priorities, and deadline status without finalizing the snapshot.
 	 * Subclasses such as {@link RainbowSmpScheduler} can customize SMP fields before calling
@@ -264,65 +419,26 @@ public abstract class Scheduler {
 		StateBuilder builder = State.builder(duration)
 				.running(runningProcess)
 				.ready(schedulingPolicy.getReadyQueue())
-				.terminated(new ArrayList<>(terminatedProcesses));
+				.terminated(snapshotTerminatedProcesses());
+		// Sparse activePriorities: only record processes whose active priority differs from base priority
 		if (pcbTable != null && !pcbTable.isEmpty()) {
-			Map<Integer, Integer> prioMap = new HashMap<>(pcbTable.size());
+			Map<Integer, Integer> prioMap = null;
 			for (Map.Entry<Integer, PCB> e : pcbTable.entrySet()) {
-				prioMap.put(e.getKey(), Integer.valueOf(e.getValue().getActivePriority()));
-			}
-			builder.activePriorities(prioMap);
-		}
-		ArrayList<ResourceAttribution> attribution = new ArrayList<>();
-		ArrayList<ResourceAttribution> blockedQueues = new ArrayList<>();
-		if (!activeHeldResources.isEmpty()) {
-			for (Iterator<Resource> it = activeHeldResources.iterator(); it.hasNext();) {
-				Resource resource = it.next();
-				LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
-				if (attributedPcbs == null || attributedPcbs.isEmpty()) {
-					it.remove();
-					continue;
-				}
-				ArrayList<SimulatedProcess> processQueue = new ArrayList<>(attributedPcbs.size());
-				ArrayList<AccessMode> heldModes = new ArrayList<>(attributedPcbs.size());
-				for (PCB attributed : attributedPcbs) {
-					processQueue.add(attributed.getSimulatedProcess());
-					AccessMode mode = AccessMode.EXCLUSIVE;
-					for (UseResource use : attributed.getActiveResourceUses()) {
-						if (resource.equals(use.getResource())) {
-							mode = use.getMode();
-							break;
-						}
+				PCB pcb = e.getValue();
+				int activePrio = pcb.getActivePriority();
+				if (activePrio != pcb.getSimulatedProcess().getInitialPriority()) {
+					if (prioMap == null) {
+						prioMap = new HashMap<>();
 					}
-					heldModes.add(mode);
-				}
-				attribution.add(new ResourceAttribution(resource, processQueue, heldModes));
-			}
-		}
-		if (!activeBlockedResources.isEmpty()) {
-			for (Iterator<Resource> it = activeBlockedResources.iterator(); it.hasNext();) {
-				Resource resource = it.next();
-				AssignmentPolicy policy = assignment.get(resource);
-				if (policy == null || policy.size() <= 0) {
-					it.remove();
-					continue;
-				}
-				ArrayList<Request> requests = policy.getRequestsQueue();
-				ArrayList<SimulatedProcess> waitingProcesses = new ArrayList<>(requests.size());
-				ArrayList<AccessMode> blockedModes = new ArrayList<>(requests.size());
-				for (Request req : requests) {
-					PCB waiting = pcbTable.get(req.getId());
-					if (waiting != null) {
-						waitingProcesses.add(waiting.getSimulatedProcess());
-						blockedModes.add(req.getMode());
-					}
-				}
-				if (waitingProcesses.isEmpty()) {
-					it.remove();
-				} else {
-					blockedQueues.add(new ResourceAttribution(resource, waitingProcesses, blockedModes));
+					prioMap.put(e.getKey(), Integer.valueOf(activePrio));
 				}
 			}
+			if (prioMap != null) {
+				builder.activePriorities(prioMap);
+			}
 		}
+		List<ResourceAttribution> attribution = snapshotHeldResources();
+		List<ResourceAttribution> blockedQueues = snapshotBlockedResources();
 		int checkEndTick = (currentPcb != null) ? (currentTime + duration) : currentTime;
 		return builder
 				.attributedResources(attribution)
@@ -407,6 +523,7 @@ public abstract class Scheduler {
 		}
 		if (allocated) {
 			activeHeldResources.add(resource);
+			markHeldResourceDirty(resource);
 			currentPcb.markResourceAttributed();
 			LinkedList<Resource> preemptiveResources = currentPcb.getPreemptiveResources();
 			if (preemptiveResources != null) {
@@ -427,6 +544,7 @@ public abstract class Scheduler {
 				if (holders != null) {
 					holders.remove(currentPcb);
 				}
+				markHeldResourceDirty(heldRes);
 				signalNextWaitingProcess(heldRes);
 			}
 		}
@@ -499,6 +617,7 @@ public abstract class Scheduler {
 	protected void trackBlockedResource(Resource resource) {
 		if (resource != null) {
 			activeBlockedResources.add(resource);
+			markBlockedResourceDirty(resource);
 		}
 	}
 
@@ -511,6 +630,7 @@ public abstract class Scheduler {
 		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
 		if (attributedPcbs.contains(currentPcb)) {
 			activeHeldResources.add(resource);
+			markHeldResourceDirty(resource);
 			return;
 		}
 		if (resource.getMultiplicity() > attributedPcbs.size()) {
@@ -520,6 +640,7 @@ public abstract class Scheduler {
 			attributedPcbs.addFirst(currentPcb);
 		}
 		activeHeldResources.add(resource);
+		markHeldResourceDirty(resource);
 	}
 
 	/**
@@ -541,7 +662,11 @@ public abstract class Scheduler {
 		}
 		LinkedList<PCB> attributedPcbs = currentAttribution.get(resource);
 		int[] counts = countHoldersByMode(resource, attributedPcbs);
-		for (Request nextRequest : policy.extractOnRelease(counts[0], counts[1])) {
+		List<Request> wokenRequests = policy.extractOnRelease(counts[0], counts[1]);
+		if (!wokenRequests.isEmpty()) {
+			markBlockedResourceDirty(resource);
+		}
+		for (Request nextRequest : wokenRequests) {
 			PCB waiting = pcbTable.get(nextRequest.getId());
 			if (waiting != null) {
 				onProcessWoken(waiting);
@@ -685,6 +810,7 @@ public abstract class Scheduler {
 				PCB waiting = pcbTable.get(req.getId());
 				if (waiting != null && isSafeAfterGrant(waiting, res)) {
 					policy.removeRequest(req);
+					markBlockedResourceDirty(res);
 					onProcessWoken(waiting);
 					schedulingPolicy.onWakeup(waiting);
 					break;
@@ -710,6 +836,7 @@ public abstract class Scheduler {
 		if (attributedList != null) {
 			attributedList.remove(pcb);
 		}
+		markHeldResourceDirty(resource);
 		signalNextWaitingProcess(resource);
 	}
 
@@ -730,6 +857,7 @@ public abstract class Scheduler {
 				if (attributedList != null) {
 					attributedList.remove(terminated);
 				}
+				markHeldResourceDirty(resource);
 				signalNextWaitingProcess(resource);
 			}
 		}

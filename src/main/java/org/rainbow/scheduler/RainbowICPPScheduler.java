@@ -120,6 +120,7 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 		if (attributedList != null) {
 			attributedList.remove(pcb);
 		}
+		markHeldResourceDirty(resource);
 		if (resource instanceof NoPreemptiveResource) {
 			LinkedList<Resource> resourcesStack = pcb.getUsedResources();
 			int maxPriority = pcb.getSimulatedProcess().getInitialPriority();

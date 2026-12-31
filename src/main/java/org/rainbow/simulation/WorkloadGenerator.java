@@ -103,7 +103,9 @@ public final class WorkloadGenerator {
 		for (int i = 0; i < resCount; i++) {
 			resources.add(new NoPreemptiveResource("Res" + (i + 1), 1 + (i % 2), 15));
 		}
-		int maxAct = Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n));
+		int maxAct = (n <= 200)
+				? Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n))
+				: Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n * 4));
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
 			int act = rng.nextInt(maxAct);
@@ -118,8 +120,9 @@ public final class WorkloadGenerator {
 			}
 			procs.add(p);
 		}
+		int quantum = (n <= 100) ? 2 : (n <= 1000 ? 6 : 12);
 		Configuration cfg = new Configuration(
-				"First In First Out", "Round Robin", procs, resources, 2);
+				"First In First Out", "Round Robin", procs, resources, quantum);
 		cfg.setCpuCores(cores);
 		cfg.setTitle("Generated General Random Workload (seed=" + seed + ")");
 		cfg.setCategory("Generated");
@@ -256,9 +259,12 @@ public final class WorkloadGenerator {
 		for (int i = 0; i < resCount; i++) {
 			resources.add(new NoPreemptiveResource("DB_Shard" + (i + 1), 1, 12));
 		}
+		int actSpread = (n <= 200)
+				? Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n / 2 + 4))
+				: Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n * 4));
 		ArrayList<SimulatedProcess> procs = new ArrayList<>(n);
 		for (int i = 0; i < n; i++) {
-			int act = rng.nextInt(Math.max(4, Math.min(RainbowConfig.getMaxActivationTime(), n / 2 + 4)));
+			int act = rng.nextInt(actSpread);
 			int exec = 5 + rng.nextInt(5);
 			boolean isReader = (i % 3 != 0);
 			String prefix = isReader ? "Reader" : "Writer";
@@ -269,8 +275,9 @@ public final class WorkloadGenerator {
 			p.addNewAccessRequest(target, reqStart, reqDur, isReader ? AccessMode.SHARED : AccessMode.EXCLUSIVE);
 			procs.add(p);
 		}
+		int quantum = (n <= 100) ? 2 : (n <= 1000 ? 6 : 12);
 		Configuration cfg = new Configuration(
-				"First In First Out", "Round Robin", procs, resources, 2);
+				"First In First Out", "Round Robin", procs, resources, quantum);
 		cfg.setCpuCores(cores);
 		cfg.setTitle("Generated Lock Contention (seed=" + seed + ")");
 		cfg.setCategory("Concurrency");

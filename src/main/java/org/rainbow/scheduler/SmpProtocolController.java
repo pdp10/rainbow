@@ -15,9 +15,12 @@
 package org.rainbow.scheduler;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.rainbow.data.Access;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.NoPreemptiveResource;
@@ -41,6 +44,7 @@ final class SmpProtocolController {
 	private final Map<Resource, LinkedList<PCB>> currentAttribution;
 	private final Map<Integer, PCB> pcbTable;
 	private final Map<PCB, Resource> blockedOn = new HashMap<>();
+	private final Set<Resource> reorderedBlockedResources = new LinkedHashSet<>();
 	private boolean icppViolated = false;
 	private boolean elevationActive = false;
 
@@ -230,6 +234,7 @@ final class SmpProtocolController {
 					AssignmentPolicy parentPol = assignment.get(parent);
 					if (parentPol != null) {
 						parentPol.refreshPriority(holder.getSimulatedProcess().getId(), target);
+						reorderedBlockedResources.add(parent);
 					}
 					propagatePiBoost(parent);
 				}
@@ -286,6 +291,15 @@ final class SmpProtocolController {
 			}
 		}
 		return false;
+	}
+
+	Set<Resource> drainReorderedBlockedResources() {
+		if (reorderedBlockedResources.isEmpty()) {
+			return Set.of();
+		}
+		Set<Resource> copy = new HashSet<>(reorderedBlockedResources);
+		reorderedBlockedResources.clear();
+		return copy;
 	}
 
 	void resetTickFlags() {

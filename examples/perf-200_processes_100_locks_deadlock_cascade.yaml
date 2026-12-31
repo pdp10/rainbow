@@ -1,4 +1,4 @@
-# Rainbow 4.19.18 Performance & Stress Testing Example
+# Rainbow 4.19.19 Performance & Stress Testing Example
 version: "2.0"
 metadata:
   title: "Stress: Massive 200-Process, 100-Lock Deadlock Cascade (8 Cores)"

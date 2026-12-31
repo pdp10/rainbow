@@ -184,7 +184,7 @@ public final class SchedulerInvariants {
 			}
 
 			// 3. Concurrency protocol priority invariants for non-preemptive locks
-			if (resource instanceof NoPreemptiveResource npr && !activePrios.isEmpty()) {
+			if (resource instanceof NoPreemptiveResource npr && effectiveProtocol != ConcurrencyProtocol.NONE) {
 				verifyLockProtocolInvariants(state, effectiveProtocol, npr, holders,
 						waitersByResource.get(resource), activePrios);
 			}
@@ -208,10 +208,11 @@ public final class SchedulerInvariants {
 					continue;
 				}
 				Integer active = activePrios.get(holder.getId());
-				if (active != null && active.intValue() < ceiling) {
+				int effectivePrio = (active != null) ? active.intValue() : holder.getInitialPriority();
+				if (effectivePrio < ceiling) {
 					throw new IllegalStateException(
 							"ICPP invariant violation: holder " + holder.getName()
-									+ " activePriority=" + active + " < ceiling=" + ceiling
+									+ " activePriority=" + effectivePrio + " < ceiling=" + ceiling
 									+ " for resource " + resource.getName());
 				}
 			}
@@ -232,10 +233,11 @@ public final class SchedulerInvariants {
 					continue;
 				}
 				Integer hp = activePrios.get(holder.getId());
-				if (hp != null && hp.intValue() < maxWaiterPrio) {
+				int effectivePrio = (hp != null) ? hp.intValue() : holder.getInitialPriority();
+				if (effectivePrio < maxWaiterPrio) {
 					throw new IllegalStateException(
 							"Priority Inheritance invariant violation: holder " + holder.getName()
-									+ " activePriority=" + hp + " < max waiter priority=" + maxWaiterPrio
+									+ " activePriority=" + effectivePrio + " < max waiter priority=" + maxWaiterPrio
 									+ " on resource " + resource.getName());
 				}
 			}
@@ -258,18 +260,17 @@ public final class SchedulerInvariants {
 					continue;
 				}
 				Integer hp = activePrios.get(holder.getId());
-				if (hp != null) {
-					if (hp.intValue() > RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING) {
-						throw new IllegalStateException(
-								"Windows AutoBoost invariant violation: variable-band holder " + holder.getName()
-										+ " crossed RT ceiling 15 with activePriority=" + hp);
-					}
-					if (hp.intValue() < maxCappedWaiter) {
-						throw new IllegalStateException(
-								"Windows AutoBoost invariant violation: variable-band holder " + holder.getName()
-										+ " activePriority=" + hp + " < capped waiter priority=" + maxCappedWaiter
-										+ " on resource " + resource.getName());
-					}
+				int effectivePrio = (hp != null) ? hp.intValue() : holder.getInitialPriority();
+				if (effectivePrio > RainbowWindowsAutoBoostScheduler.NT_VARIABLE_CEILING) {
+					throw new IllegalStateException(
+							"Windows AutoBoost invariant violation: variable-band holder " + holder.getName()
+									+ " crossed RT ceiling 15 with activePriority=" + effectivePrio);
+				}
+				if (effectivePrio < maxCappedWaiter) {
+					throw new IllegalStateException(
+							"Windows AutoBoost invariant violation: variable-band holder " + holder.getName()
+									+ " activePriority=" + effectivePrio + " < capped waiter priority=" + maxCappedWaiter
+									+ " on resource " + resource.getName());
 				}
 			}
 		}

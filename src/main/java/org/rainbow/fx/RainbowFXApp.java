@@ -801,8 +801,15 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	private void loadSimulation(Configuration cfg, boolean saved) {
 		stopAutoPlay();
-		SimulationTrace trace = SimulationEngine.execute(cfg);
-		loadSimulationTrace(trace, saved);
+		try {
+			SimulationTrace trace = SimulationEngine.execute(cfg);
+			loadSimulationTrace(trace, saved);
+		} catch (OutOfMemoryError oom) {
+			showError(Language.getError(),
+					"Simulation exceeded available JVM heap memory ("
+							+ (Runtime.getRuntime().maxMemory() / (1024 * 1024)) + " MB max).\n"
+							+ "Try reducing the process count, increasing the time slice, or launching with JAVA_OPTS=\"-Xmx4g\".");
+		}
 	}
 
 	private void loadSimulationTrace(SimulationTrace trace, boolean saved) {

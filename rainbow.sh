@@ -21,4 +21,4 @@
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR" || exit 1
 
-exec java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.18-jar-with-dependencies.jar "$@"
+exec java ${JAVA_OPTS:--XX:MaxRAMPercentage=50.0} --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.19-jar-with-dependencies.jar "$@"

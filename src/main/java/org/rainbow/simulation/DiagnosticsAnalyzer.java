@@ -203,6 +203,8 @@ public final class DiagnosticsAnalyzer {
 		int unboundedTicks = 0;
 		String sampleActors = null;
 
+		List<ResourceAttribution> prevAttrList = null;
+		Map<String, List<SimulatedProcess>> holdersByRes = new HashMap<String, List<SimulatedProcess>>();
 		int t = 0;
 		while (t < states.size()) {
 			State st = states.get(t);
@@ -221,13 +223,17 @@ public final class DiagnosticsAnalyzer {
 				t = runEnd;
 				continue;
 			}
-			// Index resource holders
-			Map<String, List<SimulatedProcess>> holdersByRes = new HashMap<String, List<SimulatedProcess>>();
-			for (ResourceAttribution ra : st.getAttributedResources()) {
-				if (ra != null && ra.getResource() != null && ra.getProcessList() != null
-						&& !ra.getProcessList().isEmpty()) {
-					holdersByRes.put(ra.getResource().getName(), ra.getProcessList());
+			// Index resource holders (reused zero-cost when attributedResources list reference is shared)
+			List<ResourceAttribution> attrList = st.getAttributedResources();
+			if (attrList != prevAttrList) {
+				holdersByRes.clear();
+				for (ResourceAttribution ra : attrList) {
+					if (ra != null && ra.getResource() != null && ra.getProcessList() != null
+							&& !ra.getProcessList().isEmpty()) {
+						holdersByRes.put(ra.getResource().getName(), ra.getProcessList());
+					}
 				}
+				prevAttrList = attrList;
 			}
 
 			boolean invertedThisTick = false;
