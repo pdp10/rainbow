@@ -123,6 +123,7 @@ public final class SimulationYamlExporter {
 		int icppViolationTicks = 0;
 		int deadlineMissTicks = 0;
 		int tick = 0;
+		int prevTerminatedCount = 0;
 		for (State s : trace.getIntervals()) {
 			int duration = s.getDuration();
 			if (s.isPriorityInversion()) {
@@ -145,12 +146,7 @@ public final class SimulationYamlExporter {
 					ready.add(p.getName());
 				}
 			}
-			List<String> terminated = new ArrayList<>();
-			for (SimulatedProcess p : s.getTerminated()) {
-				if (p != null) {
-					terminated.add(p.getName());
-				}
-			}
+			List<SimulatedProcess> stateTerminated = s.getTerminated();
 			Map<String, List<String>> attributed = toResourceMap(s.getAttributedResources());
 			Map<String, List<String>> blocked = toResourceMap(s.getBlockedQueues());
 			Map<String, Integer> activePrios = new LinkedHashMap<>();
@@ -169,9 +165,28 @@ public final class SimulationYamlExporter {
 				entry.put("running", runningName);
 				entry.put("runningCores", cores);
 				entry.put("ready", ready);
-				if (!terminated.isEmpty()) {
-					entry.put("terminated", terminated);
+				int curTermCount = stateTerminated.size();
+				if (curTermCount > prevTerminatedCount) {
+					List<String> delta = new ArrayList<>(curTermCount - prevTerminatedCount);
+					for (int ti = prevTerminatedCount; ti < curTermCount; ti++) {
+						SimulatedProcess p = stateTerminated.get(ti);
+						if (p != null) {
+							delta.add(p.getName());
+						}
+					}
+					if (!delta.isEmpty()) {
+						entry.put("newlyTerminated", delta);
+					}
+				} else if (curTermCount < prevTerminatedCount) {
+					List<String> fullTerm = new ArrayList<>(curTermCount);
+					for (SimulatedProcess p : stateTerminated) {
+						if (p != null) {
+							fullTerm.add(p.getName());
+						}
+					}
+					entry.put("terminated", fullTerm);
 				}
+				prevTerminatedCount = curTermCount;
 				if (!attributed.isEmpty()) {
 					entry.put("attributed", attributed);
 				}
@@ -191,6 +206,13 @@ public final class SimulationYamlExporter {
 				timeline.add(entry);
 				tick += duration;
 			} else {
+				List<String> terminated = new ArrayList<>(stateTerminated.size());
+				for (SimulatedProcess p : stateTerminated) {
+					if (p != null) {
+						terminated.add(p.getName());
+					}
+				}
+				prevTerminatedCount = stateTerminated.size();
 				for (int d = 0; d < duration; d++) {
 					Map<String, Object> entry = new LinkedHashMap<>();
 					entry.put("tick", tick);

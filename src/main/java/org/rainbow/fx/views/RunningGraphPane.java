@@ -975,9 +975,7 @@ public class RunningGraphPane extends BorderPane {
 	 * @param states tick-ordered list of discrete scheduler states
 	 */
 	public void updateStateTimeline(List<State> states) {
-		this.stateTimeline = (states == null)
-				? new ArrayList<State>()
-				: new ArrayList<State>(states);
+		this.stateTimeline = (states == null) ? List.of() : states;
 		if (fullStateTrace.isEmpty()) {
 			cachedHeatmapBuckets = List.of();
 			cachedHeatmapBucketCount = -1;

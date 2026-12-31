@@ -13,7 +13,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -776,6 +775,18 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		tickScrubber.valueProperty().addListener((obs, oldV, newV) -> {
 			if (!updatingScrubber && simulation != null) {
 				int target = (int) Math.round(newV.doubleValue());
+				if (tickScrubber.isValueChanging() && simulation.getDuration() > 5_000) {
+					tickLabel.setText(Language.getTickWord() + " " + target + " / " + simulation.getDuration());
+					return;
+				}
+				if (target != simulation.getCurrentTick()) {
+					seekToTick(target);
+				}
+			}
+		});
+		tickScrubber.valueChangingProperty().addListener((obs, wasChanging, isChanging) -> {
+			if (wasChanging && !isChanging && !updatingScrubber && simulation != null) {
+				int target = (int) Math.round(tickScrubber.getValue());
 				if (target != simulation.getCurrentTick()) {
 					seekToTick(target);
 				}
@@ -1082,21 +1093,13 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		SimulationEventFilter filter = (nextEventCombo != null && nextEventCombo.getValue() != null)
 				? nextEventCombo.getValue()
 				: SimulationEventFilter.ANY;
-		int savedStep = simulation.getStepSize();
-		try {
-			simulation.setStepSize(1);
-			while (simulation.getCurrentTick() < simulation.getDuration()) {
-				State prev = simulation.getCurrentState();
-				simulation.forward();
-				State curr = simulation.getCurrentState();
-				if (SimulationEventMatcher.matches(filter, prev, curr)) {
-					break;
-				}
-			}
+		int targetTick = SimulationEventMatcher.findNextEventTick(
+				simulation.getTrace(), simulation.getCurrentTick(), filter);
+		if (targetTick > simulation.getCurrentTick()) {
+			simulation.seekToTick(targetTick);
 			simulation.statistics();
-		} finally {
-			simulation.setStepSize(savedStep);
 		}
+		updateTickLabel();
 		updateControlsState();
 	}
 
@@ -1247,7 +1250,7 @@ public class RainbowFXApp extends Application implements SimulationListener {
 
 	@Override
 	public void onStateTimelineUpdated(List<State> states) {
-		this.latestStateSlice = (states != null) ? new ArrayList<State>(states) : Collections.emptyList();
+		this.latestStateSlice = (states != null) ? states : Collections.emptyList();
 		runningGraphPane.updateStateTimeline(states);
 		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
 		if (viewCfg != null && statisticsPane != null) {

@@ -52,7 +52,7 @@ public class RainbowScheduler extends Scheduler {
 	/** Last process executed on this CPU (used to charge context-switch overhead). */
 	protected PCB lastExecutedPcb = null;
 
-	/** True while {@link ProcessDispatcher#removeCurrentPcb()} is executing so release hooks avoid double-enqueue. */
+	/** True while {@link ProcessDispatcherInterface#removeCurrentPcb()} is executing so release hooks avoid double-enqueue. */
 	protected boolean removingCurrentPcb = false;
 
 	/** Active simulation tick cap enforced by {@link #run()}. */

@@ -22,6 +22,7 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
 import org.rainbow.data.State;
 import org.rainbow.language.Language;
 import org.rainbow.scheduler.SchedulingPolicyType;
@@ -59,6 +60,46 @@ public final class SimulationEventMatcher {
 					|| (curr.isDeadlineMissed() && (prev == null || !prev.isDeadlineMissed()))
 					|| (prev != null && !runningSignature(prev).equals(runningSignature(curr)));
 		};
+	}
+
+	/**
+	 * Finds the next simulation tick strictly after {@code currentTick} whose state transition
+	 * satisfies {@code filter}, scanning compressed {@link SimulationTrace} intervals directly
+	 * in {@code O(K)} time (safe and instantaneous even on 1,000,000-tick traces).
+	 *
+	 * @param trace       immutable simulation trace (may be {@code null})
+	 * @param currentTick current playback tick ({@code 0..trace.getTotalDuration()})
+	 * @param filter      active event filter (defaults to {@link SimulationEventFilter#ANY} if {@code null})
+	 * @return target tick ({@code 1..trace.getTotalDuration()}), or {@code 0} if {@code trace} is {@code null}/empty
+	 */
+	public static int findNextEventTick(
+			SimulationTrace trace, int currentTick, SimulationEventFilter filter) {
+		if (trace == null || trace.getTotalDuration() <= 0) {
+			return 0;
+		}
+		int totalDuration = trace.getTotalDuration();
+		int clamped = Math.max(0, Math.min(currentTick, totalDuration));
+		if (clamped >= totalDuration) {
+			return totalDuration;
+		}
+		SimulationEventFilter effectiveFilter = (filter != null) ? filter : SimulationEventFilter.ANY;
+		State prev = (clamped > 0) ? trace.getStateAtTick(clamped - 1) : null;
+
+		int intervalCount = trace.getIntervalCount();
+		for (int i = 0; i < intervalCount; i++) {
+			int start = trace.getIntervalStartTick(i);
+			int end = trace.getIntervalEndTick(i);
+			if (end <= clamped) {
+				continue;
+			}
+			int firstCheckTick = Math.max(start, clamped);
+			State curr = trace.getInterval(i);
+			if (matches(effectiveFilter, prev, curr)) {
+				return firstCheckTick + 1;
+			}
+			prev = curr;
+		}
+		return totalDuration;
 	}
 
 	/**

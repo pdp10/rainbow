@@ -1,4 +1,4 @@
-# Rainbow 5.0.2 Performance & Stress Testing Example
+# Rainbow 5.0.3 Performance & Stress Testing Example
 version: "2.0"
 metadata:
   title: "Stress: 750,000+ Tick Long-Horizon Batch Server (1M Tick Cap Scale)"

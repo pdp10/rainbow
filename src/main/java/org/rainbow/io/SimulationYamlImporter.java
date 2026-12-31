@@ -36,6 +36,7 @@ import org.rainbow.config.RainbowConfig;
 import org.rainbow.data.Access;
 import org.rainbow.data.AccessMode;
 import org.rainbow.data.Configuration;
+import org.rainbow.data.ImmutablePrefixList;
 import org.rainbow.data.NoPreemptiveResource;
 import org.rainbow.data.PeriodicWorkloadExpander;
 import org.rainbow.data.Resource;
@@ -189,6 +190,10 @@ public final class SimulationYamlImporter {
 
 			List<State> tickStates = new ArrayList<>(rawTimeline.size());
 			Map<Integer, Integer> executedTicks = new HashMap<>();
+			Object[][] termChunks = new Object[8][];
+			int cumulativeTermCount = 0;
+			List<SimulatedProcess> lastTerminatedSnapshot = List.of();
+			boolean usedDeltaTerminated = false;
 			int expectedTick = 0;
 			for (int idx = 0; idx < rawTimeline.size(); idx++) {
 				String ctx = "timeline[" + idx + "]";
@@ -227,9 +232,43 @@ public final class SimulationYamlImporter {
 						entry.get("blocked"), resourceByName, processByName, executedTicks, ctx + ".blocked");
 
 				List<SimulatedProcess> terminated;
-				if (entry.containsKey("terminated") && entry.get("terminated") != null) {
+				if (entry.containsKey("newlyTerminated") && entry.get("newlyTerminated") != null) {
+					usedDeltaTerminated = true;
+					List<Object> rawDelta = requireList(entry, "newlyTerminated", ctx);
+					List<SimulatedProcess> delta = resolveProcessList(rawDelta, processByName, ctx + ".newlyTerminated");
+					if (!delta.isEmpty()) {
+						for (SimulatedProcess tp : delta) {
+							int chunkIdx = cumulativeTermCount >>> ImmutablePrefixList.CHUNK_SHIFT;
+							if (chunkIdx >= termChunks.length) {
+								termChunks = java.util.Arrays.copyOf(termChunks, termChunks.length * 2);
+							}
+							if (termChunks[chunkIdx] == null) {
+								termChunks[chunkIdx] = new Object[ImmutablePrefixList.CHUNK_SIZE];
+							}
+							termChunks[chunkIdx][cumulativeTermCount & (ImmutablePrefixList.CHUNK_SIZE - 1)] = tp;
+							cumulativeTermCount++;
+						}
+						lastTerminatedSnapshot = new ImmutablePrefixList<>(termChunks, cumulativeTermCount);
+					}
+					terminated = lastTerminatedSnapshot;
+				} else if (entry.containsKey("terminated") && entry.get("terminated") != null) {
 					List<Object> rawTerm = requireList(entry, "terminated", ctx);
-					terminated = resolveProcessList(rawTerm, processByName, ctx + ".terminated");
+					terminated = List.copyOf(resolveProcessList(rawTerm, processByName, ctx + ".terminated"));
+					lastTerminatedSnapshot = terminated;
+					if (usedDeltaTerminated) {
+						termChunks = new Object[Math.max(8, (terminated.size() >>> ImmutablePrefixList.CHUNK_SHIFT) + 2)][];
+						cumulativeTermCount = 0;
+						for (SimulatedProcess tp : terminated) {
+							int chunkIdx = cumulativeTermCount >>> ImmutablePrefixList.CHUNK_SHIFT;
+							if (termChunks[chunkIdx] == null) {
+								termChunks[chunkIdx] = new Object[ImmutablePrefixList.CHUNK_SIZE];
+							}
+							termChunks[chunkIdx][cumulativeTermCount & (ImmutablePrefixList.CHUNK_SIZE - 1)] = tp;
+							cumulativeTermCount++;
+						}
+					}
+				} else if (usedDeltaTerminated) {
+					terminated = lastTerminatedSnapshot;
 				} else {
 					terminated = inferTerminatedProcesses(
 							effectiveConfig.getProcesses(), executedTicks, runningCores, ready, blocked);

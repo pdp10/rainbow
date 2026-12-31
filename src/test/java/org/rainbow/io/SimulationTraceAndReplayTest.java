@@ -510,6 +510,25 @@ class SimulationTraceAndReplayTest {
 
 		String overflowDur = compressedShort.replaceFirst("duration: \\d+", "duration: 2000000");
 		assertThrows(IOException.class, () -> SimulationYamlImporter.fromYamlString(overflowDur));
+
+		// 3. Large periodic avionics hyperperiod (48,000 ticks, 2,108 jobs) exports cleanly via newlyTerminated deltas
+		ConfigurationFileService cfgSvc = new ConfigurationFileService();
+		Configuration avionicsCfg = cfgSvc.loadYaml(
+				new File("examples/perf-periodic_avionics_hyperperiod_48000.yaml"));
+		SimulationTrace avionicsTrace = SimulationEngine.execute(avionicsCfg);
+		String avionicsYaml = SimulationYamlExporter.toYamlString(avionicsTrace);
+		assertTrue(avionicsYaml.contains("newlyTerminated:"),
+				"Compressed long-horizon export should use delta newlyTerminated entries");
+		SimulationTrace replayedAvionics = SimulationYamlImporter.fromYamlString(avionicsYaml);
+		assertEquals(avionicsTrace.getTotalDuration(), replayedAvionics.getTotalDuration());
+		assertEquals(2108, replayedAvionics.getFinalState().getTerminated().size());
+		assertEquals(
+				Statistics.fromTrace(avionicsTrace).getCompletedProcesses(),
+				Statistics.fromTrace(replayedAvionics).getCompletedProcesses());
+
+		// Unsuccessful path: unknown process in newlyTerminated is rejected
+		String badDelta = compressedShort.replace("ready:", "newlyTerminated:\n      - GhostProcess\n    ready:");
+		assertThrows(IOException.class, () -> SimulationYamlImporter.fromYamlString(badDelta));
 	}
 
 	@Test

@@ -167,17 +167,24 @@ class SimulationEventMatcherTest {
 			assertFalse(p.getDescription().isBlank(), "Missing description for " + p);
 		}
 
-		// Window title formatting with home-directory abbreviation and unsaved fallback
-		File homeCfg = new File("/home/alice/local_software/rainbow/examples/scheduler-fifo.yaml");
-		assertEquals("Rainbow 5.0.2 [~/local_software/rainbow/examples/scheduler-fifo.yaml]",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 5.0.2", homeCfg, "FIFO", "/home/alice"));
-		File optCfg = new File("/opt/scenarios/custom.yaml");
-		assertEquals("Rainbow 5.0.2 [/opt/scenarios/custom.yaml]",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 5.0.2", optCfg, "Custom", "/home/alice"));
-		assertEquals("Rainbow 5.0.2 [Generated Scenario]",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 5.0.2", null, "Generated Scenario", "/home/alice"));
+		// Window title formatting with OS-native home-directory abbreviation and unsaved fallback
+		Path fakeHome = Path.of("fake-home-alice").toAbsolutePath().normalize();
+		Path homeCfgPath = fakeHome.resolve("local_software").resolve("rainbow").resolve("examples")
+				.resolve("scheduler-fifo.yaml");
+		String expectedRel = "~" + File.separator + "local_software" + File.separator + "rainbow"
+				+ File.separator + "examples" + File.separator + "scheduler-fifo.yaml";
+		assertEquals("Rainbow 5.0.3 [" + expectedRel + "]",
+				SimulationEventMatcher.formatWindowTitle(
+						"Rainbow 5.0.3", homeCfgPath.toFile(), "FIFO", fakeHome.toString()));
+		Path otherCfgPath = Path.of("other-root-scenarios", "custom.yaml").toAbsolutePath().normalize();
+		assertEquals("Rainbow 5.0.3 [" + otherCfgPath + "]",
+				SimulationEventMatcher.formatWindowTitle(
+						"Rainbow 5.0.3", otherCfgPath.toFile(), "Custom", fakeHome.toString()));
+		assertEquals("Rainbow 5.0.3 [Generated Scenario]",
+				SimulationEventMatcher.formatWindowTitle(
+						"Rainbow 5.0.3", null, "Generated Scenario", fakeHome.toString()));
 		assertEquals("Rainbow 4.19.29",
-				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, null, "/home/alice"));
+				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, null, fakeHome.toString()));
 
 		// Status bar truncation
 		assertEquals("", SimulationEventMatcher.truncateStatusText(null, 20));
@@ -188,6 +195,21 @@ class SimulationEventMatcherTest {
 		String truncated = SimulationEventMatcher.truncateStatusText(longMsg, 20);
 		assertEquals(20, truncated.length());
 		assertTrue(truncated.endsWith("\u2026"));
+
+		// O(K) interval-skipping Next Event search on compressed traces
+		assertEquals(0, SimulationEventMatcher.findNextEventTick(null, 0, SimulationEventFilter.ANY));
+		SimulatedProcess tp1 = new SimulatedProcess("TP1", 0, 1000, 5);
+		SimulatedProcess tp2 = new SimulatedProcess("TP2", 0, 200, 5);
+		org.rainbow.data.SimulationTrace trace = org.rainbow.data.SimulationTrace.of(
+				cfg, List.of(
+						State.builder(1000).running(tp1).build(),
+						State.builder(500).running(tp1).priorityInversion(true).build(),
+						State.builder(200).running(tp2).deadlock(true).build()));
+		assertEquals(1001, SimulationEventMatcher.findNextEventTick(trace, 0, SimulationEventFilter.ANY));
+		assertEquals(1001, SimulationEventMatcher.findNextEventTick(trace, 1, SimulationEventFilter.PRIORITY_BOOST));
+		assertEquals(1501, SimulationEventMatcher.findNextEventTick(trace, 1001, SimulationEventFilter.DEADLOCK));
+		assertEquals(1700, SimulationEventMatcher.findNextEventTick(trace, 0, SimulationEventFilter.ICPP_VIOLATION));
+		assertEquals(1700, SimulationEventMatcher.findNextEventTick(trace, 1700, SimulationEventFilter.ANY));
 	}
 
 	@Test

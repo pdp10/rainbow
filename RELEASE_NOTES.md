@@ -4,6 +4,23 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.3] - 2026-12-31
+
+### Fixed & Hardened (Performance & Stress Suite Audit)
+
+- **Eliminated `OutOfMemoryError` on Large-Trace Simulation YAML Export (`SimulationYamlExporter`, `SimulationYamlImporter`, `schemas/rainbow-simulation-output.schema.json`)**:
+  - In compressed interval mode (`> 5,000` ticks, such as `perf-periodic_avionics_hyperperiod_48000.yaml` with 47,919 ticks / 6,860 intervals / 2,108 periodic jobs), exported intervals now emit compact `newlyTerminated` deltas instead of repeating the entire cumulative `terminated` list on every interval (reducing serialized terminated nodes from `7,231,438` to `2,108` — >3,400× smaller, with 100% lossless replay via structurally shared `ImmutablePrefixList`).
+- **Fixed `O(T^2)` UI-Thread Freeze / OOM on `Next Event` for Long Traces (`SimulationEventMatcher`, `RainbowFXApp`)**:
+  - Replaced tick-by-tick `simulation.forward()` stepping in `advanceToNextEvent()` with `O(K)` compressed-interval scanning (`SimulationEventMatcher.findNextEventTick(...)`) followed by a single `seekToTick(targetTick)`, cutting `Next Event` latency on 48K–750K tick traces from billions of array copies to milliseconds.
+- **Smooth Scrubber Dragging & Zero-Copy State Slice Updates (`RainbowFXApp`, `RunningGraphPane`)**:
+  - Deferred live `seekToTick` while dragging the bottom tick scrubber on traces `> 5,000` ticks (updating the tick label live and seeking cleanly on release) and eliminated redundant full-trace `ArrayList` copies in `onStateTimelineUpdated` / `updateStateTimeline`.
+- **GitHub Actions CI & Cross-Platform Release Fixes (`RainbowScheduler`, `rainbow.sh`, `SimulationEventMatcherTest`)**:
+  - Fixed the strict Javadoc `-Xdoclint:all` broken link in `RainbowScheduler` (`{@link ProcessDispatcherInterface#removeCurrentPcb()}`).
+  - Fixed ShellCheck `SC2086` word-splitting warning in `rainbow.sh` by parsing `JAVA_OPTS` via a properly quoted Bash array (`read -r -a java_opts`).
+  - Fixed Windows-specific `File.separator` / drive-letter path assertions in `SimulationEventMatcherTest` so the `windows-x86_64` release build passes cleanly.
+
+---
+
 ## [5.0.2] - 2026-12-31
 
 ### Added & Improved

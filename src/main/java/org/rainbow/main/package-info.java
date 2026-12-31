@@ -8,6 +8,6 @@
  * (at your option) any later version.
  */
 /**
- * Application entry point for launching Rainbow 5.0.2.
+ * Application entry point for launching Rainbow 5.0.3.
  */
 package org.rainbow.main;
