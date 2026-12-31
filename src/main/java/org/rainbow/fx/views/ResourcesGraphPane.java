@@ -39,6 +39,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -286,9 +287,24 @@ public class ResourcesGraphPane extends BorderPane {
 		cBoost.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().boostOverlapTicks())));
 		cBoost.setPrefWidth(74);
 
-		TableColumn<LockContentionEntry, String> cStatus = new TableColumn<>("Status");
+		TableColumn<LockContentionEntry, String> cStatus = new TableColumn<>("Trace Status");
 		cStatus.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().statusLabel()));
-		cStatus.setPrefWidth(85);
+		cStatus.setPrefWidth(98);
+		cStatus.setCellFactory(col -> new TableCell<>() {
+			@Override
+			protected void updateItem(String item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+					setTooltip(null);
+				} else {
+					setText(item);
+					setTooltip(I18n.tooltip(
+							"Whole-trace status across the full simulation: " + item
+									+ " (live state at the current tick is shown in the card below)"));
+				}
+			}
+		});
 
 		profilerTable.getColumns().addAll(cRes, cWait, cPeak, cCont, cHeld, cBoost, cStatus);
 		profilerTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
@@ -394,6 +410,19 @@ public class ResourcesGraphPane extends BorderPane {
 	 */
 	public RagViewMode getActiveViewMode() {
 		return activeMode;
+	}
+
+	/**
+	 * Returns the ordered column header titles of the Lock Contention Profiler table.
+	 *
+	 * @return immutable list of column header titles
+	 */
+	public List<String> getProfilerColumnTitles() {
+		List<String> titles = new ArrayList<>(profilerTable.getColumns().size());
+		for (TableColumn<LockContentionEntry, ?> col : profilerTable.getColumns()) {
+			titles.add(col.getText());
+		}
+		return List.copyOf(titles);
 	}
 
 	/**
@@ -661,10 +690,10 @@ public class ResourcesGraphPane extends BorderPane {
 				inspectState, focusName, focusDeadlockCycle);
 
 		if (focusDeadlockCycle) {
-			subgraphHeaderLabel.setText("Deadlock Cycle Subgraph (" + subResNames.size() + " lock"
+			subgraphHeaderLabel.setText("Deadlock Cycle Subgraph (current tick, " + subResNames.size() + " lock"
 					+ (subResNames.size() == 1 ? "" : "s") + ")");
 		} else if (focusName != null) {
-			subgraphHeaderLabel.setText("Focused Subgraph: " + focusName + " (+ "
+			subgraphHeaderLabel.setText("Focused Subgraph (current tick): " + focusName + " (+ "
 					+ Math.max(0, subResNames.size() - 1) + " coupled lock"
 					+ (subResNames.size() - 1 == 1 ? "" : "s") + ")");
 		} else {

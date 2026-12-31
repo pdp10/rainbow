@@ -164,7 +164,7 @@ public class RunningGraphPane extends BorderPane {
 		heatmapToggle.setToggleGroup(viewModeGroup);
 		heatmapToggle.setFocusTraversable(false);
 		heatmapToggle.setTooltip(I18n.tooltip(
-				"Time-bucketed density heatmap (auto-enabled for >100 processes or >10,000 ticks; click to seek, double-click to drill down)"));
+				"Time-bucketed density heatmap (click to seek, double-click a bucket to open and highlight its window in Gantt lanes)"));
 		heatmapToggle.setStyle("-fx-background-radius: 0 5 5 0; -fx-border-radius: 0 5 5 0;");
 
 		processLanesToggle.setSelected(true);
@@ -486,23 +486,44 @@ public class RunningGraphPane extends BorderPane {
 		}
 		GanttHeatmapBucket bucket = cachedHeatmapBuckets.get(idx);
 		int traceLimit = Math.max(totalDuration, activeHeatmapTrace().size());
-		int targetTick = Math.max(0, Math.min(Math.max(0, traceLimit), bucket.startTick()));
 		if (drillDown) {
-			userManuallyOverrodeMode = true;
-			setViewMode(configuredCores > 1 ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES);
-			if (onTickClicked != null) {
-				onTickClicked.accept(targetTick);
-			}
-			scrollTickIntoView(targetTick);
-			Platform.runLater(() -> scrollTickIntoView(targetTick));
+			drillDownToWindow(bucket.startTick(), bucket.endTick());
 		} else if (onTickClicked != null) {
+			int targetTick = Math.max(0, Math.min(Math.max(0, traceLimit), bucket.startTick()));
 			onTickClicked.accept(targetTick);
 		}
 	}
 
 	/**
+	 * Drills down from Heatmap into detailed Process/Core Gantt lanes for the tick window
+	 * {@code [startTick, endTick)}, advancing playback through at least {@code endTick} without
+	 * rewinding past already-executed ticks, highlighting the drilled window, and scrolling the
+	 * horizontal X-axis viewport cleanly onto {@code startTick}.
+	 *
+	 * @param startTick inclusive start tick of the bucket window
+	 * @param endTick   exclusive end tick of the bucket window
+	 */
+	public void drillDownToWindow(int startTick, int endTick) {
+		int traceLimit = Math.max(Math.max(totalDuration, maxExecutedTicks()), activeHeatmapTrace().size());
+		int safeStart = Math.max(0, Math.min(Math.max(0, traceLimit), startTick));
+		int safeEnd = Math.max(safeStart + 1, Math.min(Math.max(safeStart + 1, traceLimit), endTick));
+
+		userManuallyOverrodeMode = true;
+		setViewMode(configuredCores > 1 ? TimelineViewMode.CORE_LANES : TimelineViewMode.PROCESS_LANES);
+		if (onTickClicked != null && currentTick < safeEnd) {
+			onTickClicked.accept(Math.min(traceLimit, safeEnd));
+		}
+		if (traceLimit > 0) {
+			selectionStartTick = Math.min(safeStart, Math.max(0, traceLimit - 1));
+			selectionEndTick = Math.max(selectionStartTick + 1, Math.min(traceLimit, safeEnd));
+		}
+		scrollTickIntoView(safeStart);
+		Platform.runLater(() -> scrollTickIntoView(safeStart));
+	}
+
+	/**
 	 * Scrolls the horizontal X-axis viewport in Process/Core lanes mode so {@code tick}
-	 * is clearly visible near the leading quarter of the viewport.
+	 * is clearly visible near the leading edge of the viewport.
 	 *
 	 * @param tick target simulation tick
 	 */
@@ -522,7 +543,7 @@ public class RunningGraphPane extends BorderPane {
 			redraw();
 			return;
 		}
-		double targetScrollX = Math.max(0.0, tick * tickWidth - plotW * 0.25);
+		double targetScrollX = Math.max(0.0, tick * tickWidth - plotW * 0.15);
 		double clamped = Math.max(0.0, Math.min(maxX, targetScrollX));
 		updatingScrollBars = true;
 		try {
@@ -1048,7 +1069,10 @@ public class RunningGraphPane extends BorderPane {
 
 		int firstTick = Math.max(0, (int) Math.floor(scrollX / tickWidth) - 1);
 		int lastTick = Math.min(ticks, (int) Math.ceil((scrollX + plotW) / tickWidth) + 1);
-		int labelStep = tickWidth < 22 ? 5 : (tickWidth < 30 ? 2 : 1);
+		int maxDigits = String.valueOf(Math.max(1, lastTick)).length();
+		double minLabelGapPx = Math.max(36.0, maxDigits * 7.5 + 14.0);
+		int rawStep = Math.max(1, (int) Math.ceil(minLabelGapPx / Math.max(1.0, tickWidth)));
+		int labelStep = (rawStep <= 1) ? 1 : (rawStep <= 2 ? 2 : (rawStep <= 5 ? 5 : ((rawStep + 4) / 5) * 5));
 
 		gc.save();
 		gc.beginPath();

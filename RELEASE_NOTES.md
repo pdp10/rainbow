@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.34] - 2026-12-31
+
+### Fixed & Improved
+
+- **Lock Contention Profiler `Trace Status` Clarity (`ResourcesGraphPane`)**:
+  - Renamed the Profiler table's `Status` column to **`Trace Status`** with a descriptive hover tooltip explaining that it summarizes contention across the entire simulation trace (`DEADLOCK`, `HOTSPOT`, `CONTENDED`, `OK`), while updating the bottom panel header to **`Focused Subgraph (current tick)`** so live tick state and whole-trace status are clearly distinguished.
+- **Improved Heatmap Drill-Down & Long-Trace X-Axis Labels (`RunningGraphPane`, `GanttHeatmapModel`)**:
+  - Double-clicking a Heatmap bucket `[startTick..endTick)` now advances playback through at least `endTick` without rewinding past already-executed ticks (eliminating blank white space to the right of the cursor), highlights the exact drilled window `[startTick..endTick)` in Gantt lanes (with duration/CPU/switch metrics, clearable with `Esc` or double-click), and scrolls the horizontal X-axis cleanly onto `startTick`.
+  - Scaled Gantt X-axis label spacing (`labelStep`) automatically with tick digit width so 5- and 6-digit tick numbers never overlap after drilling into long traces, and updated Heatmap bucket tooltips to show the exact `[start..end)` drill-down range.
+
+---
+
 ## [4.19.33] - 2026-12-31
 
 ### Improved & Updated

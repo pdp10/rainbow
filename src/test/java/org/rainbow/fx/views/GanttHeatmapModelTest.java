@@ -117,6 +117,7 @@ class GanttHeatmapModelTest {
 		assertTrue(tip.contains("Core 0"));
 		assertTrue(tip.contains("DeadlineMiss(49t)"));
 		assertTrue(tip.contains("DEADLOCK"));
+		assertTrue(tip.contains("inspect [50..100) in Gantt lanes"));
 	}
 
 	@Test

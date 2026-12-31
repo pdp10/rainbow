@@ -1,4 +1,4 @@
-# Rainbow 4.19.33 — User Manual
+# Rainbow 4.19.34 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| Document Version | 4.19.33 |
-| Software Release | Rainbow 4.19.33 (JavaFX 27 Edition) |
+| Document Version | 4.19.34 |
+| Software Release | Rainbow 4.19.34 (JavaFX 27 Edition) |
 | Release Date | December 30, 2026 |
 | Primary Author | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | Repository | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-Rainbow 4.19.33 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+Rainbow 4.19.34 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on Linux, macOS, and Windows.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar
 ```
 
 ---
@@ -99,7 +99,7 @@ The slim left icon rail toggles every view with active highlights and provides q
 ### Themes, Palette & Persistent Settings
 
 - **Themes (Themes menu):** Switch between Light, Dark (OS-native neutral charcoal palette matching GNOME Adwaita Dark, macOS Dark, and Windows 11 Dark), and System (tracks OS dark/light mode automatically), plus the Okabe-Ito Colorblind-Safe Palette.
-- **Window title & unified persistence:** The main window title displays the active version and loaded configuration path (e.g., `Rainbow 4.19.33 · ~/my_scenarios/custom.yaml`). All simulation bounds, language, theme, colorblind palette, auto-Heatmap/auto-Profiler thresholds, visualization options, zoom level, row density, RAG mode, column presets, policy-bar visibility, and window size save automatically to one unified YAML file (editable via **File → Preferences…**, `Ctrl+,`):
+- **Window title & unified persistence:** The main window title displays the active version and loaded configuration path (e.g., `Rainbow 4.19.34 · ~/my_scenarios/custom.yaml`). All simulation bounds, language, theme, colorblind palette, auto-Heatmap/auto-Profiler thresholds, visualization options, zoom level, row density, RAG mode, column presets, policy-bar visibility, and window size save automatically to one unified YAML file (editable via **File → Preferences…**, `Ctrl+,`):
   - Linux / Unix: `~/.local/rainbow/config.yaml`
   - macOS: `~/Library/Application Support/Rainbow/config.yaml`
   - Windows: `%APPDATA%\Rainbow\config.yaml`
@@ -128,8 +128,8 @@ The slim left icon rail toggles every view with active highlights and provides q
 ## 5. Running, Navigating & Comparing Simulations
 
 - **Playback & stepping:** Use the toolbar (`Start`, `Back`, `Play/Pause`, `Forward`, `End`), adjustable Step size, Interval (s) auto-play speed (`0.1s`–`5.0s`), the bottom timeline scrubber, or click any tick on the Execution timeline.
-- **Execution Timeline Modes (`By Process` | `By Core` | `Heatmap`):** A 3-button segmented selector in the Execution Timeline header keeps all three modes visible and unambiguously highlighted at all times. For large simulations (default `> 100` processes or `> 10,000` ticks, configurable in **File → Preferences → Views & Visualization**, or `0` to disable), Rainbow automatically activates **Heatmap** mode—aggregating the entire trace into zoomable, horizontally scrollable density strips (`100%`–`250%` Zoom slider) with plain numeric X-axis ticks for per-core CPU utilization, Ready Queue pressure, Lock Blocked contention, and Priority Boost / Deadline Miss / Deadlock alerts. Hover any bucket for detailed window statistics, single-click to seek the playhead, or double-click to drill directly into Core/Process lanes centered on that exact tick.
-- **Resource Assignment Modes (`Cards` | `Graph` | `Profiler`):** Switch between **Cards** (lock-centric contention cards), **Graph** (adaptive bipartite Resource Allocation Graph), and **Profiler** (`lockstat`-style Top-K Contention Profiler ranking locks by deadlock participation, total blocked wait ticks, peak waiters, and priority-boost overlap, paired with an on-demand focused subgraph inspector for the selected hotspot or exact deadlock cycle). Profiler mode activates automatically whenever a workload exceeds the configured resource threshold (default `> 50` resources, configurable in **File → Preferences…**, or `0` to disable), and double-clicking any row jumps the playhead directly to that lock's first contention tick.
+- **Execution Timeline Modes (`By Process` | `By Core` | `Heatmap`):** A 3-button segmented selector in the Execution Timeline header keeps all three modes visible and unambiguously highlighted at all times. For large simulations (default `> 100` processes or `> 10,000` ticks, configurable in **File → Preferences → Views & Visualization**, or `0` to disable), Rainbow automatically activates **Heatmap** mode—aggregating the entire trace into zoomable, horizontally scrollable density strips (`100%`–`250%` Zoom slider) with plain numeric X-axis ticks for per-core CPU utilization, Ready Queue pressure, Lock Blocked contention, and Priority Boost / Deadline Miss / Deadlock alerts. Hover any bucket for detailed window statistics, single-click to seek the playhead, or double-click to open and highlight that exact `[start..end)` bucket window in Core/Process lanes (advancing through `end` without rewinding already-executed ticks and scrolling the X-axis cleanly onto `start`).
+- **Resource Assignment Modes (`Cards` | `Graph` | `Profiler`):** Switch between **Cards** (lock-centric contention cards), **Graph** (adaptive bipartite Resource Allocation Graph), and **Profiler** (`lockstat`-style Top-K Contention Profiler ranking locks by deadlock participation, total blocked wait ticks, peak waiters, and priority-boost overlap with a whole-trace **`Trace Status`** column, paired with an on-demand **`Focused Subgraph (current tick)`** inspector for the selected hotspot or exact deadlock cycle). Profiler mode activates automatically whenever a workload exceeds the configured resource threshold (default `> 50` resources, configurable in **File → Preferences…**, or `0` to disable), and double-clicking any row jumps the playhead directly to that lock's first contention tick.
 - **Statistics Default Tab (`Auto (Insights on Alerts)` / `Summary` / `Insights`):** By default, the Statistics pane automatically surfaces the **Insights** tab whenever Warning or Critical diagnostics findings (deadlocks, priority inversions, starvation, convoys, deadline misses) are detected while showing **Summary** KPIs on clean runs; this strategy can be changed anytime from the Statistics `⚙` menu or **File → Preferences…**.
 - **Conditional event stepping & Configuration Description (`?`):** Select an event filter (Any Event, Priority Boost, ICPP Violation, Deadline Miss, Deadlock) and click **Next Event** to jump straight to the next interesting transition. Click the `(?)` button immediately to the right of **Next Event** (hover tooltip: `"Describe current configuration"`) to view the active scenario's title, category, description, policies, and file path. Hovering the Scheduling Policy or Assignment Policy dropdowns in the Quick Policy Bar displays the policy category header and the selected policy's description cleanly.
 - **Live status bar:** Displays `"Simulation at the initial state"` at tick 0, the live Event Log entry (`[State] Running — Decision Reason`) during execution, and `"Simulation completed"` (or deadlock alert) at termination. Long status messages are cleanly truncated with an ellipsis so they never overlap the bottom-right tick slider, with the full message available on hover.
@@ -182,26 +182,26 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output (lossless, replayable; auto-compresses > 5,000 ticks)
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml > report.yaml
 
 # Export pandas-ready run-length timeline CSV or per-process KPI metrics CSV
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar \
     --headless examples/linux-smp_2core_rwsem.yaml --format timeline-csv > timeline.csv
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar \
     --headless examples/realtime-nasa_mars_pathfinder_rms_pi.yaml --format processes-csv > processes.csv
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.33-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-4.19.34-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -294,7 +294,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.33`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`4.19.34`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

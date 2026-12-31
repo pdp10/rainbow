@@ -234,8 +234,9 @@ public final class GanttHeatmapModel {
 			sb.append('\n');
 		}
 		sb.append(String.format(Locale.ROOT,
-				"Scale: %d buckets across %d ticks%nClick to seek \u00B7 Double-click to drill into lanes",
-				Math.max(1, totalBuckets), Math.max(1, totalTraceTicks)));
+				"Scale: %d buckets across %d ticks%nClick to seek \u00B7 Double-click to inspect [%d..%d) in Gantt lanes",
+				Math.max(1, totalBuckets), Math.max(1, totalTraceTicks),
+				bucket.startTick(), bucket.endTick()));
 		return sb.toString();
 	}
 

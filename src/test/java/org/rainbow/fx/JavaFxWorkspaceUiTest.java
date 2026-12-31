@@ -442,9 +442,17 @@ class JavaFxWorkspaceUiTest {
 					"500-process trace should auto-enable Heatmap mode");
 			gantt.setDarkMode(true);
 			gantt.setDarkMode(false);
-			gantt.setViewMode(TimelineViewMode.CORE_LANES);
-			assertEquals(TimelineViewMode.CORE_LANES, gantt.getViewMode());
-			gantt.scrollTickIntoView(Math.min(100, rwSim.getDuration() - 1));
+			int[] soughtTick = { -1 };
+			gantt.setOnTickClicked(t -> soughtTick[0] = t);
+			int drillStart = Math.min(100, Math.max(0, rwSim.getDuration() - 20));
+			int drillEnd = Math.min(rwSim.getDuration(), drillStart + 25);
+			gantt.drillDownToWindow(drillStart, drillEnd);
+			assertNotEquals(TimelineViewMode.HEATMAP, gantt.getViewMode(),
+					"Drilling down from Heatmap must switch into Gantt lanes");
+			assertTrue(gantt.hasSelection(),
+					"Drilling down must highlight the drilled bucket window");
+			assertEquals(drillEnd, soughtTick[0],
+					"Drilling down must advance through bucket endTick so the drilled window is rendered");
 			assertTrue(gantt.getHorizontalScrollValue() > 0.0,
 					"Drilling/scrolling to tick 100 must advance the X-axis scroll offset");
 			RunningGraphPane paired = new RunningGraphPane();
@@ -454,6 +462,8 @@ class JavaFxWorkspaceUiTest {
 			paired.setViewMode(TimelineViewMode.CORE_LANES);
 			paired.setHorizontalScrollValue(gantt.getHorizontalScrollValue());
 			assertEquals(gantt.getHorizontalScrollValue(), paired.getHorizontalScrollValue(), 1.0);
+			// Unsuccessful/boundary drill-down inputs clamp safely without throwing
+			assertDoesNotThrow(() -> gantt.drillDownToWindow(-50, -10));
 			gantt.setViewMode(TimelineViewMode.PROCESS_LANES);
 			assertEquals(TimelineViewMode.PROCESS_LANES, gantt.getViewMode());
 
@@ -462,6 +472,8 @@ class JavaFxWorkspaceUiTest {
 					rwSim.getEffectiveConfiguration().getProcesses());
 			assertEquals(RagViewMode.PROFILER, rag.getActiveViewMode(),
 					"2,000-resource trace should auto-enable Profiler mode");
+			assertTrue(rag.getProfilerColumnTitles().contains("Trace Status"),
+					"Profiler status column must be labeled 'Trace Status'");
 			rag.updateStateTimeline(rwSim.getFullStateTrace());
 			rag.updateState(rwSim.getFullStateTrace().get(Math.min(20, rwSim.getDuration() - 1)));
 			rag.setActiveViewMode(RagViewMode.CARDS);
