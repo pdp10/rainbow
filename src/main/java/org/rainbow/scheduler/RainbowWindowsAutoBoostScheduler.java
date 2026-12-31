@@ -49,6 +49,32 @@ public class RainbowWindowsAutoBoostScheduler extends RainbowScheduler {
 	}
 
 	@Override
+	protected boolean allocate(Resource resource) {
+		if (!super.allocate(resource)) {
+			return false;
+		}
+		if (resource instanceof NoPreemptiveResource) {
+			propagateAutoBoost(resource);
+		}
+		return true;
+	}
+
+	@Override
+	protected void enforceLockPriorityFloors() {
+		for (PCB pcb : pcbTable.values()) {
+			if (pcb.getSimulatedProcess().getInitialPriority() > NT_VARIABLE_CEILING) {
+				continue;
+			}
+			int oldPrio = pcb.getActivePriority();
+			int floor = computeAutoBoostPriority(pcb);
+			if (oldPrio < floor) {
+				pcb.setActivePriority(floor);
+				schedulingPolicy.refreshPriority(pcb, oldPrio);
+			}
+		}
+	}
+
+	@Override
 	protected void blockCurrentPcb(Resource resource) {
 		PCB blocked = currentPcb;
 		blockedOn.put(blocked, resource);

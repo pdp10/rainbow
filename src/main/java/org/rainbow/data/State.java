@@ -31,8 +31,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Immutable-duration discrete scheduler state snapshot holding the executing process,
- * ready queue, resource attributions, blocked queues, terminated list, and ICPP/deadlock flags.
+ * Discrete scheduler state snapshot holding the executing process(es), defensively copied
+ * unmodifiable ready/blocked/terminated/resource collections, active priorities, and
+ * protocol/deadlock flags for a contiguous tick interval.
  *
  * @author Bertolin Stefano
  * @author Dalle Pezze Piero
@@ -41,7 +42,7 @@ public class State {
 
 	private final int duration;
 	private boolean deadlock;
-	private ArrayList<ResourceAttribution> attributedResources;
+	private List<ResourceAttribution> attributedResources = Collections.emptyList();
 	private SimulatedProcess running = null;
 	private List<SimulatedProcess> runningProcesses = Collections.emptyList();
 	private Map<Integer, Integer> activePriorities = Collections.emptyMap();
@@ -49,9 +50,9 @@ public class State {
 	private boolean ceilingPriority = false;
 	private boolean deadlineMissed = false;
 	private String decisionReason = "";
-	private ArrayList<SimulatedProcess> readyQueue;
-	private ArrayList<ResourceAttribution> blockedQueues;
-	private ArrayList<SimulatedProcess> terminatedProcesses;
+	private List<SimulatedProcess> readyQueue = Collections.emptyList();
+	private List<ResourceAttribution> blockedQueues = Collections.emptyList();
+	private List<SimulatedProcess> terminatedProcesses = Collections.emptyList();
 
 	/**
 	 * Creates a scheduler state interval clamped to a minimum duration of 1 tick.
@@ -153,21 +154,23 @@ public class State {
 	}
 
 	/**
-	 * Returns the current resource attributions.
+	 * Returns an unmodifiable snapshot of current resource attributions.
 	 *
-	 * @return list of attributed resource pairs
+	 * @return unmodifiable list of attributed resource pairs (never {@code null})
 	 */
-	public ArrayList<ResourceAttribution> getAttributedResources() {
+	public List<ResourceAttribution> getAttributedResources() {
 		return attributedResources;
 	}
 
 	/**
-	 * Sets the current resource attributions.
+	 * Stores a defensive unmodifiable copy of current resource attributions.
 	 *
 	 * @param attributedResources list of attributed resource pairs
 	 */
-	public void setAttributedResources(ArrayList<ResourceAttribution> attributedResources) {
-		this.attributedResources = attributedResources;
+	public void setAttributedResources(List<ResourceAttribution> attributedResources) {
+		this.attributedResources = (attributedResources != null && !attributedResources.isEmpty())
+				? Collections.unmodifiableList(new ArrayList<ResourceAttribution>(attributedResources))
+				: Collections.emptyList();
 	}
 
 	/**
@@ -192,14 +195,14 @@ public class State {
 	}
 
 	/**
-	 * Returns all processes executing concurrently across CPU cores during this state interval.
-	 * Slot index corresponds to CPU core id ({@code null} slots omitted in uniprocessor mode or
-	 * represented cleanly per core when multi-core SMP is enabled).
+	 * Returns an unmodifiable list of processes executing concurrently across CPU cores during
+	 * this state interval. Slot index corresponds to CPU core id ({@code null} slots indicate
+	 * idle cores in multi-core SMP mode).
 	 *
-	 * @return list of executing processes (never {@code null})
+	 * @return unmodifiable list of executing processes (never {@code null})
 	 */
 	public List<SimulatedProcess> getRunningProcesses() {
-		if (runningProcesses != null && !runningProcesses.isEmpty()) {
+		if (!runningProcesses.isEmpty()) {
 			return runningProcesses;
 		}
 		return (running != null) ? Collections.singletonList(running) : Collections.emptyList();
@@ -231,14 +234,14 @@ public class State {
 	 * Returns an unmodifiable map of process identifier to live active priority during this state
 	 * (reflecting ICPP or Priority Inheritance elevation when active).
 	 *
-	 * @return map of process ID to active priority
+	 * @return unmodifiable map of process ID to active priority (never {@code null})
 	 */
 	public Map<Integer, Integer> getActivePriorities() {
-		return activePriorities != null ? activePriorities : Collections.emptyMap();
+		return activePriorities;
 	}
 
 	/**
-	 * Stores live active priorities per process ID for this state interval.
+	 * Stores a defensive unmodifiable copy of live active priorities per process ID.
 	 *
 	 * @param activePriorities process ID to active priority mapping
 	 */
@@ -251,57 +254,63 @@ public class State {
 	}
 
 	/**
-	 * Returns the ready queue snapshot.
+	 * Returns an unmodifiable snapshot of the ready queue.
 	 *
-	 * @return list of ready processes
+	 * @return unmodifiable list of ready processes (never {@code null})
 	 */
-	public ArrayList<SimulatedProcess> getReady() {
+	public List<SimulatedProcess> getReady() {
 		return readyQueue;
 	}
 
 	/**
-	 * Sets the ready queue snapshot.
+	 * Stores a defensive unmodifiable copy of the ready queue snapshot.
 	 *
 	 * @param readyQueue list of ready processes
 	 */
-	public void setReady(ArrayList<SimulatedProcess> readyQueue) {
-		this.readyQueue = readyQueue;
+	public void setReady(List<SimulatedProcess> readyQueue) {
+		this.readyQueue = (readyQueue != null && !readyQueue.isEmpty())
+				? Collections.unmodifiableList(new ArrayList<SimulatedProcess>(readyQueue))
+				: Collections.emptyList();
 	}
 
 	/**
-	 * Returns the list of terminated processes.
+	 * Returns an unmodifiable snapshot of terminated processes.
 	 *
-	 * @return list of completed processes
+	 * @return unmodifiable list of completed processes (never {@code null})
 	 */
-	public ArrayList<SimulatedProcess> getTerminated() {
+	public List<SimulatedProcess> getTerminated() {
 		return terminatedProcesses;
 	}
 
 	/**
-	 * Sets the list of terminated processes.
+	 * Stores a defensive unmodifiable copy of terminated processes.
 	 *
 	 * @param terminatedProcesses list of completed processes
 	 */
-	public void setTerminated(ArrayList<SimulatedProcess> terminatedProcesses) {
-		this.terminatedProcesses = terminatedProcesses;
+	public void setTerminated(List<SimulatedProcess> terminatedProcesses) {
+		this.terminatedProcesses = (terminatedProcesses != null && !terminatedProcesses.isEmpty())
+				? Collections.unmodifiableList(new ArrayList<SimulatedProcess>(terminatedProcesses))
+				: Collections.emptyList();
 	}
 
 	/**
-	 * Returns blocked queues per resource.
+	 * Returns an unmodifiable snapshot of blocked queues per resource.
 	 *
-	 * @return list of blocked process queues by resource
+	 * @return unmodifiable list of blocked process queues by resource (never {@code null})
 	 */
-	public ArrayList<ResourceAttribution> getBlockedQueues() {
+	public List<ResourceAttribution> getBlockedQueues() {
 		return blockedQueues;
 	}
 
 	/**
-	 * Sets blocked queues per resource.
+	 * Stores a defensive unmodifiable copy of blocked queues per resource.
 	 *
 	 * @param blockedQueues list of blocked process queues by resource
 	 */
-	public void setBlocked(ArrayList<ResourceAttribution> blockedQueues) {
-		this.blockedQueues = blockedQueues;
+	public void setBlocked(List<ResourceAttribution> blockedQueues) {
+		this.blockedQueues = (blockedQueues != null && !blockedQueues.isEmpty())
+				? Collections.unmodifiableList(new ArrayList<ResourceAttribution>(blockedQueues))
+				: Collections.emptyList();
 	}
 
 	/**

@@ -4,11 +4,40 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
   <!--
-    Rainbow's domain model, simulation snapshots, and JavaFX views intentionally share mutable
-    domain lists and UI references in-process rather than defensively cloning on every tick.
+    Rainbow's mutable configuration objects, schedulers, and JavaFX views intentionally share
+    domain references in-process. State and ResourceAttribution enforce defensive unmodifiable
+    collection snapshots and remain SpotBugs-checked on all collection getters/setters; only
+    their single domain-entity pointers (running process and resource) are shared by identity.
   -->
   <Match>
-    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP"/>
+    <And>
+      <Not>
+        <Or>
+          <Class name="org.rainbow.data.State"/>
+          <Class name="org.rainbow.data.ResourceAttribution"/>
+        </Or>
+      </Not>
+      <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2,MS_EXPOSE_REP"/>
+    </And>
+  </Match>
+  <Match>
+    <Or>
+      <And>
+        <Class name="org.rainbow.data.State"/>
+        <Or>
+          <Method name="getRunning"/>
+          <Method name="setRunning"/>
+        </Or>
+      </And>
+      <And>
+        <Class name="org.rainbow.data.ResourceAttribution"/>
+        <Or>
+          <Method name="getResource"/>
+          <Method name="&lt;init&gt;"/>
+        </Or>
+      </And>
+    </Or>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
   </Match>
 
   <!--

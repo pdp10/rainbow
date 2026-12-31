@@ -183,7 +183,7 @@ public class Statistics {
 				ordered.add(running);
 			}
 		}
-		ArrayList<SimulatedProcess> ready = currentState.getReady();
+		List<SimulatedProcess> ready = currentState.getReady();
 		if (ready != null) {
 			for (SimulatedProcess process : ready) {
 				if (process.getActivationTime() != -1 && seenIds.add(process.getId())) {
@@ -191,10 +191,10 @@ public class Statistics {
 				}
 			}
 		}
-		ArrayList<ResourceAttribution> blocked = currentState.getBlockedQueues();
+		List<ResourceAttribution> blocked = currentState.getBlockedQueues();
 		if (blocked != null) {
 			for (ResourceAttribution ra : blocked) {
-				ArrayList<SimulatedProcess> blockedQueue = ra.getProcessList();
+				List<SimulatedProcess> blockedQueue = ra.getProcessList();
 				if (blockedQueue != null) {
 					for (SimulatedProcess process : blockedQueue) {
 						if (seenIds.add(process.getId())) {
@@ -204,7 +204,7 @@ public class Statistics {
 				}
 			}
 		}
-		ArrayList<SimulatedProcess> terminated = currentState.getTerminated();
+		List<SimulatedProcess> terminated = currentState.getTerminated();
 		if (terminated != null) {
 			for (SimulatedProcess process : terminated) {
 				if (seenIds.add(process.getId())) {

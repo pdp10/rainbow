@@ -44,6 +44,29 @@ public class RainbowPIScheduler extends RainbowScheduler {
 	}
 
 	@Override
+	protected boolean allocate(Resource resource) {
+		if (!super.allocate(resource)) {
+			return false;
+		}
+		if (resource instanceof NoPreemptiveResource) {
+			propagateBoost(resource);
+		}
+		return true;
+	}
+
+	@Override
+	protected void enforceLockPriorityFloors() {
+		for (PCB pcb : pcbTable.values()) {
+			int oldPrio = pcb.getActivePriority();
+			int floor = computeEffectivePriority(pcb);
+			if (oldPrio < floor) {
+				pcb.setActivePriority(floor);
+				schedulingPolicy.refreshPriority(pcb, oldPrio);
+			}
+		}
+	}
+
+	@Override
 	protected void blockCurrentPcb(Resource resource) {
 		PCB blocked = currentPcb;
 		blockedOn.put(blocked, resource);

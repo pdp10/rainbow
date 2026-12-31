@@ -21,12 +21,7 @@
  * Package: org.rainbow.data
  * Author: Piero Dalle Pezze
  * Date: 04/02/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.2 (31/01/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (04/02/2006): Class codify. Piero Dalle Pezze
- * v1.0 (04/02/2006): Class documentation. Piero Dalle Pezze
+ * Version: 1.3
  */
 package org.rainbow.data;
 
@@ -35,86 +30,93 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * This class represents a generic relation between an object Resource and a
- * list of Process objects that want to access it.
+ * Immutable snapshot relation between a {@link Resource} and the ordered list of
+ * {@link SimulatedProcess} instances holding or waiting on it, together with
+ * per-process lock acquisition modes.
  *
  * @author Piero Dalle Pezze
- * @version 1.2
+ * @version 1.3
  */
 public class ResourceAttribution {
 
 	/**
-	 * A list of Process objects that want to access the resource.
+	 * Unmodifiable list of processes holding or waiting on {@link #resource}.
 	 */
-	private ArrayList<SimulatedProcess> processList;
+	private final List<SimulatedProcess> processList;
 
 	/**
-	 * The resource wanted by processes in processList.
+	 * The resource associated with {@link #processList}.
 	 */
-	private Resource resource;
+	private final Resource resource;
 
-	/** Optional parallel lock modes aligned with {@link #processList}. */
-	private List<AccessMode> accessModes = Collections.emptyList();
+	/** Unmodifiable parallel lock modes aligned with {@link #processList}. */
+	private final List<AccessMode> accessModes;
 
 	/**
-	 * It creates an instance of this relation.
+	 * Creates a resource-process attribution snapshot defaulting all lock modes to exclusive.
 	 *
-	 * @param resource
-	 *            The resource wanted by processes in processList.
-	 * @param processList
-	 *            A list of process that want to access the resource.
+	 * @param resource    contended or held resource
+	 * @param processList processes holding or waiting on {@code resource}
 	 */
-	public ResourceAttribution(Resource resource,
-			ArrayList<SimulatedProcess> processList) {
-		this.resource = resource;
-		this.processList = processList;
+	public ResourceAttribution(Resource resource, List<SimulatedProcess> processList) {
+		this(resource, processList, Collections.emptyList());
 	}
 
 	/**
-	 * Creates a resource-process attribution entry including per-process lock acquisition modes.
+	 * Creates a resource-process attribution snapshot including per-process lock acquisition modes.
 	 *
 	 * @param resource    contended or held resource
-	 * @param processList list of processes holding or waiting on {@code resource}
+	 * @param processList processes holding or waiting on {@code resource}
 	 * @param accessModes acquisition modes aligned with {@code processList}
 	 */
-	public ResourceAttribution(Resource resource, ArrayList<SimulatedProcess> processList,
+	public ResourceAttribution(Resource resource, List<SimulatedProcess> processList,
 			List<AccessMode> accessModes) {
 		this.resource = resource;
-		this.processList = processList;
-		this.accessModes = (accessModes != null)
+		this.processList = (processList != null && !processList.isEmpty())
+				? Collections.unmodifiableList(new ArrayList<SimulatedProcess>(processList))
+				: Collections.emptyList();
+		this.accessModes = (accessModes != null && !accessModes.isEmpty())
 				? Collections.unmodifiableList(new ArrayList<AccessMode>(accessModes))
 				: Collections.emptyList();
 	}
 
 	/**
-	 * Returns the acquisition mode for process at {@code index}, defaulting to {@link AccessMode#EXCLUSIVE}.
+	 * Returns the acquisition mode for the process at {@code index}, defaulting to {@link AccessMode#EXCLUSIVE}.
 	 *
 	 * @param index index into {@link #getProcessList()}
 	 * @return lock acquisition mode
 	 */
 	public AccessMode getModeAt(int index) {
-		if (accessModes != null && index >= 0 && index < accessModes.size() && accessModes.get(index) != null) {
+		if (index >= 0 && index < accessModes.size() && accessModes.get(index) != null) {
 			return accessModes.get(index);
 		}
 		return AccessMode.EXCLUSIVE;
 	}
 
 	/**
-	 * It returns the list of processes that want to access the resource.
+	 * Returns the unmodifiable list of lock acquisition modes aligned with {@link #getProcessList()}.
 	 *
-	 * @return the list of processes
+	 * @return unmodifiable list of acquisition modes (never {@code null})
 	 */
-	public ArrayList<SimulatedProcess> getProcessList() {
+	public List<AccessMode> getAccessModes() {
+		return accessModes;
+	}
+
+	/**
+	 * Returns the unmodifiable list of processes associated with this resource.
+	 *
+	 * @return unmodifiable list of processes (never {@code null})
+	 */
+	public List<SimulatedProcess> getProcessList() {
 		return processList;
 	}
 
 	/**
-	 * It returns the resource.
+	 * Returns the associated resource.
 	 *
-	 * @return the resource.
+	 * @return the resource
 	 */
 	public Resource getResource() {
 		return resource;
 	}
-
 }

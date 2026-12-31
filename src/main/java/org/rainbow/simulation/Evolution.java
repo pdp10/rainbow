@@ -21,6 +21,7 @@ import org.rainbow.scheduler.RainbowScheduler;
 import org.rainbow.scheduler.RainbowSmpScheduler;
 import org.rainbow.scheduler.RainbowWindowsAutoBoostScheduler;
 import org.rainbow.scheduler.Scheduler;
+import org.rainbow.scheduler.SchedulerInvariants;
 
 /**
  * Stores compressed simulation intervals supporting constant-time forward,
@@ -58,6 +59,8 @@ public class Evolution {
 				};
 
 		LinkedList<State> compressedHistory = scheduler.run();
+		assert SchedulerInvariants.checkTrace(
+				compressedHistory, effectiveConfiguration.getConcurrencyProtocol());
 		int count = compressedHistory.size();
 		this.intervalEndTicks = new int[count];
 		this.intervalStates = new State[count];

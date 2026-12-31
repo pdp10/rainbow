@@ -61,6 +61,7 @@ public class RainbowScheduler extends Scheduler {
 				time = 1;
 			}
 			currentPcb.increaseExecutedTime(time);
+			enforceLockPriorityFloors();
 			State state = computeState(time);
 			currentTime += time;
 			for (int i = 0; i < eventTable.length; i++) {
@@ -301,6 +302,13 @@ public class RainbowScheduler extends Scheduler {
 	}
 
 	/**
+	 * Hook invoked after scheduling policy execution so concurrency-protocol subclasses
+	 * can preserve active lock-protocol priority floors against dynamic quantum decay.
+	 */
+	protected void enforceLockPriorityFloors() {
+	}
+
+	/**
 	 * Advances the active scheduling policy (or idle clock) and appends the resulting {@link State}.
 	 *
 	 * @param history accumulated simulation state list
@@ -310,6 +318,7 @@ public class RainbowScheduler extends Scheduler {
 			lastExecutedPcb = currentPcb;
 			nextEventTime = nextEventTime();
 			history.add(schedulingPolicy.execute(nextEventTime));
+			enforceLockPriorityFloors();
 		} else {
 			increaseCurrentTime();
 			history.add(computeState(1));

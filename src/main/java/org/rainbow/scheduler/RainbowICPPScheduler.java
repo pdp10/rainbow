@@ -63,6 +63,29 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 	}
 
 	@Override
+	protected void enforceLockPriorityFloors() {
+		for (PCB pcb : pcbTable.values()) {
+			int maxCeiling = pcb.getSimulatedProcess().getInitialPriority();
+			boolean violated = false;
+			for (Resource held : pcb.getUsedResources()) {
+				if (held instanceof NoPreemptiveResource npr) {
+					int ceil = npr.getCeilingPriority();
+					if (pcb.getSimulatedProcess().getInitialPriority() > ceil) {
+						violated = true;
+					} else if (ceil > maxCeiling) {
+						maxCeiling = ceil;
+					}
+				}
+			}
+			if (!violated && pcb.getActivePriority() < maxCeiling) {
+				int oldPrio = pcb.getActivePriority();
+				pcb.setActivePriority(maxCeiling);
+				schedulingPolicy.refreshPriority(pcb, oldPrio);
+			}
+		}
+	}
+
+	@Override
 	protected State computeState(int duration) {
 		State state = super.computeState(duration);
 		if (icppViolated) {

@@ -4,6 +4,22 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.11] - 2026-12-31
+
+### Added
+
+- **Formal runtime scheduler invariant contracts (`SchedulerInvariants`)**: Added `org.rainbow.scheduler.SchedulerInvariants` verifying state partitioning (disjoint running/ready/blocked/terminated sets and single-core residency per process), mutual exclusion and resource multiplicity bounds, concurrency-protocol priority floors (Priority Inheritance, Windows NT AutoBoost variable-band ceiling, and ICPP ceiling elevation), and trace monotonicity. Wired into `Evolution` via assertions so every unit test and all 82 bundled scenarios are verified tick-by-tick.
+
+### Changed
+
+- **Immutable simulation snapshot collections (`State`, `ResourceAttribution`)**: `State` and `ResourceAttribution` now defensively copy and expose unmodifiable `List` snapshots (`getReady`, `getTerminated`, `getAttributedResources`, `getBlockedQueues`, `getProcessList`, `getAccessModes`), and SpotBugs `EI_EXPOSE_REP` checking is now active on both classes.
+
+### Fixed
+
+- **Concurrency-protocol priority floor bugs discovered by formal invariants**: Re-evaluate Priority Inheritance and Windows NT AutoBoost boosts upon lock acquisition when higher-priority waiters remain queued (e.g., under DRF/FIFO wakeup order), and preserve active PI/AutoBoost/ICPP priority floors against dynamic scheduler quantum decay (`WindowsNTPriorityScheduling`, `FreeBSDULEScheduling`) in both single-core and SMP schedulers.
+
+---
+
 ## [4.19.10] - 2026-12-31
 
 ### Added

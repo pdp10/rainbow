@@ -1,4 +1,4 @@
-# Rainbow 4.19.10 — Developer Manual & Architecture Guide
+# Rainbow 4.19.11 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.10.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 4.19.11.
 
 ---
 
@@ -115,7 +115,7 @@ Rainbow's maintainability across 150+ source files relies on well-defined classi
 
 - **Where:** `org.rainbow.simulation.Evolution` and `org.rainbow.data.State`.
 - **Why:** Interactive forward/backward stepping, arbitrary timeline scrubbing (`seekToTick`), and instant Event Log loading require deterministic random-access history without duplicating full process/resource snapshots at every tick of a 15,000-tick run.
-- **How:** `Evolution` precomputes the run once and stores run-length-compressed `State` intervals paired with a monotonic `intervalEndTicks[]` array. Stepping forward/backward runs in amortized $O(1)$ time, and `expandAllStates()` exposes the exact trace to `EventLogPane` with zero redundant re-simulation.
+- **How:** `Evolution` precomputes the run once, verifies trace-wide formal invariants via `SchedulerInvariants` when assertions are enabled, and stores run-length-compressed `State` intervals (with defensively copied unmodifiable collection snapshots on `State` and `ResourceAttribution`) paired with a monotonic `intervalEndTicks[]` array. Stepping forward/backward runs in amortized $O(1)$ time, and `expandAllStates()` exposes the exact trace to `EventLogPane` with zero redundant re-simulation.
 
 ### 5.6 Adapter & Process-IPC Bridge Pattern (`PythonScriptScheduling` & `RainbowClient`)
 

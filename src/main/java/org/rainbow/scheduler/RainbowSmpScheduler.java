@@ -371,6 +371,7 @@ public class RainbowSmpScheduler extends Scheduler {
 				}
 			}
 		}
+		enforceSmpLockPriorityFloors();
 	}
 
 	private boolean assignProcessToCore(int coreIndex, PCB pcb) {
@@ -460,6 +461,10 @@ public class RainbowSmpScheduler extends Scheduler {
 				} else {
 					icppViolated = true;
 				}
+			} else if ((protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
+					|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST)
+					&& resource instanceof NoPreemptiveResource) {
+				propagatePiBoost(resource);
 			}
 			return true;
 		} finally {
@@ -514,6 +519,41 @@ public class RainbowSmpScheduler extends Scheduler {
 
 		for (PCB yielded : sliceYielded) {
 			schedulingPolicy.insert(yielded);
+		}
+		enforceSmpLockPriorityFloors();
+	}
+
+	private void enforceSmpLockPriorityFloors() {
+		if (protocol == ConcurrencyProtocol.PRIORITY_INHERITANCE
+				|| protocol == ConcurrencyProtocol.WINDOWS_AUTOBOOST) {
+			for (PCB pcb : pcbTable.values()) {
+				int oldPrio = pcb.getActivePriority();
+				int floor = computeEffectivePiPriority(pcb);
+				if (oldPrio < floor) {
+					pcb.setActivePriority(floor);
+					schedulingPolicy.refreshPriority(pcb, oldPrio);
+				}
+			}
+		} else if (protocol == ConcurrencyProtocol.ICPP) {
+			for (PCB pcb : pcbTable.values()) {
+				int maxCeiling = pcb.getSimulatedProcess().getInitialPriority();
+				boolean violated = false;
+				for (Resource held : pcb.getUsedResources()) {
+					if (held instanceof NoPreemptiveResource npr) {
+						int ceil = npr.getCeilingPriority();
+						if (pcb.getSimulatedProcess().getInitialPriority() > ceil) {
+							violated = true;
+						} else if (ceil > maxCeiling) {
+							maxCeiling = ceil;
+						}
+					}
+				}
+				if (!violated && pcb.getActivePriority() < maxCeiling) {
+					int oldPrio = pcb.getActivePriority();
+					pcb.setActivePriority(maxCeiling);
+					schedulingPolicy.refreshPriority(pcb, oldPrio);
+				}
+			}
 		}
 	}
 
@@ -748,8 +788,8 @@ public class RainbowSmpScheduler extends Scheduler {
 	}
 
 	private static boolean attributionNamesEqual(
-			ArrayList<org.rainbow.data.ResourceAttribution> l1,
-			ArrayList<org.rainbow.data.ResourceAttribution> l2) {
+			List<org.rainbow.data.ResourceAttribution> l1,
+			List<org.rainbow.data.ResourceAttribution> l2) {
 		if (l1 == l2) {
 			return true;
 		}

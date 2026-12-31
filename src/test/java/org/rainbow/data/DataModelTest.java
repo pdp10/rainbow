@@ -111,7 +111,10 @@ class DataModelTest {
 		procs.add(p);
 		ResourceAttribution attr = new ResourceAttribution(printer, procs);
 		assertSame(printer, attr.getResource());
-		assertSame(procs, attr.getProcessList());
+		assertEquals(procs, attr.getProcessList());
+		assertThrows(UnsupportedOperationException.class, () -> attr.getProcessList().add(p));
+		procs.clear();
+		assertEquals(1, attr.getProcessList().size());
 	}
 
 	@Test

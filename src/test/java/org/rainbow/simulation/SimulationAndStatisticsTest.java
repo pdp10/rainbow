@@ -70,10 +70,13 @@ class SimulationAndStatisticsTest {
 		state.setCeilingPriorityViolation(true);
 
 		assertSame(p1, state.getRunning());
-		assertSame(ready, state.getReady());
-		assertSame(terminated, state.getTerminated());
-		assertSame(attributed, state.getAttributedResources());
-		assertSame(blocked, state.getBlockedQueues());
+		assertEquals(ready, state.getReady());
+		assertEquals(terminated, state.getTerminated());
+		assertEquals(attributed, state.getAttributedResources());
+		assertEquals(blocked, state.getBlockedQueues());
+		assertThrows(UnsupportedOperationException.class, () -> state.getReady().add(p1));
+		ready.clear();
+		assertEquals(1, state.getReady().size());
 		assertTrue(state.isDeadlock());
 		assertTrue(state.isPriorityInversion());
 		assertTrue(state.isCeilingPriorityViolation());
