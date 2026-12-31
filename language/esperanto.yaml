@@ -31,7 +31,7 @@ words:
   terminatedState: Finita
   toActivateState: Esti aktivigitaj
   about: 'Pri '
-  defaultLayout: Defaŭlta aranĝo
+  standardLayout: "Norma Aranĝo"
   exit: Eliro
   file: Dosiero
   help: Helpo
@@ -88,7 +88,7 @@ words:
   ER008: Eraro008 - Plafono prioritaton el gamo
   ER009: Eraro009 - Aliro daŭro ne valida
   language: Lingvo
-  maximumLayout: Maksimuma aranĝo
+  tabbedLayout: "Langeta Aranĝo"
   ER010: Eraro010 - Nekongrua aliro. Vidu la tablon
   error: Eraro
   exportYAML: Eksportu (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastikaj / Hazardaj"
   diagnosticsExamples: "Diagnozoj kaj Limkazoj"
   perfExamples: "Rendimento kaj Streĉtestado"
-  fourQuadrantLayout: "4-Kvadranta Aranĝo"
+  largeScaleLayout: "Grandskala Aranĝo"
   freebsdExamples: "FreeBSD realaj ekzemploj"
   minixExamples: "MINIX 3 mikrokerno"

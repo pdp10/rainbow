@@ -42,9 +42,11 @@ import org.rainbow.fx.util.I18n;
  */
 public final class DockWorkspace extends BorderPane {
 
-	private static final String LAYOUT_SCHEMA_VERSION = "5";
-	private static final double DEFAULT_TOP_DIVIDER = 0.55;
+	private static final String LAYOUT_SCHEMA_VERSION = "6";
+	private static final double DEFAULT_TOP_DIVIDER = 0.60;
 	private static final double DEFAULT_MAIN_DIVIDER = 0.54;
+	private static final double LARGE_SCALE_TOP_DIVIDER = 0.50;
+	private static final double LARGE_SCALE_MAIN_DIVIDER = 0.64;
 
 	private final DockZone topLeft;
 	private final DockZone topRight;
@@ -440,9 +442,23 @@ public final class DockWorkspace extends BorderPane {
 	}
 
 	/**
-	 * Restores every view into its default quadrant, un-minimizes, and re-docks floating views.
+	 * Restores the standard 3-view layout (60:40 Execution Timeline / Resource Assignment top split,
+	 * Statistics full-width bottom), un-minimizes, and re-docks floating views.
 	 */
-	public void applyDefaultLayout() {
+	public void applyStandardLayout() {
+		applyThreeViewLayout(DEFAULT_TOP_DIVIDER, DEFAULT_MAIN_DIVIDER);
+	}
+
+	/**
+	 * Arranges the workspace for large-scale traces and lock profiling: 3 core views
+	 * (Execution Timeline and Resource Assignment at an even 50:50 horizontal split with extra
+	 * vertical room at 58:42, Statistics bottom) while keeping secondary raw tables closed.
+	 */
+	public void applyLargeScaleLayout() {
+		applyThreeViewLayout(LARGE_SCALE_TOP_DIVIDER, LARGE_SCALE_MAIN_DIVIDER);
+	}
+
+	private void applyThreeViewLayout(double topDivider, double mainDivider) {
 		if (maximizedView != null) {
 			restoreFromMaximize();
 		}
@@ -464,49 +480,17 @@ public final class DockWorkspace extends BorderPane {
 				view.detachTabContent();
 			}
 		}
-		topSplit.setDividerPositions(DEFAULT_TOP_DIVIDER);
+		topSplit.setDividerPositions(topDivider);
 		bottomSplit.setDividerPositions(0.5);
-		mainSplit.setDividerPositions(DEFAULT_MAIN_DIVIDER);
+		mainSplit.setDividerPositions(mainDivider);
 		refreshLayout();
 		fireStateChanged();
 	}
 
 	/**
-	 * Arranges all views in a classic 2x2 four-quadrant layout, placing {@code bottomRightViewId}
-	 * (for example Statistics) in the bottom-right quadrant for wide displays.
-	 *
-	 * @param bottomRightViewId view ID to dock in {@link DockZoneSlot#BOTTOM_RIGHT}
+	 * Moves all views into a single full-width tabbed dock space for compact screens or presentations.
 	 */
-	public void applyFourQuadrantLayout(String bottomRightViewId) {
-		if (maximizedView != null) {
-			restoreFromMaximize();
-		}
-		for (DockZone zone : List.of(topLeft, topRight, bottomLeft, bottomRight)) {
-			zone.getTabs().clear();
-		}
-		for (DockableView view : views.values()) {
-			if (view.isFloating()) {
-				view.closeFloatingWindowOnly();
-			}
-			DockZone target = view.getId().equals(bottomRightViewId) ? bottomRight : view.getDefaultZone();
-			view.setHomeZone(target);
-			view.setOpen(true);
-			view.setMinimized(false);
-			view.setMaximized(false);
-			target.addView(view);
-		}
-		topSplit.setDividerPositions(DEFAULT_TOP_DIVIDER);
-		bottomSplit.setDividerPositions(0.45);
-		mainSplit.setDividerPositions(0.50);
-		refreshLayout();
-		fireStateChanged();
-	}
-
-	/**
-	 * Moves all open views into a single maximized tabbed dock space (equivalent to
-	 * Rainbow's classic "Maximum layout").
-	 */
-	public void applyMaximumLayout() {
+	public void applyTabbedLayout() {
 		if (maximizedView != null) {
 			restoreFromMaximize();
 		}
@@ -562,6 +546,17 @@ public final class DockWorkspace extends BorderPane {
 	}
 
 	/**
+	 * Returns the current vertical divider ratio between the top and bottom dock bands,
+	 * or {@code 1.0} if collapsed.
+	 *
+	 * @return main vertical split divider position in {@code (0.0, 1.0]}
+	 */
+	public double getMainDividerPosition() {
+		double[] positions = mainSplit.getDividerPositions();
+		return positions.length > 0 ? positions[0] : 1.0;
+	}
+
+	/**
 	 * Persists view quadrant assignments, open/minimized flags, and split divider
 	 * positions to a properties file.
 	 *
@@ -598,7 +593,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(parent);
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 5.0.1 Workspace Layout");
+			props.store(out, "Rainbow 5.0.2 Workspace Layout");
 		}
 	}
 

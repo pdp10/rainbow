@@ -31,7 +31,7 @@ words:
   terminatedState: ينهي
   toActivateState: أن ينشّط
   about: حول
-  defaultLayout: تقصير تصميم
+  standardLayout: "تخطيط قياسي"
   exit: مخرجة
   file: مبرد
   help: مساعدة
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority من مدى
   ER009: Error009 - مدة المنفذة باطلة
   language: لغة
-  maximumLayout: تصميم قصوى
+  tabbedLayout: "تخطيط بعلامات تبويب"
   ER010: Error010 - منفذة متعارضة. رأيت الطاولة
   error: خطأ
   exportYAML: (yaml) تصدير
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "عشوائية / احتمالية"
   diagnosticsExamples: "التشخيص وحالات الحد"
   perfExamples: "الأداء واختبار الإجهاد"
-  fourQuadrantLayout: "تخطيط 4 أرباع"
+  largeScaleLayout: "تخطيط واسع النطاق"
   freebsdExamples: "FreeBSD العالم الحقيقي"
   minixExamples: "نواة MINIX 3 المصغرة"

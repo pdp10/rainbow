@@ -31,7 +31,7 @@ words:
   terminatedState: Zakończony
   toActivateState: Żeby uaktywniać
   about: 'O '
-  defaultLayout: Default layout
+  standardLayout: "Układ standardowy"
   exit: Wyjscie
   file: Rejestrować
   help: Pomoc
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority zza szeregu
   ER009: Error009 - Czas trwania dostępu nie jest ważny
   language: Język
-  maximumLayout: Maksimum layout
+  tabbedLayout: "Układ zakładek"
   ER010: Error010 - Niezgodny dostęp. Widzą tablicę
   error: Błąd
   exportYAML: Wywóz (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stochastyczne / Losowe"
   diagnosticsExamples: "Diagnostyka i przypadki brzegowe"
   perfExamples: "Wydajność i testy obciążeniowe"
-  fourQuadrantLayout: "Układ 4-Kwadrantowy"
+  largeScaleLayout: "Układ wielkoskalowy"
   freebsdExamples: "FreeBSD przykłady rzeczywiste"
   minixExamples: "MINIX 3 mikrojądro"

@@ -160,15 +160,22 @@ class JavaFxWorkspaceUiTest {
 				assertFalse(restored.isViewOpen("rag"));
 
 				// Layout presets & unsuccessful load paths
-				restored.applyDefaultLayout();
+				assertFalse(Language.getStandardLayout().isBlank());
+				assertFalse(Language.getLargeScaleLayout().isBlank());
+				assertFalse(Language.getTabbedLayout().isBlank());
+				restored.applyStandardLayout();
 				assertTrue(restored.isViewOpen("running"));
 				assertTrue(restored.isViewOpen("rag"));
 				assertFalse(restored.isViewOpen("log"));
-				assertEquals(0.55, restored.getTopDividerPosition(), 0.01);
-				restored.applyFourQuadrantLayout("log");
+				assertEquals(0.60, restored.getTopDividerPosition(), 0.01);
+				restored.applyLargeScaleLayout();
+				assertTrue(restored.isViewOpen("running"));
+				assertTrue(restored.isViewOpen("rag"));
+				assertFalse(restored.isViewOpen("log"));
+				assertEquals(0.50, restored.getTopDividerPosition(), 0.01);
+				assertEquals(0.64, restored.getMainDividerPosition(), 0.01);
+				restored.applyTabbedLayout();
 				assertTrue(restored.isViewOpen("log"));
-				assertEquals(0.55, restored.getTopDividerPosition(), 0.01);
-				restored.applyMaximumLayout();
 
 				assertFalse(restored.loadLayout(null));
 				assertFalse(restored.loadLayout(tmpDir.resolve("missing.properties")));

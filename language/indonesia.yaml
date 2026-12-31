@@ -31,7 +31,7 @@ words:
   terminatedState: Mengakhiri
   toActivateState: Untuk mengaktipkan
   about: Tentang
-  defaultLayout: Susunan kegagalan
+  standardLayout: "Tata Letak Standar"
   exit: Pergi
   file: Arsip
   help: Membantu
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority luar cakupan
   ER009: Error009 - Lamanya mengakses tidak sah
   language: Bahasa
-  maximumLayout: Susunan maksimum
+  tabbedLayout: "Tata Letak Tab"
   ER010: Error010 - Tidak rukun mengakses . melihat meja
   error: Kesalahan
   exportYAML: Eksport (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastik / Acak"
   diagnosticsExamples: "Diagnostik & Kasus Batas"
   perfExamples: "Performa & Uji Beban"
-  fourQuadrantLayout: "Tata Letak 4 Kuadran"
+  largeScaleLayout: "Tata Letak Skala Besar"
   freebsdExamples: "FreeBSD Dunia Nyata"
   minixExamples: "Mikrokernel MINIX 3"

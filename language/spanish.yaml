@@ -31,7 +31,7 @@ words:
   terminatedState: Terminado
   toActivateState: Para activar
   about: 'Acerca de '
-  defaultLayout: Disposición predefinida
+  standardLayout: "Diseño estándar"
   exit: Salida
   file: Archivo
   help: Ayuda
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority out of range
   ER009: Error009 - Duration of access is not valid
   language: Lengua
-  maximumLayout: Disposición máxima
+  tabbedLayout: "Diseño con pestañas"
   ER010: Error010 - Acceso incompatible. Vea la tabla
   error: Error
   exportYAML: Exportación (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Estocásticos / Aleatorios"
   diagnosticsExamples: "Diagnósticos y Casos Límite"
   perfExamples: "Rendimiento y Pruebas de Estrés"
-  fourQuadrantLayout: "Diseño de 4 Cuadrantes"
+  largeScaleLayout: "Diseño a gran escala"
   freebsdExamples: "FreeBSD casos reales"
   minixExamples: "MINIX 3 micronúcleo"

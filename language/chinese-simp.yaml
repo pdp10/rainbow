@@ -31,7 +31,7 @@ words:
   terminatedState: 终止
   toActivateState: 激活
   about: '关于 '
-  defaultLayout: 缺省布局
+  standardLayout: "标准布局"
   exit: 出口
   file: 文件
   help: 帮助
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - 天花板优先权超出范围
   ER009: Error009 - 访问期间无效
   language: 语言
-  maximumLayout: 最大布局
+  tabbedLayout: "标签页布局"
   ER010: Error010 - 不相容的通入。 看见桌
   error: 错误
   exportYAML: 出口(yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "随机 / 概率调度"
   diagnosticsExamples: "诊断与边界案例"
   perfExamples: "性能与压力测试"
-  fourQuadrantLayout: "四象限布局"
+  largeScaleLayout: "大规模布局"
   freebsdExamples: "FreeBSD 真实案例"
   minixExamples: "MINIX 3 微内核"

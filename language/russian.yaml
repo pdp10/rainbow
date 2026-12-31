@@ -31,7 +31,7 @@ words:
   terminatedState: Завершен
   toActivateState: К запуску
   about: 'О программе '
-  defaultLayout: Вид по умолчанию
+  standardLayout: "Стандартная раскладка"
   exit: Выход
   file: Файл
   help: Справка
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Значение предельного приоритета вне допустимого диапазона
   ER009: Error009 - Продолжительность доступа вне допустимых значений
   language: Язык
-  maximumLayout: Максимальный план
+  tabbedLayout: "Раскладка вкладок"
   ER010: Error010 - Несовместимый доступ. См. таблицу
   error: Ошибка
   exportYAML: Экспорт (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Стохастические / Вероятностные"
   diagnosticsExamples: "Диагностика и граничные случаи"
   perfExamples: "Производительность и стресс-тесты"
-  fourQuadrantLayout: "Макет 4 Квадранта"
+  largeScaleLayout: "Масштабная раскладка"
   freebsdExamples: "FreeBSD реальные примеры"
   minixExamples: "MINIX 3 микроядро"

@@ -31,7 +31,7 @@ words:
   terminatedState: Đã kết thúc
   toActivateState: Chuẩn bị kích hoạt
   about: 'Giới thiệu '
-  defaultLayout: Bố cục mặc định
+  standardLayout: "Bố cục tiêu chuẩn"
   exit: Thoát
   file: Tệp
   help: Trợ giúp
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ưu tiên trần ngoài phạm vi
   ER009: Error009 - Thời lượng truy cập không hợp lệ
   language: Ngôn ngữ
-  maximumLayout: Bố cục tối đa
+  tabbedLayout: "Bố cục theo thẻ"
   ER010: Error010 - Truy cập không tương thích. Xem bảng
   error: Lỗi
   exportYAML: Xuất (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Ngẫu nhiên / Xác suất"
   diagnosticsExamples: "Chẩn đoán và Trường hợp biên"
   perfExamples: "Hiệu năng và Kiểm thử tải"
-  fourQuadrantLayout: "Bố cục 4 góc phần tư"
+  largeScaleLayout: "Bố cục quy mô lớn"
   freebsdExamples: "FreeBSD Thực Tế"
   minixExamples: "Vi nhân MINIX 3"

@@ -31,7 +31,7 @@ words:
   terminatedState: Avslutat
   toActivateState: Till aktivera
   about: Om
-  defaultLayout: Default layout
+  standardLayout: "Standardlayout"
   exit: Gå ur
   file: Fil
   help: hjälp
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority ute av omfång
   ER009: Error009 - Varaktighet av tillgång är inte giltig
   language: Språk
-  maximumLayout: Maximum layout
+  tabbedLayout: "Fliklayout"
   ER010: Error010 - Inkompatibel tillträde. Se borden
   error: Felaktighet
   exportYAML: Exportera (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastiska / Slumpmässiga"
   diagnosticsExamples: "Diagnostik och gränsfall"
   perfExamples: "Prestanda och stresstester"
-  fourQuadrantLayout: "4-Kvadrantslayout"
+  largeScaleLayout: "Storskalig layout"
   freebsdExamples: "FreeBSD verkliga exempel"
   minixExamples: "MINIX 3 mikrokärna"

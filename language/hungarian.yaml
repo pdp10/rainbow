@@ -31,7 +31,7 @@ words:
   terminatedState: Véget ért
   toActivateState: Aktiválni
   about: Körös-körül
-  defaultLayout: Alapértelmezett alaprajz
+  standardLayout: "Szabványos elrendezés"
   exit: Kijárat
   file: Fájl
   help: Segít
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority tartományból
   ER009: Error009 - A hozzáférés tartama nem érvényes
   language: Nyelv
-  maximumLayout: Maximális alaprajz
+  tabbedLayout: "Lapfüles elrendezés"
   ER010: Error010 - Összeférhetetlen hozzáférés. Lásd az asztalt
   error: Hiba
   exportYAML: Exportáld (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Sztochasztikus / Véletlenszerű"
   diagnosticsExamples: "Diagnosztika és szélsőséges esetek"
   perfExamples: "Teljesítmény és terhelésteszt"
-  fourQuadrantLayout: "4-Negyedes Elrendezés"
+  largeScaleLayout: "Nagyléptékű elrendezés"
   freebsdExamples: "FreeBSD valós példák"
   minixExamples: "MINIX 3 mikrokerneles"

@@ -31,7 +31,7 @@ words:
   terminatedState: 終止
   toActivateState: 激活
   about: '關於 '
-  defaultLayout: 缺省佈局
+  standardLayout: "標準版面"
   exit: 出口
   file: 文件
   help: 幫助
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - 天花板優先權超出範圍
   ER009: Error009 - 訪問期間無效
   language: 語言
-  maximumLayout: 最大佈局
+  tabbedLayout: "分頁版面"
   ER010: Error010 - 不相容的通入。 看見桌
   error: 錯誤
   exportYAML: 出口(yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "隨機 / 機率排程"
   diagnosticsExamples: "診斷與邊界案例"
   perfExamples: "效能與壓力測試"
-  fourQuadrantLayout: "四象限版面"
+  largeScaleLayout: "大規模版面"
   freebsdExamples: "FreeBSD 真實案例"
   minixExamples: "MINIX 3 微核心"

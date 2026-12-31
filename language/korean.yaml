@@ -31,7 +31,7 @@ words:
   terminatedState: 종결하는
   toActivateState: 활성화한 위하여
   about: '에 관하여 '
-  defaultLayout: 과태 배치
+  standardLayout: "표준 레이아웃"
   exit: 출구
   file: 파일
   help: 도움
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - 범위에서 천장 우선권
   ER009: Error009 - 부당한 접근 내구
   language: 언어
-  maximumLayout: 최대 배치
+  tabbedLayout: "탭 레이아웃"
   ER010: Error010 - 상반되는 접근. 테이블을 보십시요
   error: 과실
   exportYAML: 수출 (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "확률적 / 무작위"
   diagnosticsExamples: "진단 및 엣지 케이스"
   perfExamples: "성능 및 스트레스 테스트"
-  fourQuadrantLayout: "4분할 레이아웃"
+  largeScaleLayout: "대규모 레이아웃"
   freebsdExamples: "FreeBSD 실전 예제"
   minixExamples: "MINIX 3 마이크로커널"

@@ -31,7 +31,7 @@ words:
   terminatedState: Terminé
   toActivateState: Pour activer
   about: 'Au sujet de '
-  defaultLayout: Disposition de défaut
+  standardLayout: "Disposition standard"
   exit: Sortie
   file: Fichier
   help: Aide
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Priorité de plafond hors de gamme
   ER009: Error009 - Accès durée invalide
   language: Langue
-  maximumLayout: Disposition maximum
+  tabbedLayout: "Disposition par onglets"
   ER010: Error010 - Accès incompatible. Voyez la table
   error: Erreur
   exportYAML: Exportation (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stochastiques / Aléatoires"
   diagnosticsExamples: "Diagnostics et cas limites"
   perfExamples: "Performance et tests de charge"
-  fourQuadrantLayout: "Disposition 4 Quadrants"
+  largeScaleLayout: "Disposition grande échelle"
   freebsdExamples: "FreeBSD cas réels"
   minixExamples: "MINIX 3 micronoyau"

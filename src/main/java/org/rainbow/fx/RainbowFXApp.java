@@ -76,6 +76,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import org.rainbow.config.RagViewMode;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.SimulationTrace;
@@ -93,6 +94,7 @@ import org.rainbow.fx.views.ResourcesGraphPane;
 import org.rainbow.fx.views.RunningGraphPane;
 import org.rainbow.fx.views.SimulationTables;
 import org.rainbow.fx.views.StatisticsPane;
+import org.rainbow.fx.views.TimelineViewMode;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.UiSettings;
 import org.rainbow.language.Language;
@@ -412,14 +414,16 @@ public class RainbowFXApp extends Application implements SimulationListener {
 		mniTogglePolicyBar = new CheckMenuItem("Quick Policy Bar");
 		mniTogglePolicyBar.setSelected(uiSettings.isPolicyBarVisible());
 		mniTogglePolicyBar.setOnAction(e -> applyPolicyBarVisibility(mniTogglePolicyBar.isSelected(), true));
-		MenuItem vDefaultLayout = boundMenuItem(Language::getDefaultLayout, null, e -> dockWorkspace.applyDefaultLayout());
-		MenuItem vQuadLayout = boundMenuItem(Language::getFourQuadrantLayout, null,
-				e -> dockWorkspace.applyFourQuadrantLayout(VIEW_STATISTICS));
-		MenuItem vMaximumLayout = boundMenuItem(Language::getMaximumLayout, null, e -> dockWorkspace.applyMaximumLayout());
+		MenuItem vStandardLayout = boundMenuItem(
+				Language::getStandardLayout, null, e -> applyStandardWorkspaceLayout());
+		MenuItem vLargeScaleLayout = boundMenuItem(
+				Language::getLargeScaleLayout, null, e -> applyLargeScaleWorkspaceLayout());
+		MenuItem vTabbedLayout = boundMenuItem(
+				Language::getTabbedLayout, null, e -> dockWorkspace.applyTabbedLayout());
 		viewsMenu.getItems().addAll(vRunning, vRag, new SeparatorMenuItem(),
 				vProcs, vStats, vEventLog, vRes, vReady, vTerm, new SeparatorMenuItem(),
 				mniTogglePolicyBar, new SeparatorMenuItem(),
-				vDefaultLayout, vQuadLayout, vMaximumLayout);
+				vStandardLayout, vLargeScaleLayout, vTabbedLayout);
 
 		Menu langMenu = buildLanguageMenu();
 
@@ -526,6 +530,38 @@ public class RainbowFXApp extends Application implements SimulationListener {
 				stepLbl, stepSpinner, speedLbl, speedSpinner,
 				new Separator(),
 				nextEventCombo, btnNextEvent, btnDescribeConfig);
+	}
+
+	private void applyStandardWorkspaceLayout() {
+		dockWorkspace.applyStandardLayout();
+		if (runningGraphPane != null) {
+			runningGraphPane.setViewMode(TimelineViewMode.PROCESS_LANES);
+		}
+		if (resourcesGraphPane != null) {
+			resourcesGraphPane.setActiveViewMode(RagViewMode.CARDS);
+		}
+		syncRagVisibilityForCurrentConfig();
+	}
+
+	private void applyLargeScaleWorkspaceLayout() {
+		dockWorkspace.applyLargeScaleLayout();
+		if (runningGraphPane != null) {
+			runningGraphPane.setViewMode(TimelineViewMode.HEATMAP);
+		}
+		if (resourcesGraphPane != null) {
+			resourcesGraphPane.setActiveViewMode(RagViewMode.PROFILER);
+		}
+		syncRagVisibilityForCurrentConfig();
+	}
+
+	private void syncRagVisibilityForCurrentConfig() {
+		if (dockWorkspace == null) {
+			return;
+		}
+		Configuration viewCfg = (simulation != null) ? simulation.getEffectiveConfiguration() : configuration;
+		if (viewCfg != null) {
+			dockWorkspace.setViewOpen(VIEW_RAG, !viewCfg.getResources().isEmpty());
+		}
 	}
 
 	private Menu buildLanguageMenu() {

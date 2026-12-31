@@ -31,7 +31,7 @@ words:
   terminatedState: Avsluttet
   toActivateState: Aktivisere
   about: 'Omtrent '
-  defaultLayout: Standardlayout
+  standardLayout: "Standardoppsett"
   exit: Utgang
   file: Arkiv
   help: Hjelp
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority ut av rekkevidde
   ER009: Error009 - Varighet av tilgang er ikke gyldig
   language: Språk
-  maximumLayout: Maksimum layout
+  tabbedLayout: "Faneoppsett"
   ER010: Error010 - Inkompitabel adgang. Se bordet
   error: Feil
   exportYAML: Eksport (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastiske / Tilfeldige"
   diagnosticsExamples: "Diagnostikk og grensetilfeller"
   perfExamples: "Ytelse og stresstesting"
-  fourQuadrantLayout: "4-Kvadrant Oppsett"
+  largeScaleLayout: "Storskalaoppsett"
   freebsdExamples: "FreeBSD virkelige eksempler"
   minixExamples: "MINIX 3 mikrokjerne"

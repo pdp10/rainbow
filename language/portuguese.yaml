@@ -31,7 +31,7 @@ words:
   terminatedState: Terminar
   toActivateState: Atirar
   about: 'Acerca de '
-  defaultLayout: Default layout
+  standardLayout: "Layout padrão"
   exit: Sair
   file: Ficheiro
   help: Ajudar
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority ausente de alcance
   ER009: Error009 - Duração de acesso não é válido
   language: Língua
-  maximumLayout: Maximum layout
+  tabbedLayout: "Layout em abas"
   ER010: Error010 - Incompatível acesso. Ver a mesa
   error: Erro
   exportYAML: Exportar (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Estocásticos / Aleatórios"
   diagnosticsExamples: "Diagnósticos e Casos Limite"
   perfExamples: "Desempenho e Testes de Estresse"
-  fourQuadrantLayout: "Layout de 4 Quadrantes"
+  largeScaleLayout: "Layout de larga escala"
   freebsdExamples: "FreeBSD casos reais"
   minixExamples: "MINIX 3 micronúcleo"

@@ -31,7 +31,7 @@ words:
   terminatedState: 終えられる
   toActivateState: 活動化するため
   about: 'について '
-  defaultLayout: デフォルトのレイアウト
+  standardLayout: "標準レイアウト"
   exit: 出口
   file: ファイル
   help: 助け
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - 範囲からの天井優先順位
   ER009: Error009 - 無効なアクセスの持続期間
   language: 言語
-  maximumLayout: 最高のレイアウト
+  tabbedLayout: "タブレイアウト"
   ER010: Error010 - 相容れないアクセス。テーブルを見なさい
   error: 間違い
   exportYAML: 輸出(yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "確率的 / ランダム化"
   diagnosticsExamples: "診断とエッジケース"
   perfExamples: "パフォーマンスと負荷テスト"
-  fourQuadrantLayout: "4分割レイアウト"
+  largeScaleLayout: "大規模レイアウト"
   freebsdExamples: "FreeBSD 実世界"
   minixExamples: "MINIX 3 マイクロカーネル"

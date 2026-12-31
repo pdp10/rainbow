@@ -31,7 +31,7 @@ words:
   terminatedState: Terminated
   toActivateState: About to be active
   about: 'About '
-  defaultLayout: Default layout
+  standardLayout: "Standard Layout"
   exit: Exit
   file: File
   help: Help
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority out of range
   ER009: Error009 - Access duration not valid
   language: Language
-  maximumLayout: Maximum layout
+  tabbedLayout: "Tabbed Layout"
   ER010: Error010 - Incompatible access. See the table
   error: Error
   exportYAML: Export (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stochastic / Randomized"
   diagnosticsExamples: "Diagnostics & Edge Cases"
   perfExamples: "Performance & Stress Testing"
-  fourQuadrantLayout: "4-Quadrant Layout"
+  largeScaleLayout: "Large-Scale Layout"
   freebsdExamples: "FreeBSD Real-World"
   minixExamples: "MINIX 3 Microkernel"

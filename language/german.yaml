@@ -31,7 +31,7 @@ words:
   terminatedState: Eingestellt
   toActivateState: Zu aktivieren
   about: 'Über uns '
-  defaultLayout: Default layout
+  standardLayout: "Standard-Layout"
   exit: Exit
   file: Datei
   help: Hilfe
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Decke Priorität von der Strecke
   ER009: Error009 - Dauer der Zugang ist nicht gültig
   language: Sprache
-  maximumLayout: Maximale layout
+  tabbedLayout: "Registerkarten-Layout"
   ER010: Error010 - Unvereinbare. Finden Sie in der Tabelle
   error: Fehler
   exportYAML: Export (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stochastisch / Randomisiert"
   diagnosticsExamples: "Diagnose & Grenzfälle"
   perfExamples: "Leistungs- & Stresstests"
-  fourQuadrantLayout: "4-Quadranten-Layout"
+  largeScaleLayout: "Großskaliges Layout"
   freebsdExamples: "FreeBSD Praxisbeispiele"
   minixExamples: "MINIX 3 Mikrokernel"

@@ -31,7 +31,7 @@ words:
   terminatedState: समाप्त
   toActivateState: सक्रिय होने वाला
   about: 'परिचय '
-  defaultLayout: डिफ़ॉल्ट लेआउट
+  standardLayout: "मानक लेआउट"
   exit: बाहर निकलें
   file: फ़ाइल
   help: सहायता
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - सीलिंग प्राथमिकता सीमा से बाहर है
   ER009: Error009 - एक्सेस अवधि अमान्य है
   language: भाषा
-  maximumLayout: अधिकतम लेआउट
+  tabbedLayout: "टैब लेआउट"
   ER010: Error010 - असंगत एक्सेस। तालिका देखें
   error: त्रुटि
   exportYAML: निर्यात (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "स्टोकेस्टिक / यादृच्छिक"
   diagnosticsExamples: "निदान और विशेष स्थितियाँ"
   perfExamples: "प्रदर्शन और तनाव परीक्षण"
-  fourQuadrantLayout: "4-चतुर्थांश लेआउट"
+  largeScaleLayout: "बड़े पैमाने का लेआउट"
   freebsdExamples: "FreeBSD वास्तविक उदाहरण"
   minixExamples: "MINIX 3 माइक्रोकर्नेल"

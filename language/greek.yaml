@@ -31,7 +31,7 @@ words:
   terminatedState: Ολοκληρωμένος
   toActivateState: Για να ενεργοποιήσει
   about: 'Περίπου '
-  defaultLayout: Σχεδιάγραμμα προεπιλογής
+  standardLayout: "Τυπική διάταξη"
   exit: Έξοδος
   file: Αρχείο
   help: Βοήθεια
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ανώτατη προτεραιότητα από τη σειρά
   ER009: Error009 - Διάρκεια πρόσβασης μη έγκυρη
   language: Γλώσσα
-  maximumLayout: Μέγιστο σχεδιάγραμμα
+  tabbedLayout: "Διάταξη καρτελών"
   ER010: Error010 - Ασυμβίβαστη πρόσβαση. Δείτε τον πίνακα
   error: Λάθος
   exportYAML: Εξαγωγή (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Στοχαστικά / Τυχαιοποιημένα"
   diagnosticsExamples: "Διαγνωστικά & Οριακές Περιπτώσεις"
   perfExamples: "Επιδόσεις & Δοκιμές Φόρτου"
-  fourQuadrantLayout: "Διάταξη 4 Τεταρτημορίων"
+  largeScaleLayout: "Διάταξη μεγάλης κλίμακας"
   freebsdExamples: "FreeBSD πραγματικά παραδείγματα"
   minixExamples: "MINIX 3 μικροπυρήνας"

@@ -223,8 +223,8 @@ public final class Language {
 		words.put("toActivateState", "About to be active");
 
 		words.put("about", "About ");
-		words.put("defaultLayout", "Default layout");
-		words.put("maximumLayout", "Maximum layout");
+		words.put("standardLayout", "Standard Layout");
+		words.put("tabbedLayout", "Tabbed Layout");
 		words.put("exit", "Exit");
 		words.put("file", "File");
 		words.put("help", "Help");
@@ -379,7 +379,7 @@ public final class Language {
 		words.put("stochasticExamples", "Stochastic / Randomized");
 		words.put("diagnosticsExamples", "Diagnostics & Edge Cases");
 		words.put("perfExamples", "Performance & Stress Testing");
-		words.put("fourQuadrantLayout", "4-Quadrant Layout");
+		words.put("largeScaleLayout", "Large-Scale Layout");
 	}
 
 	/** Returns localized {@code assignment} label.
@@ -475,12 +475,12 @@ public final class Language {
 	/** Returns localized About prefix label.
 	 * @return localized text */
 	public static String getAbout() { return word("about"); }
-	/** Returns localized {@code defaultLayout} label.
+	/** Returns localized {@code standardLayout} label.
 	 * @return localized text */
-	public static String getDefaultLayout() { return word("defaultLayout"); }
-	/** Returns localized {@code maximumLayout} label.
+	public static String getStandardLayout() { return word("standardLayout"); }
+	/** Returns localized {@code tabbedLayout} label.
 	 * @return localized text */
-	public static String getMaximumLayout() { return word("maximumLayout"); }
+	public static String getTabbedLayout() { return word("tabbedLayout"); }
 	/** Returns localized {@code exit} label.
 	 * @return localized text */
 	public static String getExit() { return word("exit"); }
@@ -928,7 +928,7 @@ public final class Language {
 	/** Returns localized Performance &amp; Stress Testing examples submenu label.
 	 * @return localized text */
 	public static String getPerfExamples() { return word("perfExamples"); }
-	/** Returns localized 4-Quadrant Layout preset menu label.
+	/** Returns localized Large-Scale Layout preset menu label.
 	 * @return localized text */
-	public static String getFourQuadrantLayout() { return word("fourQuadrantLayout"); }
+	public static String getLargeScaleLayout() { return word("largeScaleLayout"); }
 }

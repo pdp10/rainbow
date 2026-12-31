@@ -4,6 +4,22 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.2] - 2026-12-31
+
+### Added & Improved
+
+- **Task-Oriented Workspace Layout Presets (`DockWorkspace`, `RainbowFXApp`, `Language`, all 27 locale bundles)**:
+  - Replaced the legacy `Default layout` / `4-Quadrant Layout` / `Maximum layout` menu items with three clear, purpose-built presets under **Views**:
+    - **Standard Layout (`60:40`)**: Focused 3-view workspace (`60:40` Execution Timeline / Resource Assignment top split, Statistics bottom) switching to Gantt lanes and Lock Cards.
+    - **Large-Scale Layout (`50:50`, `Heatmap + Profiler`)**: 3-view profiling workspace (`50:50` horizontal split, `64:36` vertical height) that automatically activates Execution Timeline **Heatmap** and Resource Assignment **Lock Contention Profiler** while keeping secondary raw tables closed.
+    - **Tabbed Layout**: Single full-width tabbed workspace for compact screens or presentations.
+  - Bumped `LAYOUT_SCHEMA_VERSION` to `"6"`, updated `schemas/rainbow-language.schema.json` and all 27 `language/*.yaml` bundles (`standardLayout`, `largeScaleLayout`, `tabbedLayout`), updated docs/UML diagrams, and added a 2× HiDPI **Large-Scale Layout** screenshot (`doc/screenshots/rainbow_gui_large_scale.png`) alongside the **Standard Layout** screenshot in `README.md`.
+- **Large-Scale Header & Deadlock Banner Polish (`RunningGraphPane`, `ResourcesGraphPane`)**:
+  - Prevented Execution Timeline mode buttons (`By Process | By Core | Heatmap`) and `Zoom` controls from truncating when a long status banner is shown in narrow/50:50 panes.
+  - Compacted huge multi-lock deadlock banners (`> 8` hops) to a concise summary line with the full chain in a hover tooltip so the Lock Contention Profiler table and Focused Subgraph remain fully visible even on 100-lock deadlock cascades.
+
+---
+
 ## [5.0.1] - 2026-12-31
 
 ### Improved

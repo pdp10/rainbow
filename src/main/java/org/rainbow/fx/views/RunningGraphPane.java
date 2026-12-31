@@ -154,18 +154,21 @@ public class RunningGraphPane extends BorderPane {
 		I18n.bind(processLanesToggle.textProperty(), Language::getProcessLanes);
 		processLanesToggle.setTooltip(I18n.tooltip("One horizontal lane per process with wait, handoff, preemption, and deadline overlays"));
 		processLanesToggle.setStyle("-fx-background-radius: 5 0 0 5; -fx-border-radius: 5 0 0 5;");
+		processLanesToggle.setMinWidth(Region.USE_PREF_SIZE);
 
 		coreLanesToggle.setToggleGroup(viewModeGroup);
 		coreLanesToggle.setFocusTraversable(false);
 		I18n.bind(coreLanesToggle.textProperty(), Language::getCoreLanes);
 		coreLanesToggle.setTooltip(I18n.tooltip("One horizontal lane per CPU core showing active process placement"));
 		coreLanesToggle.setStyle("-fx-background-radius: 0; -fx-border-radius: 0;");
+		coreLanesToggle.setMinWidth(Region.USE_PREF_SIZE);
 
 		heatmapToggle.setToggleGroup(viewModeGroup);
 		heatmapToggle.setFocusTraversable(false);
 		heatmapToggle.setTooltip(I18n.tooltip(
 				"Time-bucketed density heatmap (click to seek, double-click a bucket to open and highlight its window in Gantt lanes)"));
 		heatmapToggle.setStyle("-fx-background-radius: 0 5 5 0; -fx-border-radius: 0 5 5 0;");
+		heatmapToggle.setMinWidth(Region.USE_PREF_SIZE);
 
 		processLanesToggle.setSelected(true);
 		viewModeGroup.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
@@ -182,16 +185,20 @@ public class RunningGraphPane extends BorderPane {
 		});
 		HBox modeSegmentBar = new HBox(0, processLanesToggle, coreLanesToggle, heatmapToggle);
 		modeSegmentBar.setAlignment(Pos.CENTER_LEFT);
+		modeSegmentBar.setMinWidth(Region.USE_PREF_SIZE);
 
 		Region spacer = new Region();
 		HBox.setHgrow(spacer, Priority.ALWAYS);
 
 		fitZoomBtn.setGraphic(FxIcons.vector("fit", 14));
 		fitZoomBtn.setFocusTraversable(false);
+		fitZoomBtn.setMinWidth(Region.USE_PREF_SIZE);
 		fitZoomBtn.setTooltip(I18n.tooltip("Fit timeline to viewport width"));
 		fitZoomBtn.setOnAction(e -> fitZoomToViewport());
 
-		zoomSlider.setPrefWidth(100);
+		zoomSlider.setMinWidth(68);
+		zoomSlider.setPrefWidth(88);
+		zoomLabel.setMinWidth(Region.USE_PREF_SIZE);
 		zoomSlider.valueProperty().addListener((obs, o, n) -> {
 			zoomLabel.setText(Math.round(n.doubleValue() * 100) + "%");
 			if (!syncingSettings) {
@@ -256,6 +263,7 @@ public class RunningGraphPane extends BorderPane {
 
 		optionsMenuBtn.setGraphic(FxIcons.vector("gear", 14));
 		optionsMenuBtn.setFocusTraversable(false);
+		optionsMenuBtn.setMinWidth(Region.USE_PREF_SIZE);
 		optionsMenuBtn.setTooltip(I18n.tooltip("Gantt visualization options"));
 		optionsMenuBtn.getItems().addAll(
 				optReadyOverlay, optBlockedOverlay, optDeadlines,
@@ -268,7 +276,9 @@ public class RunningGraphPane extends BorderPane {
 
 		Label zoomTitle = new Label();
 		I18n.bind(zoomTitle.textProperty(), Language::getZoom);
-		HBox header = new HBox(8, statusBanner, spacer, modeSegmentBar, zoomTitle, zoomSlider, zoomLabel, fitZoomBtn, optionsMenuBtn);
+		zoomTitle.setMinWidth(Region.USE_PREF_SIZE);
+		statusBanner.setMinWidth(0);
+		HBox header = new HBox(6, statusBanner, spacer, modeSegmentBar, zoomTitle, zoomSlider, zoomLabel, fitZoomBtn, optionsMenuBtn);
 		header.setAlignment(Pos.CENTER_LEFT);
 		header.setPadding(new Insets(0, 0, 6, 0));
 		this.headerBar = header;

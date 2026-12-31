@@ -31,7 +31,7 @@ words:
   terminatedState: Terminato
   toActivateState: Da attivare
   about: 'Riguardo '
-  defaultLayout: Default layout
+  standardLayout: "Layout standard"
   exit: Esci
   file: File
   help: Aiuto
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority non ammissibile
   ER009: Error009 - Durata di accesso non valido
   language: Lingua
-  maximumLayout: Layout massimo
+  tabbedLayout: "Layout a schede"
   ER010: Error010 - Accesso incompatibile. Guarda la tabella
   error: Errore
   exportYAML: Esporta (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stocastici / Randomizzati"
   diagnosticsExamples: "Diagnostica e Casi Limite"
   perfExamples: "Prestazioni e Stress Test"
-  fourQuadrantLayout: "Layout 4 Quadranti"
+  largeScaleLayout: "Layout larga scala"
   freebsdExamples: "FreeBSD casi reali"
   minixExamples: "MINIX 3 microkernel"

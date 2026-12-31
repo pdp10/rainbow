@@ -31,7 +31,7 @@ words:
   terminatedState: Beëindigd
   toActivateState: Ter activatie
   about: 'Over '
-  defaultLayout: Standaard layout
+  standardLayout: "Standaardindeling"
   exit: Uitgang
   file: Bestand
   help: Hulp
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling prioriteit buiten bereik
   ER009: Error009 - Toegangsduur niet geldig
   language: Taal
-  maximumLayout: Maximum layout
+  tabbedLayout: "Tabbladindeling"
   ER010: Error010 - Onverenigbare toegang. Zie de lijst
   error: Fout
   exportYAML: De uitvoer (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stochastisch / Gerandomiseerd"
   diagnosticsExamples: "Diagnostiek & Randgevallen"
   perfExamples: "Prestaties & Stresstests"
-  fourQuadrantLayout: "4-Kwadranten Indeling"
+  largeScaleLayout: "Grootschalige indeling"
   freebsdExamples: "FreeBSD praktijkvoorbeelden"
   minixExamples: "MINIX 3 microkernel"

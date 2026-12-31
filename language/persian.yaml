@@ -31,7 +31,7 @@ words:
   terminatedState: پایان داده شده
   toActivateState: به فعال می کند
   about: 'درباره '
-  defaultLayout: طرح پیش فرض
+  standardLayout: "چیدمان استاندارد"
   exit: خارج بشوید
   file: فایل
   help: راهنما
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority  ) با ( خارج ازمحدوده
   ER009: Error009 - مدت دستیابی معتبرنیست
   language: زبان
-  maximumLayout: طرح بیشترین حد
+  tabbedLayout: "چیدمان زبانه‌ای"
   ER010: Error010 - دستیابی ناسازگار. جدول راببینید
   error: خطا
   exportYAML: (yaml) صادراتی
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "تصادفی / احتمالاتی"
   diagnosticsExamples: "عیب‌یابی و موارد مرزی"
   perfExamples: "عملکرد و آزمون فشار"
-  fourQuadrantLayout: "چیدمان چهاربخشی"
+  largeScaleLayout: "چیدمان مقیاس بزرگ"
   freebsdExamples: "FreeBSD نمونه‌های واقعی"
   minixExamples: "میکروکرنل MINIX 3"

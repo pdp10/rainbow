@@ -31,7 +31,7 @@ words:
   terminatedState: Lopettaa
   toActivateState: Jotta aktivoida
   about: 'Jokseenkin '
-  defaultLayout: Default layout
+  standardLayout: "Vakioasettelu"
   exit: Ulos
   file: Arkistoida
   help: Auttaa
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority rikki -lta ala
   ER009: Error009 - Aika -lta pääsy on ei hyvin perusteltu
   language: Kieli
-  maximumLayout: Maximum layout
+  tabbedLayout: "Välilehtiasettelu"
   ER010: Error010 - Ristiriitainen pääsy. Hiippakunta esittää
   error: Erehdys
   exportYAML: Viedä (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastiset / Satunnaistetut"
   diagnosticsExamples: "Diagnostiikka ja ääritapaukset"
   perfExamples: "Suorituskyky ja rasitustestaus"
-  fourQuadrantLayout: "4-Neljänneksen Asettelu"
+  largeScaleLayout: "Suuren mittakaavan asettelu"
   freebsdExamples: "FreeBSD käytännön esimerkit"
   minixExamples: "MINIX 3 mikroydin"

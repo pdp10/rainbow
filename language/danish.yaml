@@ -31,7 +31,7 @@ words:
   terminatedState: Stoppet
   toActivateState: Hen til aktivere
   about: 'Omkring '
-  defaultLayout: Standard layout
+  standardLayout: "Standardlayout"
   exit: Udgang
   file: Fil
   help: Hjælp
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Ceiling priority op fra omfang
   ER009: Error009 - Tidsvarighed i adgang er ikke lovlig
   language: Sprog
-  maximumLayout: Maximum layout
+  tabbedLayout: "Fanelayout"
   ER010: Error010 - Inkompatibel adgang. Se efter den bord
   error: Fejl
   exportYAML: Eksport (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastiske / Tilfældige"
   diagnosticsExamples: "Diagnostik og grænsetilfælde"
   perfExamples: "Ydeevne og belastningstest"
-  fourQuadrantLayout: "4-Kvadrant Layout"
+  largeScaleLayout: "Storskalalayout"
   freebsdExamples: "FreeBSD virkelige eksempler"
   minixExamples: "MINIX 3 mikrokerne"

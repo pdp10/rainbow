@@ -369,7 +369,7 @@ public class ResourcesGraphPane extends BorderPane {
 
 		profilerSplit.setOrientation(Orientation.VERTICAL);
 		profilerSplit.getItems().setAll(topPane, bottomPane);
-		profilerSplit.setDividerPositions(0.55);
+		profilerSplit.setDividerPositions(0.58);
 	}
 
 	/**
@@ -590,10 +590,24 @@ public class ResourcesGraphPane extends BorderPane {
 			legendCycle.setVisible(showCycle);
 			legendCycle.setManaged(showCycle);
 			if (showCycle && !cycles.cycleTrail().isEmpty()) {
-				deadlockBanner.setText(Language.getDeadlock() + ": " + String.join(" \u2192 ", cycles.cycleTrail()));
+				List<String> trail = cycles.cycleTrail();
+				String fullTrail = Language.getDeadlock() + ": " + String.join(" \u2192 ", trail);
+				String displayTrail = (trail.size() > 6)
+						? Language.getDeadlock() + " (" + trail.size() + " hops): "
+								+ String.join(" \u2192 ", trail.subList(0, 4))
+								+ " \u2192 \u2026 \u2192 " + trail.get(trail.size() - 1)
+						: fullTrail;
+				deadlockBanner.setText(displayTrail);
+				Tooltip tip = I18n.tooltip(fullTrail.length() > 600
+						? fullTrail.substring(0, 600) + "\u2026"
+						: fullTrail);
+				tip.setWrapText(true);
+				tip.setMaxWidth(480);
+				deadlockBanner.setTooltip(tip);
 				deadlockBanner.setVisible(true);
 				deadlockBanner.setManaged(true);
 			} else {
+				deadlockBanner.setTooltip(null);
 				deadlockBanner.setVisible(false);
 				deadlockBanner.setManaged(false);
 			}

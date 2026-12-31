@@ -31,7 +31,7 @@ words:
   terminatedState: Sonlandırıldı
   toActivateState: Etkinleşmek üzere
   about: 'Hakkında '
-  defaultLayout: Varsayılan düzen
+  standardLayout: "Standart Düzen"
   exit: Çıkış
   file: Dosya
   help: Yardım
@@ -88,7 +88,7 @@ words:
   ER008: Error008 - Tavan önceliği aralık dışında
   ER009: Error009 - Erişim süresi geçersiz
   language: Dil
-  maximumLayout: Tam ekran düzeni
+  tabbedLayout: "Sekmeli Düzen"
   ER010: Error010 - Uyumsuz erişim. Tabloya bakın
   error: Hata
   exportYAML: Dışa aktar (yaml)
@@ -180,6 +180,6 @@ words:
   stochasticExamples: "Stokastik / Rastgele"
   diagnosticsExamples: "Tanılama ve Uç Durumlar"
   perfExamples: "Performans ve Stres Testleri"
-  fourQuadrantLayout: "4 Bölmeli Düzen"
+  largeScaleLayout: "Büyük Ölçekli Düzen"
   freebsdExamples: "FreeBSD Gerçek Dünya"
   minixExamples: "MINIX 3 Mikroçekirdek"
