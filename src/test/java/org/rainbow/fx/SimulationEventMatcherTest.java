@@ -126,8 +126,11 @@ class SimulationEventMatcherTest {
 				SimulationEventMatcher.buildSchedulingPolicyTooltip(null, null));
 		assertEquals(Language.getAssignmentPolicy(),
 				SimulationEventMatcher.buildAssignmentPolicyTooltip(null, null));
+		assertEquals(Language.getLockProtocol(),
+				SimulationEventMatcher.buildLockProtocolTooltip(null, null));
 		Configuration cfg = new Configuration(
 				"First In First Out", "Round Robin", new ArrayList<SimulatedProcess>(), new ArrayList<Resource>(), 2);
+		cfg.setConcurrencyProtocol(org.rainbow.data.ConcurrencyProtocol.PRIORITY_INHERITANCE);
 		cfg.setCategory("Classic");
 		cfg.setTitle("Demo Scenario");
 		cfg.setDescription("Demonstrates Round Robin fairness.");
@@ -143,15 +146,25 @@ class SimulationEventMatcherTest {
 		assertTrue(assignTip.startsWith(Language.getAssignmentPolicy() + "\n"));
 		assertTrue(assignTip.contains("First In First Out"));
 
+		String protoTip = SimulationEventMatcher.buildLockProtocolTooltip(
+				cfg, org.rainbow.data.ConcurrencyProtocol.NONE);
+		assertTrue(protoTip.startsWith(Language.getLockProtocol() + "\n"));
+		assertTrue(protoTip.contains("Linux PI (rt_mutex)"));
+		assertTrue(protoTip.contains("Priority Inheritance"));
+		assertFalse(protoTip.contains("Demonstrates Round Robin fairness"));
+
 		String descText = SimulationEventMatcher.buildConfigurationDescription(cfg, null);
 		assertTrue(descText.contains("Demo Scenario"));
 		assertTrue(descText.contains("Demonstrates Round Robin fairness."));
 		assertTrue(SimulationEventMatcher.buildConfigurationDescription(null, null).contains("No configuration"));
 
-		// Every AssignmentPolicyType has a non-blank description
+		// Every AssignmentPolicyType and ConcurrencyProtocol has a non-blank description
 		for (org.rainbow.scheduler.assignment.AssignmentPolicyType t
 				: org.rainbow.scheduler.assignment.AssignmentPolicyType.values()) {
 			assertFalse(t.getDescription().isBlank(), "Missing description for " + t);
+		}
+		for (org.rainbow.data.ConcurrencyProtocol p : org.rainbow.data.ConcurrencyProtocol.values()) {
+			assertFalse(p.getDescription().isBlank(), "Missing description for " + p);
 		}
 
 		// Window title formatting with home-directory abbreviation and unsaved fallback

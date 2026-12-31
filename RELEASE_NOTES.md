@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.35] - 2026-12-31
+
+### Added
+
+- **Lock Protocol ComboBox Hover Tooltips (`ConcurrencyProtocol`, `SimulationEventMatcher`, `QuickPolicyBar`)**:
+  - Added concise descriptions to all 6 `ConcurrencyProtocol` values (`None`, `ICPP`, `Linux PI (rt_mutex)`, `Windows AutoBoost`, `SRP`, `NPCS`).
+  - Wired hover tooltips on both the Quick Policy Bar's Lock Protocol ComboBox and every dropdown list item, showing the `"Lock Protocol"` header on Row 1 followed by the selected protocol's name and description—matching the Scheduling Policy and Assignment Policy tooltips.
+
+---
+
 ## [4.19.34] - 2026-12-31
 
 ### Fixed & Improved

@@ -47,6 +47,7 @@ final class QuickPolicyBar {
 	private final Spinner<Integer> migrationSpinner;
 	private final Tooltip schedTooltip;
 	private final Tooltip assignTooltip;
+	private final Tooltip protocolTooltip;
 	private final Supplier<Configuration> configurationSupplier;
 	private final Consumer<Configuration> onConfigurationUpdated;
 	private boolean syncing = false;
@@ -110,7 +111,26 @@ final class QuickPolicyBar {
 		this.protocolCombo = new ComboBox<>();
 		protocolCombo.getItems().setAll(ConcurrencyProtocol.values());
 		protocolCombo.setPrefWidth(165);
-		protocolCombo.setTooltip(I18n.tooltip(Language::getLockProtocol));
+		this.protocolTooltip = I18n.tooltip(Language.getLockProtocol());
+		this.protocolTooltip.setWrapText(true);
+		this.protocolTooltip.setMaxWidth(420);
+		protocolCombo.setTooltip(protocolTooltip);
+		protocolCombo.setCellFactory(listView -> new ListCell<ConcurrencyProtocol>() {
+			@Override
+			protected void updateItem(ConcurrencyProtocol item, boolean empty) {
+				super.updateItem(item, empty);
+				if (empty || item == null) {
+					setText(null);
+					setTooltip(null);
+				} else {
+					setText(item.getDisplayName());
+					Tooltip cellTip = I18n.tooltip(SimulationEventMatcher.buildLockProtocolTooltip(null, item));
+					cellTip.setWrapText(true);
+					cellTip.setMaxWidth(420);
+					setTooltip(cellTip);
+				}
+			}
+		});
 		protocolCombo.setOnAction(e -> applyOverride());
 
 		this.coresSpinner = new Spinner<>(1, 16, 1);
@@ -197,6 +217,8 @@ final class QuickPolicyBar {
 				configuration, schedCombo.getValue()));
 		assignTooltip.setText(SimulationEventMatcher.buildAssignmentPolicyTooltip(
 				configuration, assignCombo.getValue()));
+		protocolTooltip.setText(SimulationEventMatcher.buildLockProtocolTooltip(
+				configuration, protocolCombo.getValue()));
 	}
 
 	private void applyOverride() {

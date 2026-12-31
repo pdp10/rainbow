@@ -18,22 +18,36 @@ import java.util.Locale;
 public enum ConcurrencyProtocol {
 
 	/** Standard lock acquisition and release with no priority elevation. */
-	NONE("None"),
+	NONE(
+			"None",
+			"Standard lock acquisition with no priority elevation. Susceptible to unbounded priority inversion when a medium-priority task preempts a low-priority lock holder."),
 	/** Immediate Ceiling Priority Protocol (PRIO_PROTECT / OSEK PCP). */
-	ICPP("ICPP (Priority Ceiling)"),
+	ICPP(
+			"ICPP (Priority Ceiling)",
+			"Immediate Ceiling Priority Protocol (PRIO_PROTECT / OSEK PCP): raises a lock holder's priority immediately to the resource ceiling upon acquisition, preventing deadlocks and bounding blocking to one critical section."),
 	/** Dynamic transitive Priority Inheritance (Linux rt_mutex / VxWorks / XNU Turnstile). */
-	PRIORITY_INHERITANCE("Linux PI (rt_mutex)"),
+	PRIORITY_INHERITANCE(
+			"Linux PI (rt_mutex)",
+			"Dynamic transitive Priority Inheritance (Linux rt_mutex / VxWorks / XNU Turnstile): raises a lock holder's active priority to match the highest-priority blocked waiter, propagating across nested lock chains."),
 	/** Windows 8.1/10/11 NT AutoBoost dynamic elevation capped to variable ceiling 15. */
-	WINDOWS_AUTOBOOST("Windows AutoBoost (Var <= 15)"),
+	WINDOWS_AUTOBOOST(
+			"Windows AutoBoost (Var <= 15)",
+			"Windows NT AutoBoost: dynamically elevates a contending lock holder's priority toward blocked waiters while capping the boost at the Windows variable priority ceiling (level 15)."),
 	/** Baker's Stack Resource Policy (SRP) supporting EDF, RMS, DMS, and multi-unit locks. */
-	SRP("Stack Resource Policy (SRP)"),
+	SRP(
+			"Stack Resource Policy (SRP)",
+			"Baker's Stack Resource Policy (SRP): uses preemption levels and a dynamic system ceiling to prevent deadlocks and chain blocking across EDF, RMS, DMS, and multi-unit resources."),
 	/** Non-Preemptive Critical Section (NPCS / OSEK RES_SCHEDULER / SIL-4 interrupt mask). */
-	NPCS("Non-Preemptive Critical Section (NPCS)");
+	NPCS(
+			"Non-Preemptive Critical Section (NPCS)",
+			"Non-Preemptive Critical Section (NPCS / OSEK RES_SCHEDULER): disables CPU preemption while a non-preemptive lock is held, preventing priority inversion and deadlocks for all critical sections.");
 
 	private final String displayName;
+	private final String description;
 
-	ConcurrencyProtocol(String displayName) {
+	ConcurrencyProtocol(String displayName, String description) {
 		this.displayName = displayName;
+		this.description = description;
 	}
 
 	/**
@@ -43,6 +57,15 @@ public enum ConcurrencyProtocol {
 	 */
 	public String getDisplayName() {
 		return displayName;
+	}
+
+	/**
+	 * Returns a concise human-readable description of this lock protocol for UI tooltips and help.
+	 *
+	 * @return protocol description
+	 */
+	public String getDescription() {
+		return description;
 	}
 
 	/**

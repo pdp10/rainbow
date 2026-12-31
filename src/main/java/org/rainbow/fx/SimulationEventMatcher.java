@@ -19,6 +19,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import org.rainbow.config.RainbowConfig;
+import org.rainbow.data.ConcurrencyProtocol;
 import org.rainbow.data.Configuration;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
@@ -155,6 +156,25 @@ public final class SimulationEventMatcher {
 		}
 		AssignmentPolicyType type = AssignmentPolicyType.fromName(policyName);
 		return Language.getAssignmentPolicy() + "\n" + policyName + ": " + type.getDescription();
+	}
+
+	/**
+	 * Formats the clean Lock Protocol ComboBox tooltip: Row 1 shows the localized
+	 * {@code "Lock Protocol"} header, followed by the selected protocol name and description.
+	 *
+	 * @param configuration    active configuration (may be {@code null})
+	 * @param fallbackProtocol fallback protocol when {@code configuration} is unset
+	 * @return formatted lock-protocol tooltip text
+	 */
+	public static String buildLockProtocolTooltip(
+			Configuration configuration, ConcurrencyProtocol fallbackProtocol) {
+		ConcurrencyProtocol protocol = (configuration != null && configuration.getConcurrencyProtocol() != null)
+				? configuration.getConcurrencyProtocol()
+				: fallbackProtocol;
+		if (protocol == null) {
+			return Language.getLockProtocol();
+		}
+		return Language.getLockProtocol() + "\n" + protocol.getDisplayName() + ": " + protocol.getDescription();
 	}
 
 	/**
