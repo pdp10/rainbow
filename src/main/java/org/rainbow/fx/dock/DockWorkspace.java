@@ -42,8 +42,8 @@ import org.rainbow.fx.util.I18n;
  */
 public final class DockWorkspace extends BorderPane {
 
-	private static final String LAYOUT_SCHEMA_VERSION = "4";
-	private static final double DEFAULT_TOP_DIVIDER = 0.60;
+	private static final String LAYOUT_SCHEMA_VERSION = "5";
+	private static final double DEFAULT_TOP_DIVIDER = 0.55;
 	private static final double DEFAULT_MAIN_DIVIDER = 0.54;
 
 	private final DockZone topLeft;
@@ -598,7 +598,7 @@ public final class DockWorkspace extends BorderPane {
 			Files.createDirectories(parent);
 		}
 		try (OutputStream out = Files.newOutputStream(layoutFile)) {
-			props.store(out, "Rainbow 5.0.0 Workspace Layout");
+			props.store(out, "Rainbow 5.0.1 Workspace Layout");
 		}
 	}
 

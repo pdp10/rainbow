@@ -4,6 +4,16 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.1] - 2026-12-31
+
+### Improved
+
+- **55:45 Default Execution Timeline / Resource Assignment Split Ratio (`DockWorkspace`)**:
+  - Adjusted `DEFAULT_TOP_DIVIDER` to `0.55` (55:45 horizontal ratio between Execution Timeline and Resource Assignment) and bumped `LAYOUT_SCHEMA_VERSION` to `"5"` so the Resource Assignment **Profiler** table gets extra horizontal breathing room while keeping the Execution Timeline spacious.
+  - Updated documentation, `UML_JavaFX_UI_And_Docking.png`, and regenerated the 2× HiDPI README workspace screenshot.
+
+---
+
 ## [5.0.0] - 2026-12-31
 
 Rainbow 5.0.0 marks a major architectural and UX milestone uniting Rainbow's immutable MVC simulation trace engine, 1,000,000-tick / 50,000-process scalability, statistical workload generation, next-generation visual profiling (Heatmap & Lock Contention Profiler), unified user configuration, and strict single-class-per-file codebase hygiene.

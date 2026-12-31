@@ -1,4 +1,4 @@
-# Rainbow 5.0.0 — Developer Manual & Architecture Guide
+# Rainbow 5.0.1 — Developer Manual & Architecture Guide
 
 - **Author:** Piero Dalle Pezze (`piero.dallepezze@gmail.com`)
 - **License:** GNU General Public License v3 (`LICENSE.txt`)
@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 5.0.0.
+This manual documents Rainbow's build toolchain, strict 13-package acyclic architecture, core software design patterns, headless CLI and Python bridge protocols, testing standards, and step-by-step extension recipes for contributors maintaining or extending Rainbow 5.0.1.
 
 ---
 
@@ -76,7 +76,7 @@ org.rainbow.main  (Entry point & Headless CLI)
 | `org.rainbow.language` | Multi-language YAML bundle loader (`Language`) covering 27 locales with classpath fallback. |
 | `org.rainbow.fx` | Primary JavaFX 27 application (`RainbowFXApp`), `QuickPolicyBar`, `ActivityRailBuilder`, `WorkspaceMenuHelper`, JavaFX-free `SimulationEventMatcher`, and OS-native Light/Dark CSS themes. |
 | `org.rainbow.fx.util` | Reactive localization bindings (`I18n`), non-auto-hiding tooltip configuration, HiDPI vector `SVGPath` icons (`FxIcons`), `FxSnapshot`, and Okabe-Ito `ProcessColorPalette`. |
-| `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant docking framework (`DockWorkspace`, `DockZone`, `DockableView`) with 60:40 default top split and versioned layout persistence (`layout.version=4`). |
+| `org.rainbow.fx.dock` | Pure-JavaFX 4-quadrant docking framework (`DockWorkspace`, `DockZone`, `DockableView`) with 55:45 default top split and versioned layout persistence (`layout.version=5`). |
 | `org.rainbow.fx.views` | Visualization views (`RunningGraphPane` backed by `GanttTimelineModel`, `GanttTooltipFormatter`, `GanttOverlayRenderer`, `TimelineViewMode`, `GanttHeatmapBucket`, `GanttHeatmapModel`, and `GanttHeatmapRenderer`; `ResourcesGraphPane` backed by `LockContentionProfiler` and `LockContentionEntry`; `StatisticsPane`, `SimulationTables`, `EventLogPane`). |
 | `org.rainbow.fx.dialogs` | Modal dialogs (`UserManualDialog` Help Center, `PreferencesDialog`, `ConfigurationDialog`, `ComparePoliciesDialog`, `ExampleBrowserDialog`, `WorkloadGeneratorDialog`, `GuidedLabsDialog`, `PythonPolicyDialog`, `KeyboardShortcutsDialog`, `LanguagePickerDialog`, `AboutDialog`). |
 
@@ -127,7 +127,7 @@ Rainbow's maintainability across 150+ source files relies on well-defined classi
 
 - **Where:** `org.rainbow.fx.dock.*`.
 - **Why:** Replaces deprecated Swing/InfoNode docking libraries with a lightweight, pure-JavaFX 27 layout tree supporting drag-and-drop, auto-collapsing empty quadrants, minimize-to-bar, maximize/restore, and undocking into themed floating `Stage` windows.
-- **How:** `DockWorkspace` composes `SplitPane` containers holding four `DockZone` instances, each managing a `TabPane` of `DockableView` leaves (default top horizontal split `0.60`, i.e., 60:40 between Execution Timeline and Resource Assignment). Layout topology persists to `layout.properties` with explicit schema migration (`LAYOUT_SCHEMA_VERSION = "4"`).
+- **How:** `DockWorkspace` composes `SplitPane` containers holding four `DockZone` instances, each managing a `TabPane` of `DockableView` leaves (default top horizontal split `0.55`, i.e., 55:45 between Execution Timeline and Resource Assignment). Layout topology persists to `layout.properties` with explicit schema migration (`LAYOUT_SCHEMA_VERSION = "5"`).
 
 ### 5.8 Reactive Data Binding & Facade Pattern (`I18n` & `Language`)
 
