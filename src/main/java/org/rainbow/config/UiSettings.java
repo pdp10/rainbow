@@ -54,6 +54,8 @@ public final class UiSettings {
 	private boolean ganttShowPreemptions = true;
 	private RowDensity ganttRowDensity = RowDensity.NORMAL;
 	private double ganttZoom = 1.0;
+	private int ganttAutoHeatmapProcesses = 100;
+	private int ganttAutoHeatmapTicks = 10_000;
 
 	// Resource Allocation Graph options
 	private RagViewMode ragViewMode = RagViewMode.CARDS;
@@ -61,6 +63,7 @@ public final class UiSettings {
 	private boolean ragShowPriorityBadges = true;
 	private boolean ragShowAccessModes = true;
 	private boolean ragShowResourceMeta = true;
+	private int ragAutoProfilerResources = 50;
 
 	// Statistics pane options
 	private StatsColumnPreset statsColumnPreset = StatsColumnPreset.FULL;
@@ -98,11 +101,14 @@ public final class UiSettings {
 		c.ganttShowPreemptions = this.ganttShowPreemptions;
 		c.ganttRowDensity = this.ganttRowDensity;
 		c.ganttZoom = this.ganttZoom;
+		c.ganttAutoHeatmapProcesses = this.ganttAutoHeatmapProcesses;
+		c.ganttAutoHeatmapTicks = this.ganttAutoHeatmapTicks;
 		c.ragViewMode = this.ragViewMode;
 		c.ragHideUninvolvedProcesses = this.ragHideUninvolvedProcesses;
 		c.ragShowPriorityBadges = this.ragShowPriorityBadges;
 		c.ragShowAccessModes = this.ragShowAccessModes;
 		c.ragShowResourceMeta = this.ragShowResourceMeta;
+		c.ragAutoProfilerResources = this.ragAutoProfilerResources;
 		c.statsColumnPreset = this.statsColumnPreset;
 		c.statsDefaultTab = this.statsDefaultTab;
 		c.statsShowWaitSeries = this.statsShowWaitSeries;
@@ -227,6 +233,8 @@ public final class UiSettings {
 				s.setGanttRowDensity(RowDensity.fromName(density));
 			}
 			s.setGanttZoom(doubleVal(g, "zoom", s.ganttZoom));
+			s.setGanttAutoHeatmapProcesses(intVal(g, "auto_heatmap_processes", s.ganttAutoHeatmapProcesses));
+			s.setGanttAutoHeatmapTicks(intVal(g, "auto_heatmap_ticks", s.ganttAutoHeatmapTicks));
 		}
 
 		if (uiMap.get("rag") instanceof Map<?, ?> rawRag) {
@@ -239,6 +247,7 @@ public final class UiSettings {
 			s.setRagShowPriorityBadges(boolVal(r, "show_priority_badges", s.ragShowPriorityBadges));
 			s.setRagShowAccessModes(boolVal(r, "show_access_modes", s.ragShowAccessModes));
 			s.setRagShowResourceMeta(boolVal(r, "show_resource_meta", s.ragShowResourceMeta));
+			s.setRagAutoProfilerResources(intVal(r, "auto_profiler_resources", s.ragAutoProfilerResources));
 		}
 
 		if (uiMap.get("statistics") instanceof Map<?, ?> rawStats) {
@@ -291,6 +300,8 @@ public final class UiSettings {
 		gantt.put("show_preemptions", Boolean.valueOf(ganttShowPreemptions));
 		gantt.put("row_density", ganttRowDensity.name());
 		gantt.put("zoom", Double.valueOf(Math.round(ganttZoom * 1000.0) / 1000.0));
+		gantt.put("auto_heatmap_processes", Integer.valueOf(ganttAutoHeatmapProcesses));
+		gantt.put("auto_heatmap_ticks", Integer.valueOf(ganttAutoHeatmapTicks));
 		uiMap.put("gantt", gantt);
 
 		Map<String, Object> rag = new LinkedHashMap<>();
@@ -299,6 +310,7 @@ public final class UiSettings {
 		rag.put("show_priority_badges", Boolean.valueOf(ragShowPriorityBadges));
 		rag.put("show_access_modes", Boolean.valueOf(ragShowAccessModes));
 		rag.put("show_resource_meta", Boolean.valueOf(ragShowResourceMeta));
+		rag.put("auto_profiler_resources", Integer.valueOf(ragAutoProfilerResources));
 		uiMap.put("rag", rag);
 
 		Map<String, Object> stats = new LinkedHashMap<>();
@@ -438,6 +450,11 @@ public final class UiSettings {
 	private static double doubleVal(Map<String, Object> map, String key, double fallback) {
 		Object v = map.get(key);
 		return (v instanceof Number n && Double.isFinite(n.doubleValue())) ? n.doubleValue() : fallback;
+	}
+
+	private static int intVal(Map<String, Object> map, String key, int fallback) {
+		Object v = map.get(key);
+		return (v instanceof Number n) ? n.intValue() : fallback;
 	}
 
 	private static String strVal(Map<String, Object> map, String key) {
@@ -582,6 +599,26 @@ public final class UiSettings {
 	 * @param z zoom factor */
 	public void setGanttZoom(double z) { this.ganttZoom = Math.max(0.6, Math.min(2.5, z)); }
 
+	/** Returns process-count threshold above which Heatmap auto-activates ({@code 0} = disabled).
+	 * @return process threshold */
+	public int getGanttAutoHeatmapProcesses() { return ganttAutoHeatmapProcesses; }
+
+	/** Sets process-count threshold for auto-Heatmap clamped to {@code [0, 50_000]}.
+	 * @param n threshold ({@code 0} disables process-count auto-switch) */
+	public void setGanttAutoHeatmapProcesses(int n) {
+		this.ganttAutoHeatmapProcesses = Math.max(0, Math.min(SystemBounds.MAX_PROCESSES_LIMIT, n));
+	}
+
+	/** Returns tick-count threshold above which Heatmap auto-activates ({@code 0} = disabled).
+	 * @return tick threshold */
+	public int getGanttAutoHeatmapTicks() { return ganttAutoHeatmapTicks; }
+
+	/** Sets tick-count threshold for auto-Heatmap clamped to {@code [0, 1_000_000]}.
+	 * @param n threshold ({@code 0} disables tick-count auto-switch) */
+	public void setGanttAutoHeatmapTicks(int n) {
+		this.ganttAutoHeatmapTicks = Math.max(0, Math.min(SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION, n));
+	}
+
 	/** Returns the preferred presentation mode for the Resource Allocation Graph pane.
 	 * @return {@link RagViewMode} */
 	public RagViewMode getRagViewMode() { return ragViewMode; }
@@ -621,6 +658,16 @@ public final class UiSettings {
 	/** Sets whether resource multiplicity/ceiling subtitles are shown in RAG.
 	 * @param v flag */
 	public void setRagShowResourceMeta(boolean v) { this.ragShowResourceMeta = v; }
+
+	/** Returns resource-count threshold above which Lock Contention Profiler auto-activates ({@code 0} = disabled).
+	 * @return resource threshold */
+	public int getRagAutoProfilerResources() { return ragAutoProfilerResources; }
+
+	/** Sets resource-count threshold for auto-Profiler clamped to {@code [0, 50_000]}.
+	 * @param n threshold ({@code 0} disables auto-Profiler) */
+	public void setRagAutoProfilerResources(int n) {
+		this.ragAutoProfilerResources = Math.max(0, Math.min(SystemBounds.MAX_RESOURCES_LIMIT, n));
+	}
 
 	/** Returns active Statistics table column preset.
 	 * @return {@link StatsColumnPreset} */

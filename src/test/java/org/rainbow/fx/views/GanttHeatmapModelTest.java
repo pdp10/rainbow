@@ -48,6 +48,9 @@ class GanttHeatmapModelTest {
 		assertFalse(GanttHeatmapModel.shouldAutoEnableHeatmap(100, 10_000));
 		assertTrue(GanttHeatmapModel.shouldAutoEnableHeatmap(101, 50));
 		assertTrue(GanttHeatmapModel.shouldAutoEnableHeatmap(5, 10_001));
+		assertFalse(GanttHeatmapModel.shouldAutoEnableHeatmap(500, 50_000, 0, 0));
+		assertTrue(GanttHeatmapModel.shouldAutoEnableHeatmap(25, 50, 20, 0));
+		assertFalse(GanttHeatmapModel.shouldAutoEnableHeatmap(25, 50, 30, 100));
 		assertEquals(3, TimelineViewMode.values().length);
 	}
 

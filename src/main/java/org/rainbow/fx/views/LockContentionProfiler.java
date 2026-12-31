@@ -48,13 +48,26 @@ public final class LockContentionProfiler {
 	}
 
 	/**
-	 * Returns whether a configuration has enough resources that Profiler mode should activate automatically.
+	 * Returns whether a configuration has enough resources that Profiler mode should activate
+	 * automatically using the default threshold ({@value #AUTO_PROFILER_RESOURCE_THRESHOLD}).
 	 *
 	 * @param resourceCount total configured resources
 	 * @return {@code true} if {@code resourceCount > 50}
 	 */
 	public static boolean shouldAutoEnableProfiler(int resourceCount) {
-		return resourceCount > AUTO_PROFILER_RESOURCE_THRESHOLD;
+		return shouldAutoEnableProfiler(resourceCount, AUTO_PROFILER_RESOURCE_THRESHOLD);
+	}
+
+	/**
+	 * Returns whether Profiler mode should auto-activate given a user-configured resource threshold
+	 * ({@code <= 0} disables auto-activation).
+	 *
+	 * @param resourceCount     total configured resources
+	 * @param resourceThreshold threshold above which Profiler activates ({@code <= 0} disables)
+	 * @return {@code true} if auto-Profiler should activate
+	 */
+	public static boolean shouldAutoEnableProfiler(int resourceCount, int resourceThreshold) {
+		return resourceThreshold > 0 && resourceCount > resourceThreshold;
 	}
 
 	/**

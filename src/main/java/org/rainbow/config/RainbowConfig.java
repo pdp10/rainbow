@@ -57,7 +57,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
 public final class RainbowConfig {
 
 	/** Semantic version of the Rainbow application. */
-	public static final String APPLICATION_VERSION = "4.19.31";
+	public static final String APPLICATION_VERSION = "4.19.32";
 
 	/** Default window title and configured application name. */
 	public static final String DEFAULT_APPLICATION_NAME = "Rainbow " + APPLICATION_VERSION;
@@ -267,7 +267,9 @@ public final class RainbowConfig {
 				return false;
 			}
 
-			applicationName = parsedName;
+			applicationName = parsedName.startsWith("Rainbow ")
+					? DEFAULT_APPLICATION_NAME
+					: parsedName;
 			boundsRef.set(candidate);
 			language = parsedLang;
 			theme = parsedTheme;

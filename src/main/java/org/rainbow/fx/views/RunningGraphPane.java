@@ -888,7 +888,10 @@ public class RunningGraphPane extends BorderPane {
 		hoveredHeatmapBucket = -1;
 		if (!userManuallyOverrodeMode && !this.fullStateTrace.isEmpty()
 				&& GanttHeatmapModel.shouldAutoEnableHeatmap(
-						processNames.size(), Math.max(totalDuration, this.fullStateTrace.size()))) {
+						processNames.size(),
+						Math.max(totalDuration, this.fullStateTrace.size()),
+						uiSettings.getGanttAutoHeatmapProcesses(),
+						uiSettings.getGanttAutoHeatmapTicks())) {
 			programmaticModeChange = true;
 			try {
 				heatmapToggle.setSelected(true);
@@ -914,7 +917,10 @@ public class RunningGraphPane extends BorderPane {
 			hoveredHeatmapBucket = -1;
 			if (!userManuallyOverrodeMode && !this.stateTimeline.isEmpty()
 					&& GanttHeatmapModel.shouldAutoEnableHeatmap(
-							processNames.size(), Math.max(totalDuration, this.stateTimeline.size()))) {
+							processNames.size(),
+							Math.max(totalDuration, this.stateTimeline.size()),
+							uiSettings.getGanttAutoHeatmapProcesses(),
+							uiSettings.getGanttAutoHeatmapTicks())) {
 				programmaticModeChange = true;
 				try {
 					heatmapToggle.setSelected(true);

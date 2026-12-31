@@ -442,7 +442,8 @@ public class ResourcesGraphPane extends BorderPane {
 		this.cachedProfile = List.of();
 		this.profileDirty = true;
 		this.focusDeadlockCycle = false;
-		if (LockContentionProfiler.shouldAutoEnableProfiler(this.resources.size())) {
+		if (LockContentionProfiler.shouldAutoEnableProfiler(
+				this.resources.size(), uiSettings.getRagAutoProfilerResources())) {
 			activeMode = RagViewMode.PROFILER;
 		} else {
 			activeMode = uiSettings.getRagViewMode();

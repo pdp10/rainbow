@@ -40,14 +40,33 @@ public final class GanttHeatmapModel {
 
 	/**
 	 * Determines whether a workload is large enough that Heatmap mode should be enabled
-	 * automatically on load for responsive overview rendering.
+	 * automatically on load using the default thresholds ({@value #AUTO_HEATMAP_PROCESS_THRESHOLD}
+	 * processes or {@value #AUTO_HEATMAP_TICK_THRESHOLD} ticks).
 	 *
 	 * @param processCount number of configured/effective processes
 	 * @param totalTicks   total duration of the trace in ticks
-	 * @return {@code true} when {@code processCount > 100} or {@code totalTicks > 10_000}
+	 * @return {@code true} when either default threshold is exceeded
 	 */
 	public static boolean shouldAutoEnableHeatmap(int processCount, int totalTicks) {
-		return processCount > AUTO_HEATMAP_PROCESS_THRESHOLD || totalTicks > AUTO_HEATMAP_TICK_THRESHOLD;
+		return shouldAutoEnableHeatmap(
+				processCount, totalTicks, AUTO_HEATMAP_PROCESS_THRESHOLD, AUTO_HEATMAP_TICK_THRESHOLD);
+	}
+
+	/**
+	 * Determines whether Heatmap mode should auto-enable given user-configured thresholds
+	 * (a threshold of {@code 0} disables that criterion).
+	 *
+	 * @param processCount     number of configured/effective processes
+	 * @param totalTicks       total trace duration in ticks
+	 * @param processThreshold max processes before auto-Heatmap ({@code <= 0} disables)
+	 * @param tickThreshold    max ticks before auto-Heatmap ({@code <= 0} disables)
+	 * @return {@code true} when either active threshold is exceeded
+	 */
+	public static boolean shouldAutoEnableHeatmap(
+			int processCount, int totalTicks, int processThreshold, int tickThreshold) {
+		boolean overProcs = (processThreshold > 0) && (processCount > processThreshold);
+		boolean overTicks = (tickThreshold > 0) && (totalTicks > tickThreshold);
+		return overProcs || overTicks;
 	}
 
 	/**

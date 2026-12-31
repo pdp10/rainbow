@@ -776,7 +776,10 @@ class ConfigurationAndValidationTest {
 			customUi.setPolicyBarVisible(false);
 			customUi.setGanttShowHandoffs(false);
 			customUi.setGanttRowDensity(RowDensity.SPACIOUS);
+			customUi.setGanttAutoHeatmapProcesses(250);
+			customUi.setGanttAutoHeatmapTicks(25_000);
 			customUi.setRagViewMode(RagViewMode.GRAPH);
+			customUi.setRagAutoProfilerResources(75);
 			customUi.setStatsColumnPreset(StatsColumnPreset.REALTIME);
 			customUi.setStatsDefaultTab(StatsDefaultTab.INSIGHTS);
 			customUi.setEventLogAutoFollow(false);
@@ -798,7 +801,17 @@ class ConfigurationAndValidationTest {
 			assertFalse(reloadedUi.isPolicyBarVisible());
 			assertFalse(reloadedUi.isGanttShowHandoffs());
 			assertEquals(RowDensity.SPACIOUS, reloadedUi.getGanttRowDensity());
+			assertEquals(250, reloadedUi.getGanttAutoHeatmapProcesses());
+			assertEquals(25_000, reloadedUi.getGanttAutoHeatmapTicks());
 			assertEquals(RagViewMode.GRAPH, reloadedUi.getRagViewMode());
+			assertEquals(75, reloadedUi.getRagAutoProfilerResources());
+
+			// Stale versioned application_name in user config.yaml auto-upgrades to current version
+			String staleYaml = java.nio.file.Files.readString(userConfig)
+					.replace(RainbowConfig.DEFAULT_APPLICATION_NAME, "Rainbow 4.19.23");
+			java.nio.file.Files.writeString(userConfig, staleYaml);
+			assertTrue(RainbowConfig.setRainbowConfig());
+			assertEquals(RainbowConfig.DEFAULT_APPLICATION_NAME, RainbowConfig.getApplicationName());
 			assertEquals(StatsColumnPreset.REALTIME, reloadedUi.getStatsColumnPreset());
 			assertEquals(StatsDefaultTab.INSIGHTS, reloadedUi.getStatsDefaultTab());
 			assertFalse(reloadedUi.isEventLogAutoFollow());

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-system-config.schema.json",
-  "title": "Rainbow 4.19.31 System Configuration",
+  "title": "Rainbow 4.19.32 System Configuration",
   "description": "Schema for Rainbow application bounds and UI preferences (config/config.yaml).",
   "type": "object",
   "required": [
@@ -164,7 +164,9 @@
             "show_handoffs": { "type": "boolean" },
             "show_preemptions": { "type": "boolean" },
             "row_density": { "type": "string", "enum": ["COMPACT", "NORMAL", "SPACIOUS"] },
-            "zoom": { "type": "number", "minimum": 0.6, "maximum": 2.5 }
+            "zoom": { "type": "number", "minimum": 0.6, "maximum": 2.5 },
+            "auto_heatmap_processes": { "type": "integer", "minimum": 0, "maximum": 50000 },
+            "auto_heatmap_ticks": { "type": "integer", "minimum": 0, "maximum": 1000000 }
           }
         },
         "rag": {
@@ -175,7 +177,8 @@
             "hide_uninvolved_processes": { "type": "boolean" },
             "show_priority_badges": { "type": "boolean" },
             "show_access_modes": { "type": "boolean" },
-            "show_resource_meta": { "type": "boolean" }
+            "show_resource_meta": { "type": "boolean" },
+            "auto_profiler_resources": { "type": "integer", "minimum": 0, "maximum": 50000 }
           }
         },
         "statistics": {

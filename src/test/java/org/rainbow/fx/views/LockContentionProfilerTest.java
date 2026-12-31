@@ -51,6 +51,9 @@ class LockContentionProfilerTest {
 	void autoProfilerThresholdAndModeEnumHandleValidAndInvalidTokens() {
 		assertFalse(LockContentionProfiler.shouldAutoEnableProfiler(50));
 		assertTrue(LockContentionProfiler.shouldAutoEnableProfiler(51));
+		assertFalse(LockContentionProfiler.shouldAutoEnableProfiler(200, 0));
+		assertTrue(LockContentionProfiler.shouldAutoEnableProfiler(15, 10));
+		assertFalse(LockContentionProfiler.shouldAutoEnableProfiler(10, 10));
 		assertEquals(RagViewMode.PROFILER, RagViewMode.fromName("profiler"));
 		assertEquals(RagViewMode.PROFILER, RagViewMode.fromName("PROFILER"));
 	}

@@ -92,12 +92,15 @@ public class PreferencesDialog extends Dialog<Boolean> {
 	private final ComboBox<RowDensity> densityCombo = new ComboBox<>();
 	private final Slider zoomSlider = new Slider(0.6, 2.5, 1.0);
 	private final Label zoomValLabel = new Label("100%");
+	private final Spinner<Integer> spAutoHeatmapProcs;
+	private final Spinner<Integer> spAutoHeatmapTicks;
 
 	private final ComboBox<RagViewMode> ragModeCombo = new ComboBox<>();
 	private final CheckBox cbRagHideIdle = new CheckBox("Hide Uninvolved Processes");
 	private final CheckBox cbRagPrioBadges = new CheckBox("Show Priority Badges");
 	private final CheckBox cbRagAccessModes = new CheckBox("Show READ/WRITE Access Modes");
 	private final CheckBox cbRagResMeta = new CheckBox("Show Resource Multiplicity & Ceiling");
+	private final Spinner<Integer> spAutoProfilerRes;
 
 	private final ComboBox<StatsColumnPreset> statsPresetCombo = new ComboBox<>();
 	private final ComboBox<StatsDefaultTab> statsDefaultTabCombo = new ComboBox<>();
@@ -150,6 +153,9 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		spMaxMult = intSpinner(1, SystemBounds.MAX_MULTIPLICITY_LIMIT, bounds.maxMultiplicity(), 1);
 		spMaxQuantum = intSpinner(1, SystemBounds.MAX_QUANTUM_LIMIT, bounds.maxQuantum(), 10);
 		spMfLevels = intSpinner(1, 100, bounds.maxLevelInMFpolicies(), 1);
+		spAutoHeatmapProcs = intSpinner(0, SystemBounds.MAX_PROCESSES_LIMIT, workingUiSettings.getGanttAutoHeatmapProcesses(), 25);
+		spAutoHeatmapTicks = intSpinner(0, SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION, workingUiSettings.getGanttAutoHeatmapTicks(), 1000);
+		spAutoProfilerRes = intSpinner(0, SystemBounds.MAX_RESOURCES_LIMIT, workingUiSettings.getRagAutoProfilerResources(), 10);
 
 		TabPane tabs = new TabPane();
 		tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
@@ -222,12 +228,15 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		nextUi.setGanttShowBlockLabels(cbBlockLabels.isSelected());
 		nextUi.setGanttRowDensity(densityCombo.getValue());
 		nextUi.setGanttZoom(zoomSlider.getValue());
+		nextUi.setGanttAutoHeatmapProcesses(spinnerVal(spAutoHeatmapProcs, 100));
+		nextUi.setGanttAutoHeatmapTicks(spinnerVal(spAutoHeatmapTicks, 10_000));
 
 		nextUi.setRagViewMode(ragModeCombo.getValue());
 		nextUi.setRagHideUninvolvedProcesses(cbRagHideIdle.isSelected());
 		nextUi.setRagShowPriorityBadges(cbRagPrioBadges.isSelected());
 		nextUi.setRagShowAccessModes(cbRagAccessModes.isSelected());
 		nextUi.setRagShowResourceMeta(cbRagResMeta.isSelected());
+		nextUi.setRagAutoProfilerResources(spinnerVal(spAutoProfilerRes, 50));
 
 		nextUi.setStatsColumnPreset(statsPresetCombo.getValue());
 		nextUi.setStatsDefaultTab(statsDefaultTabCombo.getValue());
@@ -364,6 +373,15 @@ public class PreferencesDialog extends Dialog<Boolean> {
 				boldLabel("Default Zoom:"), zoomSlider, zoomValLabel);
 		ganttScale.setAlignment(Pos.CENTER_LEFT);
 
+		spAutoHeatmapProcs.setPrefWidth(105);
+		spAutoHeatmapTicks.setPrefWidth(120);
+		HBox ganttAutoRow = new HBox(10,
+				boldLabel("Auto-Heatmap > Procs:"), spAutoHeatmapProcs,
+				boldLabel("> Ticks:"), spAutoHeatmapTicks,
+				hintLabel("(0 = off)"));
+		ganttAutoRow.setAlignment(Pos.CENTER_LEFT);
+
+		spAutoProfilerRes.setPrefWidth(105);
 		GridPane ragGrid = new GridPane();
 		ragGrid.setHgap(18);
 		ragGrid.setVgap(7);
@@ -373,6 +391,10 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		ragGrid.add(cbRagPrioBadges, 1, 1);
 		ragGrid.add(cbRagAccessModes, 0, 2);
 		ragGrid.add(cbRagResMeta, 1, 2);
+		ragGrid.add(boldLabel("Auto-Profiler > Resources:"), 0, 3);
+		HBox ragAutoBox = new HBox(8, spAutoProfilerRes, hintLabel("(0 = off)"));
+		ragAutoBox.setAlignment(Pos.CENTER_LEFT);
+		ragGrid.add(ragAutoBox, 1, 3);
 
 		HBox statsRow1 = new HBox(12,
 				boldLabel("Statistics Columns:"), statsPresetCombo,
@@ -385,7 +407,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		logRow.setAlignment(Pos.CENTER_LEFT);
 
 		VBox box = new VBox(12,
-				sectionHeader("Execution Timeline (Gantt)"), ganttGrid, ganttScale,
+				sectionHeader("Execution Timeline (Gantt)"), ganttGrid, ganttScale, ganttAutoRow,
 				sectionHeader("Resource Assignment Graph (RAG)"), ragGrid,
 				sectionHeader("Statistics Pane"), statsRow1, statsRow2,
 				sectionHeader("Event Log"), logRow);
@@ -445,12 +467,15 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		densityCombo.setValue(ui.getGanttRowDensity());
 		zoomSlider.setValue(ui.getGanttZoom());
 		zoomValLabel.setText(String.format(Locale.ROOT, "%d%%", Math.round(ui.getGanttZoom() * 100.0)));
+		spAutoHeatmapProcs.getValueFactory().setValue(ui.getGanttAutoHeatmapProcesses());
+		spAutoHeatmapTicks.getValueFactory().setValue(ui.getGanttAutoHeatmapTicks());
 
 		ragModeCombo.setValue(ui.getRagViewMode());
 		cbRagHideIdle.setSelected(ui.isRagHideUninvolvedProcesses());
 		cbRagPrioBadges.setSelected(ui.isRagShowPriorityBadges());
 		cbRagAccessModes.setSelected(ui.isRagShowAccessModes());
 		cbRagResMeta.setSelected(ui.isRagShowResourceMeta());
+		spAutoProfilerRes.getValueFactory().setValue(ui.getRagAutoProfilerResources());
 
 		statsPresetCombo.setValue(ui.getStatsColumnPreset());
 		statsDefaultTabCombo.setValue(ui.getStatsDefaultTab());

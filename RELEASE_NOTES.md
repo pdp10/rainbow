@@ -4,6 +4,18 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.32] - 2026-12-31
+
+### Added & Fixed
+
+- **Configurable Auto-Enable Thresholds for Heatmap & Lock Contention Profiler (`UiSettings`, `PreferencesDialog`, `RunningGraphPane`, `ResourcesGraphPane`)**:
+  - Added `ui.gantt.auto_heatmap_processes` (default `100`), `ui.gantt.auto_heatmap_ticks` (default `10,000`), and `ui.rag.auto_profiler_resources` (default `50`) to `~/.local/rainbow/config.yaml` and `schemas/rainbow-system-config.schema.json` (setting any threshold to `0` disables auto-switching for that criterion).
+  - Exposed all three thresholds directly in **File → Preferences → Views & Visualization**.
+- **Auto-Upgrade Main Window Title Version (`RainbowConfig`)**:
+  - Fixed a regression where a previously persisted `application_name: Rainbow 4.19.23` in `~/.local/rainbow/config.yaml` kept the main window title pinned to an older version across upgrades; standard `"Rainbow <version>"` titles now automatically track `RainbowConfig.APPLICATION_VERSION`.
+
+---
+
 ## [4.19.31] - 2026-12-31
 
 ### Fixed & Improved
