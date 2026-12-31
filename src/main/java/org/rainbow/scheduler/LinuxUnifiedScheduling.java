@@ -239,6 +239,13 @@ public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, 
 	}
 
 	@Override
+	public void onCoreTick(PCB running, int currentTime) {
+		if (running != null) {
+			running.addVirtualRuntime(LinuxCFSScheduling.scaledDelta(1, running.getActivePriority()));
+		}
+	}
+
+	@Override
 	public void refreshPriority(PCB pcb, int oldPriority) {
 		if (pcb != null && readyQueue.contains(pcb)) {
 			readyQueue.sort(unifiedOrder);

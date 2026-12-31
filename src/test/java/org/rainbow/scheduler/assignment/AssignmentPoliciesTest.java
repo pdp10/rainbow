@@ -401,14 +401,22 @@ class AssignmentPoliciesTest {
 			assertNull(policy.extract());
 		}
 
-		// BankersAssign removeRequest happy & null/missing paths
+		// BankersAssign removeRequest happy & null/missing paths + capability flags across all policies
+		for (AssignmentPolicyType type : AssignmentPolicyType.values()) {
+			AssignmentPolicy p = type.create();
+			assertEquals(type == AssignmentPolicyType.BANKERS_AVOIDANCE, p.requiresSafetyCheck());
+			assertEquals(type == AssignmentPolicyType.WAIT_DIE, p.usesWaitDieRollback());
+			if (type != AssignmentPolicyType.BANKERS_AVOIDANCE) {
+				assertFalse(p.removeRequest(null));
+			}
+		}
 		BankersAssign bankers = new BankersAssign();
 		Request r1 = makeRequest("B1", 5);
 		bankers.insert(r1);
 		assertEquals(1, bankers.size());
-		bankers.removeRequest(null);
+		assertFalse(bankers.removeRequest(null));
 		assertEquals(1, bankers.size());
-		bankers.removeRequest(r1);
+		assertTrue(bankers.removeRequest(r1));
 		assertEquals(0, bankers.size());
 		assertNull(bankers.extract());
 	}

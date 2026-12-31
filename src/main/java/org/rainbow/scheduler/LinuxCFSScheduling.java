@@ -153,6 +153,18 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 	}
 
 	@Override
+	public boolean isHigherUrgency(PCB candidate, PCB running) {
+		return candidate.getVirtualRuntime() < running.getVirtualRuntime();
+	}
+
+	@Override
+	public void onCoreTick(PCB running, int currentTime) {
+		if (running != null) {
+			running.addVirtualRuntime(scaledDelta(1, running.getActivePriority()));
+		}
+	}
+
+	@Override
 	public void insert(PCB ready) {
 		if (ready == null) {
 			return;

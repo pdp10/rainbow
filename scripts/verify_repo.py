@@ -94,6 +94,26 @@ def check_java_hygiene() -> list[str]:
             if re.search(r"\bSystem\.(?:out|err)\.", code):
                 errors.append(f"{rel}: avoid System.out/err in library/UI code; use System.Logger")
 
+        # 4. Dependency Inversion guard: scheduler kernels must not instanceof concrete policies
+        if java_file.name in (
+            "Scheduler.java",
+            "RainbowScheduler.java",
+            "RainbowSmpScheduler.java",
+            "RainbowSRPScheduler.java",
+            "RainbowICPPScheduler.java",
+            "RainbowPIScheduler.java",
+            "RainbowWindowsAutoBoostScheduler.java",
+            "RainbowNPCSScheduler.java",
+        ):
+            allowed_instanceof = {"Preemptive", "TimeSharing", "PreemptiveResource", "NoPreemptiveResource"}
+            for match in re.finditer(r"\binstanceof\s+([A-Z]\w*)", code):
+                target = match.group(1)
+                if target not in allowed_instanceof:
+                    line_no = code[: match.start()].count("\n") + 1
+                    errors.append(
+                        f"{rel}:{line_no}: DIP violation — scheduler kernel must not instanceof concrete type '{target}'"
+                    )
+
     return errors
 
 

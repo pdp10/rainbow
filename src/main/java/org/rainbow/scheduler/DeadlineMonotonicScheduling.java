@@ -166,6 +166,16 @@ public class DeadlineMonotonicScheduling implements Interactive, Preemptive {
 	}
 
 	@Override
+	public int preemptionLevel(SimulatedProcess proc) {
+		if (proc == null) {
+			return Integer.MIN_VALUE;
+		}
+		return proc.hasExplicitDeadline()
+				? (SRP_DEADLINE_LEVEL_BASE - proc.getRelativeDeadline())
+				: proc.getInitialPriority();
+	}
+
+	@Override
 	public String toString() {
 		return "Deadline-Monotonic (DMS)";
 	}

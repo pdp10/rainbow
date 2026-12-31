@@ -4,6 +4,13 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [4.19.7] - 2026-12-30
+
+### Changed
+- **Eliminated concrete policy `instanceof` checks in scheduler kernels (strict DIP/OCP)**: Replaced concrete-class checks across `Scheduler`, `RainbowSmpScheduler`, and `RainbowSRPScheduler` with polymorphic default hooks on `SchedulingPolicy` (`preemptionLevel`, `onCoreTick`, `sliceFor`, `isHigherUrgency`) and `AssignmentPolicy` (`requiresSafetyCheck`, `usesWaitDieRollback`, `removeRequest`), and added an automated DIP guard in `scripts/verify_repo.py` enforced by both pre-commit and GitHub Actions CI.
+
+---
+
 ## [4.19.6] - 2026-12-30
 
 ### Changed

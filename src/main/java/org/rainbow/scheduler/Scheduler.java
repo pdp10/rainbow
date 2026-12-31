@@ -43,8 +43,6 @@ import org.rainbow.config.SystemBounds;
 import org.rainbow.data.*;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
-import org.rainbow.scheduler.assignment.BankersAssign;
-import org.rainbow.scheduler.assignment.WaitDieAssign;
 
 /**
  * Abstract discrete-event scheduler coordinating process activation, resource
@@ -358,12 +356,12 @@ public abstract class Scheduler {
 				boolean allowShared = (policy == null)
 						? (counts[1] == 0)
 						: policy.canAcquireShared(counts[0], counts[1]);
-				if (allowShared && (!(policy instanceof BankersAssign) || isSafeAfterGrant(currentPcb, resource))) {
+				if (allowShared && (policy == null || !policy.requiresSafetyCheck() || isSafeAfterGrant(currentPcb, resource))) {
 					attributedPcbs.addFirst(currentPcb);
 					allocated = true;
 				}
 			} else if (counts[0] == 0 && resource.getMultiplicity() > attributedPcbs.size()) {
-				if (!(policy instanceof BankersAssign) || isSafeAfterGrant(currentPcb, resource)) {
+				if (policy == null || !policy.requiresSafetyCheck() || isSafeAfterGrant(currentPcb, resource)) {
 					attributedPcbs.addFirst(currentPcb);
 					allocated = true;
 				}
@@ -379,8 +377,9 @@ public abstract class Scheduler {
 			}
 			return true;
 		}
+		AssignmentPolicy blockingPolicy = assignment.get(resource);
 		if (resource instanceof NoPreemptiveResource
-				&& assignment.get(resource) instanceof WaitDieAssign
+				&& blockingPolicy != null && blockingPolicy.usesWaitDieRollback()
 				&& isYoungerThanAnyHolder(currentPcb, attributedPcbs)) {
 			// Wait-Die: younger requester aborts/rolls back its held locks so no circular wait can form
 			List<Resource> rolledBack = currentPcb.rollbackHeldNonPreemptiveResources();
@@ -484,7 +483,7 @@ public abstract class Scheduler {
 		if (policy == null) {
 			return;
 		}
-		if (policy instanceof BankersAssign) {
+		if (policy.requiresSafetyCheck()) {
 			wakeSafeBankerWaiters();
 			return;
 		}
@@ -621,7 +620,8 @@ public abstract class Scheduler {
 	private void wakeSafeBankerWaiters() {
 		for (Map.Entry<Resource, AssignmentPolicy> entry : assignment.entrySet()) {
 			Resource res = entry.getKey();
-			if (!(entry.getValue() instanceof BankersAssign bankers)) {
+			AssignmentPolicy policy = entry.getValue();
+			if (policy == null || !policy.requiresSafetyCheck()) {
 				continue;
 			}
 			LinkedList<PCB> holders = currentAttribution.get(res);
@@ -629,10 +629,10 @@ public abstract class Scheduler {
 			if (used >= res.getMultiplicity()) {
 				continue;
 			}
-			for (Request req : bankers.getRequestsQueue()) {
+			for (Request req : policy.getRequestsQueue()) {
 				PCB waiting = pcbTable.get(req.getId());
 				if (waiting != null && isSafeAfterGrant(waiting, res)) {
-					bankers.removeRequest(req);
+					policy.removeRequest(req);
 					onProcessWoken(waiting);
 					schedulingPolicy.onWakeup(waiting);
 					break;

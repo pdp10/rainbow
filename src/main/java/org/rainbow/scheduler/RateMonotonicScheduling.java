@@ -164,6 +164,16 @@ public class RateMonotonicScheduling implements Interactive, Preemptive {
 	}
 
 	@Override
+	public int preemptionLevel(SimulatedProcess proc) {
+		if (proc == null) {
+			return Integer.MIN_VALUE;
+		}
+		return (proc.getPeriod() > 0)
+				? (SRP_DEADLINE_LEVEL_BASE - proc.getPeriod())
+				: proc.getInitialPriority();
+	}
+
+	@Override
 	public String toString() {
 		return "Rate-Monotonic (RMS)";
 	}

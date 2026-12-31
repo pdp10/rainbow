@@ -35,8 +35,6 @@ import org.rainbow.data.State;
  */
 public class RainbowSRPScheduler extends RainbowScheduler {
 
-	private static final int DEADLINE_LEVEL_BASE = 100_000;
-
 	private final Map<Resource, Integer> resourceCeilings = new HashMap<>();
 	private boolean srpBlockingActive = false;
 
@@ -87,24 +85,7 @@ public class RainbowSRPScheduler extends RainbowScheduler {
 	 * @return static preemption level (larger value = higher preemption level)
 	 */
 	protected int preemptionLevelOf(SimulatedProcess proc) {
-		if (proc == null) {
-			return Integer.MIN_VALUE;
-		}
-		if (schedulingPolicy instanceof LinuxDeadlineScheduling
-				|| schedulingPolicy instanceof DeadlineMonotonicScheduling
-				|| schedulingPolicy instanceof LeastLaxityFirstScheduling) {
-			if (proc.hasExplicitDeadline()) {
-				return DEADLINE_LEVEL_BASE - proc.getRelativeDeadline();
-			}
-			return proc.getInitialPriority();
-		}
-		if (schedulingPolicy instanceof RateMonotonicScheduling) {
-			if (proc.getPeriod() > 0) {
-				return DEADLINE_LEVEL_BASE - proc.getPeriod();
-			}
-			return proc.getInitialPriority();
-		}
-		return proc.getInitialPriority();
+		return schedulingPolicy.preemptionLevel(proc);
 	}
 
 	/**

@@ -108,4 +108,35 @@ public interface AssignmentPolicy  {
 	public default void refreshPriority(Integer processId, int newPriority) {
 	}
 
+	/**
+	 * Returns {@code true} if granting a non-preemptive resource unit requires a global Banker
+	 * safety check before allocation (and global safe-waiter re-evaluation on release).
+	 *
+	 * @return {@code true} for deadlock-avoidance policies such as Banker's Algorithm
+	 */
+	public default boolean requiresSafetyCheck() {
+		return false;
+	}
+
+	/**
+	 * Returns {@code true} if a younger requester blocking on a non-preemptive resource held by
+	 * an older process must roll back its already-held locks (Wait-Die deadlock prevention).
+	 *
+	 * @return {@code true} for Wait-Die policies
+	 */
+	public default boolean usesWaitDieRollback() {
+		return false;
+	}
+
+	/**
+	 * Removes a specific queued request without altering the remainder of the blocked queue
+	 * (used by safety-checked deadlock-avoidance policies when waking a safe waiter).
+	 *
+	 * @param request queued request to remove
+	 * @return {@code true} if the request was present and removed
+	 */
+	public default boolean removeRequest(Request request) {
+		return false;
+	}
+
 }

@@ -54,6 +54,11 @@ public class WaitDieAssign implements AssignmentPolicy {
 	}
 
 	@Override
+	public boolean usesWaitDieRollback() {
+		return true;
+	}
+
+	@Override
 	public int size() {
 		return requestsQueue.size();
 	}

@@ -42,6 +42,9 @@ import org.rainbow.data.*;
  */
 public interface SchedulingPolicy extends AutoCloseable {
 
+	/** Base offset used by deadline- and period-driven policies to compute static SRP preemption levels. */
+	public static final int SRP_DEADLINE_LEVEL_BASE = 100_000;
+
 	/**
 	 * It executes the process in execution for a time passed as parameter.
 	 * 
@@ -153,6 +156,21 @@ public interface SchedulingPolicy extends AutoCloseable {
 			return pre.shouldPreempt(candidate, running);
 		}
 		return candidate.getActivePriority() > running.getActivePriority();
+	}
+
+	/**
+	 * Computes the static Stack Resource Policy (SRP) preemption level for {@code proc}
+	 * matching this scheduling policy family (larger value = higher preemption level).
+	 * <p>
+	 * Defaults to {@link SimulatedProcess#getInitialPriority()}; deadline-driven (EDF/DMS/LLF)
+	 * and period-driven (RMS) policies override this method to return inverse relative deadline
+	 * or inverse period.
+	 *
+	 * @param proc simulated process
+	 * @return static SRP preemption level, or {@link Integer#MIN_VALUE} if {@code proc} is {@code null}
+	 */
+	public default int preemptionLevel(SimulatedProcess proc) {
+		return (proc != null) ? proc.getInitialPriority() : Integer.MIN_VALUE;
 	}
 
 	/**

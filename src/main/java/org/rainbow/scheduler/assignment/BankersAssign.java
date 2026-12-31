@@ -42,12 +42,18 @@ public class BankersAssign implements AssignmentPolicy {
 		return requestsQueue.isEmpty() ? null : requestsQueue.removeFirst();
 	}
 
+	@Override
+	public boolean requiresSafetyCheck() {
+		return true;
+	}
+
 	/**
 	 * Removes a specific request from the blocked queue once the scheduler verifies its grant is safe.
 	 *
 	 * @param request queued request to remove
 	 * @return {@code true} if removed
 	 */
+	@Override
 	public boolean removeRequest(Request request) {
 		return requestsQueue.remove(request);
 	}

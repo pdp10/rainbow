@@ -25,7 +25,6 @@ import org.rainbow.data.Resource;
 import org.rainbow.data.SimulatedProcess;
 import org.rainbow.data.State;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
-import org.rainbow.scheduler.assignment.WaitDieAssign;
 
 /**
  * Multi-core Symmetric Multiprocessing (SMP) discrete-event scheduler supporting
@@ -147,16 +146,6 @@ public class RainbowSmpScheduler extends Scheduler {
 	}
 
 	private boolean isLowerPriority(PCB a, PCB b) {
-		if (schedulingPolicy instanceof LinuxDeadlineScheduling) {
-			return a.getSimulatedProcess().getEffectiveAbsoluteDeadline()
-					> b.getSimulatedProcess().getEffectiveAbsoluteDeadline();
-		}
-		if (schedulingPolicy instanceof LinuxCFSScheduling) {
-			return a.getVirtualRuntime() > b.getVirtualRuntime();
-		}
-		if (schedulingPolicy instanceof SRTF) {
-			return a.getRemainingTime() > b.getRemainingTime();
-		}
 		return schedulingPolicy.isHigherUrgency(b, a);
 	}
 
@@ -185,18 +174,7 @@ public class RainbowSmpScheduler extends Scheduler {
 	}
 
 	private int smpPreemptionLevel(SimulatedProcess sp) {
-		if (sp == null) {
-			return Integer.MIN_VALUE;
-		}
-		if (schedulingPolicy instanceof LinuxDeadlineScheduling
-				|| schedulingPolicy instanceof DeadlineMonotonicScheduling
-				|| schedulingPolicy instanceof LeastLaxityFirstScheduling) {
-			return sp.hasExplicitDeadline() ? (100_000 - sp.getRelativeDeadline()) : sp.getInitialPriority();
-		}
-		if (schedulingPolicy instanceof RateMonotonicScheduling) {
-			return (sp.getPeriod() > 0) ? (100_000 - sp.getPeriod()) : sp.getInitialPriority();
-		}
-		return sp.getInitialPriority();
+		return schedulingPolicy.preemptionLevel(sp);
 	}
 
 	private int computeSmpSrpCeiling() {
@@ -335,7 +313,8 @@ public class RainbowSmpScheduler extends Scheduler {
 					}
 					if (!tryAllocate(cores[c], reqRes)) {
 						PCB blocked = cores[c];
-						if (assignment.get(reqRes) instanceof WaitDieAssign) {
+						AssignmentPolicy reqPolicy = assignment.get(reqRes);
+						if (reqPolicy != null && reqPolicy.usesWaitDieRollback()) {
 							recomputePriorityOnRelease(blocked);
 						}
 						blockedOn.put(blocked, reqRes);
@@ -376,7 +355,8 @@ public class RainbowSmpScheduler extends Scheduler {
 								continue;
 							}
 							PCB blocked = cores[victim];
-							if (assignment.get(reqRes) instanceof WaitDieAssign) {
+							AssignmentPolicy reqPolicy = assignment.get(reqRes);
+							if (reqPolicy != null && reqPolicy.usesWaitDieRollback()) {
 								recomputePriorityOnRelease(blocked);
 							}
 							blockedOn.put(blocked, reqRes);
@@ -518,9 +498,6 @@ public class RainbowSmpScheduler extends Scheduler {
 				continue;
 			}
 			pcb.increaseExecutedTime(1);
-			if (schedulingPolicy instanceof LinuxCFSScheduling || schedulingPolicy instanceof LinuxUnifiedScheduling) {
-				pcb.addVirtualRuntime(LinuxCFSScheduling.scaledDelta(1, pcb.getActivePriority()));
-			}
 			schedulingPolicy.onCoreTick(pcb, currentTime);
 			coreSliceTicks[c]++;
 
@@ -547,9 +524,6 @@ public class RainbowSmpScheduler extends Scheduler {
 	}
 
 	private int sliceFor(PCB pcb, int defaultSlice) {
-		if (schedulingPolicy instanceof LinuxEEVDFScheduling && pcb.getSimulatedProcess().getRuntimeBudget() > 0) {
-			return pcb.getSimulatedProcess().getRuntimeBudget();
-		}
 		return schedulingPolicy.sliceFor(pcb, defaultSlice);
 	}
 

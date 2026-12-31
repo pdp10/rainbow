@@ -784,4 +784,63 @@ class SchedulingPoliciesTest {
 			current = null;
 		}
 	}
+
+	@Test
+	void polymorphicPolicyHooksCoverPreemptionLevelCoreTickSliceAndUrgency() {
+		SimulatedProcess rtProc = new SimulatedProcess("RT", 0, 4, 5);
+		rtProc.setRelativeDeadline(12);
+		rtProc.setPeriod(20);
+		rtProc.setRuntimeBudget(3);
+
+		SimulatedProcess plainProc = new SimulatedProcess("Plain", 0, 4, 7);
+
+		// SRP preemption levels: EDF/DMS/LLF use inverse deadline, RMS uses inverse period, FIFO uses priority
+		LinuxDeadlineScheduling edf = new LinuxDeadlineScheduling();
+		DeadlineMonotonicScheduling dms = new DeadlineMonotonicScheduling();
+		LeastLaxityFirstScheduling llf = new LeastLaxityFirstScheduling();
+		RateMonotonicScheduling rms = new RateMonotonicScheduling();
+		FIFO fifo = new FIFO();
+
+		int expectedDeadlineLevel = SchedulingPolicy.SRP_DEADLINE_LEVEL_BASE - 12;
+		int expectedPeriodLevel = SchedulingPolicy.SRP_DEADLINE_LEVEL_BASE - 20;
+		assertEquals(expectedDeadlineLevel, edf.preemptionLevel(rtProc));
+		assertEquals(expectedDeadlineLevel, dms.preemptionLevel(rtProc));
+		assertEquals(expectedDeadlineLevel, llf.preemptionLevel(rtProc));
+		assertEquals(expectedPeriodLevel, rms.preemptionLevel(rtProc));
+		assertEquals(5, fifo.preemptionLevel(rtProc));
+
+		// Unsuccessful / fallback paths: no deadline/period or null process
+		assertEquals(7, edf.preemptionLevel(plainProc));
+		assertEquals(7, dms.preemptionLevel(plainProc));
+		assertEquals(7, llf.preemptionLevel(plainProc));
+		assertEquals(7, rms.preemptionLevel(plainProc));
+		assertEquals(Integer.MIN_VALUE, edf.preemptionLevel(null));
+		assertEquals(Integer.MIN_VALUE, dms.preemptionLevel(null));
+		assertEquals(Integer.MIN_VALUE, llf.preemptionLevel(null));
+		assertEquals(Integer.MIN_VALUE, rms.preemptionLevel(null));
+		assertEquals(Integer.MIN_VALUE, fifo.preemptionLevel(null));
+
+		// CFS / EEVDF / Unified onCoreTick, sliceFor, and isHigherUrgency
+		LinuxCFSScheduling cfs = new LinuxCFSScheduling(2);
+		LinuxEEVDFScheduling eevdf = new LinuxEEVDFScheduling(2);
+		LinuxUnifiedScheduling unified = new LinuxUnifiedScheduling(2);
+
+		PCB p1 = new PCB(rtProc);
+		PCB p2 = new PCB(plainProc);
+		cfs.onCoreTick(p1, 1);
+		assertTrue(p1.getVirtualRuntime() > 0);
+		assertTrue(cfs.isHigherUrgency(p2, p1));
+		assertFalse(cfs.isHigherUrgency(p1, p2));
+		assertDoesNotThrow(() -> cfs.onCoreTick(null, 1));
+
+		assertEquals(3, eevdf.sliceFor(p1, 2));
+		assertEquals(2, eevdf.sliceFor(p2, 2));
+		assertEquals(2, eevdf.sliceFor(null, 2));
+		assertEquals(1, eevdf.sliceFor(p2, 0));
+
+		long beforeUnified = p2.getVirtualRuntime();
+		unified.onCoreTick(p2, 1);
+		assertTrue(p2.getVirtualRuntime() > beforeUnified);
+		assertDoesNotThrow(() -> unified.onCoreTick(null, 1));
+	}
 }

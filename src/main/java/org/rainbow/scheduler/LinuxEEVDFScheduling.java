@@ -32,8 +32,15 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 	}
 
 	private int sliceFor(PCB pcb) {
-		int budget = pcb.getSimulatedProcess().getRuntimeBudget();
-		return (budget > 0) ? budget : getTimeSlice();
+		return sliceFor(pcb, getTimeSlice());
+	}
+
+	@Override
+	public int sliceFor(PCB pcb, int defaultSlice) {
+		if (pcb != null && pcb.getSimulatedProcess().getRuntimeBudget() > 0) {
+			return pcb.getSimulatedProcess().getRuntimeBudget();
+		}
+		return Math.max(1, defaultSlice);
 	}
 
 	private void refreshVirtualDeadline(PCB pcb) {
