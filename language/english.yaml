@@ -36,12 +36,12 @@ words:
   file: File
   help: Help
   modifyConfiguration: Modify
-  newConfiguration: New
+  newConfiguration: "New Configuration..."
   openConfiguration: Open
   save: Save
   simulation: Simulation
   views: Views
-  loadSavedConfigurationTT: Load saved configuration
+  loadSavedConfigurationTT: "Open configuration or simulation data (YAML)"
   modifyConfigurationTT: Modify current configuration
   moveBackwardStepTT: Move backward
   moveForwardStepTT: Move forward
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP Violation
   comparePolicies: Compare policies...
   pythonPolicy: Python Policy...
-  openExample: "Open Configuration (YAML)"
+  openExample: "Examples"
   playSpeed: Interval (s)
   userManual: User Manual
   openExternally: Open Externally
@@ -133,7 +133,7 @@ words:
   lightTheme: Light
   darkTheme: Dark
   colorblindPalette: Colorblind-Safe Palette
-  exportGanttPng: "Save Workspace Screenshot (PNG)"
+  exportGanttPng: "Workspace Screenshot (PNG)..."
   yamlEditor: YAML
   applyYaml: Apply YAML
   chooseLanguage: Select Language...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Export Markdown
   eventLog: "Event Log"
   priorityChartTitle: "Active Priority Over Time"
-  browseExamples: "Browse Configurations (YAML)..."
+  browseExamples: "Browse Examples..."
   openRecent: "Open Recent"
-  exportYamlOutput: "Export Simulation Data (YAML)"
-  exportCsvOutput: "Export Timeline Data (CSV)"
+  exportYamlOutput: "Simulation Data (YAML)..."
+  exportCsvOutput: "Timeline Data (CSV)..."
   loadYamlOutput: "Load Simulation Data (YAML)"
   keyboardShortcuts: "Keyboard Shortcuts"
   copyYaml: "Copy YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Large-Scale Layout"
   freebsdExamples: "FreeBSD Real-World"
   minixExamples: "MINIX 3 Microkernel"
+  saveConfiguration: "Save Configuration"
+  saveConfigurationAs: "Save Configuration As..."
+  exportMenu: "Export"
+  exportProcessMetricsCsv: "Process Metrics (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

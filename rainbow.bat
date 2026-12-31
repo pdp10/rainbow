@@ -18,5 +18,5 @@ rem 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 
 pushd "%~dp0"
 if "%JAVA_OPTS%"=="" set "JAVA_OPTS=-XX:MaxRAMPercentage=50.0"
-java %JAVA_OPTS% --enable-native-access=ALL-UNNAMED -jar target\rainbow-5.0.3-jar-with-dependencies.jar %*
+java %JAVA_OPTS% --enable-native-access=ALL-UNNAMED -jar target\rainbow-5.0.4-jar-with-dependencies.jar %*
 popd

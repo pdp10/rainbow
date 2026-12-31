@@ -511,7 +511,17 @@ class JavaFxWorkspaceUiTest {
 			assertEquals(24, distCfg.getProcesses().size());
 			assertTrue(distCfg.getTitle().contains("Statistical Workload"));
 
-			// 4. PreferencesDialog constructs and persists unified config cleanly to an isolated path
+			// 4. WorkspaceMenuHelper builds the Examples submenu with Browse Examples... at top
+			AtomicBoolean browseInvoked = new AtomicBoolean(false);
+			javafx.scene.control.Menu examplesMenu = WorkspaceMenuHelper.buildExamplesMenu(
+					() -> browseInvoked.set(true), f -> { });
+			assertEquals("Examples", examplesMenu.getText());
+			assertFalse(examplesMenu.getItems().isEmpty());
+			assertEquals("Browse Examples...", examplesMenu.getItems().get(0).getText());
+			examplesMenu.getItems().get(0).fire();
+			assertTrue(browseInvoked.get());
+
+			// 5. PreferencesDialog constructs and persists unified config cleanly to an isolated path
 			try {
 				Path prefTmp = Files.createTempDirectory("rainbow-pref-ui-");
 				Path prefFile = prefTmp.resolve("config.yaml");

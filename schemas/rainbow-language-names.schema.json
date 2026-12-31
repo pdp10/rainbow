@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/pdp10/rainbow/schemas/rainbow-language-names.schema.json",
-  "title": "Rainbow 5.0.3 Language Native Names",
+  "title": "Rainbow 5.0.4 Language Native Names",
   "description": "Schema for native language display labels (language/languageNames.yaml).",
   "type": "object",
   "required": [

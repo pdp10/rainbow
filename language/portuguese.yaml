@@ -36,12 +36,12 @@ words:
   file: Ficheiro
   help: Ajudar
   modifyConfiguration: Modificar
-  newConfiguration: Novo
+  newConfiguration: "Nova configuração..."
   openConfiguration: Abrir
   save: Salvar
   simulation: Simulação
   views: Painéis
-  loadSavedConfigurationTT: Carregar um salvar configuração
+  loadSavedConfigurationTT: "Abrir configuração ou dados de simulação (YAML)"
   modifyConfigurationTT: Abrir as painel de configuração para modificar a corrente configuração
   moveBackwardStepTT: Movimento atrasado de um passo
   moveForwardStepTT: Movimento enviar de um passo
@@ -112,7 +112,7 @@ words:
   icppViolation: Violação ICPP
   comparePolicies: Comparar políticas...
   pythonPolicy: Política Python...
-  openExample: "Abrir configuração (YAML)"
+  openExample: "Exemplos"
   playSpeed: Intervalo (s)
   userManual: Manual do utilizador
   openExternally: Abrir externamente
@@ -133,7 +133,7 @@ words:
   lightTheme: Claro
   darkTheme: Escuro
   colorblindPalette: Paleta acessível
-  exportGanttPng: "Salvar captura da área de trabalho (PNG)"
+  exportGanttPng: "Captura da área de trabalho (PNG)..."
   yamlEditor: YAML
   applyYaml: Aplicar YAML
   chooseLanguage: Selecionar idioma...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Exportar Markdown
   eventLog: "Registro de Eventos"
   priorityChartTitle: "Prioridade Ativa ao Longo do Tempo"
-  browseExamples: "Explorar configurações (YAML)..."
+  browseExamples: "Explorar exemplos..."
   openRecent: "Abrir Recentes"
-  exportYamlOutput: "Exportar Dados (YAML)"
-  exportCsvOutput: "Exportar Dados da Linha do Tempo (CSV)"
+  exportYamlOutput: "Dados de simulação (YAML)..."
+  exportCsvOutput: "Dados da linha do tempo (CSV)..."
   loadYamlOutput: "Carregar dados da simulação (YAML)"
   keyboardShortcuts: "Atalhos de Teclado"
   copyYaml: "Copiar YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Layout de larga escala"
   freebsdExamples: "FreeBSD casos reais"
   minixExamples: "MINIX 3 micronúcleo"
+  saveConfiguration: "Salvar configuração"
+  saveConfigurationAs: "Salvar configuração como..."
+  exportMenu: "Exportar"
+  exportProcessMetricsCsv: "Métricas dos processos (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

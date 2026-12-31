@@ -36,12 +36,12 @@ words:
   file: مبرد
   help: مساعدة
   modifyConfiguration: عدّلت
-  newConfiguration: جديدة
+  newConfiguration: "تكوين جديد..."
   openConfiguration: مفتوحة
   save: باستثناء
   simulation: محاكاة
   views: منظرات
-  loadSavedConfigurationTT: حمّلت ينقذ تشكيل
+  loadSavedConfigurationTT: "فتح تكوين أو بيانات محاكاة (YAML)"
   modifyConfigurationTT: فتحت التشكيل لوح أن يعدّل التشكيل حاليّة
   moveBackwardStepTT: تحرّكت عكسيّا من خطوة
   moveForwardStepTT: تحرّكت إلى الأمام من خطوة
@@ -112,7 +112,7 @@ words:
   icppViolation: مخالفة ICPP
   comparePolicies: مقارنة السياسات...
   pythonPolicy: سياسة Python مخصصة...
-  openExample: "فتح التكوين (YAML)"
+  openExample: "أمثلة"
   playSpeed: الفاصل (ث)
   userManual: دليل المستخدم
   openExternally: فتح خارجياً
@@ -133,7 +133,7 @@ words:
   lightTheme: فاتح
   darkTheme: داكن
   colorblindPalette: لوحة ألوان ميسرة
-  exportGanttPng: "حفظ لقطة مساحة العمل (PNG)"
+  exportGanttPng: "لقطة مساحة العمل (PNG)..."
   yamlEditor: YAML
   applyYaml: تطبيق YAML
   chooseLanguage: اختر اللغة...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: تصدير Markdown
   eventLog: "سجل الأحداث"
   priorityChartTitle: "الأولوية النشطة عبر الزمن"
-  browseExamples: "تصفح التكوينات (YAML)..."
+  browseExamples: "تصفح الأمثلة..."
   openRecent: "فتح الملفات الأخيرة"
-  exportYamlOutput: "تصدير البيانات (YAML)"
-  exportCsvOutput: "تصدير بيانات الجدول الزمني (CSV)"
+  exportYamlOutput: "بيانات المحاكاة (YAML)..."
+  exportCsvOutput: "بيانات الخط الزمني (CSV)..."
   loadYamlOutput: "تحميل بيانات المحاكاة (YAML)"
   keyboardShortcuts: "اختصارات لوحة المفاتيح"
   copyYaml: "نسخ YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "تخطيط واسع النطاق"
   freebsdExamples: "FreeBSD العالم الحقيقي"
   minixExamples: "نواة MINIX 3 المصغرة"
+  saveConfiguration: "حفظ التكوين"
+  saveConfigurationAs: "حفظ التكوين باسم..."
+  exportMenu: "تصدير"
+  exportProcessMetricsCsv: "مقاييس العمليات (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

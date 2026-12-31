@@ -36,12 +36,12 @@ words:
   file: Fájl
   help: Segít
   modifyConfiguration: Módosít
-  newConfiguration: Új
+  newConfiguration: "Új konfiguráció..."
   openConfiguration: Kinyílik
   save: Spórol
   simulation: Szimulálás
   views: Nézetek
-  loadSavedConfigurationTT: Tölts be egy megmentett konfigurációt
+  loadSavedConfigurationTT: "Konfiguráció vagy szimulációs adatok megnyitása (YAML)"
   modifyConfigurationTT: Nyisd ki a konfiguráció panelt hogy módosítsd az aktuális konfigurációt
   moveBackwardStepTT: Hátrafelé mozog egy lépés
   moveForwardStepTT: Egy lépés lépés csatára
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP megsértés
   comparePolicies: Ütemezők összehasonlítása...
   pythonPolicy: Python házirend...
-  openExample: "Konfiguráció megnyitása (YAML)"
+  openExample: "Példák"
   playSpeed: Intervallum (s)
   userManual: Felhasználói kézikönyv
   openExternally: Megnyitás külsőleg
@@ -133,7 +133,7 @@ words:
   lightTheme: Világos
   darkTheme: Sötét
   colorblindPalette: Színtévesztő paletta
-  exportGanttPng: "Munkaterület képernyőkép mentése (PNG)"
+  exportGanttPng: "Munkaterület képernyőkép (PNG)..."
   yamlEditor: YAML
   applyYaml: YAML alkalmazása
   chooseLanguage: Nyelv kiválasztása...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Markdown export
   eventLog: "Eseménynapló"
   priorityChartTitle: "Aktív Prioritás Időben"
-  browseExamples: "Konfigurációk böngészése (YAML)..."
+  browseExamples: "Példák böngészése..."
   openRecent: "Legutóbbi Fájlok"
-  exportYamlOutput: "Adatok Exportálása (YAML)"
-  exportCsvOutput: "Idővonal adatok exportálása (CSV)"
+  exportYamlOutput: "Szimulációs adatok (YAML)..."
+  exportCsvOutput: "Idővonal adatok (CSV)..."
   loadYamlOutput: "Szimulációs adatok betöltése (YAML)"
   keyboardShortcuts: "Billentyűparancsok"
   copyYaml: "YAML Másolása"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Nagyléptékű elrendezés"
   freebsdExamples: "FreeBSD valós példák"
   minixExamples: "MINIX 3 mikrokerneles"
+  saveConfiguration: "Konfiguráció mentése"
+  saveConfigurationAs: "Konfiguráció mentése másként..."
+  exportMenu: "Exportálás"
+  exportProcessMetricsCsv: "Folyamatmetrikák (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

@@ -36,12 +36,12 @@ words:
   file: Tệp
   help: Trợ giúp
   modifyConfiguration: Chỉnh sửa
-  newConfiguration: Mới
+  newConfiguration: "Cấu hình mới..."
   openConfiguration: Mở
   save: Lưu
   simulation: Mô phỏng
   views: Chế độ xem
-  loadSavedConfigurationTT: Tải cấu hình đã lưu
+  loadSavedConfigurationTT: "Mở cấu hình hoặc dữ liệu mô phỏng (YAML)"
   modifyConfigurationTT: Chỉnh sửa cấu hình hiện tại
   moveBackwardStepTT: Lùi một bước
   moveForwardStepTT: Tiến một bước
@@ -112,7 +112,7 @@ words:
   icppViolation: Vi phạm ICPP
   comparePolicies: So sánh chính sách...
   pythonPolicy: Chính sách Python...
-  openExample: "Mở cấu hình (YAML)"
+  openExample: "Ví dụ"
   playSpeed: Khoảng cách (giây)
   userManual: Hướng dẫn sử dụng
   openExternally: Mở bên ngoài
@@ -133,7 +133,7 @@ words:
   lightTheme: Sáng
   darkTheme: Tối
   colorblindPalette: Bảng màu cho người mù màu
-  exportGanttPng: "Lưu ảnh chụp không gian làm việc (PNG)"
+  exportGanttPng: "Ảnh chụp không gian làm việc (PNG)..."
   yamlEditor: YAML
   applyYaml: Áp dụng YAML
   chooseLanguage: Chọn ngôn ngữ...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Xuất Markdown
   eventLog: "Nhật ký sự kiện"
   priorityChartTitle: "Ưu tiên hoạt động theo thời gian"
-  browseExamples: "Duyệt cấu hình (YAML)..."
+  browseExamples: "Duyệt ví dụ..."
   openRecent: "Tệp gần đây"
-  exportYamlOutput: "Xuất dữ liệu mô phỏng (YAML)"
-  exportCsvOutput: "Xuất dữ liệu dòng thời gian (CSV)"
+  exportYamlOutput: "Dữ liệu mô phỏng (YAML)..."
+  exportCsvOutput: "Dữ liệu dòng thời gian (CSV)..."
   loadYamlOutput: "Tải dữ liệu mô phỏng (YAML)"
   keyboardShortcuts: "Phím tắt"
   copyYaml: "Sao chép YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Bố cục quy mô lớn"
   freebsdExamples: "FreeBSD Thực Tế"
   minixExamples: "Vi nhân MINIX 3"
+  saveConfiguration: "Lưu cấu hình"
+  saveConfigurationAs: "Lưu cấu hình thành..."
+  exportMenu: "Xuất"
+  exportProcessMetricsCsv: "Chỉ số tiến trình (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

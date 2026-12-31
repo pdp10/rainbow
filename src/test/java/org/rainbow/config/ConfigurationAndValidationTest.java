@@ -259,10 +259,24 @@ class ConfigurationAndValidationTest {
 			assertFalse(Language.getComparePolicies().isEmpty());
 			assertNotNull(Language.getOpenExample());
 			assertFalse(Language.getOpenExample().isEmpty());
+			assertNotNull(Language.getBrowseExamples());
+			assertFalse(Language.getBrowseExamples().isEmpty());
 			assertNotNull(Language.getConfigurationFile());
 			assertFalse(Language.getConfigurationFile().isEmpty());
+			assertNotNull(Language.getRainbowYamlFiles());
+			assertFalse(Language.getRainbowYamlFiles().isEmpty());
+			assertNotNull(Language.getSaveConfiguration());
+			assertFalse(Language.getSaveConfiguration().isEmpty());
+			assertNotNull(Language.getSaveConfigurationAs());
+			assertFalse(Language.getSaveConfigurationAs().isEmpty());
+			assertNotNull(Language.getExportMenu());
+			assertFalse(Language.getExportMenu().isEmpty());
 			assertNotNull(Language.getExportYamlOutput());
 			assertFalse(Language.getExportYamlOutput().isEmpty());
+			assertNotNull(Language.getExportCsvOutput());
+			assertFalse(Language.getExportCsvOutput().isEmpty());
+			assertNotNull(Language.getExportProcessMetricsCsv());
+			assertFalse(Language.getExportProcessMetricsCsv().isEmpty());
 			assertNotNull(Language.getLoadYamlOutput());
 			assertFalse(Language.getLoadYamlOutput().isEmpty());
 			assertNotNull(Language.getExportMarkdownShort());
@@ -407,13 +421,20 @@ class ConfigurationAndValidationTest {
 		assertEquals(1_000_000, SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION);
 		assertNull(SystemBounds.defaults().findFirstInvalidField());
 
-		// Verify renamed English UI menu labels and ER003 1M tick message
+		// Verify cleaned-up English File menu labels and ER003 1M tick message
 		Language.setLanguage("English");
-		assertEquals("Open Configuration (YAML)", Language.getOpenExample());
-		assertEquals("Browse Configurations (YAML)...", Language.getBrowseExamples());
+		assertEquals("New Configuration...", Language.getNewConfiguration());
+		assertEquals("Examples", Language.getOpenExample());
+		assertEquals("Browse Examples...", Language.getBrowseExamples());
+		assertEquals("Save Configuration", Language.getSaveConfiguration());
+		assertEquals("Save Configuration As...", Language.getSaveConfigurationAs());
+		assertEquals("Export", Language.getExportMenu());
+		assertEquals("Simulation Data (YAML)...", Language.getExportYamlOutput());
+		assertEquals("Timeline Data (CSV)...", Language.getExportCsvOutput());
+		assertEquals("Process Metrics (CSV)...", Language.getExportProcessMetricsCsv());
+		assertEquals("Workspace Screenshot (PNG)...", Language.getExportGanttPng());
+		assertEquals("Rainbow YAML (*.yaml, *.yml)", Language.getRainbowYamlFiles());
 		assertEquals("Load Simulation Data (YAML)", Language.getLoadYamlOutput());
-		assertEquals("Export Simulation Data (YAML)", Language.getExportYamlOutput());
-		assertEquals("Save Workspace Screenshot (PNG)", Language.getExportGanttPng());
 		assertTrue(Language.getER003().contains("1000000"));
 
 		// RainbowConfig saveConfiguration rejects invalid bounds without corrupting defaults

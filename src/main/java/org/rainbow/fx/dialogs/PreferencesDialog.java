@@ -299,7 +299,7 @@ public class PreferencesDialog extends Dialog<Boolean> {
 		form.add(boldLabel("Default File Directory:"), 0, 4);
 		form.add(dirBox, 1, 4);
 
-		Label dirHint = hintLabel("Used for Open Configuration, Load Simulation Data, Save, and YAML/CSV/PNG exports "
+		Label dirHint = hintLabel("Used for Open, Save Configuration, and Export (YAML/CSV/PNG) "
 				+ "(blank defaults to your Home directory; bundled examples remain separate).");
 		form.add(dirHint, 1, 5);
 

@@ -36,12 +36,12 @@ words:
   file: ファイル
   help: 助け
   modifyConfiguration: 変更しなさい
-  newConfiguration: 新しい
+  newConfiguration: "新規設定..."
   openConfiguration: 開いた
   save: を除けば
   simulation: シミュレーション
   views: 眺め
-  loadSavedConfigurationTT: 救われた構成に荷を積みなさい
+  loadSavedConfigurationTT: "設定またはシミュレーションデータを開く (YAML)"
   modifyConfigurationTT: 現在の構成を変更するために構成パネルを開けなさい
   moveBackwardStepTT: ステップの後方の移動
   moveForwardStepTT: ステップの先の移動
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP 違反
   comparePolicies: ポリシーを比較...
   pythonPolicy: Python ポリシー...
-  openExample: "設定を開く (YAML)"
+  openExample: "サンプル"
   playSpeed: 間隔 (秒)
   userManual: ユーザーマニュアル
   openExternally: 外部で開く
@@ -133,7 +133,7 @@ words:
   lightTheme: ライト
   darkTheme: ダーク
   colorblindPalette: 色覚バリアフリー配色
-  exportGanttPng: "ワークスペースのスクリーンショットを保存 (PNG)"
+  exportGanttPng: "ワークスペースのスクリーンショット (PNG)..."
   yamlEditor: YAML
   applyYaml: YAMLを適用
   chooseLanguage: 言語を選択...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Markdown 出力
   eventLog: "イベントログ"
   priorityChartTitle: "アクティブ優先度の推移"
-  browseExamples: "設定を参照 (YAML)..."
+  browseExamples: "サンプルを参照..."
   openRecent: "最近使ったファイル"
-  exportYamlOutput: "データをエクスポート (YAML)"
-  exportCsvOutput: "タイムラインデータをエクスポート (CSV)"
+  exportYamlOutput: "シミュレーションデータ (YAML)..."
+  exportCsvOutput: "タイムラインデータ (CSV)..."
   loadYamlOutput: "シミュレーションデータを読み込む (YAML)"
   keyboardShortcuts: "キーボードショートカット"
   copyYaml: "YAML をコピー"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "大規模レイアウト"
   freebsdExamples: "FreeBSD 実世界"
   minixExamples: "MINIX 3 マイクロカーネル"
+  saveConfiguration: "設定を保存"
+  saveConfigurationAs: "名前を付けて設定を保存..."
+  exportMenu: "エクスポート"
+  exportProcessMetricsCsv: "プロセスメトリクス (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

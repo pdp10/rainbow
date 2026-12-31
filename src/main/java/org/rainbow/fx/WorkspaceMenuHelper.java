@@ -22,9 +22,13 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.stage.Stage;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.fx.dialogs.LanguagePickerDialog;
+import org.rainbow.fx.util.FxIcons;
 import org.rainbow.fx.util.I18n;
 import org.rainbow.language.Language;
 import org.rainbow.language.LanguageItem;
@@ -89,13 +93,25 @@ final class WorkspaceMenuHelper {
 	}
 
 	/**
-	 * Builds the categorized Open Configuration (YAML) submenu scanning {@code examples/*.yaml}.
+	 * Builds the categorized Examples submenu containing the searchable Example Browser
+	 * action at the top followed by categorized submenus scanning {@code examples/*.yaml}.
 	 *
-	 * @param onLoadExample callback invoked when a configuration file is selected
-	 * @return configured Open Configuration (YAML) {@link Menu}
+	 * @param onBrowseExamples callback invoked when the user chooses Browse Examples
+	 * @param onLoadExample    callback invoked when an example file is selected
+	 * @return configured Examples {@link Menu}
 	 */
-	static Menu buildExamplesMenu(Consumer<File> onLoadExample) {
+	static Menu buildExamplesMenu(Runnable onBrowseExamples, Consumer<File> onLoadExample) {
 		Menu examplesMenu = boundMenu(Language::getOpenExample);
+		examplesMenu.setGraphic(FxIcons.vector("search", 15));
+		MenuItem mniBrowse = new MenuItem("", FxIcons.vector("search", 15));
+		I18n.bind(mniBrowse.textProperty(), Language::getBrowseExamples);
+		mniBrowse.setAccelerator(new KeyCodeCombination(
+				KeyCode.O, KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
+		mniBrowse.setOnAction(e -> {
+			if (onBrowseExamples != null) {
+				onBrowseExamples.run();
+			}
+		});
 		Menu linuxMenu = boundMenu(Language::getLinuxExamples);
 		Menu windowsMenu = boundMenu(Language::getWindowsExamples);
 		Menu macosMenu = boundMenu(Language::getMacosExamples);
@@ -149,6 +165,7 @@ final class WorkspaceMenuHelper {
 		}
 
 		examplesMenu.getItems().addAll(
+				mniBrowse, new SeparatorMenuItem(),
 				linuxMenu, windowsMenu, macosMenu, freebsdMenu, minixMenu,
 				realtimeMenu, aiMenu, stochasticMenu, diagnosticsMenu, perfMenu,
 				new SeparatorMenuItem(),

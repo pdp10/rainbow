@@ -36,12 +36,12 @@ words:
   file: फ़ाइल
   help: सहायता
   modifyConfiguration: संशोधित करें
-  newConfiguration: नया
+  newConfiguration: "नया कॉन्फ़िगरेशन..."
   openConfiguration: खोलें
   save: सहेजें
   simulation: सिमुलेशन
   views: दृश्य
-  loadSavedConfigurationTT: सहेजा गया कॉन्फ़िगरेशन लोड करें
+  loadSavedConfigurationTT: "कॉन्फ़िगरेशन या सिमुलेशन डेटा खोलें (YAML)"
   modifyConfigurationTT: वर्तमान कॉन्फ़िगरेशन संशोधित करें
   moveBackwardStepTT: एक चरण पीछे जाएँ
   moveForwardStepTT: एक चरण आगे जाएँ
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP उल्लंघन
   comparePolicies: नीतियों की तुलना करें...
   pythonPolicy: Python नीति...
-  openExample: "कॉन्फ़िगरेशन खोलें (YAML)"
+  openExample: "उदाहरण"
   playSpeed: अंतराल (से.)
   userManual: उपयोगकर्ता पुस्तिका
   openExternally: बाहर खोलें
@@ -133,7 +133,7 @@ words:
   lightTheme: हल्का
   darkTheme: गहरा
   colorblindPalette: कलरब्लाइंड-सुरक्षित पैलेट
-  exportGanttPng: "कार्यक्षेत्र स्क्रीनशॉट सहेजें (PNG)"
+  exportGanttPng: "वर्कस्पेस स्क्रीनशॉट (PNG)..."
   yamlEditor: YAML
   applyYaml: YAML लागू करें
   chooseLanguage: भाषा चुनें...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Markdown निर्यात
   eventLog: "घटना लॉग"
   priorityChartTitle: "समय के साथ सक्रिय प्राथमिकता"
-  browseExamples: "कॉन्फ़िगरेशन ब्राउज़ करें (YAML)..."
+  browseExamples: "उदाहरण ब्राउज़ करें..."
   openRecent: "हाल ही की फ़ाइलें"
-  exportYamlOutput: "सिमुलेशन डेटा निर्यात करें (YAML)"
-  exportCsvOutput: "टाइमलाइन डेटा निर्यात करें (CSV)"
+  exportYamlOutput: "सिमुलेशन डेटा (YAML)..."
+  exportCsvOutput: "टाइमलाइन डेटा (CSV)..."
   loadYamlOutput: "सिमुलेशन डेटा लोड करें (YAML)"
   keyboardShortcuts: "कीबोर्ड शॉर्टकट"
   copyYaml: "YAML कॉपी करें"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "बड़े पैमाने का लेआउट"
   freebsdExamples: "FreeBSD वास्तविक उदाहरण"
   minixExamples: "MINIX 3 माइक्रोकर्नेल"
+  saveConfiguration: "कॉन्फ़िगरेशन सहेजें"
+  saveConfigurationAs: "कॉन्फ़िगरेशन इस रूप में सहेजें..."
+  exportMenu: "निर्यात करें"
+  exportProcessMetricsCsv: "प्रोसेस मेट्रिक्स (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

@@ -36,12 +36,12 @@ words:
   file: Bestand
   help: Hulp
   modifyConfiguration: Wijzig
-  newConfiguration: Nieuw
+  newConfiguration: "Nieuwe configuratie..."
   openConfiguration: Lading
   save: Opslaan
   simulation: Simulatie
   views: Views
-  loadSavedConfigurationTT: Laad een opgeslagen configuratie
+  loadSavedConfigurationTT: "Configuratie of simulatiegegevens openen (YAML)"
   modifyConfigurationTT: Open het configuratiepaneel om de huidige configuratie te wijzigen
   moveBackwardStepTT: Ga een stap achteruit
   moveForwardStepTT: Ga een stap vooruit
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-schending
   comparePolicies: Beleid vergelijken...
   pythonPolicy: Python-beleid...
-  openExample: "Configuratie openen (YAML)"
+  openExample: "Voorbeelden"
   playSpeed: Interval (s)
   userManual: Gebruikershandleiding
   openExternally: Extern openen
@@ -133,7 +133,7 @@ words:
   lightTheme: Licht
   darkTheme: Donker
   colorblindPalette: Kleurenblind-palet
-  exportGanttPng: "Werkruimte-schermafbeelding opslaan (PNG)"
+  exportGanttPng: "Schermafbeelding werkruimte (PNG)..."
   yamlEditor: YAML
   applyYaml: YAML toepassen
   chooseLanguage: Taal kiezen...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Markdown exporteren
   eventLog: "Gebeurtenislogboek"
   priorityChartTitle: "Actieve Prioriteit in de Tijd"
-  browseExamples: "Configuraties bladeren (YAML)..."
+  browseExamples: "Voorbeelden verkennen..."
   openRecent: "Recent Geopend"
-  exportYamlOutput: "Gegevens Exporteren (YAML)"
-  exportCsvOutput: "Tijdlijngegevens exporteren (CSV)"
+  exportYamlOutput: "Simulatiegegevens (YAML)..."
+  exportCsvOutput: "Tijdlijngegevens (CSV)..."
   loadYamlOutput: "Simulatiegegevens laden (YAML)"
   keyboardShortcuts: "Sneltoetsen"
   copyYaml: "YAML Kopiëren"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Grootschalige indeling"
   freebsdExamples: "FreeBSD praktijkvoorbeelden"
   minixExamples: "MINIX 3 microkernel"
+  saveConfiguration: "Configuratie opslaan"
+  saveConfigurationAs: "Configuratie opslaan als..."
+  exportMenu: "Exporteren"
+  exportProcessMetricsCsv: "Procesmetrieken (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

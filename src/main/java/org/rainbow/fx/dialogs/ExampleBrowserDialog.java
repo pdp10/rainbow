@@ -127,7 +127,7 @@ public class ExampleBrowserDialog extends Dialog<File> {
 				chooser.setInitialDirectory(initialDir);
 			}
 			chooser.getExtensionFilters().add(
-					new FileChooser.ExtensionFilter(Language.getConfigurationFile(), "*.yaml", "*.yml"));
+					new FileChooser.ExtensionFilter(Language.getRainbowYamlFiles(), "*.yaml", "*.yml"));
 			File chosen = chooser.showOpenDialog(getDialogPane().getScene() != null
 					? getDialogPane().getScene().getWindow() : owner);
 			if (chosen != null) {

@@ -4,17 +4,17 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-orange.svg)
 ![Python 3.13+](https://img.shields.io/badge/Python-3.13%2B-3776ab.svg)
-![Version 5.0.3](https://img.shields.io/badge/Version-5.0.3-2563eb.svg)
+![Version 5.0.4](https://img.shields.io/badge/Version-5.0.4-2563eb.svg)
 
-Rainbow 5.0.3 is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, deadlock prevention and avoidance, and priority-inversion protocols across single-core and SMP multi-core (`1..16` CPUs) systems. It combines an interactive JavaFX 27 desktop workspace (with light/dark themes and 27 languages) with a headless CLI and a zero-dependency Python 3.13+ SDK for automated benchmarking and custom scheduler prototyping.
+Rainbow 5.0.4 is an open-source operating system simulator for studying CPU process scheduling algorithms, shared resource allocation, deadlock prevention and avoidance, and priority-inversion protocols across single-core and SMP multi-core (`1..16` CPUs) systems. It combines an interactive JavaFX 27 desktop workspace (with light/dark themes and 27 languages) with a headless CLI and a zero-dependency Python 3.13+ SDK for automated benchmarking and custom scheduler prototyping.
 
 **Standard Layout (60:40)** — 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory:
 
-![Rainbow 5.0.3 Standard Layout: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
+![Rainbow 5.0.4 Standard Layout: 2-core SMP Linux Unified scheduling, Writer-Preferring RW lock contention with Priority Inheritance boost, and live Active Priority trajectory](doc/screenshots/rainbow_gui_execution.png)
 
 **Large-Scale Layout (50:50 · Heatmap + Lock Contention Profiler)** — 8-core SMP stress scenario (200 processes, 100 shared locks, circular deadlock cascade) with aggregated per-core CPU/Ready/Blocked/Alert density strips, `lockstat`-style Top-K Contention Profiler & Focused Subgraph, and automated root-cause Insights:
 
-![Rainbow 5.0.3 Large-Scale Layout: 8-core SMP Heatmap, Lock Contention Profiler with Deadlock Subgraph, and automated Insights](doc/screenshots/rainbow_gui_large_scale.png)
+![Rainbow 5.0.4 Large-Scale Layout: 8-core SMP Heatmap, Lock Contention Profiler with Deadlock Subgraph, and automated Insights](doc/screenshots/rainbow_gui_large_scale.png)
 
 ---
 
@@ -68,7 +68,7 @@ Prebuilt archives for Linux, macOS, and Windows are published on the [GitHub Rel
 python3 -W error -m unittest discover -s python/tests -v
 ```
 
-### Launch Rainbow 5.0.3
+### Launch Rainbow 5.0.4
 
 ```bash
 # Desktop GUI (Linux / macOS)
@@ -78,18 +78,18 @@ python3 -W error -m unittest discover -s python/tests -v
 rainbow.bat
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.3-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar
 ```
 
 ### Headless CLI Quick Start
 
 ```bash
 # Run a scenario headlessly with diagnostics and full YAML output
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.3-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
   --headless examples/linux-periodic_edf_rt_control.yaml --diagnostics --format yaml
 
 # Benchmark all 48 CPU policies + a custom Python policy
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.3-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
   --headless examples/realtime-nasa_mars_pathfinder_rms_pi.yaml \
   --compare-cpu --python-policy python/examples/custom_policies/stride_scheduling.py
 ```

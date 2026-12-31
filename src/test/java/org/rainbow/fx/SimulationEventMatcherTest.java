@@ -173,16 +173,16 @@ class SimulationEventMatcherTest {
 				.resolve("scheduler-fifo.yaml");
 		String expectedRel = "~" + File.separator + "local_software" + File.separator + "rainbow"
 				+ File.separator + "examples" + File.separator + "scheduler-fifo.yaml";
-		assertEquals("Rainbow 5.0.3 [" + expectedRel + "]",
+		assertEquals("Rainbow 5.0.4 [" + expectedRel + "]",
 				SimulationEventMatcher.formatWindowTitle(
-						"Rainbow 5.0.3", homeCfgPath.toFile(), "FIFO", fakeHome.toString()));
+						"Rainbow 5.0.4", homeCfgPath.toFile(), "FIFO", fakeHome.toString()));
 		Path otherCfgPath = Path.of("other-root-scenarios", "custom.yaml").toAbsolutePath().normalize();
-		assertEquals("Rainbow 5.0.3 [" + otherCfgPath + "]",
+		assertEquals("Rainbow 5.0.4 [" + otherCfgPath + "]",
 				SimulationEventMatcher.formatWindowTitle(
-						"Rainbow 5.0.3", otherCfgPath.toFile(), "Custom", fakeHome.toString()));
-		assertEquals("Rainbow 5.0.3 [Generated Scenario]",
+						"Rainbow 5.0.4", otherCfgPath.toFile(), "Custom", fakeHome.toString()));
+		assertEquals("Rainbow 5.0.4 [Generated Scenario]",
 				SimulationEventMatcher.formatWindowTitle(
-						"Rainbow 5.0.3", null, "Generated Scenario", fakeHome.toString()));
+						"Rainbow 5.0.4", null, "Generated Scenario", fakeHome.toString()));
 		assertEquals("Rainbow 4.19.29",
 				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, null, fakeHome.toString()));
 
@@ -195,6 +195,37 @@ class SimulationEventMatcherTest {
 		String truncated = SimulationEventMatcher.truncateStatusText(longMsg, 20);
 		assertEquals(20, truncated.length());
 		assertTrue(truncated.endsWith("\u2026"));
+
+		// In-place Save Configuration protection and export filename helpers
+		Path saveTmpDir = Files.createTempDirectory("rainbow-save-guard-");
+		try {
+			Path examplesSubdir = Files.createDirectories(saveTmpDir.resolve("examples"));
+			Path bundledExample = Files.writeString(examplesSubdir.resolve("demo.yaml"), "version: '2.0'\n");
+			Path userConfig = Files.writeString(saveTmpDir.resolve("custom.yaml"), "version: '2.0'\n");
+			assertFalse(SimulationEventMatcher.canOverwriteConfigurationFile(null, false, examplesSubdir.toFile()));
+			assertFalse(SimulationEventMatcher.canOverwriteConfigurationFile(
+					userConfig.toFile(), true, examplesSubdir.toFile()));
+			assertFalse(SimulationEventMatcher.canOverwriteConfigurationFile(
+					bundledExample.toFile(), false, examplesSubdir.toFile()));
+			assertTrue(SimulationEventMatcher.canOverwriteConfigurationFile(
+					userConfig.toFile(), false, examplesSubdir.toFile()));
+
+			assertEquals("custom-simulation.yaml", SimulationEventMatcher.suggestExportFileName(
+					userConfig.toFile(), "-simulation", ".yaml", "rainbow"));
+			assertEquals("custom-metrics.csv", SimulationEventMatcher.suggestExportFileName(
+					new File("custom.YML"), "-metrics", ".csv", "rainbow"));
+			assertEquals("rainbow-config.yaml", SimulationEventMatcher.suggestExportFileName(
+					null, "-config", ".yaml", "rainbow"));
+			assertEquals("Simulation Data (YAML)",
+					SimulationEventMatcher.stripTrailingEllipsis("Simulation Data (YAML)..."));
+			assertEquals("Open", SimulationEventMatcher.stripTrailingEllipsis("Open\u2026"));
+			assertEquals("", SimulationEventMatcher.stripTrailingEllipsis(null));
+		} finally {
+			Files.walk(saveTmpDir)
+					.sorted((a, b) -> b.compareTo(a))
+					.map(Path::toFile)
+					.forEach(File::delete);
+		}
 
 		// O(K) interval-skipping Next Event search on compressed traces
 		assertEquals(0, SimulationEventMatcher.findNextEventTick(null, 0, SimulationEventFilter.ANY));

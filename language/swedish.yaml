@@ -36,12 +36,12 @@ words:
   file: Fil
   help: hjälp
   modifyConfiguration: Modifiera
-  newConfiguration: Ny
+  newConfiguration: "Ny konfiguration..."
   openConfiguration: Öppna
   save: Spara
   simulation: Simulation
   views: Ser
-  loadSavedConfigurationTT: Ladda en sparad inställning
+  loadSavedConfigurationTT: "Öppna konfiguration eller simuleringsdata (YAML)"
   modifyConfigurationTT: Öppna den inställning ruta till modifiera den nuvarande inställning
   moveBackwardStepTT: Flytta bakåt av en steg
   moveForwardStepTT: 'Flytta framåt av en steg '
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-överträdelse
   comparePolicies: Jämför scheman...
   pythonPolicy: Python-policy...
-  openExample: "Öppna konfiguration (YAML)"
+  openExample: "Exempel"
   playSpeed: Intervall (s)
   userManual: Användarhandbok
   openExternally: Öppna externt
@@ -133,7 +133,7 @@ words:
   lightTheme: Ljus
   darkTheme: Mörk
   colorblindPalette: Färgblindanpassad palett
-  exportGanttPng: "Spara arbetsyte-skärmdump (PNG)"
+  exportGanttPng: "Skärmdump av arbetsyta (PNG)..."
   yamlEditor: YAML
   applyYaml: Använd YAML
   chooseLanguage: Välj språk...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Exportera Markdown
   eventLog: "Händelselogg"
   priorityChartTitle: "Aktiv Prioritet över Tid"
-  browseExamples: "Bläddra bland konfigurationer (YAML)..."
+  browseExamples: "Bläddra bland exempel..."
   openRecent: "Öppna Senaste"
-  exportYamlOutput: "Exportera Data (YAML)"
-  exportCsvOutput: "Exportera tidslinjedata (CSV)"
+  exportYamlOutput: "Simuleringsdata (YAML)..."
+  exportCsvOutput: "Tidslinjedata (CSV)..."
   loadYamlOutput: "Ladda simuleringsdata (YAML)"
   keyboardShortcuts: "Kortkommandon"
   copyYaml: "Kopiera YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Storskalig layout"
   freebsdExamples: "FreeBSD verkliga exempel"
   minixExamples: "MINIX 3 mikrokärna"
+  saveConfiguration: "Spara konfiguration"
+  saveConfigurationAs: "Spara konfiguration som..."
+  exportMenu: "Exportera"
+  exportProcessMetricsCsv: "Processmått (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

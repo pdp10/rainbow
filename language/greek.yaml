@@ -36,12 +36,12 @@ words:
   file: Αρχείο
   help: Βοήθεια
   modifyConfiguration: Τροποποιήστε
-  newConfiguration: Νέος
+  newConfiguration: "Νέα διαμόρφωση..."
   openConfiguration: Ανοικτός
   save: Εκτός από
   simulation: Προσομοίωση
   views: Απόψεις
-  loadSavedConfigurationTT: Φορτώστε μια σωζόμενη διαμόρφωση
+  loadSavedConfigurationTT: "Άνοιγμα διαμόρφωσης ή δεδομένων προσομοίωσης (YAML)"
   modifyConfigurationTT: Ανοίξτε την επιτροπή διαμόρφωσης για να τροποποιήσετε την τρέχουσα διαμόρφωση
   moveBackwardStepTT: Κίνηση προς τα πίσω ενός βήματος
   moveForwardStepTT: Κίνηση προς τα εμπρός ενός βήματος
@@ -112,7 +112,7 @@ words:
   icppViolation: Παραβίαση ICPP
   comparePolicies: Σύγκριση πολιτικών...
   pythonPolicy: Πολιτική Python...
-  openExample: "Άνοιγμα διαμόρφωσης (YAML)"
+  openExample: "Παραδείγματα"
   playSpeed: Διάστημα (s)
   userManual: Εγχειρίδιο χρήστη
   openExternally: Άνοιγμα εξωτερικά
@@ -133,7 +133,7 @@ words:
   lightTheme: Φωτεινό
   darkTheme: Σκοτεινό
   colorblindPalette: Παλέτα προσβασιμότητας
-  exportGanttPng: "Αποθήκευση στιγμιότυπου χώρου εργασίας (PNG)"
+  exportGanttPng: "Στιγμιότυπο χώρου εργασίας (PNG)..."
   yamlEditor: YAML
   applyYaml: Εφαρμογή YAML
   chooseLanguage: Επιλογή γλώσσας...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Εξαγωγή Markdown
   eventLog: "Αρχείο Συμβάντων"
   priorityChartTitle: "Ενεργή Προτεραιότητα στον Χρόνο"
-  browseExamples: "Περιήγηση διαμορφώσεων (YAML)..."
+  browseExamples: "Περιήγηση παραδειγμάτων..."
   openRecent: "Πρόσφατα Αρχεία"
-  exportYamlOutput: "Εξαγωγή Δεδομένων (YAML)"
-  exportCsvOutput: "Εξαγωγή δεδομένων χρονολογίου (CSV)"
+  exportYamlOutput: "Δεδομένα προσομοίωσης (YAML)..."
+  exportCsvOutput: "Δεδομένα χρονογραμμής (CSV)..."
   loadYamlOutput: "Φόρτωση δεδομένων προσομοίωσης (YAML)"
   keyboardShortcuts: "Συντομεύσεις Πληκτρολογίου"
   copyYaml: "Αντιγραφή YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Διάταξη μεγάλης κλίμακας"
   freebsdExamples: "FreeBSD πραγματικά παραδείγματα"
   minixExamples: "MINIX 3 μικροπυρήνας"
+  saveConfiguration: "Αποθήκευση διαμόρφωσης"
+  saveConfigurationAs: "Αποθήκευση διαμόρφωσης ως..."
+  exportMenu: "Εξαγωγή"
+  exportProcessMetricsCsv: "Μετρικές διεργασιών (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

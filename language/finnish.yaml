@@ -36,12 +36,12 @@ words:
   file: Arkistoida
   help: Auttaa
   modifyConfiguration: Modifioida
-  newConfiguration: Veres
+  newConfiguration: "Uusi kokoonpano..."
   openConfiguration: Auki
   save: Paitsi
   simulation: Simulointi
   views: Paneeli
-  loadSavedConfigurationTT: Ahdata paitsi kokoonpano
+  loadSavedConfigurationTT: "Avaa kokoonpano tai simulointidata (YAML)"
   modifyConfigurationTT: Auki kokoonpano laudoittaa jotta modifioida ajankohtainen kokoonpano
   moveBackwardStepTT: Ehdottaa takaperoinen -lta astua
   moveForwardStepTT: Ehdottaa edistää -lta astua
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-rikkomus
   comparePolicies: Vertaa käytäntöjä...
   pythonPolicy: Python-käytäntö...
-  openExample: "Avaa kokoonpano (YAML)"
+  openExample: "Esimerkit"
   playSpeed: Väli (s)
   userManual: Käyttöopas
   openExternally: Avaa ulkoisesti
@@ -133,7 +133,7 @@ words:
   lightTheme: Vaalea
   darkTheme: Tumma
   colorblindPalette: Värisokeille sopiva paletti
-  exportGanttPng: "Tallenna työtilan kuvakaappaus (PNG)"
+  exportGanttPng: "Työtilan kuvakaappaus (PNG)..."
   yamlEditor: YAML
   applyYaml: Käytä YAML:ia
   chooseLanguage: Valitse kieli...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Vie Markdown
   eventLog: "Tapahtumaloki"
   priorityChartTitle: "Aktiivinen Prioriteetti Ajan Suhteen"
-  browseExamples: "Selaa kokoonpanoja (YAML)..."
+  browseExamples: "Selaa esimerkkejä..."
   openRecent: "Viimeisimmät Tiedostot"
-  exportYamlOutput: "Vie Tiedot (YAML)"
-  exportCsvOutput: "Vie aikajanatiedot (CSV)"
+  exportYamlOutput: "Simulointidata (YAML)..."
+  exportCsvOutput: "Aikajanadata (CSV)..."
   loadYamlOutput: "Lataa simulointitiedot (YAML)"
   keyboardShortcuts: "Pikanäppäimet"
   copyYaml: "Kopioi YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Suuren mittakaavan asettelu"
   freebsdExamples: "FreeBSD käytännön esimerkit"
   minixExamples: "MINIX 3 mikroydin"
+  saveConfiguration: "Tallenna kokoonpano"
+  saveConfigurationAs: "Tallenna kokoonpano nimellä..."
+  exportMenu: "Vie"
+  exportProcessMetricsCsv: "Prosessimittarit (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

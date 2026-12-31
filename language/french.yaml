@@ -36,12 +36,12 @@ words:
   file: Fichier
   help: Aide
   modifyConfiguration: Modifiez
-  newConfiguration: Nouveau
+  newConfiguration: "Nouvelle configuration..."
   openConfiguration: Ouvrir
   save: Sauver
   simulation: Simulation
   views: Vues
-  loadSavedConfigurationTT: Chargez une configuration sauvée
+  loadSavedConfigurationTT: "Ouvrir une configuration ou des données de simulation (YAML)"
   modifyConfigurationTT: Ouvrez le panneau de configuration pour modifier la configuration courante
   moveBackwardStepTT: Déplacez-vous vers l'arrière d'une étape
   moveForwardStepTT: 'Move forward of a step '
@@ -112,7 +112,7 @@ words:
   icppViolation: Violation ICPP
   comparePolicies: Comparer les politiques...
   pythonPolicy: Politique Python...
-  openExample: "Ouvrir une configuration (YAML)"
+  openExample: "Exemples"
   playSpeed: Intervalle (s)
   userManual: Manuel utilisateur
   openExternally: Ouvrir en externe
@@ -133,7 +133,7 @@ words:
   lightTheme: Clair
   darkTheme: Sombre
   colorblindPalette: Palette daltoniens
-  exportGanttPng: "Enregistrer la capture de l'espace de travail (PNG)"
+  exportGanttPng: "Capture de l'espace de travail (PNG)..."
   yamlEditor: YAML
   applyYaml: Appliquer YAML
   chooseLanguage: Choisir la langue...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Exporter Markdown
   eventLog: "Journal des Événements"
   priorityChartTitle: "Priorité Active dans le Temps"
-  browseExamples: "Parcourir les configurations (YAML)..."
+  browseExamples: "Parcourir les exemples..."
   openRecent: "Ouvrir Récents"
-  exportYamlOutput: "Exporter les Données (YAML)"
-  exportCsvOutput: "Exporter les données chronologiques (CSV)"
+  exportYamlOutput: "Données de simulation (YAML)..."
+  exportCsvOutput: "Données chronologiques (CSV)..."
   loadYamlOutput: "Charger les données de simulation (YAML)"
   keyboardShortcuts: "Raccourcis Clavier"
   copyYaml: "Copier YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Disposition grande échelle"
   freebsdExamples: "FreeBSD cas réels"
   minixExamples: "MINIX 3 micronoyau"
+  saveConfiguration: "Enregistrer la configuration"
+  saveConfigurationAs: "Enregistrer la configuration sous..."
+  exportMenu: "Exporter"
+  exportProcessMetricsCsv: "Métriques des processus (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

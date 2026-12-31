@@ -36,12 +36,12 @@ words:
   file: Файл
   help: Справка
   modifyConfiguration: Изменить
-  newConfiguration: Новая
+  newConfiguration: "Новая конфигурация..."
   openConfiguration: Открыть
   save: Сохранить
   simulation: Моделирование
   views: Вид
-  loadSavedConfigurationTT: Загрузить сохраненную конфигурацию
+  loadSavedConfigurationTT: "Открыть конфигурацию или данные симуляции (YAML)"
   modifyConfigurationTT: Открыть панель управления для изменения текущей кофигурации
   moveBackwardStepTT: Шаг назад
   moveForwardStepTT: Шаг вперед
@@ -112,7 +112,7 @@ words:
   icppViolation: Нарушение ICPP
   comparePolicies: Сравнить политики...
   pythonPolicy: Политика Python...
-  openExample: "Открыть конфигурацию (YAML)"
+  openExample: "Примеры"
   playSpeed: Интервал (с)
   userManual: Руководство пользователя
   openExternally: Открыть во внешнем редакторе
@@ -133,7 +133,7 @@ words:
   lightTheme: Светлая
   darkTheme: Тёмная
   colorblindPalette: Палитра для дальтоников
-  exportGanttPng: "Сохранить снимок рабочей области (PNG)"
+  exportGanttPng: "Снимок рабочей области (PNG)..."
   yamlEditor: YAML
   applyYaml: Применить YAML
   chooseLanguage: Выбрать язык...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Экспорт Markdown
   eventLog: "Журнал Событий"
   priorityChartTitle: "Активный Приоритет во Времени"
-  browseExamples: "Обзор конфигураций (YAML)..."
+  browseExamples: "Обзор примеров..."
   openRecent: "Недавние Файлы"
-  exportYamlOutput: "Экспорт Данных (YAML)"
-  exportCsvOutput: "Экспорт данных временной шкалы (CSV)"
+  exportYamlOutput: "Данные симуляции (YAML)..."
+  exportCsvOutput: "Данные временной шкалы (CSV)..."
   loadYamlOutput: "Загрузить данные моделирования (YAML)"
   keyboardShortcuts: "Горячие Клавиши"
   copyYaml: "Копировать YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Масштабная раскладка"
   freebsdExamples: "FreeBSD реальные примеры"
   minixExamples: "MINIX 3 микроядро"
+  saveConfiguration: "Сохранить конфигурацию"
+  saveConfigurationAs: "Сохранить конфигурацию как..."
+  exportMenu: "Экспорт"
+  exportProcessMetricsCsv: "Метрики процессов (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

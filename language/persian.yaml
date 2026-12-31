@@ -36,12 +36,12 @@ words:
   file: فایل
   help: راهنما
   modifyConfiguration: اصلاح کنی
-  newConfiguration: جدید
+  newConfiguration: "پیکربندی جدید..."
   openConfiguration: باز
   save: ذخیره بنمایید
   simulation: شبیه سازی
   views: نظرات
-  loadSavedConfigurationTT: یک پیکربندی ذخیره شده منتقل کنید
+  loadSavedConfigurationTT: "باز کردن پیکربندی یا داده‌های شبیه‌سازی (YAML)"
   modifyConfigurationTT: بازصفحه پیکربندی که پیکربندی جاری اصلاح می کن
   moveBackwardStepTT: ماقبل انتقال ازیک مرحله ای
   moveForwardStepTT: انتقال جلویی ازیک مرحله ای
@@ -112,7 +112,7 @@ words:
   icppViolation: نقض ICPP
   comparePolicies: مقایسه سیاست‌ها...
   pythonPolicy: سیاست پایتون...
-  openExample: "باز کردن پیکربندی (YAML)"
+  openExample: "مثال‌ها"
   playSpeed: فاصله (ثانیه)
   userManual: راهنمای کاربر
   openExternally: باز کردن در برنامه بیرونی
@@ -133,7 +133,7 @@ words:
   lightTheme: روشن
   darkTheme: تیره
   colorblindPalette: پالت سازگار با کوررنگی
-  exportGanttPng: "ذخیره تصویر فضای کاری (PNG)"
+  exportGanttPng: "تصویر فضای کاری (PNG)..."
   yamlEditor: YAML
   applyYaml: اعمال YAML
   chooseLanguage: انتخاب زبان...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: خروجی Markdown
   eventLog: "گزارش رویدادها"
   priorityChartTitle: "اولویت فعال در طول زمان"
-  browseExamples: "مرور پیکربندی‌ها (YAML)..."
+  browseExamples: "مرور مثال‌ها..."
   openRecent: "باز کردن موارد اخیر"
-  exportYamlOutput: "خروجی داده‌ها (YAML)"
-  exportCsvOutput: "خروجی داده‌های خط زمانی (CSV)"
+  exportYamlOutput: "داده‌های شبیه‌سازی (YAML)..."
+  exportCsvOutput: "داده‌های خط زمانی (CSV)..."
   loadYamlOutput: "بارگذاری داده‌های شبیه‌سازی (YAML)"
   keyboardShortcuts: "میانبرهای صفحه‌کلید"
   copyYaml: "کپی YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "چیدمان مقیاس بزرگ"
   freebsdExamples: "FreeBSD نمونه‌های واقعی"
   minixExamples: "میکروکرنل MINIX 3"
+  saveConfiguration: "ذخیره پیکربندی"
+  saveConfigurationAs: "ذخیره پیکربندی با نام..."
+  exportMenu: "خروجی گرفتن"
+  exportProcessMetricsCsv: "شاخص‌های فرایندها (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

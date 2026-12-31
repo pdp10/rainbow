@@ -36,12 +36,12 @@ words:
   file: Fil
   help: Hjælp
   modifyConfiguration: Modificerer
-  newConfiguration: Ny
+  newConfiguration: "Ny konfiguration..."
   openConfiguration: Lukke op
   save: Opspare
   simulation: Simulering
   views: Panelet
-  loadSavedConfigurationTT: Ladning en oplagt konfiguration
+  loadSavedConfigurationTT: "Åbn konfiguration eller simuleringsdata (YAML)"
   modifyConfigurationTT: Lukke op den konfiguration bedømmelseskomite hen til ændre den indeværende konfiguration
   moveBackwardStepTT: Skridt tilbage i en skridt
   moveForwardStepTT: Rykke frem i en skridt
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-overtrædelse
   comparePolicies: Sammenlign politikker...
   pythonPolicy: Python-politik...
-  openExample: "Åbn konfiguration (YAML)"
+  openExample: "Eksempler"
   playSpeed: Interval (s)
   userManual: Brugermanual
   openExternally: Åbn eksternt
@@ -133,7 +133,7 @@ words:
   lightTheme: Lys
   darkTheme: Mørk
   colorblindPalette: Farveblind-palet
-  exportGanttPng: "Gem arbejdsområde-skærmbillede (PNG)"
+  exportGanttPng: "Skærmbillede af arbejdsområde (PNG)..."
   yamlEditor: YAML
   applyYaml: Anvend YAML
   chooseLanguage: Vælg sprog...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Eksportér Markdown
   eventLog: "Hændelseslog"
   priorityChartTitle: "Aktiv Prioritet over Tid"
-  browseExamples: "Gennemse konfigurationer (YAML)..."
+  browseExamples: "Gennemse eksempler..."
   openRecent: "Åbn Seneste"
-  exportYamlOutput: "Eksporter Data (YAML)"
-  exportCsvOutput: "Eksporter tidslinjedata (CSV)"
+  exportYamlOutput: "Simuleringsdata (YAML)..."
+  exportCsvOutput: "Tidslinjedata (CSV)..."
   loadYamlOutput: "Indlæs simuleringsdata (YAML)"
   keyboardShortcuts: "Tastaturgenveje"
   copyYaml: "Kopiér YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Storskalalayout"
   freebsdExamples: "FreeBSD virkelige eksempler"
   minixExamples: "MINIX 3 mikrokerne"
+  saveConfiguration: "Gem konfiguration"
+  saveConfigurationAs: "Gem konfiguration som..."
+  exportMenu: "Eksporter"
+  exportProcessMetricsCsv: "Procesmetrikker (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

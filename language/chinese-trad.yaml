@@ -36,12 +36,12 @@ words:
   file: 文件
   help: 幫助
   modifyConfiguration: 修改
-  newConfiguration: 新
+  newConfiguration: "新增設定..."
   openConfiguration: 開放
   save: 之外
   simulation: 模仿
   views: 看法
-  loadSavedConfigurationTT: 裝載一種被保存的配置
+  loadSavedConfigurationTT: "開啟設定或模擬資料 (YAML)"
   modifyConfigurationTT: 打開配置盤區修改當前的配置
   moveBackwardStepTT: 行動落後步
   moveForwardStepTT: 前進步
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP 違規
   comparePolicies: 比較原則...
   pythonPolicy: Python 自訂排程策略...
-  openExample: "開啟設定 (YAML)"
+  openExample: "範例"
   playSpeed: 間隔 (秒)
   userManual: 使用手冊
   openExternally: 外部開啟
@@ -133,7 +133,7 @@ words:
   lightTheme: 淺色
   darkTheme: 深色
   colorblindPalette: 色盲友善調色盤
-  exportGanttPng: "儲存工作區截圖 (PNG)"
+  exportGanttPng: "工作區截圖 (PNG)..."
   yamlEditor: YAML
   applyYaml: 套用 YAML
   chooseLanguage: 選擇語言...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: 匯出 Markdown
   eventLog: "事件日誌"
   priorityChartTitle: "活動優先權隨時間變化"
-  browseExamples: "瀏覽設定 (YAML)..."
+  browseExamples: "瀏覽範例..."
   openRecent: "最近開啟"
-  exportYamlOutput: "匯出資料 (YAML)"
-  exportCsvOutput: "匯出時間線資料 (CSV)"
+  exportYamlOutput: "模擬資料 (YAML)..."
+  exportCsvOutput: "時間軸資料 (CSV)..."
   loadYamlOutput: "載入模擬資料 (YAML)"
   keyboardShortcuts: "鍵盤快捷鍵"
   copyYaml: "複製 YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "大規模版面"
   freebsdExamples: "FreeBSD 真實案例"
   minixExamples: "MINIX 3 微核心"
+  saveConfiguration: "儲存設定"
+  saveConfigurationAs: "另存設定..."
+  exportMenu: "匯出"
+  exportProcessMetricsCsv: "程序指標 (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

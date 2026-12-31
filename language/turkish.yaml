@@ -36,12 +36,12 @@ words:
   file: Dosya
   help: Yardım
   modifyConfiguration: Düzenle
-  newConfiguration: Yeni
+  newConfiguration: "Yeni Yapılandırma..."
   openConfiguration: Aç
   save: Kaydet
   simulation: Simülasyon
   views: Görünümler
-  loadSavedConfigurationTT: Kayıtlı yapılandırmayı yükle
+  loadSavedConfigurationTT: "Yapılandırma veya simülasyon verisi aç (YAML)"
   modifyConfigurationTT: Geçerli yapılandırmayı düzenle
   moveBackwardStepTT: Geri adım at
   moveForwardStepTT: İleri adım at
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP İhlali
   comparePolicies: Politikaları karşılaştır...
   pythonPolicy: Python Politikası...
-  openExample: "Yapılandırma Aç (YAML)"
+  openExample: "Örnekler"
   playSpeed: Aralık (sn)
   userManual: Kullanım Kılavuzu
   openExternally: Harici Aç
@@ -133,7 +133,7 @@ words:
   lightTheme: Açık
   darkTheme: Koyu
   colorblindPalette: Renk Körlüğüne Uygun Palet
-  exportGanttPng: "Çalışma Alanı Ekran Görüntüsünü Kaydet (PNG)"
+  exportGanttPng: "Çalışma Alanı Ekran Görüntüsü (PNG)..."
   yamlEditor: YAML
   applyYaml: YAML Uygula
   chooseLanguage: Dil Seç...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Markdown Dışa Aktar
   eventLog: "Olay Günlüğü"
   priorityChartTitle: "Zamana Göre Etkin Öncelik"
-  browseExamples: "Yapılandırmalara Göz At (YAML)..."
+  browseExamples: "Örnekleri Gözat..."
   openRecent: "Son Dosyalar"
-  exportYamlOutput: "Simülasyon Verisini Dışa Aktar (YAML)"
-  exportCsvOutput: "Zaman Çizelgesi Verilerini Dışa Aktar (CSV)"
+  exportYamlOutput: "Simülasyon Verileri (YAML)..."
+  exportCsvOutput: "Zaman Çizelgesi Verileri (CSV)..."
   loadYamlOutput: "Simülasyon Verisini Yükle (YAML)"
   keyboardShortcuts: "Klavye Kısayolları"
   copyYaml: "YAML Kopyala"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Büyük Ölçekli Düzen"
   freebsdExamples: "FreeBSD Gerçek Dünya"
   minixExamples: "MINIX 3 Mikroçekirdek"
+  saveConfiguration: "Yapılandırmayı Kaydet"
+  saveConfigurationAs: "Yapılandırmayı Farklı Kaydet..."
+  exportMenu: "Dışa Aktar"
+  exportProcessMetricsCsv: "Süreç Metrikleri (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

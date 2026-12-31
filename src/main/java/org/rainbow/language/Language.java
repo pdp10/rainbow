@@ -229,15 +229,19 @@ public final class Language {
 		words.put("file", "File");
 		words.put("help", "Help");
 		words.put("modifyConfiguration", "Modify");
-		words.put("newConfiguration", "New");
+		words.put("newConfiguration", "New Configuration...");
 		words.put("openConfiguration", "Open");
 		words.put("save", "Save");
+		words.put("saveConfiguration", "Save Configuration");
+		words.put("saveConfigurationAs", "Save Configuration As...");
+		words.put("exportMenu", "Export");
+		words.put("rainbowYamlFiles", "Rainbow YAML (*.yaml, *.yml)");
 		words.put("simulation", "Simulation");
 		words.put("views", "Views");
 		words.put("exportYAML", "Export (yaml)");
 		words.put("themes", "Themes");
 
-		words.put("loadSavedConfigurationTT", "Load a saved configuration");
+		words.put("loadSavedConfigurationTT", "Open configuration or simulation data (YAML)");
 		words.put("modifyConfigurationTT", "Open the configuration panel to modify the current configuration");
 		words.put("moveBackwardStepTT", "Move a step backward");
 		words.put("moveForwardStepTT", "Move a step forward");
@@ -309,7 +313,7 @@ public final class Language {
 		words.put("icppViolation", "ICPP Violation");
 		words.put("comparePolicies", "Compare policies...");
 		words.put("pythonPolicy", "Python Policy...");
-		words.put("openExample", "Open Configuration (YAML)");
+		words.put("openExample", "Examples");
 		words.put("playSpeed", "Interval (s)");
 		words.put("userManual", "User Manual");
 		words.put("openExternally", "Open Externally");
@@ -332,7 +336,7 @@ public final class Language {
 		words.put("lightTheme", "Light");
 		words.put("darkTheme", "Dark");
 		words.put("colorblindPalette", "Colorblind-Safe Palette");
-		words.put("exportGanttPng", "Save Workspace Screenshot (PNG)");
+		words.put("exportGanttPng", "Workspace Screenshot (PNG)...");
 		words.put("yamlEditor", "YAML");
 		words.put("applyYaml", "Apply YAML");
 		words.put("chooseLanguage", "Select Language...");
@@ -359,10 +363,11 @@ public final class Language {
 		words.put("cpuAffinity", "CPU Affinity");
 		words.put("eventLog", "Event Log");
 		words.put("priorityChartTitle", "Active Priority Over Time");
-		words.put("browseExamples", "Browse Configurations (YAML)...");
+		words.put("browseExamples", "Browse Examples...");
 		words.put("openRecent", "Open Recent");
-		words.put("exportYamlOutput", "Export Simulation Data (YAML)");
-		words.put("exportCsvOutput", "Export Timeline Data (CSV)");
+		words.put("exportYamlOutput", "Simulation Data (YAML)...");
+		words.put("exportCsvOutput", "Timeline Data (CSV)...");
+		words.put("exportProcessMetricsCsv", "Process Metrics (CSV)...");
 		words.put("loadYamlOutput", "Load Simulation Data (YAML)");
 		words.put("keyboardShortcuts", "Keyboard Shortcuts");
 		words.put("copyYaml", "Copy YAML");
@@ -868,7 +873,7 @@ public final class Language {
 	/** Returns localized Active Priority Over Time chart title.
 	 * @return localized text */
 	public static String getPriorityChartTitle() { return word("priorityChartTitle"); }
-	/** Returns localized Browse Configurations (YAML) dialog menu label.
+	/** Returns localized Browse Examples dialog menu label.
 	 * @return localized text */
 	public static String getBrowseExamples() { return word("browseExamples"); }
 	/** Returns localized Open Recent submenu label.
@@ -880,9 +885,24 @@ public final class Language {
 	/** Returns localized CSV timeline data export label.
 	 * @return localized text */
 	public static String getExportCsvOutput() { return word("exportCsvOutput"); }
-	/** Returns localized Load Simulation Data (YAML) replay menu label.
+	/** Returns localized CSV per-process metrics export label.
+	 * @return localized text */
+	public static String getExportProcessMetricsCsv() { return word("exportProcessMetricsCsv"); }
+	/** Returns localized Load Simulation Data (YAML) replay status label.
 	 * @return localized text */
 	public static String getLoadYamlOutput() { return word("loadYamlOutput"); }
+	/** Returns localized Save Configuration menu label.
+	 * @return localized text */
+	public static String getSaveConfiguration() { return word("saveConfiguration"); }
+	/** Returns localized Save Configuration As menu label.
+	 * @return localized text */
+	public static String getSaveConfigurationAs() { return word("saveConfigurationAs"); }
+	/** Returns localized Export submenu label.
+	 * @return localized text */
+	public static String getExportMenu() { return word("exportMenu"); }
+	/** Returns localized unified Rainbow YAML file-chooser filter label.
+	 * @return localized text */
+	public static String getRainbowYamlFiles() { return word("rainbowYamlFiles"); }
 	/** Returns localized Keyboard Shortcuts menu and dialog title.
 	 * @return localized text */
 	public static String getKeyboardShortcuts() { return word("keyboardShortcuts"); }

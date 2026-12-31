@@ -36,12 +36,12 @@ words:
   file: Arsip
   help: Membantu
   modifyConfiguration: Memodifikasi
-  newConfiguration: Baru
+  newConfiguration: "Konfigurasi Baru..."
   openConfiguration: Membuka
   save: Menabung
   simulation: Simulasi
   views: Memandang
-  loadSavedConfigurationTT: Beban bentuk diselamatkan
+  loadSavedConfigurationTT: "Buka konfigurasi atau data simulasi (YAML)"
   modifyConfigurationTT: Membuka sehelai papan bentuk ke memodifikasi bentuk arus
   moveBackwardStepTT: Terbelakang gerak langkah
   moveForwardStepTT: Depan gerak langkah
@@ -112,7 +112,7 @@ words:
   icppViolation: Pelanggaran ICPP
   comparePolicies: Bandingkan kebijakan...
   pythonPolicy: Kebijakan Python...
-  openExample: "Buka Konfigurasi (YAML)"
+  openExample: "Contoh"
   playSpeed: Interval (d)
   userManual: Panduan Pengguna
   openExternally: Buka di luar aplikasi
@@ -133,7 +133,7 @@ words:
   lightTheme: Terang
   darkTheme: Gelap
   colorblindPalette: Palet Ramah Buta Warna
-  exportGanttPng: "Simpan Tangkapan Layar Ruang Kerja (PNG)"
+  exportGanttPng: "Tangkapan Layar Ruang Kerja (PNG)..."
   yamlEditor: YAML
   applyYaml: Terapkan YAML
   chooseLanguage: Pilih Bahasa...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Ekspor Markdown
   eventLog: "Log Kejadian"
   priorityChartTitle: "Prioritas Aktif Seiring Waktu"
-  browseExamples: "Jelajahi Konfigurasi (YAML)..."
+  browseExamples: "Jelajahi Contoh..."
   openRecent: "Buka Terbaru"
-  exportYamlOutput: "Ekspor Data (YAML)"
-  exportCsvOutput: "Ekspor Data Linimasa (CSV)"
+  exportYamlOutput: "Data Simulasi (YAML)..."
+  exportCsvOutput: "Data Linimasa (CSV)..."
   loadYamlOutput: "Muat Data Simulasi (YAML)"
   keyboardShortcuts: "Pintasan Keyboard"
   copyYaml: "Salin YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Tata Letak Skala Besar"
   freebsdExamples: "FreeBSD Dunia Nyata"
   minixExamples: "Mikrokernel MINIX 3"
+  saveConfiguration: "Simpan Konfigurasi"
+  saveConfigurationAs: "Simpan Konfigurasi Sebagai..."
+  exportMenu: "Ekspor"
+  exportProcessMetricsCsv: "Metrik Proses (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

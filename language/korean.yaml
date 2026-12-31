@@ -36,12 +36,12 @@ words:
   file: 파일
   help: 도움
   modifyConfiguration: 변경하십시요
-  newConfiguration: 새로운
+  newConfiguration: "새 구성..."
   openConfiguration: 열려있는
   save: 를 제외하고
   simulation: 가장
   views: 전망
-  loadSavedConfigurationTT: 저장한 윤곽을 적재하십시요
+  loadSavedConfigurationTT: "구성 또는 시뮬레이션 데이터 열기 (YAML)"
   modifyConfigurationTT: 현재 윤곽을 변경하기 위하여 윤곽 위원회를 열십시요
   moveBackwardStepTT: 단계의 뒤에의 움직임
   moveForwardStepTT: 단계의 앞으로의 움직임
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP 위반
   comparePolicies: 정책 비교...
   pythonPolicy: Python 정책...
-  openExample: "구성 열기 (YAML)"
+  openExample: "예제"
   playSpeed: 간격 (초)
   userManual: 사용자 매뉴얼
   openExternally: 외부에서 열기
@@ -133,7 +133,7 @@ words:
   lightTheme: 라이트
   darkTheme: 다크
   colorblindPalette: 색약 친화 색상
-  exportGanttPng: "작업 영역 스크린샷 저장 (PNG)"
+  exportGanttPng: "작업 영역 스크린샷 (PNG)..."
   yamlEditor: YAML
   applyYaml: YAML 적용
   chooseLanguage: 언어 선택...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Markdown 내보내기
   eventLog: "이벤트 로그"
   priorityChartTitle: "시간별 활성 우선순위"
-  browseExamples: "구성 찾아보기 (YAML)..."
+  browseExamples: "예제 찾아보기..."
   openRecent: "최근 파일 열기"
-  exportYamlOutput: "데이터 내보내기 (YAML)"
-  exportCsvOutput: "타임라인 데이터 내보내기 (CSV)"
+  exportYamlOutput: "시뮬레이션 데이터 (YAML)..."
+  exportCsvOutput: "타임라인 데이터 (CSV)..."
   loadYamlOutput: "시뮬레이션 데이터 불러오기 (YAML)"
   keyboardShortcuts: "키보드 단축키"
   copyYaml: "YAML 복사"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "대규모 레이아웃"
   freebsdExamples: "FreeBSD 실전 예제"
   minixExamples: "MINIX 3 마이크로커널"
+  saveConfiguration: "구성 저장"
+  saveConfigurationAs: "다른 이름으로 구성 저장..."
+  exportMenu: "내보내기"
+  exportProcessMetricsCsv: "프로세스 지표 (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"

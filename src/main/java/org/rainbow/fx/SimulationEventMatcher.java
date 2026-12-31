@@ -324,6 +324,87 @@ public final class SimulationEventMatcher {
 		return singleLine.substring(0, limit - 1).trim() + "\u2026";
 	}
 
+	/**
+	 * Determines whether {@code loadedFile} can safely be overwritten in place by
+	 * {@code File -> Save Configuration}. Returns {@code false} for unsaved workloads,
+	 * replayed simulation-output documents, bundled files inside {@code examplesDir},
+	 * or read-only files so those cases cleanly fall back to {@code Save Configuration As...}.
+	 *
+	 * @param loadedFile               currently associated file (may be {@code null})
+	 * @param loadedFromSimulationData {@code true} if the file was loaded as simulation output YAML
+	 * @param examplesDir              bundled examples directory to protect from accidental overwrite (may be {@code null})
+	 * @return {@code true} if in-place configuration overwrite is safe
+	 */
+	public static boolean canOverwriteConfigurationFile(
+			File loadedFile, boolean loadedFromSimulationData, File examplesDir) {
+		if (loadedFile == null || loadedFromSimulationData) {
+			return false;
+		}
+		Path filePath = loadedFile.toPath().toAbsolutePath().normalize();
+		if (examplesDir != null) {
+			Path examplesPath = examplesDir.toPath().toAbsolutePath().normalize();
+			if (filePath.startsWith(examplesPath)) {
+				return false;
+			}
+		}
+		return !loadedFile.exists() || loadedFile.canWrite();
+	}
+
+	/**
+	 * Suggests a clean default filename for Save / Export dialogs based on {@code loadedFile}.
+	 *
+	 * @param loadedFile   currently loaded file (may be {@code null})
+	 * @param suffix       optional suffix appended before the extension (e.g. {@code "-timeline"})
+	 * @param extension    target file extension including leading dot (e.g. {@code ".csv"})
+	 * @param fallbackBase fallback base name when {@code loadedFile} is {@code null}
+	 * @return suggested filename
+	 */
+	public static String suggestExportFileName(
+			File loadedFile, String suffix, String extension, String fallbackBase) {
+		String base = (fallbackBase != null && !fallbackBase.isBlank()) ? fallbackBase.trim() : "rainbow";
+		if (loadedFile != null) {
+			String name = loadedFile.getName();
+			if (name != null && !name.isBlank()) {
+				String lower = name.toLowerCase(Locale.ROOT);
+				if (lower.endsWith(".yaml")) {
+					base = name.substring(0, name.length() - 5);
+				} else if (lower.endsWith(".yml") || lower.endsWith(".csv") || lower.endsWith(".png")) {
+					base = name.substring(0, name.length() - 4);
+				} else {
+					base = name;
+				}
+				if (base.isBlank()) {
+					base = (fallbackBase != null && !fallbackBase.isBlank()) ? fallbackBase.trim() : "rainbow";
+				}
+			}
+		}
+		String safeSuffix = (suffix != null) ? suffix : "";
+		String safeExt = (extension != null) ? extension : "";
+		return base + safeSuffix + safeExt;
+	}
+
+	/**
+	 * Removes trailing ellipsis characters ({@code "..."} or {@code "\u2026"}) from a menu label
+	 * for cleaner dialog titles and status-bar messages.
+	 *
+	 * @param label menu label (may be {@code null})
+	 * @return trimmed label without trailing ellipsis
+	 */
+	public static String stripTrailingEllipsis(String label) {
+		if (label == null) {
+			return "";
+		}
+		String trimmed = label.trim();
+		while (trimmed.endsWith("...") || trimmed.endsWith("\u2026")) {
+			if (trimmed.endsWith("...")) {
+				trimmed = trimmed.substring(0, trimmed.length() - 3).trim();
+			} else {
+				trimmed = trimmed.substring(0, trimmed.length() - 1).trim();
+			}
+		}
+		return trimmed;
+	}
+
 	private static String abbreviateHome(String absolutePath, String userHome) {
 		if (absolutePath == null || userHome == null || userHome.isBlank()) {
 			return absolutePath;

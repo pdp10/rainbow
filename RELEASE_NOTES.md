@@ -4,6 +4,19 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.4] - 2026-12-31
+
+### Changed (File Menu Cleanup)
+
+- **Reorganized the File menu** into Create / Open / Save / Export / App groups:
+  - **Open...** (`Ctrl+O`) now auto-detects configuration YAML vs. exported simulation-data YAML (replay); the separate *Load Simulation Data* item and `Ctrl+Shift+L` were removed.
+  - **Examples** submenu now begins with **Browse Examples...** (`Ctrl+Shift+O`) followed by the categorized example submenus.
+  - **Save Configuration** (`Ctrl+S`) overwrites the current user configuration in place and falls back to **Save Configuration As...** (`Ctrl+Shift+S`) for new workloads, bundled `examples/`, and replayed simulation data.
+  - New **Export** submenu: Simulation Data (YAML), Timeline Data (CSV), Process Metrics (CSV, new), Workspace Screenshot (PNG), with suggested filenames.
+- Added `saveConfiguration`, `saveConfigurationAs`, `exportMenu`, `exportProcessMetricsCsv`, `rainbowYamlFiles` to all 27 language bundles and `rainbow-language.schema.json`; updated user manual, shortcuts dialog and tests.
+
+---
+
 ## [5.0.3] - 2026-12-31
 
 ### Fixed & Hardened (Performance & Stress Suite Audit)

@@ -36,12 +36,12 @@ words:
   file: Dosiero
   help: Helpo
   modifyConfiguration: Modifu
-  newConfiguration: Nova dosiero
+  newConfiguration: "Nova agordo..."
   openConfiguration: Malfermi
   save: Konservi
   simulation: Simulado
   views: Vidaĵoj
-  loadSavedConfigurationTT: Ŝargi konservitan agordon
+  loadSavedConfigurationTT: "Malfermi agordon aŭ simuladajn datumojn (YAML)"
   modifyConfigurationTT: Malfermu la agordo panelo modifi la nuna agordo
   moveBackwardStepTT: Movi paŝon malantaŭen
   moveForwardStepTT: Movu paŝo antaŭeniras
@@ -112,7 +112,7 @@ words:
   icppViolation: ICPP-malobservo
   comparePolicies: Kompari politikojn...
   pythonPolicy: Python-politiko...
-  openExample: "Malfermi agordon (YAML)"
+  openExample: "Ekzemploj"
   playSpeed: Intervalo (s)
   userManual: Uzantmanlibro
   openExternally: Malfermi ekstere
@@ -133,7 +133,7 @@ words:
   lightTheme: Hela
   darkTheme: Malhela
   colorblindPalette: Daltonisma paletro
-  exportGanttPng: "Konservi ekrankopion de laborspaco (PNG)"
+  exportGanttPng: "Ekrankopio de laborspaco (PNG)..."
   yamlEditor: YAML
   applyYaml: Apliki YAML
   chooseLanguage: Elekti lingvon...
@@ -160,10 +160,10 @@ words:
   exportMarkdownShort: Eksporti Markdown
   eventLog: "Eventoprotokolo"
   priorityChartTitle: "Aktiva Prioritato laŭ Tempo"
-  browseExamples: "Foliumi agordojn (YAML)..."
+  browseExamples: "Foliumi ekzemplojn..."
   openRecent: "Malfermi Lastajn"
-  exportYamlOutput: "Eksporti Datumojn (YAML)"
-  exportCsvOutput: "Eksporti templiniajn datumojn (CSV)"
+  exportYamlOutput: "Simuladaj datumoj (YAML)..."
+  exportCsvOutput: "Tempoliniaj datumoj (CSV)..."
   loadYamlOutput: "Ŝargi simuladajn datumojn (YAML)"
   keyboardShortcuts: "Klavkombinoj"
   copyYaml: "Kopii YAML"
@@ -183,3 +183,8 @@ words:
   largeScaleLayout: "Grandskala Aranĝo"
   freebsdExamples: "FreeBSD realaj ekzemploj"
   minixExamples: "MINIX 3 mikrokerno"
+  saveConfiguration: "Konservi agordon"
+  saveConfigurationAs: "Konservi agordon kiel..."
+  exportMenu: "Eksporti"
+  exportProcessMetricsCsv: "Procezaj metrikoj (CSV)..."
+  rainbowYamlFiles: "Rainbow YAML (*.yaml, *.yml)"
