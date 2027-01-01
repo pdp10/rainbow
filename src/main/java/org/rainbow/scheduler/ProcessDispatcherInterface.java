@@ -1,80 +1,50 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: ProcessDispatcher.java
- * Package: org.rainbow.scheduler
- * Author: Piero Dalle Pezze
- * Date: 10/11/2014
- * Version: 1.2
- *
- * Modifies:
- * v1.2 (10/11/2014): Class testing.
- * v1.1 (10/11/2014): Class codify.
- * v1.0 (10/11/2014): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-import org.rainbow.data.*;
+import java.util.HashMap;
+import org.rainbow.data.PCB;
+import org.rainbow.data.State;
 
 /**
- * This is the interface specifying how a SchedulingPolicy can interact with
- * Scheduler. This interface must be implemented inside a scheduler as inner
- * class.
- *
- * @author Piero Dalle Pezze
- * @version 1.2
+ * Callback interface specifying how a {@link SchedulingPolicy} interacts with a {@link Scheduler}.
  */
 interface ProcessDispatcherInterface {
 
 	/**
-	 * It increases the time of the scheduler and descreases the next event
-	 * time. It must be invoked by the scheduling algorithm, in particular
-	 * inside the method execute(nextEventTime). The parameter time, must be
-	 * greater then 0 and less than nextEventTime received. Otherwise it sets
-	 * the increase value to 1.
+	 * Advances the scheduler clock by at most {@code time} ticks (clamped to valid bounds)
+	 * and decreases the remaining time until the next event.
 	 *
-	 * @param time
-	 *            the time to increase.
-	 * @return the inner scheduler state.
+	 * @param time number of ticks to advance
+	 * @return the resulting scheduler state
 	 */
 	State increaseSchedulerTime(int time);
 
 	/**
-	 * It returns the process in execution. Note that it shares the memory.
+	 * Returns the currently executing process control block.
 	 *
-	 * @return the process in execution if it exist or null otherwise.
+	 * @return the running PCB, or {@code null} if the CPU is idle
 	 */
 	PCB getCurrentPcb();
 
 	/**
-	 * It returns the current time.
+	 * Returns the current simulation time in ticks.
 	 *
-	 * @return the current time.
+	 * @return current simulation tick
 	 */
 	int getCurrentTime();
 
 	/**
-	 * It returns the processes table. Note that it shares the structure and the
-	 * memory.
+	 * Returns the scheduler's active process table.
 	 *
-	 * @return the processes table.
+	 * @return map from process ID to PCB
 	 */
 	HashMap<Integer, PCB> getPcbTable();
 
@@ -100,5 +70,4 @@ interface ProcessDispatcherInterface {
 	default boolean canPreemptCurrent(PCB candidate) {
 		return true;
 	}
-
 }

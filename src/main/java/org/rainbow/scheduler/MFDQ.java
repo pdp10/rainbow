@@ -1,95 +1,50 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: MFDQ.java
- * Package: org.rainbow.scheduler
- * Author: Piero Dalle Pezze
- * Date: 29/01/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.2 (20/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import org.rainbow.data.*;
+import org.rainbow.data.PCB;
+import org.rainbow.data.State;
 
 /**
- * This is an implementation of the Multilevel Feedback with dynamic quantum
- * policy. Each level has a different quantum value. For a process point of
- * view, it has a dynamic quantum each times it is added to the ready queue. On
- * details: <br/>
+ * Multilevel Feedback with Dynamic Quantum (MFDQ) scheduling policy.
+ * Doubles the effective time slice at each feedback level:
  * <ul>
- * <li>queue of level 0 : dynamic_time_slice = time_slice</li>
- * <li>queue of level i-th: dynamic_time_slice(i) = 2 * dynamic_time_slice(i-1)</li>
+ *   <li>level 0: {@code dynamicTimeSlice = timeSlice}</li>
+ *   <li>level i: {@code dynamicTimeSlice(i) = 2 * dynamicTimeSlice(i - 1)}</li>
  * </ul>
- *
- * @author Dalle Pezze Piero
- * @version 1.2
  */
 public class MFDQ extends MF {
 
-	/**
-	 * It is the dynamic time slice.
-	 */
+	/** Dynamic time slice computed for the currently dispatched process. */
 	protected int dynamicTimeSlice;
 
 	/**
-	 * It creates a multilevel feedback with dynamic quantum policy.
+	 * Creates a multilevel feedback policy with dynamic quantum.
 	 *
-	 * @param timeSlice
-	 *            The time slice value.
-	 * @param level
-	 *            The number of levels of the multilevel feedback policy.
+	 * @param timeSlice base time slice in ticks
+	 * @param level     maximum number of feedback levels
 	 */
 	public MFDQ(int timeSlice, int level) {
 		super(timeSlice, level);
 		dynamicTimeSlice = timeSlice;
 	}
 
-	/**
-	 * It executes the process for a time which is equal to the dynamic quantum,
-	 * instead of the ordinary quantum
-	 *
-	 * @param time
-	 *            the time at most to execute.
-	 *
-	 * @return the state of the process.
-	 */
 	@Override
 	public State execute(int time) {
-		State state;
 		PCB running = dispatcher.getCurrentPcb();
-		if (!(running.equals(lastRun))) {
-			this.reset();
+		if (!running.equals(lastRun)) {
+			reset();
 		}
-		int executionTime;
-		int remainingSlice = getDynamicTimeSlice() - getTick();
-		if (remainingSlice <= time) {
-			executionTime = remainingSlice;
-		} else {
-			executionTime = time;
-		}
+		int executionTime = Math.min(getDynamicTimeSlice() - getTick(), time);
 		setTick(getTick() + executionTime);
-		state = dispatcher.increaseSchedulerTime(executionTime);
+		State state = dispatcher.increaseSchedulerTime(executionTime);
 		if (running.getRemainingTime() == 0) {
 			processLevelMap.remove(running.getSimulatedProcess().getId());
 		} else if (getTick() == getDynamicTimeSlice()) {
@@ -102,62 +57,40 @@ public class MFDQ extends MF {
 		return state;
 	}
 
-	/**
-	 * It always extracts the process in the queue with minor index if it
-	 * exists.
-	 *
-	 * @return the process to run.
-	 */
 	@Override
 	public PCB extract() {
-		PCB extract = super.extract();
-		if (extract != null) {
-			/* It sets the dynamic quantum for the extracted process. */
-			setDynamicTimeSlice(extract);
+		PCB extracted = super.extract();
+		if (extracted != null) {
+			setDynamicTimeSlice(extracted);
 		}
-		return extract;
+		return extracted;
 	}
 
 	/**
-	 * It sets the dynamic quantum of the extracted process. On details: <br/>
-	 * <ul>
-	 * <li>queue of level 0 : dynamic_time_slice = time_slice</li>
-	 * <li>queue of level i-th: dynamic_time_slice(i) = 2 *
-	 * dynamic_time_slice(i-1)</li>
-	 * </ul>
+	 * Computes and stores the dynamic quantum for {@code pcb} based on its current queue level.
 	 *
-	 * @param pcb
-	 *            The pcb whom to compute the dynamic quantum.
+	 * @param pcb process control block whose dynamic quantum is computed
 	 */
 	protected void setDynamicTimeSlice(PCB pcb) {
-		/* It finds the index of the last ready queue of pcb */
 		Integer readyId = pcb.getSimulatedProcess().getId();
-		int indexQueue = processLevelMap.get(readyId).intValue();
-		int i = 1;
-		/* It sets the base case */
+		int indexQueue = processLevelMap.get(readyId);
 		dynamicTimeSlice = getTimeSlice();
-		while (i <= indexQueue) {
-			/* dynamic_time_slice(i) = 2 * dynamic_time_slice(i-1) */
-			dynamicTimeSlice = 2 * dynamicTimeSlice;
-			i++;
+		for (int i = 1; i <= indexQueue; i++) {
+			dynamicTimeSlice *= 2;
 		}
 	}
 
 	/**
-	 * It returns the dynamic time slice of the extracted process.
+	 * Returns the dynamic time slice of the currently dispatched process.
 	 *
-	 * @return the dynamic time slice of the extracted process.
+	 * @return dynamic time slice in ticks
 	 */
 	protected int getDynamicTimeSlice() {
 		return dynamicTimeSlice;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Multilevel Feedback Dynamic Quantum";
 	}
-
 }

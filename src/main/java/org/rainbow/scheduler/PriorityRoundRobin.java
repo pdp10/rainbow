@@ -1,81 +1,38 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: TimeSharing.java
- * Package: org.rainbow.scheduler
- * Author: Marin Pier Giorgio, Piero Dalle Pezze
- * Date: 29/01/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.3 (13/11/2014): Added iterators.
- * v1.2 (04/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedList;
+import org.rainbow.data.PCB;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * This class implements a round robin scheduling algorithm using multiple
- * queues sorted by priority. Every queue is sorted using the round robin
- * algorithm. Different queues are sorted with priority decreasing. This version
- * is not preemptive.
- *
- *
- * @author Marin Pier Giorgio
- * @author Dalle Pezze Piero
- * @version 1.3
+ * Non-preemptive Priority Round Robin scheduling policy.
+ * Maintains a Round Robin FIFO queue per priority level and dispatches
+ * from the highest non-empty priority bucket.
  */
 public class PriorityRoundRobin extends TimeSharing implements Interactive {
 
-	/**
-	 * The ready queue. (Multiple queues)
-	 */
-	protected HashMap<Integer, LinkedList<PCB>> readyQueue;
-
-	/**
-	 * The refered dispatcher.
-	 */
-	protected ProcessDispatcherInterface dispatcher = null;
-
-	/**
-	 * The reference to the last running process.
-	 */
-	protected PCB lastRun = null;
-
-	/**
-	 * The minimum and the maximum priority available.
-	 */
-	protected int minPriority, maxPriority;
-
-	/**
-	 * {@inheritDoc}
-	 */
-	@Override
-	public void setProcessDispatcherInterface(
-			ProcessDispatcherInterface dispatcher) {
-		this.dispatcher = dispatcher;
-	}
+	/** Ready queues keyed by active priority level. */
+	private final HashMap<Integer, LinkedList<PCB>> readyQueue;
+	/** Dispatcher callback interface. */
+	protected ProcessDispatcherInterface dispatcher;
+	/** Previously executed process control block. */
+	protected PCB lastRun;
+	/** Minimum tracked priority bucket. */
+	private int minPriority;
+	/** Maximum tracked priority bucket. */
+	private int maxPriority;
 
 	/**
 	 * Creates a priority round-robin policy with the given time slice and priority range
@@ -89,11 +46,15 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		super(timeSlice);
 		this.minPriority = minPriority;
 		this.maxPriority = maxPriority;
-		readyQueue = new HashMap<Integer, LinkedList<PCB>>(maxPriority
-				- minPriority + 1);
+		readyQueue = new HashMap<>(maxPriority - minPriority + 1);
 		for (int i = minPriority; i <= maxPriority; i++) {
-			readyQueue.put(Integer.valueOf(i), new LinkedList<PCB>());
+			readyQueue.put(i, new LinkedList<>());
 		}
+	}
+
+	@Override
+	public void setProcessDispatcherInterface(ProcessDispatcherInterface dispatcher) {
+		this.dispatcher = dispatcher;
 	}
 
 	/**
@@ -118,27 +79,16 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		return queue;
 	}
 
-	/**
-	 * It adds a ready process in the queue of its priority.
-	 *
-	 * @param ready
-	 *            The ready process to add to the ready queue.
-	 */
 	@Override
 	public void insert(PCB ready) {
 		queueForPriority(ready.getActivePriority()).add(ready);
 	}
 
-	/**
-	 * Extract the process from the head of the queue.
-	 *
-	 * @return the process that must execute.
-	 */
 	@Override
 	public PCB extract() {
 		for (int key = maxPriority; key >= minPriority; key--) {
 			LinkedList<PCB> queue = readyQueue.get(key);
-			if (queue != null && queue.size() > 0) {
+			if (queue != null && !queue.isEmpty()) {
 				return queue.removeFirst();
 			}
 		}
@@ -167,35 +117,15 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		}
 	}
 
-	/**
-	 * It runs the process in execution at most for a time passed as parameter.
-	 * It is possible that the time slice is minor than the time value. In this
-	 * case, the policy always considers the minor time. Therefore if the
-	 * quantum is elapsed, the policy removes the running process from the cpu
-	 * and inserts it on the bottom of the ready queue. This operation is called
-	 * context switch.
-	 *
-	 * @param time
-	 *            The maximum time that the process can run.
-	 *
-	 * @return the state of the dispatcher after having executed the process.
-	 */
 	@Override
 	public State execute(int time) {
-		State state;
 		PCB running = dispatcher.getCurrentPcb();
-		if (!(running.equals(lastRun))) {
-			this.reset();
+		if (!running.equals(lastRun)) {
+			reset();
 		}
-		int executionTime;
-		int remainingSlice = getTimeSlice() - getTick();
-		if (remainingSlice <= time) {
-			executionTime = remainingSlice;
-		} else {
-			executionTime = time;
-		}
+		int executionTime = Math.min(getTimeSlice() - getTick(), time);
 		setTick(getTick() + executionTime);
-		state = dispatcher.increaseSchedulerTime(executionTime);
+		State state = dispatcher.increaseSchedulerTime(executionTime);
 		if (getTick() == getTimeSlice() && running.getRemainingTime() != 0) {
 			dispatcher.removeCurrentPcb();
 			insert(running);
@@ -206,9 +136,6 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		return state;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public int size() {
 		int size = 0;
@@ -218,42 +145,25 @@ public class PriorityRoundRobin extends TimeSharing implements Interactive {
 		return size;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<>(
-				size() + readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(size() + readyQueue.size());
 		for (int i = maxPriority; i >= minPriority; i--) {
 			LinkedList<PCB> tmp = readyQueue.get(i);
 			if (tmp == null) {
 				continue;
 			}
-			/*
-			 * IMPORTANT NOTICE: THIS IS NOT CLEAN! ArrayList is templated with
-			 * SimulatedProcess object. So it is impossible to add a particular
-			 * message as the following one. Here it is necessary to print the
-			 * queues otherwise the user don't understand the behaviour of the
-			 * this policy. The processes here created are only used to print
-			 * the sentence "Queue with priority i-th", NOT for other cases.
-			 */
-			ready.add(new SimulatedProcess("Queue with priority " + i, -1, -1,
-					1));
-			Iterator<PCB> itTmp = tmp.iterator();
-			while (itTmp.hasNext()) {
-				ready.add(itTmp.next().getSimulatedProcess());
+			// Sentinel header entry used by the UI to group ready processes by priority bucket.
+			ready.add(new SimulatedProcess("Queue with priority " + i, -1, -1, 1));
+			for (PCB pcb : tmp) {
+				ready.add(pcb.getSimulatedProcess());
 			}
 		}
 		return ready;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Priority Round Robin";
 	}
-
 }

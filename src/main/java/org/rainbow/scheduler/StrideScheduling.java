@@ -31,7 +31,7 @@ public class StrideScheduling extends TimeSharing implements Interactive, Preemp
 	private static final long STRIDE_CONSTANT = 100_000L;
 
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
-	private final Map<PCB, Long> passMap = new IdentityHashMap<PCB, Long>();
+	private final Map<PCB, Long> passMap = new IdentityHashMap<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private long globalMinPass = 0L;

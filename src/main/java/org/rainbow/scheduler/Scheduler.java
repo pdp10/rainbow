@@ -1,46 +1,42 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: Scheduler.java
- * Package: org.rainbow.scheduler
- * Author: Piero Dalle Pezze
- * Date: 29/01/2006
- * Version: 1.4
- *
- * Modifies:
- * v1.6 (13/11/2014): Added iterators.
- * v1.5 (10/11/2014): Transformed into an abstract class to enable the extension of additional Schedulers
- *                    different from the default RainbowScheduler.
- * v1.4 (04/06/2007): Corrections in terminatePCBCurrent and removePCBCurrent.
-                      It tests before the termination then the release of resources.
- * v1.3 (31/01/2007): English translation. Java6 compatible.
- * v1.2 (05/02/2006): Class testing.
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.SystemBounds;
-import org.rainbow.data.*;
+import org.rainbow.data.Access;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.ImmutablePrefixList;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.PCB;
+import org.rainbow.data.PreemptiveResource;
+import org.rainbow.data.Request;
+import org.rainbow.data.Resource;
+import org.rainbow.data.ResourceAttribution;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
+import org.rainbow.data.State;
+import org.rainbow.data.StateBuilder;
+import org.rainbow.data.UseResource;
 import org.rainbow.scheduler.assignment.AssignmentPolicy;
 import org.rainbow.scheduler.assignment.AssignmentPolicyType;
 
@@ -49,25 +45,19 @@ import org.rainbow.scheduler.assignment.AssignmentPolicyType;
  * requests, resource releases, and process termination across simulation ticks.
  * The core event categories are:
  * <ol>
- * <li>Process activation.</li>
- * <li>Request of a new resource.</li>
- * <li>Release of a resource.</li>
- * <li>Process termination.</li>
+ *   <li>Process activation.</li>
+ *   <li>Request of a new resource.</li>
+ *   <li>Release of a resource.</li>
+ *   <li>Process termination.</li>
  * </ol>
- *
- * @author Piero Dalle Pezze
  */
 public abstract class Scheduler {
 
-	/**
-	 * It maintains for each resource, its blocked processes.
-	 */
-	protected HashMap<Resource, AssignmentPolicy> assignment = null;
+	/** Maps each non-preemptive resource to its blocked-queue assignment policy. */
+	protected HashMap<Resource, AssignmentPolicy> assignment;
 
-	/**
-	 * It maintains for each resource, processes that can access it.
-	 */
-	protected HashMap<Resource, LinkedList<PCB>> currentAttribution = null;
+	/** Maps each resource to the processes currently holding it. */
+	protected HashMap<Resource, LinkedList<PCB>> currentAttribution;
 
 	/**
 	 * Sparse set of resources that may currently have one or more active holders.
@@ -100,25 +90,16 @@ public abstract class Scheduler {
 	/** Last immutable blocked-queue snapshot list (reused zero-copy when {@link #dirtyBlockedResources} is empty). */
 	private List<ResourceAttribution> cachedBlockedSnapshot = List.of();
 
-	/**
-	 * The process that is executing at the current time.
-	 */
-	protected PCB currentPcb = null;
+	/** The process currently executing on the CPU. */
+	protected PCB currentPcb;
 
-	/**
-	 * The scheduling algorithm to use.
-	 */
-	protected SchedulingPolicy schedulingPolicy = null;
+	/** The active CPU scheduling policy. */
+	protected SchedulingPolicy schedulingPolicy;
 
-	/**
-	 * The list of created processes sorted by activation time increasing. Next,
-	 * they will be activated.
-	 */
-	protected LinkedList<SimulatedProcess> createdProcesses = null;
+	/** Processes awaiting activation, sorted by activation time ascending. */
+	protected LinkedList<SimulatedProcess> createdProcesses;
 
-	/**
-	 * The list of terminated processes.
-	 */
+	/** Processes that have completed execution. */
 	protected ArrayList<SimulatedProcess> terminatedProcesses;
 
 	/** Append-only chunk table backing zero-copy {@link ImmutablePrefixList} terminated snapshots. */
@@ -127,20 +108,14 @@ public abstract class Scheduler {
 	/** Cached immutable terminated prefix snapshot reused across states when no new process terminated. */
 	private List<SimulatedProcess> cachedTerminatedSnapshot = Collections.emptyList();
 
-	/**
-	 * The list of the available resources when this class is instanced.
-	 */
-	protected ArrayList<Resource> availableResources = null;
+	/** Available resources configured for this simulation. */
+	protected ArrayList<Resource> availableResources;
 
-	/**
-	 * The process table. Each entry is a pcb, so an activated process.
-	 */
-	protected HashMap<Integer, PCB> pcbTable = null;
+	/** Active process table keyed by process ID. */
+	protected HashMap<Integer, PCB> pcbTable;
 
-	/**
-	 * The current time. This is the representation of the CPU clock.
-	 */
-	protected int currentTime = 0;
+	/** Current simulation clock in ticks. */
+	protected int currentTime;
 
 	/** The effective configuration simulated by this scheduler instance. */
 	protected final Configuration configuration;
@@ -157,11 +132,8 @@ public abstract class Scheduler {
 	/** Whether at least one configured process specifies an explicit deadline. */
 	protected final boolean hasAnyExplicitDeadline;
 
-	/**
-	 * This interface must be implemented in a scheduler extending this
-	 * scheduler.
-	 */
-	protected ProcessDispatcherInterface dispatcher = null;
+	/** Dispatcher bridge allowing the scheduling policy to interact with this scheduler. */
+	protected ProcessDispatcherInterface dispatcher;
 
 	/**
 	 * It creates a Scheduler instance.
@@ -212,21 +184,14 @@ public abstract class Scheduler {
 		/* RESOURCES SETTING */
 		ArrayList<Resource> configResources = configuration.getResources();
 		availableResources = (configResources == null)
-				? new ArrayList<Resource>()
-				: new ArrayList<Resource>(configResources);
-		// Setting of the capacity
-		assignment = new HashMap<>(
-				availableResources.size());
-		currentAttribution = new HashMap<Resource, LinkedList<PCB>>(
-				availableResources.size());
-		Resource resource = null;
-		// Adds resources
+				? new ArrayList<>()
+				: new ArrayList<>(configResources);
+		assignment = new HashMap<>(availableResources.size());
+		currentAttribution = new HashMap<>(availableResources.size());
 		long seed = configuration.getRandomSeed();
 		int resourceIndex = 0;
-		Iterator<Resource> itAvailableResources = availableResources.iterator();
-		while (itAvailableResources.hasNext()) {
-			resource = itAvailableResources.next();
-			currentAttribution.put(resource, new LinkedList<PCB>());
+		for (Resource resource : availableResources) {
+			currentAttribution.put(resource, new LinkedList<>());
 			if (!(resource instanceof PreemptiveResource)) {
 				assignment.put(resource, assignmentType.create(seed + resourceIndex));
 				resourceIndex++;
@@ -430,7 +395,7 @@ public abstract class Scheduler {
 					if (prioMap == null) {
 						prioMap = new HashMap<>();
 					}
-					prioMap.put(e.getKey(), Integer.valueOf(activePrio));
+					prioMap.put(e.getKey(), activePrio);
 				}
 			}
 			if (prioMap != null) {
@@ -700,7 +665,7 @@ public abstract class Scheduler {
 		if (reqResIdxObj == null || npRes.isEmpty()) {
 			return true;
 		}
-		int reqResIdx = reqResIdxObj.intValue();
+		int reqResIdx = reqResIdxObj;
 		int m = npRes.size();
 
 		List<PCB> active = new ArrayList<>();
@@ -750,7 +715,7 @@ public abstract class Scheduler {
 					if (jObj == null) {
 						continue;
 					}
-					int j = jObj.intValue();
+					int j = jObj;
 					// Remaining future or pending ungranted request
 					if (acc.getRequestTime() >= execNow && alloc[i][j] == 0) {
 						if (isReq && j == reqResIdx && acc.getRequestTime() == execNow) {

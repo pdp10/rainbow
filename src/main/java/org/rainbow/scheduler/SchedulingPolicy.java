@@ -1,97 +1,71 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: SchedulingPolicy.java
- * Package: org.rainbow.scheduler
- * Author: Marin Pier Giorgio, Dalle Pezze Piero
- * Date: 03/02/2006
- * Version: 1.1
- *
- * Modifies:
- *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  - v.1.0 (03/02/2006): Codify and documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
-
-import org.rainbow.data.*;
+import org.rainbow.data.PCB;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * This is a generic scheduling policy.
- *
- * @author Marin Pier Giorgio
- * @author Piero Dalle Pezze
- * @version 1.1
+ * Common contract implemented by all CPU scheduling policies.
  */
 public interface SchedulingPolicy extends AutoCloseable {
 
 	/** Base offset used by deadline- and period-driven policies to compute static SRP preemption levels. */
-	public static final int SRP_DEADLINE_LEVEL_BASE = 100_000;
+	int SRP_DEADLINE_LEVEL_BASE = 100_000;
 
 	/**
-	 * It executes the process in execution for a time passed as parameter.
+	 * Executes the currently running process for at most {@code time} ticks.
 	 *
-	 * @param time
-	 *            the time to execute.
-	 * @return It return the state of the scheduler.
+	 * @param time maximum number of ticks to execute
+	 * @return the resulting scheduler state
 	 */
-	public State execute(int time);
+	State execute(int time);
 
 	/**
-	 * It returns the ready queue.
+	 * Returns a snapshot of the processes currently waiting in the ready queue.
 	 *
-	 * @return the ready queue.
+	 * @return ordered list of ready processes
 	 */
-	public ArrayList<SimulatedProcess> getReadyQueue();
+	ArrayList<SimulatedProcess> getReadyQueue();
 
 	/**
-	 * It sets the refered process dispatcher interface of the scheduler.
+	 * Registers the dispatcher callback interface used by this policy.
 	 *
-	 * @param dispatcher
-	 *            the referenced dispatcher.
+	 * @param dispatcher process dispatcher interface
 	 */
-	public void setProcessDispatcherInterface(
-			ProcessDispatcherInterface dispatcher);
+	void setProcessDispatcherInterface(ProcessDispatcherInterface dispatcher);
 
 	/**
-	 * It adds a new PCB in the queue.
+	 * Inserts a ready process control block into the ready queue.
 	 *
-	 * @param pcb
-	 *            the object to add.
+	 * @param pcb process control block to insert
 	 */
-	public void insert(PCB pcb);
+	void insert(PCB pcb);
 
 	/**
-	 * It extract a PCB from the queue.
+	 * Removes and returns the next process control block to dispatch.
 	 *
-	 * @return the pcb extracted.
+	 * @return next ready PCB, or {@code null} if the queue is empty
 	 */
-	public PCB extract();
+	PCB extract();
 
 	/**
-	 * It returns the number of elements in the structure.
+	 * Returns the number of processes waiting in the ready queue.
 	 *
-	 * @return the size of the structure.
+	 * @return ready queue size
 	 */
-	public int size();
+	int size();
 
 	/**
 	 * Extracts the highest-priority ready {@link PCB} satisfying {@code predicate} without
@@ -102,7 +76,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @param predicate eligibility filter (must not be {@code null})
 	 * @return first eligible ready PCB, or {@code null} if none matches
 	 */
-	public default PCB extractMatching(Predicate<PCB> predicate) {
+	default PCB extractMatching(Predicate<PCB> predicate) {
 		int count = size();
 		if (count <= 0) {
 			return null;
@@ -132,7 +106,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 *
 	 * @return highest-priority ready PCB, or {@code null}
 	 */
-	public default PCB peekReady() {
+	default PCB peekReady() {
 		return null;
 	}
 
@@ -143,7 +117,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @param pcb         ready process whose priority changed
 	 * @param oldPriority prior active priority value
 	 */
-	public default void refreshPriority(PCB pcb, int oldPriority) {
+	default void refreshPriority(PCB pcb, int oldPriority) {
 	}
 
 	/**
@@ -153,7 +127,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 *
 	 * @param pcb woken process control block
 	 */
-	public default void onWakeup(PCB pcb) {
+	default void onWakeup(PCB pcb) {
 		insert(pcb);
 	}
 
@@ -164,7 +138,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @param running     process executing on a CPU core during the tick
 	 * @param currentTime simulation tick after advancing
 	 */
-	public default void onCoreTick(PCB running, int currentTime) {
+	default void onCoreTick(PCB running, int currentTime) {
 	}
 
 	/**
@@ -174,7 +148,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @param defaultSlice configured simulation time slice
 	 * @return positive quantum in ticks for {@code pcb}
 	 */
-	public default int sliceFor(PCB pcb, int defaultSlice) {
+	default int sliceFor(PCB pcb, int defaultSlice) {
 		return Math.max(1, defaultSlice);
 	}
 
@@ -185,7 +159,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @param running   currently executing PCB
 	 * @return {@code true} if {@code candidate} has strictly higher scheduling urgency than {@code running}
 	 */
-	public default boolean isHigherUrgency(PCB candidate, PCB running) {
+	default boolean isHigherUrgency(PCB candidate, PCB running) {
 		if (this instanceof Preemptive pre) {
 			return pre.shouldPreempt(candidate, running);
 		}
@@ -203,7 +177,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * @param proc simulated process
 	 * @return static SRP preemption level, or {@link Integer#MIN_VALUE} if {@code proc} is {@code null}
 	 */
-	public default int preemptionLevel(SimulatedProcess proc) {
+	default int preemptionLevel(SimulatedProcess proc) {
 		return (proc != null) ? proc.getInitialPriority() : Integer.MIN_VALUE;
 	}
 
@@ -213,7 +187,7 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 *
 	 * @return concise status note, or empty string when none applies
 	 */
-	public default String getStatusNote() {
+	default String getStatusNote() {
 		return "";
 	}
 
@@ -222,7 +196,6 @@ public interface SchedulingPolicy extends AutoCloseable {
 	 * worker process used by {@link PythonScriptScheduling}) once simulation execution finishes.
 	 */
 	@Override
-	public default void close() {
+	default void close() {
 	}
-
 }

@@ -1,76 +1,52 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: AssignmentPolicy.java
- * Package: org.rainbow.scheduler.assignment
- * Author: Marin Pier Giorgio, Dalle Pezze Piero
- * Date: 03/02/2006
- * Version: 1.1
- *
- * Modifies:
- *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  - v.1.0 (03/02/2006): Codify and documentation.
  */
 package org.rainbow.scheduler.assignment;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import org.rainbow.data.*;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.Request;
 
 /**
- * This is the interface of a generic assignment policy.
- *
- * @author Marin Pier Giorgio
- * @author Dalle Pezze Piero
- * @version 1.1
+ * Common contract implemented by all resource assignment (blocked-queue) policies.
  */
-public interface AssignmentPolicy  {
+public interface AssignmentPolicy {
 
 	/**
-	 * It returns the blocked queue.
+	 * Returns a snapshot of the requests currently waiting in the blocked queue.
 	 *
-	 * @return the blocked queue.
+	 * @return ordered list of waiting requests
 	 */
-	public ArrayList<Request> getRequestsQueue();
+	ArrayList<Request> getRequestsQueue();
 
 	/**
-	 * It adds the request of a process in the queue.
+	 * Inserts a resource request into the blocked queue.
 	 *
-	 * @param request
-	 *            the request of the process to add.
+	 * @param request request to insert
 	 */
-	public void insert(Request request);
+	void insert(Request request);
 
 	/**
-	 * It extract a request of a process from the queue.
+	 * Removes and returns the next eligible request from the blocked queue.
 	 *
-	 * @return the request extracted.
+	 * @return next request, or {@code null} if the queue is empty
 	 */
-	public Request extract();
+	Request extract();
 
 	/**
-	 * It returns the number of elements in the structure.
+	 * Returns the number of requests waiting in the blocked queue.
 	 *
-	 * @return the size of the structure.
+	 * @return blocked queue size
 	 */
-	public int size();
+	int size();
 
 	/**
 	 * Checks whether a shared ({@link AccessMode#SHARED} / read) acquisition is permitted immediately
@@ -80,7 +56,7 @@ public interface AssignmentPolicy  {
 	 * @param activeWriters number of exclusive holders currently holding the resource
 	 * @return {@code true} if the shared request can be granted immediately
 	 */
-	public default boolean canAcquireShared(int activeReaders, int activeWriters) {
+	default boolean canAcquireShared(int activeReaders, int activeWriters) {
 		return activeWriters == 0;
 	}
 
@@ -91,7 +67,7 @@ public interface AssignmentPolicy  {
 	 * @param activeWriters remaining active exclusive holders after release
 	 * @return ordered list of woken requests (empty if none are eligible)
 	 */
-	public default List<Request> extractOnRelease(int activeReaders, int activeWriters) {
+	default List<Request> extractOnRelease(int activeReaders, int activeWriters) {
 		if (activeReaders > 0 || activeWriters > 0) {
 			return Collections.emptyList();
 		}
@@ -105,7 +81,7 @@ public interface AssignmentPolicy  {
 	 * @param processId   process identifier matching {@link Request#getId()}
 	 * @param newPriority updated active priority
 	 */
-	public default void refreshPriority(Integer processId, int newPriority) {
+	default void refreshPriority(Integer processId, int newPriority) {
 	}
 
 	/**
@@ -114,7 +90,7 @@ public interface AssignmentPolicy  {
 	 *
 	 * @return {@code true} for deadlock-avoidance policies such as Banker's Algorithm
 	 */
-	public default boolean requiresSafetyCheck() {
+	default boolean requiresSafetyCheck() {
 		return false;
 	}
 
@@ -124,7 +100,7 @@ public interface AssignmentPolicy  {
 	 *
 	 * @return {@code true} for Wait-Die policies
 	 */
-	public default boolean usesWaitDieRollback() {
+	default boolean usesWaitDieRollback() {
 		return false;
 	}
 
@@ -135,8 +111,7 @@ public interface AssignmentPolicy  {
 	 * @param request queued request to remove
 	 * @return {@code true} if the request was present and removed
 	 */
-	public default boolean removeRequest(Request request) {
+	default boolean removeRequest(Request request) {
 		return false;
 	}
-
 }

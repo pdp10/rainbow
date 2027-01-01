@@ -1,125 +1,74 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: MF.java
- * Package: org.rainbow.scheduler
- * Author: Piero Dalle Pezze
- * Date: 29/01/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.3 (13/11/2014): Added iterators.
- * v1.2 (04/02/2007): English translation. Java6 compatible.
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.TreeMap;
+import org.rainbow.data.PCB;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * This class implements the Feedback Multilevel scheduling policy which is time
- * sharing. A just activated process is added in the first queue (C0) using a
- * round robin scheduling. After it is executed (after the quantum is elapsed),
- * it is put in the second queue (C1), and so on. The process that is extracted,
- * is the first of the queue with the lower index, if it exists.
- *
- * @author Dalle Pezze Piero
- * @version 1.3
+ * Multilevel Feedback (MF) time-sharing scheduling policy.
+ * A newly activated process enters level 0 ({@code C0}) and is demoted one level
+ * each time it exhausts its quantum. Extraction always picks the head of the
+ * lowest-index non-empty queue.
  */
 public class MF extends TimeSharing implements Interactive {
 
-	/**
-	 * The vector containing the queues.
-	 */
-	protected ArrayList<LinkedList<PCB>> levelQueues;
+	/** Ready queues ordered from highest priority (index 0) to lowest. */
+	protected final ArrayList<LinkedList<PCB>> levelQueues;
+	/** Maps each active process ID to its current feedback queue level. */
+	protected final TreeMap<Integer, Integer> processLevelMap = new TreeMap<>();
+	/** Previously executed process control block. */
+	protected PCB lastRun;
+	/** Maximum number of feedback queue levels. */
+	protected final int levels;
+	/** Dispatcher callback interface. */
+	protected ProcessDispatcherInterface dispatcher;
 
 	/**
-	 * Maps each active process ID to its current feedback queue level.
-	 */
-	protected TreeMap<Integer, Integer> processLevelMap;
-
-	/**
-	 * The last running process
-	 */
-	protected PCB lastRun = null;
-
-	/**
-	 * The number of levels.
-	 */
-	protected int levels = 10;
-
-	/**
-	 * The reference to the dispatcher.
-	 */
-	protected ProcessDispatcherInterface dispatcher = null;
-
-	/**
-	 * It creates a multilevel feedback policy.
+	 * Creates a multilevel feedback scheduling policy.
 	 *
-	 * @param timeSlice
-	 *            The time slice value.
-	 * @param level
-	 *            The number of levels of the multilevel feedback policy.
+	 * @param timeSlice time slice in ticks
+	 * @param level     maximum number of feedback levels
 	 */
 	public MF(int timeSlice, int level) {
 		super(timeSlice);
 		this.levels = level;
-		levelQueues = new ArrayList<LinkedList<PCB>>(levels);
-		processLevelMap = new TreeMap<>();
-		levelQueues.add(new LinkedList<PCB>());
+		levelQueues = new ArrayList<>(levels);
+		levelQueues.add(new LinkedList<>());
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
-	public void setProcessDispatcherInterface(
-			ProcessDispatcherInterface dispatcher) {
+	public void setProcessDispatcherInterface(ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
 	}
 
-	/**
-	 * It inserts the process in tail of the queue i-th if before it was ready
-	 * in the queue (i-1)-th, for i=1..levels
-	 *
-	 * @param ready
-	 *            The process just activated.
-	 */
 	@Override
 	public void insert(PCB ready) {
 		Integer readyId = ready.getSimulatedProcess().getId();
 		if (!processLevelMap.containsKey(readyId)) {
-			processLevelMap.put(readyId, Integer.valueOf(0));
+			processLevelMap.put(readyId, 0);
 			levelQueues.get(0).addLast(ready);
 		} else {
-			int indexQueue = processLevelMap.get(readyId).intValue();
+			int indexQueue = processLevelMap.get(readyId);
 			if (indexQueue + 1 >= levelQueues.size()) {
 				if (levelQueues.size() < levels) {
-					levelQueues.add(new LinkedList<PCB>());
-					processLevelMap.put(readyId, Integer.valueOf(indexQueue + 1));
+					levelQueues.add(new LinkedList<>());
+					processLevelMap.put(readyId, indexQueue + 1);
 				}
 				levelQueues.get(levelQueues.size() - 1).addLast(ready);
 			} else {
-				processLevelMap.put(readyId, Integer.valueOf(indexQueue + 1));
+				processLevelMap.put(readyId, indexQueue + 1);
 				levelQueues.get(indexQueue + 1).addLast(ready);
 			}
 		}
@@ -127,20 +76,13 @@ public class MF extends TimeSharing implements Interactive {
 
 	@Override
 	public State execute(int time) {
-		State state;
 		PCB running = dispatcher.getCurrentPcb();
-		if (!(running.equals(lastRun))) {
-			this.reset();
+		if (!running.equals(lastRun)) {
+			reset();
 		}
-		int executionTime;
-		int remainingSlice = getTimeSlice() - getTick();
-		if (remainingSlice <= time) {
-			executionTime = remainingSlice;
-		} else {
-			executionTime = time;
-		}
+		int executionTime = Math.min(getTimeSlice() - getTick(), time);
 		setTick(getTick() + executionTime);
-		state = dispatcher.increaseSchedulerTime(executionTime);
+		State state = dispatcher.increaseSchedulerTime(executionTime);
 		if (running.getRemainingTime() == 0) {
 			processLevelMap.remove(running.getSimulatedProcess().getId());
 		} else if (getTick() == getTimeSlice()) {
@@ -174,8 +116,7 @@ public class MF extends TimeSharing implements Interactive {
 
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<>(
-				size() + levelQueues.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(size() + levelQueues.size());
 		for (int i = 0; i < levelQueues.size(); i++) {
 			LinkedList<PCB> queue = levelQueues.get(i);
 			ready.add(new SimulatedProcess("Queue of level " + i, -1, -1, 1));
@@ -186,12 +127,8 @@ public class MF extends TimeSharing implements Interactive {
 		return ready;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Multilevel Feedback";
 	}
-
 }

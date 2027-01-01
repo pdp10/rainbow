@@ -43,9 +43,9 @@ public class OstepMlfqScheduling extends TimeSharing implements Interactive, Pre
 	@SuppressWarnings("unchecked")
 	private final LinkedList<PCB>[] queues;
 	/** Current MLFQ level for each tracked process. */
-	private final Map<PCB, Integer> levelMap = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> levelMap = new IdentityHashMap<>();
 	/** Cumulative CPU ticks spent by each process at its current level (OSTEP Rule 4). */
-	private final Map<PCB, Integer> allotmentUsed = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> allotmentUsed = new IdentityHashMap<>();
 	/** Scheduler dispatcher bridge. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Previously executed process control block. */

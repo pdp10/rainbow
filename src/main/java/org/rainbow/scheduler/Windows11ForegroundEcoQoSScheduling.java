@@ -37,7 +37,7 @@ public class Windows11ForegroundEcoQoSScheduling extends WindowsNTPrioritySchedu
 	/** Maximum base variable priority for EcoQoS background efficiency threads. */
 	public static final int ECOQOS_PRIORITY_CAP = 4;
 
-	private final Map<PCB, Boolean> initializedClass = new IdentityHashMap<PCB, Boolean>();
+	private final Map<PCB, Boolean> initializedClass = new IdentityHashMap<>();
 
 	/**
 	 * Creates a Windows 11 Foreground / EcoQoS scheduler with the given base quantum.

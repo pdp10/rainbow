@@ -31,8 +31,8 @@ public class Minix3Scheduling extends TimeSharing implements Interactive, Preemp
 
 	@SuppressWarnings("unchecked")
 	private final LinkedList<PCB>[] queues = new LinkedList[NUM_QUEUES];
-	private final Map<PCB, Integer> currentQueue = new IdentityHashMap<PCB, Integer>();
-	private final Map<PCB, Integer> baseQueue = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> currentQueue = new IdentityHashMap<>();
+	private final Map<PCB, Integer> baseQueue = new IdentityHashMap<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private int nextBalanceTick;

@@ -1,33 +1,31 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
 import org.rainbow.config.RainbowConfig;
 import org.rainbow.config.SystemBounds;
-import org.rainbow.data.*;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.PCB;
+import org.rainbow.data.Request;
+import org.rainbow.data.Resource;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.SimulationTrace;
+import org.rainbow.data.State;
+import org.rainbow.data.StateBuilder;
 
 /**
  * Discrete-event scheduler managing process activation, resource requests,
  * resource releases, and process termination.
- *
- * @author Piero Dalle Pezze
  */
 public class RainbowScheduler extends Scheduler {
 
@@ -47,13 +45,13 @@ public class RainbowScheduler extends Scheduler {
 	protected static final int EVENT_TERMINATE_PROCESS = 3;
 
 	/** Relative ticks to the earliest upcoming event for the active process. */
-	protected int nextEventTime = 0;
+	protected int nextEventTime;
 
 	/** Last process executed on this CPU (used to charge context-switch overhead). */
-	protected PCB lastExecutedPcb = null;
+	protected PCB lastExecutedPcb;
 
 	/** True while {@link ProcessDispatcherInterface#removeCurrentPcb()} is executing so release hooks avoid double-enqueue. */
-	protected boolean removingCurrentPcb = false;
+	protected boolean removingCurrentPcb;
 
 	/** Active simulation tick cap enforced by {@link #run()}. */
 	protected int maxSimulationTicks = SystemBounds.DEFAULT_MAX_LENGTH_SIMULATION;
@@ -114,7 +112,7 @@ public class RainbowScheduler extends Scheduler {
 	public RainbowScheduler(Configuration configuration) {
 		super(configuration);
 		resetProcessEvents();
-		if (createdProcesses.size() > 0) {
+		if (!createdProcesses.isEmpty()) {
 			eventTable[EVENT_ACTIVATE_PROCESS] = createdProcesses.getFirst().getActivationTime();
 		} else {
 			eventTable[EVENT_ACTIVATE_PROCESS] = -1;
@@ -162,7 +160,7 @@ public class RainbowScheduler extends Scheduler {
 			pcbTable.put(process.getId(), newPcb);
 			schedulingPolicy.insert(newPcb);
 
-			if (createdProcesses.size() > 0) {
+			if (!createdProcesses.isEmpty()) {
 				eventTable[EVENT_ACTIVATE_PROCESS] =
 						createdProcesses.getFirst().getActivationTime() - currentTime;
 			} else {

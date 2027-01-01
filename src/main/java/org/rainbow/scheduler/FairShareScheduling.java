@@ -36,7 +36,7 @@ public class FairShareScheduling extends TimeSharing implements Interactive, Pre
 	/** Cumulative CPU ticks consumed per user/tenant group. */
 	private final Map<String, Integer> groupCpuTicks = new HashMap<>();
 	/** Cumulative CPU ticks consumed per individual process for intra-group fairness. */
-	private final Map<PCB, Integer> procCpuTicks = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> procCpuTicks = new IdentityHashMap<>();
 	/** Scheduler dispatcher bridge. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Previously executed process control block. */

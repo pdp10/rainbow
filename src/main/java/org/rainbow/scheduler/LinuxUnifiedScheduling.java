@@ -45,7 +45,7 @@ public class LinuxUnifiedScheduling extends TimeSharing implements Interactive, 
 	/** Ready processes sorted by band and band-local ordering. */
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Tracks fair-band initial virtual-runtime placement per PCB. */
-	private final Map<PCB, Boolean> fairInitialized = new IdentityHashMap<PCB, Boolean>();
+	private final Map<PCB, Boolean> fairInitialized = new IdentityHashMap<>();
 	/** Dispatcher callback interface. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Most recently executed PCB for time-slice continuation. */

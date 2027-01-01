@@ -33,7 +33,7 @@ public class VirtualRoundRobinScheduling extends TimeSharing implements Interact
 	/** Priority auxiliary queue for processes returning from resource wait with leftover quantum. */
 	private final LinkedList<PCB> auxiliaryQueue = new LinkedList<>();
 	/** Remaining unused quantum saved per process upon blocking. */
-	private final Map<PCB, Integer> savedRemainder = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> savedRemainder = new IdentityHashMap<>();
 	/** Scheduler dispatcher bridge. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Previously executed process control block. */

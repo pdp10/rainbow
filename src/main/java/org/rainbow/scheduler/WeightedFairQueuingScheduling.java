@@ -28,7 +28,7 @@ import org.rainbow.data.State;
 public class WeightedFairQueuingScheduling extends TimeSharing implements Interactive {
 
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
-	private final Map<PCB, Integer> deficitMap = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> deficitMap = new IdentityHashMap<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private int activeBudget = 1;

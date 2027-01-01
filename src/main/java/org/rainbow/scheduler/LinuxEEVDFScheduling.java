@@ -83,7 +83,7 @@ public class LinuxEEVDFScheduling extends LinuxCFSScheduling {
 			double w = weightForPriority(pcb.getActivePriority());
 			long vr = pcb.getVirtualRuntime();
 			queuedWeight.put(pcb, Double.valueOf(w));
-			queuedVruntime.put(pcb, Long.valueOf(vr));
+			queuedVruntime.put(pcb, vr);
 			readyWeightedSum += w * vr;
 			readyTotalWeight += w;
 		}

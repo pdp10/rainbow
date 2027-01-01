@@ -37,7 +37,7 @@ public class AgingHPFScheduling extends TimeSharing implements Interactive, Pree
 	/** Ready queue ordered by aged effective priority. */
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Simulation tick at which each ready process entered the ready queue. */
-	private final Map<PCB, Integer> enqueueTick = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> enqueueTick = new IdentityHashMap<>();
 	/** Scheduler dispatcher bridge. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Previously executed process control block. */

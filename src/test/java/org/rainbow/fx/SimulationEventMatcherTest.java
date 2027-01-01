@@ -173,16 +173,16 @@ class SimulationEventMatcherTest {
 				.resolve("scheduler-fifo.yaml");
 		String expectedRel = "~" + File.separator + "local_software" + File.separator + "rainbow"
 				+ File.separator + "examples" + File.separator + "scheduler-fifo.yaml";
-		assertEquals("Rainbow 5.0.4 [" + expectedRel + "]",
+		assertEquals("Rainbow 5.0.6 [" + expectedRel + "]",
 				SimulationEventMatcher.formatWindowTitle(
-						"Rainbow 5.0.4", homeCfgPath.toFile(), "FIFO", fakeHome.toString()));
+						"Rainbow 5.0.6", homeCfgPath.toFile(), "FIFO", fakeHome.toString()));
 		Path otherCfgPath = Path.of("other-root-scenarios", "custom.yaml").toAbsolutePath().normalize();
-		assertEquals("Rainbow 5.0.4 [" + otherCfgPath + "]",
+		assertEquals("Rainbow 5.0.6 [" + otherCfgPath + "]",
 				SimulationEventMatcher.formatWindowTitle(
-						"Rainbow 5.0.4", otherCfgPath.toFile(), "Custom", fakeHome.toString()));
-		assertEquals("Rainbow 5.0.4 [Generated Scenario]",
+						"Rainbow 5.0.6", otherCfgPath.toFile(), "Custom", fakeHome.toString()));
+		assertEquals("Rainbow 5.0.6 [Generated Scenario]",
 				SimulationEventMatcher.formatWindowTitle(
-						"Rainbow 5.0.4", null, "Generated Scenario", fakeHome.toString()));
+						"Rainbow 5.0.6", null, "Generated Scenario", fakeHome.toString()));
 		assertEquals("Rainbow 4.19.29",
 				SimulationEventMatcher.formatWindowTitle("Rainbow 4.19.29", null, null, fakeHome.toString()));
 

@@ -33,9 +33,9 @@ public class GuaranteedScheduling extends TimeSharing implements Interactive, Pr
 	/** Ready processes awaiting CPU dispatch. */
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Actual CPU ticks received by each process. */
-	private final Map<PCB, Double> actualCpu = new IdentityHashMap<PCB, Double>();
+	private final Map<PCB, Double> actualCpu = new IdentityHashMap<>();
 	/** Entitled CPU ticks accumulated while each process is active. */
-	private final Map<PCB, Double> entitledCpu = new IdentityHashMap<PCB, Double>();
+	private final Map<PCB, Double> entitledCpu = new IdentityHashMap<>();
 	/** Scheduler dispatcher bridge. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Previously executed process control block. */

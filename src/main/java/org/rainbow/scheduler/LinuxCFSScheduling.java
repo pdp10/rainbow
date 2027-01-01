@@ -49,7 +49,7 @@ public class LinuxCFSScheduling extends TimeSharing implements Interactive, Pree
 	protected final TreeSet<PCB> readyQueue = new TreeSet<>(CFS_ORDER);
 
 	/** Tracks whether each PCB has already received initial {@code min_vruntime} placement. */
-	protected final Map<PCB, Boolean> initialized = new IdentityHashMap<PCB, Boolean>();
+	protected final Map<PCB, Boolean> initialized = new IdentityHashMap<>();
 
 	/** Dispatcher callback reference. */
 	protected ProcessDispatcherInterface dispatcher;

@@ -1,36 +1,26 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-import org.rainbow.data.*;
+import java.util.LinkedList;
+import org.rainbow.data.PCB;
+import org.rainbow.data.State;
 
 /**
  * Preemptive Multilevel Feedback scheduling policy. A newly ready process at
  * a lower queue level index preempts a running process from a higher level index.
- *
- * @author Dalle Pezze Piero
  */
 public class PreemptiveMF extends MF implements Preemptive {
 
-	/** Tracks whether a preemption happened during the current dispatch cycle. */
-	protected boolean preemption = false;
+	/** Tracks whether a preemption occurred during the current dispatch cycle. */
+	protected boolean preemption;
 
 	/**
 	 * Creates a preemptive multilevel feedback scheduling policy.
@@ -44,15 +34,15 @@ public class PreemptiveMF extends MF implements Preemptive {
 
 	@Override
 	public boolean shouldPreempt(PCB candidate, PCB running) {
-		return processLevelMap.get(running.getSimulatedProcess().getId()).intValue()
-				> processLevelMap.get(candidate.getSimulatedProcess().getId()).intValue();
+		return processLevelMap.get(running.getSimulatedProcess().getId())
+				> processLevelMap.get(candidate.getSimulatedProcess().getId());
 	}
 
 	@Override
 	public void insert(PCB ready) {
 		Integer readyId = ready.getSimulatedProcess().getId();
 		if (!processLevelMap.containsKey(readyId)) {
-			processLevelMap.put(readyId, Integer.valueOf(0));
+			processLevelMap.put(readyId, 0);
 		} else {
 			promoteOrDemoteLevel(ready);
 		}
@@ -60,46 +50,36 @@ public class PreemptiveMF extends MF implements Preemptive {
 		if (running != null && shouldPreempt(ready, running) && dispatcher.canPreemptCurrent(ready)) {
 			preemption = true;
 			dispatcher.preemptCurrentPcb();
-			Integer runningId = running.getSimulatedProcess().getId();
-			int indexQueue = processLevelMap.get(runningId).intValue();
-			levelQueues.get(indexQueue).addFirst(running);
+			int runningQueue = processLevelMap.get(running.getSimulatedProcess().getId());
+			levelQueues.get(runningQueue).addFirst(running);
 		}
-		int indexQueue = processLevelMap.get(readyId).intValue();
+		int indexQueue = processLevelMap.get(readyId);
 		levelQueues.get(indexQueue).addLast(ready);
 	}
 
 	private void promoteOrDemoteLevel(PCB ready) {
 		Integer readyId = ready.getSimulatedProcess().getId();
-		int indexQueue = processLevelMap.get(readyId).intValue();
+		int indexQueue = processLevelMap.get(readyId);
 		if (indexQueue + 1 >= levelQueues.size()) {
 			if (levelQueues.size() < levels) {
-				indexQueue = indexQueue + 1;
-				levelQueues.add(new LinkedList<PCB>());
-				processLevelMap.put(readyId, Integer.valueOf(indexQueue));
+				levelQueues.add(new LinkedList<>());
+				processLevelMap.put(readyId, indexQueue + 1);
 			}
 		} else {
-			indexQueue = indexQueue + 1;
-			processLevelMap.put(readyId, Integer.valueOf(indexQueue));
+			processLevelMap.put(readyId, indexQueue + 1);
 		}
 	}
 
 	@Override
 	public State execute(int time) {
 		preemption = false;
-		State state;
 		PCB running = dispatcher.getCurrentPcb();
-		if (!(running.equals(lastRun))) {
-			this.reset();
+		if (!running.equals(lastRun)) {
+			reset();
 		}
-		int executionTime;
-		int remainingSlice = getTimeSlice() - getTick();
-		if (remainingSlice <= time) {
-			executionTime = remainingSlice;
-		} else {
-			executionTime = time;
-		}
+		int executionTime = Math.min(getTimeSlice() - getTick(), time);
 		setTick(getTick() + executionTime);
-		state = dispatcher.increaseSchedulerTime(executionTime);
+		State state = dispatcher.increaseSchedulerTime(executionTime);
 		if (running.getRemainingTime() == 0) {
 			processLevelMap.remove(running.getSimulatedProcess().getId());
 		} else if (getTick() == getTimeSlice()) {

@@ -26,7 +26,7 @@ public class AgingPriorityAssign extends AbstractOrderedAssign {
 
 	private static final int AGING_STEP = 2;
 
-	private final Map<Request, Integer> ageBonus = new IdentityHashMap<Request, Integer>();
+	private final Map<Request, Integer> ageBonus = new IdentityHashMap<>();
 
 	/** Creates a starvation-free Aging Priority resource assignment policy. */
 	public AgingPriorityAssign() {

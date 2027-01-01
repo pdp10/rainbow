@@ -1,4 +1,4 @@
-# Rainbow 5.0.4 — User Manual
+# Rainbow 5.0.6 — User Manual
 
 ![Rainbow Logo](images/rainbow_logo.png)
 
@@ -6,8 +6,8 @@
 
 | Field | Details |
 | --- | --- |
-| Document Version | 5.0.4 |
-| Software Release | Rainbow 5.0.4 (JavaFX 27 Edition) |
+| Document Version | 5.0.6 |
+| Software Release | Rainbow 5.0.6 (JavaFX 27 Edition) |
 | Release Date | December 30, 2026 |
 | Primary Author | Piero Dalle Pezze (`piero.dallepezze@gmail.com`) |
 | Repository | [https://github.com/pdp10/rainbow](https://github.com/pdp10/rainbow) |
@@ -18,7 +18,7 @@
 
 ## 1. Overview & Quick Start
 
-Rainbow 5.0.4 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
+Rainbow 5.0.6 is an interactive, open-source educational and analytical simulator for studying how operating-system kernels, safety-critical real-time executives, and AI GPU cluster schedulers dispatch competing processes, manage shared resources, prevent priority inversion, and detect deadlocks across single-core or multi-core SMP (`1..16` CPUs) systems.
 
 ### 5-Minute Quick Start
 
@@ -54,7 +54,7 @@ Rainbow runs natively on Linux, macOS, and Windows.
 rainbow.bat        # Windows
 
 # Or launch the runnable JAR directly
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar
 ```
 
 ---
@@ -102,7 +102,7 @@ The slim left icon rail toggles every view with active highlights and provides q
 ### Themes, Palette & Persistent Settings
 
 - **Themes (Themes menu):** Switch between Light, Dark (OS-native neutral charcoal palette matching GNOME Adwaita Dark, macOS Dark, and Windows 11 Dark), and System (tracks OS dark/light mode automatically), plus the Okabe-Ito Colorblind-Safe Palette.
-- **Window title & unified persistence:** The main window title displays the active version and loaded configuration path (e.g., `Rainbow 5.0.4 [~/my_scenarios/custom.yaml]`). All simulation bounds, language, theme, colorblind palette, auto-Heatmap/auto-Profiler thresholds, visualization options, zoom level, row density, RAG mode, column presets, policy-bar visibility, and window size save automatically to one unified YAML file (editable via **File → Preferences…**, `Ctrl+,`):
+- **Window title & unified persistence:** The main window title displays the active version and loaded configuration path (e.g., `Rainbow 5.0.6 [~/my_scenarios/custom.yaml]`). All simulation bounds, language, theme, colorblind palette, auto-Heatmap/auto-Profiler thresholds, visualization options, zoom level, row density, RAG mode, column presets, policy-bar visibility, and window size save automatically to one unified YAML file (editable via **File → Preferences…**, `Ctrl+,`):
   - Linux / Unix: `~/.local/rainbow/config.yaml`
   - macOS: `~/Library/Application Support/Rainbow/config.yaml`
   - Windows: `%APPDATA%\Rainbow\config.yaml`
@@ -187,26 +187,26 @@ Rainbow's runnable JAR includes a full headless CLI for CI pipelines, research s
 
 ```bash
 # Run a scenario with overhead overrides, auto LCM hyperperiod, and automated diagnostics
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar \
     --headless examples/linux-periodic_edf_rt_control.yaml \
     --context-switch-cost 1 --migration-cost 2 --periodic-horizon auto --diagnostics --timeline
 
 # Export full YAML v2.0 simulation output (lossless, replayable; auto-compresses > 5,000 ticks)
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar \
     --headless examples/ai-llm_prefill_vs_decode_chunking.yaml --format yaml > report.yaml
 
 # Export pandas-ready run-length timeline CSV or per-process KPI metrics CSV
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar \
     --headless examples/linux-smp_2core_rwsem.yaml --format timeline-csv > timeline.csv
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar \
     --headless examples/realtime-nasa_mars_pathfinder_rms_pi.yaml --format processes-csv > processes.csv
 
 # Benchmark all CPU policies against a scenario
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar \
     --headless examples/realtime-rms_satellite_avionics.yaml --compare-cpu
 
 # Run a custom Python scheduling policy from CLI
-java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.4-jar-with-dependencies.jar \
+java --enable-native-access=ALL-UNNAMED -jar target/rainbow-5.0.6-jar-with-dependencies.jar \
     --headless examples/ai-tiresias_gpu_training_las.yaml \
     --python-policy python/examples/custom_policies/ucb_bandit_scheduler.py
 ```
@@ -299,7 +299,7 @@ Rainbow ships 27 schema-validated YAML locales under `language/` (English, Itali
 
 ### System Configuration (`config/config.yaml`) & Reporting Issues
 
-System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`5.0.4`), JDK version, and reproducing `.yaml` scenario.
+System validation limits (`max_number_processes: 10000`, `max_number_resources: 10000`, `max_number_accesses: 50000`, `max_activation_time: 999997`, `max_execution_time: 999998`, `max_multiplicity: 256`, `max_quantum: 500`, and `1,000,000`-tick cap by default; configurable up to `50,000` processes/resources, `100,000` accesses, `1,000` multiplicity/quantum) load from `config/config.yaml` (or `~/.config/rainbow/config.yaml`). Report bugs or feature requests at [https://github.com/pdp10/rainbow/issues](https://github.com/pdp10/rainbow/issues) with your Rainbow version (`5.0.6`), JDK version, and reproducing `.yaml` scenario.
 
 ---
 

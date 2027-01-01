@@ -4,6 +4,23 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
+## [5.0.6] - 2027-01-01
+
+### Fixed (Standardisations)
+
+- **Reviewed and fixed code standardiation in scheduler package**:
+  - License headers & metadata — Replaced legacy 30-line 2006 GPL headers (including stale Modifies: changelogs and mislabelled headers such as
+  File: `TimeSharing.java` in `PriorityRoundRobin.java` and `PreemptiveOnPriorityRoundRobin.java`) with the repository's concise Copyright (C) 2006-2026
+  Rainbow Team GPLv3 header, removing legacy `@author` / `@version` tags.
+  - Imports — Replaced wildcard imports (`java.util.*`, `org.rainbow.data.*`) with explicit, sorted single-type imports.
+  - Javadoc & comments — Rewrote broken/verbose legacy Javadoc and removed redundant `/** {@inheritDoc} */` comments on `@Override` methods.
+  - Java idioms & formatting — Consistent tabs, single blank lines, no redundant public on interface methods, enhanced for loops / `new
+  ArrayList<>(queue)` instead of `while (it.hasNext())`, `.isEmpty()` instead of `.size() > 0`, `Math.min(...)` for remaining slice clamping, diamond <>
+  operator, autoboxing/unboxing, instanceof pattern matching in RainbowICPPScheduler, and final on immutable queue/RNG fields in assignment
+  policies.
+
+---
+
 ## [5.0.5] - 2026-12-31
 
 ### Fixed (Translations & Localization)
@@ -19,7 +36,7 @@ The aim of Rainbow is to support students, educators, and practitioners studying
 
 ---
 
-## [5.0.4] - 2026-12-31
+## [5.0.6] - 2026-12-31
 
 ### Changed (File Menu Cleanup)
 

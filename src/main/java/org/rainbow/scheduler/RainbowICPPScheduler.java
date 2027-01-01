@@ -1,38 +1,30 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-import org.rainbow.data.*;
+import java.util.LinkedList;
+import org.rainbow.data.Configuration;
+import org.rainbow.data.NoPreemptiveResource;
+import org.rainbow.data.PCB;
+import org.rainbow.data.Resource;
+import org.rainbow.data.State;
 
 /**
  * Discrete-event scheduler implementing the Immediate Ceiling Priority Protocol (ICPP).
- *
- * @author Piero Dalle Pezze
  */
 public class RainbowICPPScheduler extends RainbowScheduler {
 
 	/** Indicates whether a process accessed a resource with priority above ceiling. */
-	protected boolean icppViolated = false;
-
+	protected boolean icppViolated;
 	/** Indicates whether ceiling elevation (priority inversion prevention) was applied. */
-	protected boolean priorityInversion = false;
+	protected boolean priorityInversion;
 
 	/**
 	 * Creates an ICPP scheduler configured for the given simulation setup.
@@ -48,9 +40,9 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 		if (!super.allocate(resource)) {
 			return false;
 		}
-		if (resource instanceof NoPreemptiveResource) {
+		if (resource instanceof NoPreemptiveResource npr) {
 			int executionPriority = currentPcb.getActivePriority();
-			int ceilingPriority = ((NoPreemptiveResource) resource).getCeilingPriority();
+			int ceilingPriority = npr.getCeilingPriority();
 			if (executionPriority <= ceilingPriority) {
 				icppViolated = false;
 				priorityInversion = true;
@@ -125,8 +117,8 @@ public class RainbowICPPScheduler extends RainbowScheduler {
 			LinkedList<Resource> resourcesStack = pcb.getUsedResources();
 			int maxPriority = pcb.getSimulatedProcess().getInitialPriority();
 			for (Resource held : resourcesStack) {
-				if (held instanceof NoPreemptiveResource) {
-					int ceiling = ((NoPreemptiveResource) held).getCeilingPriority();
+				if (held instanceof NoPreemptiveResource npr) {
+					int ceiling = npr.getCeilingPriority();
 					if (maxPriority < ceiling) {
 						maxPriority = ceiling;
 					}

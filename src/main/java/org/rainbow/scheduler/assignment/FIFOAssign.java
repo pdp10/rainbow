@@ -1,66 +1,36 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: FIFOAssign.java
- * Package: org.rainbow.scheduler.assignment
- * Author: Marin Pier Giorgio, Dalle Pezze Piero
- * Date: 03/02/2006
- * Version: 1.1
- *
- * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.
- *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  - v.1.0 (03/02/2006): Codify and documentation.
  */
 package org.rainbow.scheduler.assignment;
 
-import java.util.*;
-
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedList;
+import java.util.List;
+import org.rainbow.data.AccessMode;
+import org.rainbow.data.Request;
 
 /**
- * This class implements a First In First Out assignment policy.
- *
- * @author Marin Pier Giorgio
- * @author Dalle Pezze Piero
- * @version 1.2
+ * First In First Out (FIFO) resource assignment policy.
+ * Grants waiting requests strictly in arrival order while batching consecutive shared readers.
  */
 public class FIFOAssign implements AssignmentPolicy {
 
-	/**
-	 * The queue of requests using FIFO policy.
-	 */
-	private LinkedList<Request> requestsQueue;
+	/** Queue of blocked requests in FIFO order. */
+	private final LinkedList<Request> requestsQueue = new LinkedList<>();
 
 	/**
-	 * It creates a FCFS queue.
+	 * Creates a FIFO assignment queue.
 	 */
 	public FIFOAssign() {
-		requestsQueue = new LinkedList<>();
 	}
 
-	/**
-	 * It inserts the request of the process in tail of the queue.
-	 *
-	 * @param request
-	 *            the request to add.
-	 */
 	@Override
 	public void insert(Request request) {
 		if (request != null) {
@@ -68,17 +38,9 @@ public class FIFOAssign implements AssignmentPolicy {
 		}
 	}
 
-	/**
-	 * It extracts the request from the head of the queue.
-	 *
-	 * @return the request.
-	 */
 	@Override
 	public Request extract() {
-		if (requestsQueue.size() > 0) {
-			return requestsQueue.removeFirst();
-		}
-		return null;
+		return requestsQueue.isEmpty() ? null : requestsQueue.removeFirst();
 	}
 
 	@Override
@@ -99,33 +61,18 @@ public class FIFOAssign implements AssignmentPolicy {
 		return Collections.emptyList();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public int size() {
 		return requestsQueue.size();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public ArrayList<Request> getRequestsQueue() {
-		ArrayList<Request> requests = new ArrayList<>(requestsQueue.size());
-		Iterator<Request> itRequestsQueue = requestsQueue.iterator();
-		while (itRequestsQueue.hasNext()) {
-			requests.add(itRequestsQueue.next());
-		}
-		return requests;
+		return new ArrayList<>(requestsQueue);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "First In First Out";
 	}
-
 }

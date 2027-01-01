@@ -1,106 +1,73 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: TimeSharing.java
- * Package: org.rainbow.scheduler
- * Author: Piero Dalle Pezze
- * Date: 29/01/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.2 (31/01/2007): English translation. Java6 compatible.
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
 /**
- * It provides a generic time sharing scheduling algorithm.
- *
- * @author Marin Pier Giorgio
- * @author Dalle Pezze PIero
- * @version 1.2
+ * Base class for time-sharing scheduling policies driven by a tick quantum.
  */
 public abstract class TimeSharing implements SchedulingPolicy {
 
+	/** Executed tick counter within the current quantum (bounded by {@code <= timeSlice}). */
+	private int tick;
+	/** Configured time slice (quantum) in ticks. */
+	private int timeSlice;
+
 	/**
-	 * It creates a generic time sharing scheduling policy.
+	 * Creates a time-sharing scheduling policy with the given quantum.
 	 *
-	 * @param timeSlice
-	 *            The time slice of the time sharing policy.
+	 * @param timeSlice time slice in ticks (clamped to at least {@code 1})
 	 */
 	public TimeSharing(int timeSlice) {
 		this.timeSlice = Math.max(1, timeSlice);
 	}
 
 	/**
-	 * Executed tick counter within the current quantum (bounded by {@code <= timeSlice}).
-	 */
-	private int tick;
-
-	/**
-	 * The time slice (or quantum) of the policy.
-	 */
-	private int timeSlice = 0;
-
-	/**
-	 * It resets the number of tick that the process has executed.
+	 * Resets the elapsed tick counter for the current quantum.
 	 */
 	public void reset() {
 		tick = 0;
 	}
 
 	/**
-	 * It returns the value of the time slice.
+	 * Returns the configured time slice (quantum).
 	 *
-	 * @return the value of the time slice.
+	 * @return time slice in ticks
 	 */
 	public int getTimeSlice() {
 		return timeSlice;
 	}
 
 	/**
-	 * It sets the value of the time slice.
+	 * Updates the configured time slice (quantum).
 	 *
-	 * @param timeSlice
-	 *            the value of the time slice.
+	 * @param timeSlice time slice in ticks (clamped to at least {@code 1})
 	 */
 	public void setTimeSlice(int timeSlice) {
 		this.timeSlice = Math.max(1, timeSlice);
 	}
 
 	/**
-	 * It returns the number of tick executed.
+	 * Returns the number of ticks executed within the current quantum.
 	 *
-	 * @return The number of tick executed.
+	 * @return elapsed tick count
 	 */
 	public int getTick() {
 		return tick;
 	}
 
 	/**
-	 * Sets the number of ticks the running process has executed ({@code <= timeSlice}).
+	 * Sets the number of ticks executed within the current quantum ({@code <= timeSlice}).
 	 *
 	 * @param tick executed tick count within the current quantum
 	 */
 	public void setTick(int tick) {
 		this.tick = tick;
 	}
-
 }

@@ -33,11 +33,11 @@ public class ConstantBandwidthServerScheduling extends TimeSharing implements In
 	/** Ready queue sorted by CBS server deadline. */
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
 	/** Remaining server budget c_i for each process. */
-	private final Map<PCB, Integer> budgetRemaining = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> budgetRemaining = new IdentityHashMap<>();
 	/** Current dynamic server deadline d_i for each process. */
-	private final Map<PCB, Integer> serverDeadline = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> serverDeadline = new IdentityHashMap<>();
 	/** Number of budget overrun deadline postponements observed per process. */
-	private final Map<PCB, Integer> postponements = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> postponements = new IdentityHashMap<>();
 	/** Scheduler dispatcher bridge. */
 	private ProcessDispatcherInterface dispatcher;
 	/** Previously executed process control block. */

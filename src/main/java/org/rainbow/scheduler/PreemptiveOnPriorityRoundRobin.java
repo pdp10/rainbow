@@ -1,52 +1,25 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: TimeSharing.java
- * Package: org.rainbow.scheduler
- * Author: Marin Pier Giorgio, Piero Dalle Pezze
- * Date: 29/04/01/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.2 (04/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import org.rainbow.data.*;
+import org.rainbow.data.PCB;
+import org.rainbow.data.State;
 
 /**
- * This class implements a round robin scheduling policy which is preemptive on
- * the priority of processes.
- *
- * @author Marin Pier Giorgio
- * @author Dalle Pezze Piero
- * @version 1.2
+ * Preemptive Priority Round Robin scheduling policy.
+ * Preempts the running process when a newly ready process has strictly higher active priority.
  */
-public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
-		implements Preemptive {
+public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin implements Preemptive {
 
-	/**
-	 * It is true if there is the preemption of the pcbCurrent, false otherwise.
-	 */
-	protected boolean preemption = false;
+	/** Tracks whether a preemption occurred during the current dispatch cycle. */
+	protected boolean preemption;
 
 	/**
 	 * Creates a preemptive priority round-robin policy with the specified time
@@ -56,18 +29,10 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	 * @param minPriority minimum configured priority
 	 * @param maxPriority maximum configured priority
 	 */
-	public PreemptiveOnPriorityRoundRobin(int timeSlice, int minPriority,
-			int maxPriority) {
+	public PreemptiveOnPriorityRoundRobin(int timeSlice, int minPriority, int maxPriority) {
 		super(timeSlice, minPriority, maxPriority);
 	}
 
-	/**
-	 * Determines whether {@code candidate} has strictly higher active priority than {@code running}.
-	 *
-	 * @param candidate newly ready process
-	 * @param running   currently running process
-	 * @return {@code true} if {@code candidate} should preempt {@code running}
-	 */
 	@Override
 	public boolean shouldPreempt(PCB candidate, PCB running) {
 		return running.getActivePriority() < candidate.getActivePriority();
@@ -89,20 +54,13 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 	@Override
 	public State execute(int time) {
 		preemption = false;
-		State state;
 		PCB running = dispatcher.getCurrentPcb();
-		if (!(running.equals(lastRun))) {
-			this.reset();
+		if (!running.equals(lastRun)) {
+			reset();
 		}
-		int executionTime;
-		int remainingSlice = getTimeSlice() - getTick();
-		if (remainingSlice <= time) {
-			executionTime = remainingSlice;
-		} else {
-			executionTime = time;
-		}
+		int executionTime = Math.min(getTimeSlice() - getTick(), time);
 		setTick(getTick() + executionTime);
-		state = dispatcher.increaseSchedulerTime(executionTime);
+		State state = dispatcher.increaseSchedulerTime(executionTime);
 		if (getTick() == getTimeSlice() && running.getRemainingTime() != 0) {
 			dispatcher.removeCurrentPcb();
 			if (!preemption) {
@@ -115,12 +73,8 @@ public class PreemptiveOnPriorityRoundRobin extends PriorityRoundRobin
 		return state;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Preemptive on Priority Round Robin";
 	}
-
 }

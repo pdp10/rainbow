@@ -58,7 +58,7 @@ public class MacOSQoSUnifiedScheduling extends TimeSharing implements Interactiv
 	private static final long VRUNTIME_SCALE = 1024L;
 
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
-	private final Map<PCB, Boolean> qosInitialized = new IdentityHashMap<PCB, Boolean>();
+	private final Map<PCB, Boolean> qosInitialized = new IdentityHashMap<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private long minVruntime = 0L;

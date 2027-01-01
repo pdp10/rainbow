@@ -50,7 +50,7 @@ public class WindowsNTPriorityScheduling extends TimeSharing implements Interact
 	protected final LinkedList<PCB> readyQueue = new LinkedList<>();
 
 	/** Tracks variable-band threads currently holding a Balance Set Manager anti-starvation boost. */
-	protected final Map<PCB, Boolean> balanceSetBoosted = new IdentityHashMap<PCB, Boolean>();
+	protected final Map<PCB, Boolean> balanceSetBoosted = new IdentityHashMap<>();
 
 	/** Dispatcher callback reference. */
 	protected ProcessDispatcherInterface dispatcher;

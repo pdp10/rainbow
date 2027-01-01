@@ -1,114 +1,67 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: HPF.java
- * Package: org.rainbow.scheduler
- * Author: Dalle Pezze Piero
- * Date: 03/02/2006
- * Version: 1.1
- *
- * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.
- *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  - v.1.0 (03/02/2006): Codify and documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.function.Predicate;
-
-import org.rainbow.data.*;
+import org.rainbow.data.PCB;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * This class implements the Highest Priority First scheduling policy. The index
- * of the ArrayList represents the priority. This policy extracts the process
- * with the highest priority (the queue with the highest index). This variant is
- * not preemptive.
- *
- * @author Dalle Pezze Piero
- * @version 1.2
+ * Highest Priority First (HPF) non-preemptive scheduling policy.
+ * Maintains a FIFO ready queue per integer priority level and extracts
+ * from the highest non-empty priority bucket.
  */
 public class HPF implements Interactive {
 
-	/**
-	 * The ready queue. For each index of the ArrayList there is a FIFO queue.
-	 * The index of the ArrayList represents the priority. This policy extracts
-	 * the process with the highest priority (the queue with the highest index).
-	 */
-	protected HashMap<Integer, LinkedList<PCB>> readyQueue;
+	/** Ready queues keyed by active priority level. */
+	private final HashMap<Integer, LinkedList<PCB>> readyQueue;
+	/** Dispatcher callback interface. */
+	protected ProcessDispatcherInterface dispatcher;
+	/** Minimum tracked priority bucket. */
+	private int minPriority;
+	/** Maximum tracked priority bucket. */
+	private int maxPriority;
 
 	/**
-	 * The refered dispatcher.
-	 */
-	protected ProcessDispatcherInterface dispatcher = null;
-
-	/**
-	 * The minimum and the maximum priority available.
-	 */
-	protected int minPriority, maxPriority;
-
-	/**
-	 * It creates the Highest Priority First scheduling policy.
+	 * Creates a non-preemptive HPF scheduling policy.
 	 *
-	 * @param minPriority
-	 *            The minimum priority.
-	 * @param maxPriority
-	 *            The maximum priority.
+	 * @param minPriority minimum priority
+	 * @param maxPriority maximum priority
 	 */
 	public HPF(int minPriority, int maxPriority) {
 		this.minPriority = minPriority;
 		this.maxPriority = maxPriority;
-		readyQueue = new HashMap<Integer, LinkedList<PCB>>(maxPriority
-				- minPriority + 1);
+		readyQueue = new HashMap<>(maxPriority - minPriority + 1);
 		for (int i = minPriority; i <= maxPriority; i++) {
-			readyQueue.put(i, new LinkedList<PCB>());
+			readyQueue.put(i, new LinkedList<>());
 		}
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
-	public void setProcessDispatcherInterface(
-			ProcessDispatcherInterface dispatcher) {
+	public void setProcessDispatcherInterface(ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public State execute(int time) {
 		return dispatcher.increaseSchedulerTime(time);
 	}
 
-	/**
-	 * It inserts the yield the queue sorted by priority decreasing. So more
-	 * high is the priority, more important is the process.
-	 *
-	 * @param ready
-	 *            The process just activated.
-	 */
 	@Override
 	public void insert(PCB ready) {
-		int prio = ready.getActivePriority();
-		queueForPriority(prio).addLast(ready);
+		queueForPriority(ready.getActivePriority()).addLast(ready);
 	}
 
 	/**
@@ -133,16 +86,11 @@ public class HPF implements Interactive {
 		return queue;
 	}
 
-	/**
-	 * Extract the process from the head of the queue.
-	 *
-	 * @return the process that must execute.
-	 */
 	@Override
 	public PCB extract() {
 		for (int key = maxPriority; key >= minPriority; key--) {
 			LinkedList<PCB> queue = readyQueue.get(key);
-			if (queue != null && queue.size() > 0) {
+			if (queue != null && !queue.isEmpty()) {
 				return queue.removeFirst();
 			}
 		}
@@ -188,9 +136,6 @@ public class HPF implements Interactive {
 		}
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public int size() {
 		int size = 0;
@@ -200,42 +145,25 @@ public class HPF implements Interactive {
 		return size;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> ready = new ArrayList<>(
-				size() + readyQueue.size());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(size() + readyQueue.size());
 		for (int i = maxPriority; i >= minPriority; i--) {
 			LinkedList<PCB> tmp = readyQueue.get(i);
 			if (tmp == null) {
 				continue;
 			}
-			/*
-			 * IMPORTANT NOTICE: THIS IS NOT CLEAN! ArrayList ids templated with
-			 * SimulatedProcess object. So it is impossible to add a particular
-			 * message as the following one. Here it is necessary to print the
-			 * queues otherwise the user don't understand the behaviour of the
-			 * this policy. The processes here created are only used to print
-			 * the sentence "Queue with priority i-th", NOT for other cases.
-			 */
-			ready.add(new SimulatedProcess(("Queue with priority " + i), -1,
-					-1, 1));
-			Iterator<PCB> itTmp = tmp.iterator();
-			while (itTmp.hasNext()) {
-				ready.add(itTmp.next().getSimulatedProcess());
+			// Sentinel header entry used by the UI to group ready processes by priority bucket.
+			ready.add(new SimulatedProcess("Queue with priority " + i, -1, -1, 1));
+			for (PCB pcb : tmp) {
+				ready.add(pcb.getSimulatedProcess());
 			}
 		}
 		return ready;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Highest Priority First";
 	}
-
 }

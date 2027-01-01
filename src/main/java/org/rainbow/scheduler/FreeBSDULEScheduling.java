@@ -31,9 +31,9 @@ public class FreeBSDULEScheduling extends TimeSharing implements Interactive, Pr
 	private static final int INTERACT_THRESH = 30;
 
 	private final LinkedList<PCB> readyQueue = new LinkedList<>();
-	private final Map<PCB, Integer> runTicks = new IdentityHashMap<PCB, Integer>();
-	private final Map<PCB, Integer> sleepTicks = new IdentityHashMap<PCB, Integer>();
-	private final Map<PCB, Integer> lastSeenTick = new IdentityHashMap<PCB, Integer>();
+	private final Map<PCB, Integer> runTicks = new IdentityHashMap<>();
+	private final Map<PCB, Integer> sleepTicks = new IdentityHashMap<>();
+	private final Map<PCB, Integer> lastSeenTick = new IdentityHashMap<>();
 	private ProcessDispatcherInterface dispatcher;
 	private PCB lastRun;
 	private boolean preemptedDuringExecute = false;

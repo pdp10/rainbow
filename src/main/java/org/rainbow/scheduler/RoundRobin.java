@@ -1,125 +1,61 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: RoundRobin.java
- * Package: org.rainbow.scheduler
- * Author: Marin Pier Giorgio, Piero Dalle Pezze
- * Date: 29/01/2006
- * Version: 1.2
- *
- * Modifies:
- * v1.3 (13/11/2014): Added iterators.
- * v1.2 (04/02/2007): English translation. Java6 compatible. (Dalle Pezze Piero)
- * v1.1 (30/01/2006): Class codify.
- * v1.0 (29/01/2006): Class documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import org.rainbow.data.PCB;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * This class represents the round robin scheduling algorithm. The ready queue
- * is a circular list and the preemption acts on ready processes every a fixed
- * portion of time (called time slice or quantum).
- *
- * @author Marin Pier Giorgio
- * @author Dalle Pezze Piero
- * @version 1.3
+ * Round Robin scheduling policy. The ready queue is a FIFO list and preemption
+ * occurs whenever the running process exhausts its fixed time slice (quantum).
  */
 public class RoundRobin extends TimeSharing implements Interactive {
 
-	/**
-	 * The ready queue. The behaviour is FIFO (FCFS).
-	 */
-	protected LinkedList<PCB> readyQueue = new LinkedList<>();
+	/** Ready queue ordered by FIFO (FCFS). */
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
+	/** Dispatcher callback interface. */
+	private ProcessDispatcherInterface dispatcher;
+	/** Previously executed process control block. */
+	private PCB lastRun;
 
 	/**
-	 * The referred dispatcher.
-	 */
-	protected ProcessDispatcherInterface dispatcher = null;
-
-	/**
-	 * The reference to the last running process.
-	 */
-	protected PCB lastRun = null;
-
-	/**
-	 * It creates a round robin object with the selected time slice.
+	 * Creates a Round Robin policy with the specified time slice.
 	 *
-	 * @param timeSlice
-	 *            The value of the time slice.
+	 * @param timeSlice time slice in ticks
 	 */
 	public RoundRobin(int timeSlice) {
 		super(timeSlice);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
-	public void setProcessDispatcherInterface(
-			ProcessDispatcherInterface dispatcher) {
+	public void setProcessDispatcherInterface(ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
 	}
 
-	/**
-	 * It inserts the process in tail of the queue.
-	 *
-	 * @param ready
-	 *            The process just activated.
-	 */
 	@Override
 	public void insert(PCB ready) {
 		readyQueue.add(ready);
 	}
 
-	/**
-	 * It runs the process in execution at most for a time passed as parameter.
-	 * It is possible that the time slice is minor than the time value. In this
-	 * case, the policy always considers the minor time. Therefore if the
-	 * quantum is elapsed, the policy removes the running process from the cpu
-	 * and inserts it on the bottom of the ready queue. This operation is called
-	 * context switch.
-	 *
-	 * @param time
-	 *            The maximum time that the process can run.
-	 *
-	 * @return the state of the dispatcher after having executed the process.
-	 */
 	@Override
 	public State execute(int time) {
-		State state;
 		PCB running = dispatcher.getCurrentPcb();
-		if (!(running.equals(lastRun))) {
-			this.reset();
+		if (!running.equals(lastRun)) {
+			reset();
 		}
-		int executionTime;
-		int remainingSlice = getTimeSlice() - getTick();
-		if (remainingSlice <= time) {
-			executionTime = remainingSlice;
-		} else {
-			executionTime = time;
-		}
+		int executionTime = Math.min(getTimeSlice() - getTick(), time);
 		setTick(getTick() + executionTime);
-		state = dispatcher.increaseSchedulerTime(executionTime);
+		State state = dispatcher.increaseSchedulerTime(executionTime);
 		if (getTick() == getTimeSlice() && running.getRemainingTime() != 0) {
 			dispatcher.removeCurrentPcb();
 			insert(running);
@@ -130,47 +66,27 @@ public class RoundRobin extends TimeSharing implements Interactive {
 		return state;
 	}
 
-	/**
-	 * Extract the process from the head of the queue.
-	 *
-	 * @return the process that must execute.
-	 */
 	@Override
 	public PCB extract() {
-		if (readyQueue.size() > 0) {
-			return readyQueue.removeFirst();
-		}
-		return null;
+		return readyQueue.isEmpty() ? null : readyQueue.removeFirst();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public int size() {
 		return readyQueue.size();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> sp = new ArrayList<>(
-				readyQueue.size());
-		Iterator<PCB> itReadyQueue = readyQueue.iterator();
-		while (itReadyQueue.hasNext()) {
-			sp.add(itReadyQueue.next().getSimulatedProcess());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
+		for (PCB pcb : readyQueue) {
+			ready.add(pcb.getSimulatedProcess());
 		}
-		return sp;
+		return ready;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Round Robin";
 	}
-
 }

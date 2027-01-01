@@ -1,151 +1,92 @@
 /*
  * Rainbow - A simulator of processes and resources in a multitasking computer.
- * Copyright (C) 2006. E-mail: piero.dallepezze@gmail.com
+ * Copyright (C) 2006-2026 Rainbow Team
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License along
- * with this program; if not, write to the Free Software Foundation, Inc.,
- * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
- *
- *
- * File: HRRN.java
- * Package: org.rainbow.scheduler
- * Author: Dalle Pezze Piero
- * Date: 03/02/2006
- * Version: 1.1
- *
- * Modifies:
- *  - v.1.2 (13/11/2014): Added iterators.
- *  - v.1.1 (31/01/2007): English translation. Java6 compatible. (Piero Dalle Pezze)
- *  - v.1.0 (03/02/2006): Codify and documentation.
  */
 package org.rainbow.scheduler;
 
-import java.util.*;
-
-import org.rainbow.data.*;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import org.rainbow.data.PCB;
+import org.rainbow.data.SimulatedProcess;
+import org.rainbow.data.State;
 
 /**
- * Implements the Highest Response Ratio Next (HRRN) scheduling algorithm.
- * The response ratio of each waiting process is computed on extraction as:
+ * Highest Response Ratio Next (HRRN) non-preemptive scheduling policy.
+ * Computes the response ratio of each waiting process on extraction as:
  * {@code (remaining_execution_time + waiting_time) / remaining_execution_time}.
- *
- * @author Piero Dalle Pezze
  */
 public class HRRN implements Interactive {
 
-	/**
-	 * The ready queue. The behaviour is FIFO.
-	 */
-	protected LinkedList<PCB> readyQueue;
+	/** Ready queue containing waiting processes. */
+	private final LinkedList<PCB> readyQueue = new LinkedList<>();
+	/** Dispatcher callback interface. */
+	private ProcessDispatcherInterface dispatcher;
 
 	/**
-	 * The refered dispatcher.
-	 */
-	protected ProcessDispatcherInterface dispatcher = null;
-
-	/**
-	 * It creates the HRRN policy.
+	 * Creates an HRRN scheduling policy.
 	 */
 	public HRRN() {
-		readyQueue = new LinkedList<>();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
-	public void setProcessDispatcherInterface(
-			ProcessDispatcherInterface dispatcher) {
+	public void setProcessDispatcherInterface(ProcessDispatcherInterface dispatcher) {
 		this.dispatcher = dispatcher;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public State execute(int time) {
 		return dispatcher.increaseSchedulerTime(time);
 	}
 
-	/**
-	 * It inserts the process in tail of the queue. Note: it is irrelevant the
-	 * insertion position.
-	 *
-	 * @param ready
-	 *            The process just activated.
-	 */
 	@Override
 	public void insert(PCB ready) {
 		readyQueue.add(ready);
 	}
 
-	/**
-	 * Extracts and returns the process with the highest response ratio:
-	 * {@code (remaining_execution_time + waiting_time) / remaining_execution_time}.
-	 *
-	 * @return the process with the highest response ratio, or {@code null} if empty
-	 */
 	@Override
 	public PCB extract() {
-		if (readyQueue.size() > 0) {
-			float maxResponseRatio = -1.0f;
-			int bestIndex = 0;
-			ListIterator<PCB> itReadyQueue = readyQueue.listIterator();
-			while (itReadyQueue.hasNext()) {
-				PCB pcb = itReadyQueue.next();
-				int remaining = Math.max(1, pcb.getRemainingTime());
-				int waited = Math.max(0, dispatcher.getCurrentTime()
-						- pcb.getSimulatedProcess().getActivationTime()
-						- pcb.getExecutedTime());
-				float responseRatio = (float) (remaining + waited) / remaining;
-				if (maxResponseRatio < responseRatio) {
-					maxResponseRatio = responseRatio;
-					bestIndex = itReadyQueue.previousIndex();
-				}
-			}
-			return readyQueue.remove(bestIndex);
+		if (readyQueue.isEmpty()) {
+			return null;
 		}
-		return null;
+		float maxResponseRatio = -1.0f;
+		int bestIndex = 0;
+		int idx = 0;
+		for (PCB pcb : readyQueue) {
+			int remaining = Math.max(1, pcb.getRemainingTime());
+			int waited = Math.max(0, dispatcher.getCurrentTime()
+					- pcb.getSimulatedProcess().getActivationTime()
+					- pcb.getExecutedTime());
+			float responseRatio = (float) (remaining + waited) / remaining;
+			if (maxResponseRatio < responseRatio) {
+				maxResponseRatio = responseRatio;
+				bestIndex = idx;
+			}
+			idx++;
+		}
+		return readyQueue.remove(bestIndex);
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public int size() {
 		return readyQueue.size();
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public ArrayList<SimulatedProcess> getReadyQueue() {
-		ArrayList<SimulatedProcess> sp = new ArrayList<>(
-				readyQueue.size());
-		Iterator<PCB> itReadyQueue = readyQueue.iterator();
-		while (itReadyQueue.hasNext()) {
-			sp.add(itReadyQueue.next().getSimulatedProcess());
+		ArrayList<SimulatedProcess> ready = new ArrayList<>(readyQueue.size());
+		for (PCB pcb : readyQueue) {
+			ready.add(pcb.getSimulatedProcess());
 		}
-		return sp;
+		return ready;
 	}
 
-	/**
-	 * {@inheritDoc}
-	 */
 	@Override
 	public String toString() {
 		return "Highest Remaining Ratio Next";
 	}
-
 }
